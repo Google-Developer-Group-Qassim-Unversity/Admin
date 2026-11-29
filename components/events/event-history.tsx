@@ -16,6 +16,8 @@ type Person = { member_id: number; name: string };
 
 // Fields whose before/after reads as text; the rest just say they changed.
 const SHOWN_VALUES = new Set([
+  "student_adjustment",
+  "department_adjustment",
   "name",
   "status",
   "registration_status",

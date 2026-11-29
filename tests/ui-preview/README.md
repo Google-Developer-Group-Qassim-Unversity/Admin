@@ -91,3 +91,9 @@ that both bookings are kept:
 ```bash
 node tests/ui-preview/shoot.mjs --routes '/pipeline?book=1' --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
 ```
+
+The Manage points check verifies both role defaults, bonus/discount previews, whole-event totals, repeated saves, invalid amounts, failed saves, reloads, and clearing an adjustment. With `--as design` it verifies read-only access.
+
+```bash
+node tests/ui-preview/shoot.mjs --routes /events/209/points --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/attendance-points-flow.mjs --out .preview-shots/manage-points-flow
+```
