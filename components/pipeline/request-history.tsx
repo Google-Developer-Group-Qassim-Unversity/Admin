@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
 import type { Tone } from "@/components/najdi";
 import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useListFormat } from "@/lib/format";
 import type { EventRequestDetail, EventRequestStage, HistoryItem, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
@@ -54,6 +55,7 @@ function useDescribe() {
   const tt = useTranslations("pipeline.teams");
   const ts = useTranslations("pipeline.stage");
   const tl = useTranslations("eventLevels");
+  const list = useListFormat();
   const formatRange = useFormatDateRange();
   const range = (pair: unknown) => {
     const [start, end] = (Array.isArray(pair) ? pair : []) as (string | null)[];
@@ -76,7 +78,7 @@ function useDescribe() {
             event.level ? t("eventLevel", { level: tl(event.level[1]) }) : null,
             event.meeting_url_visibility ? t(`eventLink.${event.meeting_url_visibility[1]}`) : null,
           ].filter(Boolean);
-          return { text: parts.join("، ") || t("eventSettings") };
+          return { text: parts.length ? list(parts as string[]) : t("eventSettings") };
         }
         return { text: t(d.after_submit ? "detailsEditedAfterSubmit" : "detailsEdited") };
       }

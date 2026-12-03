@@ -3432,7 +3432,9 @@
       "form_type": "نوع النموذج",
       "google_form_id": "نموذج Google",
       "google_responders_url": "رابط النموذج",
-      "admin_google_email": "محرر النموذج"
+      "admin_google_email": "محرر النموذج",
+      "level": "المستوى",
+      "meeting_url_visibility": "من يشوف رابط اللقاء"
     },
     "actions": {
       "created": "أنشأ الفعالية",

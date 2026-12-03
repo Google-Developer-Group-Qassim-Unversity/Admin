@@ -3432,7 +3432,9 @@
       "form_type": "Form type",
       "google_form_id": "Google Form",
       "google_responders_url": "Form link",
-      "admin_google_email": "Form editor"
+      "admin_google_email": "Form editor",
+      "level": "Level",
+      "meeting_url_visibility": "Who sees the meeting link"
     },
     "actions": {
       "created": "created the event",

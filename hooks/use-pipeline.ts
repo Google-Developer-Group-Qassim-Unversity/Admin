@@ -106,6 +106,9 @@ export function useRequestMutation<V>(id: string, fn: (vars: V) => Promise<Event
       queryClient.setQueryData(pipelineKeys.request(id), data);
       queryClient.invalidateQueries({ queryKey: [...pipelineKeys.all, "calendar"] });
       queryClient.invalidateQueries({ queryKey: [...pipelineKeys.requests(), "list"] });
+      // The request's event (GDG-56) changes with it: drafted, set up, published or deleted.
+      // `eventKeys.all`, spelled out to keep use-event out of this module.
+      queryClient.invalidateQueries({ queryKey: ["events"] });
     },
   });
 }

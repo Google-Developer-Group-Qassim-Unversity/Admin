@@ -43,14 +43,19 @@ export function hasOnlineDay(
   if (event.location_type === "online" || event.meeting_url) return true;
   const confirmed = request.tasks.find((x) => x.team === "logistics")
     ?.deliverable as LogisticsConfirmation | null;
-  return Object.values(confirmed?.day_modes ?? {}).includes("online");
+  return Object.values(confirmed?.day_modes ?? request.details.day_modes ?? {}).includes("online");
+}
+
+/** "Accepted only" means nothing without registration: shown as "everyone", as the Events page does. */
+export function shownVisibility(event: RequestEvent): MeetingUrlVisibility {
+  return !event.takes_registrations && event.meeting_url_visibility === "accepted" ? "public" : event.meeting_url_visibility;
 }
 
 /**
  * The two things only the event has, set on the request's draft event while
  * the pipeline holds it: its level and who sees the meeting link. Everything
  * else on the event follows the stations. Saved on change; a team (or anyone
- * who cannot act for the department) sees them disabled.
+ * who cannot act for the department) sees them as text.
  */
 export function EventSettings({
   request,
@@ -66,26 +71,15 @@ export function EventSettings({
   const canEdit = request.actions.can_edit_event;
 
   // A reader who can't set them sees the values as text, like the Events page's locked rows.
-  // Shown at once; the request comes back with the saved value (or the old one, on failure).
-  const [level, setLevel] = React.useState<EventLevel>(event.level);
-  const [visibility, setVisibility] = React.useState<MeetingUrlVisibility>(
-    event.meeting_url_visibility,
-  );
-  React.useEffect(() => setLevel(event.level), [event.level]);
-  React.useEffect(
-    () => setVisibility(event.meeting_url_visibility),
-    [event.meeting_url_visibility],
-  );
+  // While a save is in flight its value shows at once; after it, the request's own value.
+  const pending = save.isPending ? save.variables : undefined;
+  const level = pending?.level ?? event.level;
+  const visibility = pending?.meeting_url_visibility ?? shownVisibility(event);
 
-  const update = (
-    body: { level?: EventLevel; meeting_url_visibility?: MeetingUrlVisibility },
-    undo: () => void,
-  ) => {
+  const update = (body: { level?: EventLevel; meeting_url_visibility?: MeetingUrlVisibility }) => {
+    if (save.isPending) return;
     save.mutate(body, {
-      onError: (error) => {
-        undo();
-        toast.error(t("saveFailed"), { description: error.message });
-      },
+      onError: (error) => toast.error(t("saveFailed"), { description: error.message }),
     });
   };
 
@@ -131,9 +125,7 @@ export function EventSettings({
               value={level}
               disabled={save.isPending}
               onValueChange={(value) => {
-                const before = level;
-                setLevel(value as EventLevel);
-                update({ level: value as EventLevel }, () => setLevel(before));
+                if (value !== level) update({ level: value as EventLevel });
               }}
               options={EVENT_LEVELS.map((value) => ({
                 value,
@@ -171,12 +163,7 @@ export function EventSettings({
                 value={visibility}
                 disabled={save.isPending}
                 onValueChange={(value) => {
-                  const before = visibility;
-                  setVisibility(value as MeetingUrlVisibility);
-                  update(
-                    { meeting_url_visibility: value as MeetingUrlVisibility },
-                    () => setVisibility(before),
-                  );
+                  if (value !== visibility) update({ meeting_url_visibility: value as MeetingUrlVisibility });
                 }}
                 options={visibilityOptions}
               />
@@ -209,9 +196,9 @@ export function EventPreview({
   const end = parseLocalDateTime(event.end_datetime);
   const online = event.location_type === "online";
   const link =
-    event.meeting_url_visibility === "hidden"
+    shownVisibility(event) === "hidden"
       ? t("linkHidden")
-      : event.meeting_url_visibility === "accepted" && event.takes_registrations
+      : shownVisibility(event) === "accepted" && event.takes_registrations
         ? t("linkAccepted")
         : (event.meeting_url ?? t("linkAll"));
 

@@ -87,7 +87,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   }
 
   // An event without registration (open attendance) just publishes.
-  const takesRegistrations = request.event?.takes_registrations ?? true;
+  const takesRegistrations = request.event?.takes_registrations ?? request.details.registration !== "none";
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
