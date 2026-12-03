@@ -10,6 +10,7 @@ import {
   FolderUp,
   Users,
   ClipboardCheck,
+  Coins,
   Pencil,
   CalendarX,
   CalendarDays,
@@ -42,6 +43,7 @@ const TAB_ITEMS = [
   { value: "manage", key: "manage", icon: Link2, path: "/manage" },
   { value: "responses", key: "responses", icon: Users, path: "/responses" },
   { value: "attendance", key: "attendance", icon: ClipboardCheck, path: "/attendance" },
+  { value: "points", key: "points", icon: Coins, path: "/points" },
   { value: "edit", key: "edit", icon: Pencil, path: "/edit" },
 ] as const;
 
@@ -242,7 +244,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           className="bg-card border-rule sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 rounded-t-xl border-b px-2 sm:-mx-6 sm:px-4 md:static md:mx-0 md:px-2"
         >
           <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
-            {TAB_ITEMS.map((tab) => {
+            {TAB_ITEMS.filter((tab) => tab.value !== "points" || !isCustomEvent(event)).map((tab) => {
               const isActive = isActiveTab(tab.path);
               const href = `/events/${eventId}${tab.path}`;
               return (

@@ -7,6 +7,7 @@ import type {
   MeetingUrlVisibility,
   UpdateContentLinkPayload,
   UpdateEventPayload,
+  UpdateEventPoints,
   UpdateEventRegistrationPayload,
   BackfillMember,
   AttendanceType,
@@ -28,6 +29,7 @@ export const eventKeys = {
   detail: (id: number | string) => [...eventKeys.details(), String(id)] as const,
   fullDetails: () => [...eventKeysAll, 'fullDetail'] as const,
   fullDetail: (id: number | string) => [...eventKeys.fullDetails(), String(id)] as const,
+  points: (id: number | string) => [...eventKeysAll, 'points', String(id)] as const,
   actions: () => [...eventKeysAll, 'actions'] as const,
   departmentsRoot: [...eventKeysAll, 'departments'] as const,
   departments: (endDate?: string) => [...eventKeys.departmentsRoot, endDate ?? 'all'] as const,
@@ -51,6 +53,7 @@ function useEventCacheUpdates() {
     queryClient.invalidateQueries({ queryKey: eventKeys.detail(id) });
     queryClient.invalidateQueries({ queryKey: eventKeys.fullDetails() });
     queryClient.invalidateQueries({ queryKey: eventKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: eventKeys.points(id) });
     queryClient.invalidateQueries({ queryKey: formKeys.byEvent(id) });
   };
 }
@@ -114,6 +117,23 @@ export function useEventHistory(id: number | string, enabled = true) {
     queryKey: [...eventKeys.fullDetail(id), "history"],
     queryFn: () => api.events.history(id),
     enabled,
+  });
+}
+
+export function useEventPoints(id: number) {
+  const api = useApi();
+  return useQuery({ queryKey: eventKeys.points(id), queryFn: () => api.events.points(id), enabled: id > 0 });
+}
+
+export function useUpdateEventPoints(id: number) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: UpdateEventPoints) => api.events.updatePoints(id, data),
+    onSuccess: (data) => {
+      queryClient.setQueryData(eventKeys.points(id), data);
+      queryClient.invalidateQueries({ queryKey: eventKeys.fullDetails() });
+    },
   });
 }
 

@@ -22,6 +22,7 @@ import EventInfoPage from "@/app/events/[id]/page";
 import EventManagePage from "@/app/events/[id]/manage/page";
 import EventResponsesPage from "@/app/events/[id]/responses/page";
 import EventAttendancePage from "@/app/events/[id]/attendance/page";
+import EventPointsPage from "@/app/events/[id]/points/page";
 import EventEditPage from "@/app/events/[id]/edit/page";
 import EventContentPage from "@/app/events/[id]/content/page";
 import { ManageMembersContent } from "@/app/manage-members/manage-members-content";
@@ -72,6 +73,7 @@ const ROUTES = [
   ["/events/:id/responses", event(EventResponsesPage)],
   ["/events/:id/attendance", event(EventAttendancePage)],
   ["/events/:id/edit", event(EventEditPage)],
+  ["/events/:id/points", event(EventPointsPage)],
   ["/events/:id/content", event(EventContentPage)],
   ["/manage-members", ManageMembersContent],
   ["/club-structure", ClubStructureContent],

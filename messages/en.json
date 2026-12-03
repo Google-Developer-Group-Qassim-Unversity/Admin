@@ -434,6 +434,33 @@
     },
     "subtitle": "Create, publish, and track every event."
   },
+  "eventPoints": {
+    "title": "Manage points",
+    "hint": "Adjust the student and department awards for this event. Defaults stay unchanged; saving replaces the bonus or discount for existing and future awards.",
+    "student": "Student points",
+    "department": "Department points",
+    "default": "Default points per award",
+    "adjustment": "Bonus or discount",
+    "adjustmentType": "Adjustment type",
+    "bonus": "Bonus",
+    "discount": "Discount",
+    "amount": "Adjustment amount",
+    "clear": "Remove adjustment",
+    "calculation": "Default + adjustment",
+    "perCheckIn": "Points per check-in",
+    "perDepartmentDay": "Points per department day",
+    "eventTotal": "Total for this event",
+    "studentTotalHint": "For a student attending all {count} event days. Each check-in earns the amount above.",
+    "departmentTotalHint": "Across {count} department day awards for this event.",
+    "invalidAmount": "Enter a whole number from 0 to 2,147,483,647.",
+    "loading": "Loading event points",
+    "retry": "Try again",
+    "readOnly": "You can view these points. Editing requires permission for this event’s department.",
+    "save": "Save adjustments",
+    "saving": "Saving…",
+    "saved": "Point adjustments saved",
+    "saveFailed": "Could not save the adjustments"
+  },
   "eventForm": {
     "sections": {
       "details": "Event details",
@@ -1170,6 +1197,7 @@
       "content": "Content",
       "manage": "Publish & Registration",
       "responses": "Responses",
+      "points": "Manage points",
       "attendance": "Attendance",
       "edit": "Edit Event"
     }
@@ -3338,6 +3366,8 @@
       "closed": "Closed"
     },
     "fields": {
+      "student_adjustment": "Student bonus/discount",
+      "department_adjustment": "Department bonus/discount",
       "attendance_points": "Attendance points",
       "name": "Name",
       "status": "Status",
