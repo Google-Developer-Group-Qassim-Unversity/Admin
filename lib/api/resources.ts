@@ -39,6 +39,8 @@ import type {
   EventContentLink,
   MeetingUrlVisibility,
   EventDetails,
+  EventPoints,
+  UpdateEventPoints,
   EventHistory,
   EventDeletionImpact,
   DeletionResourcePage,
@@ -157,6 +159,10 @@ export function createApi(request: Requester) {
 
     details: (id: number | string) =>
       request.json<EventDetails>(`/events/${id}/details`, { revalidate: CACHE_TTL, tags: ["events", `event-${id}`] }),
+
+    points: (id: number | string) => request.json<EventPoints>(`/events/${id}/points`),
+    updatePoints: (id: number, payload: UpdateEventPoints) =>
+      request.json<EventPoints>(`/events/${id}/points`, { method: "PUT", body: payload }),
 
     /** Who did what to the event from /events, oldest first. Never cached: it changes with every edit. */
     history: (id: number | string) => request.json<EventHistory>(`/events/${id}/history`),

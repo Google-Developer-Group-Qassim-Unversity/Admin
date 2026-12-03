@@ -164,6 +164,25 @@ export interface EventApiPayload {
   phase?: EventPhase | null;
 }
 
+export interface EventRolePoints {
+  default_points: number;
+  adjustment: number;
+  points_per_award: number;
+  award_count: number;
+  event_total: number;
+}
+
+export interface EventPoints {
+  student: EventRolePoints;
+  department: EventRolePoints;
+  department_id: number;
+}
+
+export interface UpdateEventPoints {
+  student_adjustment: number;
+  department_adjustment: number;
+}
+
 export interface UpdateEventPayload {
   event: EventApiPayload;
   attendance_points?: number;
