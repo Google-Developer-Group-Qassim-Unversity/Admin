@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ExternalLink, PartyPopper, Rocket, TriangleAlert } from "lucide-react";
+import { Ellipsis, ExternalLink, Eye, Globe, Loader2, PartyPopper, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, DoorPanel } from "@/components/najdi";
+import { Door } from "@/components/najdi";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { useDepartmentName } from "@/components/pipeline/shared";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -20,27 +20,35 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { usePublishRequest } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
-import type { EventRequestDetail, LogisticsConfirmation } from "@/lib/pipeline-types";
+import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { isolate } from "@/lib/format";
 
-const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
-
 /**
- * The last step. Nothing is typed here: the event is built from the request
- * and what the teams handed over, and goes live the moment it is published,
- * with no admin review after it. So the button asks first, in plain words.
+ * The publish door. The request's draft event goes live as it stands: what the
+ * teams handed over plus the department's settings, with no admin review after
+ * it. Like the Events page, the primary action publishes and opens registration;
+ * publishing without opening it sits in the overflow. The button asks first.
+ *
+ * Before the teams finish, the department sees a quiet door saying when it can
+ * publish; a super admin may publish early, set apart in a BehalfFrame.
  */
 export function PublishPanel({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.publish");
   const { can } = useAccess();
   const publish = usePublishRequest(request.id);
-  const formatRange = useFormatDateRange();
   const departmentName = useDepartmentName();
   const behalf = useBehalfOf({ kind: "department", department: request.department });
-  const [asking, setAsking] = React.useState(false);
+  // Which publish the dialog is confirming: with registration opening, or without.
+  const [asking, setAsking] = React.useState<null | { openRegistration: boolean }>(null);
   const [checked, setChecked] = React.useState(false);
 
   if (request.stage === "published" && request.event_id) {
@@ -63,71 +71,95 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
       </Door>
     );
   }
-  if (!request.actions.can_publish) return null;
-
-  const confirmed = request.tasks.find((x) => x.team === "logistics")?.deliverable as LogisticsConfirmation | null;
-  const posterUrl = request.tasks.find((x) => x.team === "design")?.deliverable?.poster_url as string | undefined;
-  const modes = new Set(Object.values(confirmed?.day_modes ?? {}));
-  const place = [confirmed?.venue, confirmed?.room].filter(Boolean).join(" · ");
-  const summary = [
-    confirmed?.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : null,
-    confirmed?.daily_start_time ? `${hhmm(confirmed.daily_start_time)}–${hhmm(confirmed.daily_end_time)}` : null,
-    modes.has("on_site") ? place : null,
-    modes.has("online") ? t("online") : null,
-  ].filter(Boolean);
+  if (request.stage === "cancelled") return null;
 
   const early = request.stage !== "ready";
+  if (!request.actions.can_publish) {
+    // The department, before the teams finish: nothing to press yet.
+    if (!behalf && request.actions.can_edit_event && early) {
+      return (
+        <div className="bg-sunk ring-rule rounded-xl px-4 py-3.5 ring-1 sm:px-5">
+          <p className="text-[15px] font-bold">{t("waitingTitle")}</p>
+        </div>
+      );
+    }
+    return null;
+  }
+
+  // An event without registration (open attendance) just publishes.
+  const takesRegistrations = request.event?.takes_registrations ?? true;
 
   const onOpenChange = (open: boolean) => {
-    setAsking(open);
-    if (!open) setChecked(false);
+    if (!open) {
+      setAsking(null);
+      setChecked(false);
+    }
   };
 
   const onPublish = async () => {
+    if (!asking) return;
     try {
-      await publish.mutateAsync();
-      toast.success(t("published"));
+      await publish.mutateAsync({ openRegistration: asking.openRegistration });
+      toast.success(asking.openRegistration && takesRegistrations ? t("publishedOpen") : t("published"));
       onOpenChange(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("failed"));
     }
   };
 
-  const preview = (
-    <DoorPanel className="flex-row items-center gap-3">
-      {posterUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- an R2 URL, shown as uploaded
-        <img src={posterUrl} alt="" className="size-16 shrink-0 rounded-sm object-cover shadow-[0_0_0_1px_var(--door-panel-rule)]" />
-      ) : null}
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <bdi className="truncate text-[15px] font-bold">{request.title}</bdi>
-        {summary.length ? <span className="tabular text-[13px] opacity-80">{summary.map(String).map(isolate).join(" · ")}</span> : null}
-        {!posterUrl ? <span className="text-door-madder-ink text-[13px] font-medium">{t("noPoster")}</span> : null}
-      </div>
-    </DoorPanel>
-  );
-
-  const button = (
-    <div className="flex">
-      <Button variant="green" size="lg" className="max-sm:flex-1" onClick={() => setAsking(true)} disabled={publish.isPending}>
-        <Rocket />
-        {behalf ? t("buttonFor") : t("button")}
+  const actions = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="green"
+        size="lg"
+        className="max-sm:flex-1"
+        onClick={() => setAsking({ openRegistration: true })}
+        disabled={publish.isPending}
+      >
+        {publish.isPending ? <Loader2 className="animate-spin" /> : <Globe />}
+        {behalf ? t("buttonFor") : takesRegistrations ? t("buttonOpen") : t("button")}
       </Button>
+      {takesRegistrations ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              disabled={publish.isPending}
+              aria-label={t("more")}
+              title={t("more")}
+              className="bg-card text-foreground shrink-0"
+            >
+              <Ellipsis />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setAsking({ openRegistration: false })}>
+              <Eye />
+              {t("publishOnly")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
     </div>
   );
 
+  const department = isolate(departmentName(request.department));
   const dialog = (
-    <AlertDialog open={asking} onOpenChange={onOpenChange}>
+    <AlertDialog open={asking !== null} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <TriangleAlert className="text-door-madder-ink size-5 shrink-0" />
-            {t("confirmTitle")}
+            {behalf && early ? t("confirmEarlyTitle") : t("confirmTitle")}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-2">
-              <p>{t("confirmBody")}</p>
-              {behalf ? <p className="text-door-madder-ink font-medium">{t(early ? "confirmEarly" : "confirmFor", { name: isolate(departmentName(request.department)) })}</p> : null}
+              <p>{asking?.openRegistration && takesRegistrations ? t("confirmBodyOpen") : t("confirmBody")}</p>
+              {behalf ? (
+                <p className="text-door-madder-ink font-medium">{t(early ? "confirmEarly" : "confirmFor", { name: department })}</p>
+              ) : null}
               <p className="text-foreground font-medium">{t("confirmFinal")}</p>
             </div>
           </AlertDialogDescription>
@@ -141,8 +173,8 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
         <AlertDialogFooter>
           <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
           <Button variant="green" onClick={onPublish} disabled={!checked || publish.isPending}>
-            <Rocket />
-            {t("confirmButton")}
+            {publish.isPending ? <Loader2 className="animate-spin" /> : <Globe />}
+            {asking?.openRegistration && takesRegistrations ? t("confirmButtonOpen") : t("confirmButton")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -159,24 +191,21 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
         note={early ? t("hintEarly") : t("hintFor")}
         actions={
           <>
-            {button}
+            {actions}
             {dialog}
           </>
         }
-      >
-        <div className="[--door-panel:var(--sunk)] [--door-panel-ink:var(--foreground)] [--door-panel-rule:var(--rule)]">{preview}</div>
-      </BehalfFrame>
+      />
     );
   }
 
   return (
     <Door tone="ochre" aria-labelledby="publish-title">
       <h2 id="publish-title" className="font-display text-[21px] leading-tight font-semibold">
-        {early ? t("titleEarly") : t("title")}
+        {t("title")}
       </h2>
-      <p className="text-sm font-medium">{early ? t("hintEarly") : t("hint")}</p>
-      {preview}
-      {button}
+      <p className="text-sm font-medium">{t("hint")}</p>
+      {actions}
       {dialog}
     </Door>
   );

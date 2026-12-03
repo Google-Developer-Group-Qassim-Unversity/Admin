@@ -79,6 +79,7 @@ import type {
 import type {
   BumpOutcome,
   EventRequestDetail,
+  EventSettingsInput,
   InboxItem,
   NotificationScope,
   PaginatedNotifications,
@@ -523,7 +524,15 @@ export function createApi(request: Requester) {
     complete: (id: string, team: PipelineTeam) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/complete`, { method: "POST" }),
     inbox: () => request.json<InboxItem[]>("/pipeline/inbox"),
-    publish: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}/publish`, { method: "POST" }),
+    /** Publishes the request's event. Registration opens with it unless `openRegistration` is false. */
+    publish: (id: string, openRegistration = true) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/publish`, {
+        method: "POST",
+        body: { open_registration: openRegistration },
+      }),
+    /** The event's own settings, set from the Publish station while the pipeline holds it. */
+    updateEvent: (id: string, body: EventSettingsInput) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/event`, { method: "PUT", body }),
   };
 
   const access = {

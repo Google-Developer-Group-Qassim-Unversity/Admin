@@ -16,6 +16,7 @@ import {
   Loader2,
   Lock,
   RotateCcw,
+  Route,
   Undo2,
   Unlock,
 } from "lucide-react";
@@ -239,6 +240,10 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       doorSubtitle = t("publishedClosedSubtitle");
     }
   }
+
+  // A draft an events-pipeline request still holds: it is set up and published from the request.
+  const heldBy = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+  if (heldBy) doorTone = "umber";
 
   const isDraftPastDate = event.status === "draft" && phase === "ended";
   const showOverflowMenu =
@@ -470,85 +475,89 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
         )}
       </div>
 
-      {/* Single painted Door: status + one primary next move + overflow */}
-      <Door tone={doorTone} aria-labelledby="manage-publication">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex flex-col gap-0.5">
-            <h2 id="manage-publication" className="font-display text-[21px] leading-snug font-semibold">
-              {doorTitle}
-            </h2>
-            <p className="text-sm font-medium opacity-90">{doorSubtitle}</p>
-          </div>
-          {doorStamp ? <span className="tabular text-xs font-medium opacity-80">{doorStamp}</span> : null}
-        </div>
-
-        <DoorPanel className="gap-3 p-3.5">
-          {isDraftPastDate ? (
-            <div className="bg-door-madder-soft text-door-madder-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-2.5 text-sm">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <p>{t("draftPastDateWarning", { date: fmt.dateTime(event.end_datetime) })}</p>
-              </div>
-              <Button variant="outline" size="sm" className="w-full shrink-0 sm:w-auto" asChild>
-                <Link href={`/events/${event.id}/edit`}>{t("editDates")}</Link>
-              </Button>
+      {heldBy ? (
+        <InPipelineNotice requestId={heldBy} />
+      ) : (
+        // Single painted Door: status + one primary next move + overflow
+        <Door tone={doorTone} aria-labelledby="manage-publication">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <h2 id="manage-publication" className="font-display text-[21px] leading-snug font-semibold">
+                {doorTitle}
+              </h2>
+              <p className="text-sm font-medium opacity-90">{doorSubtitle}</p>
             </div>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {renderPrimaryAction()}
-
-            {showOverflowMenu ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    disabled={isBusy}
-                    aria-label={t("moreActions")}
-                    title={t("moreActions")}
-                    className="bg-card shrink-0"
-                  >
-                    <Ellipsis />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {event.status === "draft" && requiresRegistration ? (
-                    <DropdownMenuItem onClick={() => handlePublish(false)}>
-                      <Eye />
-                      {t("publishOnly")}
-                    </DropdownMenuItem>
-                  ) : null}
-
-                  {event.status === "published" && phase === "live" && requiresRegistration ? (
-                    <DropdownMenuItem
-                      onClick={() => handleRegistrationStatus(effectiveReg === "open" ? "closed" : "open")}
-                    >
-                      {effectiveReg === "open" ? <Lock /> : <Unlock />}
-                      {effectiveReg === "open" ? tr("closeNow") : tr("openRegistration")}
-                    </DropdownMenuItem>
-                  ) : null}
-
-                  {event.status === "published" ? (
-                    <>
-                      <DropdownMenuItem onClick={() => setUnpublishDialogOpen(true)}>
-                        <Undo2 />
-                        {t("moveToDraft")}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onClick={() => setCancelDialogOpen(true)}>
-                        <Ban />
-                        {t("cancelEvent")}
-                      </DropdownMenuItem>
-                    </>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
+            {doorStamp ? <span className="tabular text-xs font-medium opacity-80">{doorStamp}</span> : null}
           </div>
-        </DoorPanel>
-      </Door>
+  
+          <DoorPanel className="gap-3 p-3.5">
+            {isDraftPastDate ? (
+              <div className="bg-door-madder-soft text-door-madder-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5 text-sm">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <p>{t("draftPastDateWarning", { date: fmt.dateTime(event.end_datetime) })}</p>
+                </div>
+                <Button variant="outline" size="sm" className="w-full shrink-0 sm:w-auto" asChild>
+                  <Link href={`/events/${event.id}/edit`}>{t("editDates")}</Link>
+                </Button>
+              </div>
+            ) : null}
+  
+            <div className="flex flex-wrap items-center gap-2">
+              {renderPrimaryAction()}
+  
+              {showOverflowMenu ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      disabled={isBusy}
+                      aria-label={t("moreActions")}
+                      title={t("moreActions")}
+                      className="bg-card shrink-0"
+                    >
+                      <Ellipsis />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {event.status === "draft" && requiresRegistration ? (
+                      <DropdownMenuItem onClick={() => handlePublish(false)}>
+                        <Eye />
+                        {t("publishOnly")}
+                      </DropdownMenuItem>
+                    ) : null}
+  
+                    {event.status === "published" && phase === "live" && requiresRegistration ? (
+                      <DropdownMenuItem
+                        onClick={() => handleRegistrationStatus(effectiveReg === "open" ? "closed" : "open")}
+                      >
+                        {effectiveReg === "open" ? <Lock /> : <Unlock />}
+                        {effectiveReg === "open" ? tr("closeNow") : tr("openRegistration")}
+                      </DropdownMenuItem>
+                    ) : null}
+  
+                    {event.status === "published" ? (
+                      <>
+                        <DropdownMenuItem onClick={() => setUnpublishDialogOpen(true)}>
+                          <Undo2 />
+                          {t("moveToDraft")}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setCancelDialogOpen(true)}>
+                          <Ban />
+                          {t("cancelEvent")}
+                        </DropdownMenuItem>
+                      </>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
+          </DoorPanel>
+        </Door>
+      )}
 
       {/* Confirm unpublish (move back to draft) */}
       <AlertDialog
@@ -621,5 +630,32 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+/**
+ * A draft an events-pipeline request still holds (GDG-56): it is set up and
+ * published from that request, so the Events page points there instead.
+ */
+export function InPipelineNotice({ requestId }: { requestId: string }) {
+  const t = useTranslations("publishItem");
+  return (
+    <section
+      aria-labelledby="manage-publication"
+      className="bg-sunk ring-rule flex flex-col gap-3 rounded-xl px-4 py-4 ring-1 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+    >
+      <div className="flex flex-col gap-0.5">
+        <h2 id="manage-publication" className="text-[16px] font-bold">
+          {t("inPipelineTitle")}
+        </h2>
+        <p className="text-ink-2 text-sm">{t("inPipelineDescription")}</p>
+      </div>
+      <Button asChild className="shrink-0 max-sm:w-full">
+        <Link href={`/pipeline/requests/${requestId}?step=publish`}>
+          <Route />
+          {t("openRequest")}
+        </Link>
+      </Button>
+    </section>
   );
 }

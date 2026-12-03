@@ -4,6 +4,7 @@ import { useApi } from "@/lib/api/client";
 import type {
   BumpOutcome,
   EventRequestDetail,
+  EventSettingsInput,
   NotificationScope,
   PipelineTeam,
   RequestListParams,
@@ -241,5 +242,12 @@ export function useCompleteTask(id: string) {
 
 export function usePublishRequest(id: string) {
   const api = useApi();
-  return useRequestMutation<void>(id, () => api.pipelineRequests.publish(id));
+  return useRequestMutation(id, ({ openRegistration = true }: { openRegistration?: boolean } = {}) =>
+    api.pipelineRequests.publish(id, openRegistration),
+  );
+}
+
+export function useUpdateRequestEvent(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, (body: EventSettingsInput) => api.pipelineRequests.updateEvent(id, body));
 }
