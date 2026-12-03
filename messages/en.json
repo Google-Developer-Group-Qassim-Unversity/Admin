@@ -347,11 +347,35 @@
     "noneMatchSemester": "No events match the selected semester filter.",
     "noneMatchFilters": "No events match your filters. Try adjusting your search criteria.",
     "status": {
-      "draft": "draft",
-      "open": "open",
-      "active": "active",
-      "closed": "closed"
+      "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled"
     },
+    "lifecycle": {
+      "draft": "Draft",
+      "upcoming": "Upcoming",
+      "live": "Live",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "registration": {
+      "open": "Registration open",
+      "not_open": "Not open yet",
+      "opensSoon": "Opens soon",
+      "closed": "Registration closed",
+      "none": "No registration"
+    },
+    "views": {
+      "label": "Filter events by lifecycle",
+      "all": "All",
+      "live": "Live",
+      "upcoming": "Upcoming",
+      "drafts": "Drafts",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "registrationFilter": "Registration",
+    "allRegistration": "All registration",
     "filters": {
       "search": "Search events...",
       "semester": "Semester",
@@ -400,11 +424,13 @@
       "agoDays": "{days, plural, one {yesterday} other {# days ago}}"
     },
     "nextStep": {
-      "publish": "Attach form & publish",
+      "publish": "Setup & publish",
+      "openRegistration": "Open registration",
       "review": "Review registrations",
+      "prepareAttendance": "Review & prepare",
       "attend": "Take attendance",
-      "close": "Close & award points",
-      "done": "Nothing to do"
+      "done": "Nothing to do",
+      "cancelled": "Cancelled"
     },
     "subtitle": "Create, publish, and track every event."
   },
@@ -415,6 +441,7 @@
       "poster": "Event poster"
     },
     "validation": {
+      "attendancePointsInvalid": "Enter a whole number from 0 to 2,147,483,647.",
       "nameRequired": "Event name is required",
       "nameTooLong": "Name must be 100 characters or fewer",
       "locationRequired": "Location is required",
@@ -445,6 +472,8 @@
       "locationPlaceholder": "Select or enter location...",
       "locationEmpty": "No locations found",
       "dateTime": "Event Date & Time *",
+      "attendancePointsHint": "Points per check-in for this event. Saving applies this amount to existing and future check-ins.",
+      "attendancePoints": "Attendance points",
       "official": "Official Event",
       "department": "Department *",
       "departmentPlaceholder": "Select a department...",
@@ -460,14 +489,6 @@
       "requiredHint": "Members must register beforehand. Only registered members can attend and earn points.",
       "notRequiredHint": "No registration needed. Anyone can attend this event and earn points."
     }
-  },
-  "closeEvent": {
-    "title": "Close Event",
-    "description": "Are you sure you want to close this event? You can re-open it later.",
-    "success": "Event closed successfully",
-    "failed": "Failed to close event",
-    "unknownError": "Unknown error",
-    "closeButton": "Close Event"
   },
   "eventImage": {
     "label": "Event Image",
@@ -819,18 +840,20 @@
       "confirm": "Confirm",
       "andMore": "{count, plural, one {...and # more} other {...and # more}}"
     },
-    "statusItem": {
-      "reopenTitle": "Re-open Event",
-      "closeTitle": "Close Event",
-      "overdueTitle": "The event has ended: close it",
-      "reopenDescription": "Re-open the event to resume accepting attendance.",
-      "closeDescription": "When attendance is complete, close the event to finalize attendance records.",
-      "opening": "Opening...",
-      "openEvent": "Open Event",
-      "closeEvent": "Close Event",
-      "reopenSuccess": "Event re-opened successfully",
-      "reopenFailed": "Failed to open event",
-      "unknownError": "Unknown error"
+    "lifecycleStrip": {
+      "draftTitle": "Event is still a draft",
+      "draftDescription": "Attendance cannot be recorded until the event is published.",
+      "goToPublish": "Go to Publish",
+      "cancelledTitle": "Event was cancelled",
+      "cancelledDescription": "Attendance cannot be recorded for a cancelled event.",
+      "manageStatus": "Manage Status",
+      "upcomingTitle": "Upcoming event",
+      "upcomingDescription": "Starts {time}. Attendance opens on event day.",
+      "liveTitle": "Event is live",
+      "liveDescription": "Ready for check-in at the door. Use the QR code or scan member cards.",
+      "endedTitle": "Event has ended",
+      "endedDescription": "Ended automatically on schedule. You can still review or backfill attendance, or send certificates.",
+      "sendCertificates": "Send Certificates"
     },
     "daySelect": {
       "title": "Select Day(s)",
@@ -1050,15 +1073,44 @@
     }
   },
   "eventManage": {
-    "title": "Registration & Google Form",
-    "subtitle": "Manage this event's registration requirement and its attached Google Form.",
+    "title": "Publish & Registration",
+    "subtitle": "Control event visibility, registration window, and form settings.",
+    "sections": {
+      "publication": "Event Visibility",
+      "registration": "Registration",
+      "meeting": "Meeting Link"
+    },
+    "steps": {
+      "label": "Event lifecycle",
+      "draft": "Draft",
+      "published": "Published",
+      "live": "Live",
+      "ended": "Ended",
+      "cancelledTitle": "Event lifecycle stopped"
+    },
     "requireRegistration": "Require Registration",
     "requiredHint": "Members must register to participate in this event",
     "notRequiredHint": "Anyone can participate without registration. If a Google Form is attached, it stays attached.",
     "registrationRequired": "Registration is now required for this event",
     "registrationNotRequired": "Registration is no longer required",
     "updateFailed": "Failed to update registration setting",
-    "stepDone": "Done"
+    "registration": {
+      "controlsTitle": "Registration status",
+      "openRegistration": "Open Registration",
+      "reopenRegistration": "Reopen Registration",
+      "closeNow": "Close Registration",
+      "updating": "Updating...",
+      "openedToast": "Registration is now open.",
+      "closedToast": "Registration is now closed.",
+      "updateFailed": "Failed to update registration",
+      "editDates": "Edit dates"
+    },
+    "modeLabel": "Attendance mode",
+    "modeHelp": "Registration required means only accepted registrants can attend. Open attendance lets any member check in without signing up.",
+    "helpLabel": "About {field}",
+    "modeRequiredTitle": "Registration required",
+    "modeOpenTitle": "Open attendance",
+    "savedGoogleFormPreserved": "Your previously attached Google Form is saved if you switch back to registration."
   },
   "sendCustomEmail": {
     "title": "Send Custom Email",
@@ -1093,6 +1145,7 @@
     "noLocation": "No Location",
     "attendance": "Attendance",
     "attendeesCount": "{count, plural, one {# attendee} other {# attendees}}",
+    "registration": "Registration",
     "description": "Description",
     "noDescription": "No description provided for this event.",
     "date": "Date",
@@ -1112,16 +1165,11 @@
     "goBackToEvents": "Go back to Events",
     "errorPrefix": "Error: {message}",
     "tabsLabel": "Event sections",
-    "overdue": {
-      "title": "Attendance was never closed",
-      "body": "The event has ended. Close it to award the points and send the certificates.",
-      "action": "Close the event"
-    },
     "tabs": {
       "info": "Event Info",
       "content": "Content",
-      "manage": "Google Form & Publish",
-      "responses": "Manage Responses",
+      "manage": "Publish & Registration",
+      "responses": "Responses",
       "attendance": "Attendance",
       "edit": "Edit Event"
     }
@@ -1187,6 +1235,9 @@
     "createDeptFailedContactSupport": "Failed to create new department point details. Please contact support.",
     "createMemberFailedContactSupport": "Failed to create new member point details. Please contact support.",
     "updatedSuccess": "Event points updated successfully!",
+    "deletedSuccess": "Custom event deleted successfully!",
+    "deleteConfirmTitle": "Delete this custom event?",
+    "deleteConfirmDescription": "This removes the custom event and all points awarded through it. This cannot be undone.",
     "titleFull": "Edit Points for Full Event",
     "titleCustom": "Edit Custom Event",
     "descriptionFull": "Edit department and member point assignments for this event",
@@ -1370,7 +1421,39 @@
     "driveStorageHint": "Recordings and uploads will fail if storage quota is exceeded",
     "driveStorageUnconfigured": "Integration not configured",
     "driveStorageUnlimited": "{used} used (unlimited quota)",
-    "driveStorageUsage": "{used} of {limit} used ({percentage}%)"
+    "driveStorageUsage": "{used} of {limit} used ({percentage}%)",
+    "googleFormsAuthTitle": "Google Forms Account",
+    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses",
+    "googleFormsAuthConnected": "Connected",
+    "googleFormsAuthExpired": "Disconnected",
+    "googleFormsAuthUnreachable": "Google unreachable",
+    "googleFormsAuthLoadFailed": "Could not check the Google Forms connection status",
+    "googleFormsAuthConnectedAs": "Connected as {email}",
+    "googleFormsAuthLastConnectedAs": "Last connected as {email}",
+    "googleFormsAuthConnectedMeta": "Updated {date} by {name}",
+    "googleFormsAuthConnectedAt": "Updated {date}",
+    "googleFormsAuthUsingEnv": "Using the server environment token. Reconnect here to manage it from Settings.",
+    "googleFormsAuthExpiredHint": "Every Google Form attach and response sync fails until the club account is reconnected.",
+    "googleFormsAuthMissingEncryptionKey": "Set GOOGLE_TOKEN_ENCRYPTION_KEY on the backend to enable reconnecting from Settings.",
+    "googleFormsAuthMissingClient": "Google OAuth client credentials are not configured on the backend.",
+    "googleFormsAuthConnectButton": "Connect account",
+    "googleFormsAuthReconnectButton": "Reconnect",
+    "googleFormsAuthConnecting": "Redirecting...",
+    "googleFormsAuthRecheck": "Recheck connection",
+    "googleFormsAuthStartFailed": "Could not start Google sign-in",
+    "googleFormsCallbackTitle": "Connecting Google Forms",
+    "googleFormsCallbackErrorTitle": "Could not connect account",
+    "googleFormsCallbackWorking": "Verifying the club Google account and saving credentials...",
+    "googleFormsCallbackSuccess": "Google Forms account connected ({email})",
+    "googleFormsCallbackCancelled": "Google sign-in was cancelled before completing.",
+    "googleFormsCallbackMissingParams": "The Google sign-in callback is missing its authorization code or state.",
+    "googleFormsCallbackWrongAccount": "That Google account does not own the club's template form. Sign in with the club account instead.",
+    "googleFormsCallbackMissingRefreshToken": "Google did not return a refresh token. Revoke the app in the club account's Google permissions and try again.",
+    "googleFormsCallbackInvalidState": "This sign-in session expired or did not match your account. Start again from Settings.",
+    "googleFormsCallbackNotConfigured": "Google Forms reconnect is not configured on the backend yet.",
+    "googleFormsCallbackFailed": "Could not finish connecting the Google Forms account.",
+    "googleFormsCallbackBackToSettings": "Back to Settings",
+    "googleFormsCallbackTryAgain": "Try again"
   },
   "semestersPage": {
     "title": "Semesters",
@@ -1481,12 +1564,22 @@
     "acceptAllCount": "Accept All ({count})",
     "acceptBulk": "Accept Bulk",
     "statusAlert": {
-      "notPublishedTitle": "Event Not Published",
-      "notPublishedDescription": "This event requires registration but is still in draft status. Please publish the event to start collecting responses.",
-      "activeTitle": "Event is Active",
-      "activeDescription": "The event is now active. Acceptance emails should be sent.",
-      "closedTitle": "Responses Closed",
-      "closedDescription": "Responses are not being collected anymore."
+      "draftTitle": "Event is still a draft",
+      "draftDescription": "Publish the event from Publish & Registration before members can register.",
+      "cancelledTitle": "Event was cancelled",
+      "cancelledDescription": "Registration is closed. Existing submissions remain visible for reference.",
+      "scheduledOpenTitle": "Registration scheduled",
+      "scheduledOpenDescription": "Registration will open automatically on {time}.",
+      "notOpenTitle": "Registration not open yet",
+      "notOpenDescription": "The event is published, but registration hasn't opened yet. Open it when you are ready to collect responses.",
+      "openScheduledCloseTitle": "Registration is open",
+      "openScheduledCloseDescription": "Accepting responses until {time}.",
+      "endedTitle": "Event has ended",
+      "endedDescription": "Registration closed automatically when the event ended.",
+      "closedDeadlineTitle": "Registration deadline passed",
+      "closedDeadlineDescription": "Registration closed automatically on {time}. You can review responses and send acceptance emails.",
+      "closedTitle": "Registration is closed",
+      "closedDescription": "No new responses are being accepted. You can review submissions and send acceptance emails."
     },
     "bulkAcceptTitle": "Accept Bulk by Email",
     "bulkAcceptDescription": "Enter emails (one per line, or separated by commas). Invalid or non-existent emails will be skipped.",
@@ -1544,10 +1637,10 @@
     "removedAcceptanceFrom": "{count, plural, one {Removed acceptance from # submission} other {Removed acceptance from # submissions}}",
     "acceptedFrom": "{count, plural, one {Accepted # submission} other {Accepted # submissions}}",
     "updateFailed": "Failed to update submissions",
-    "closedSuccess": "Responses have been closed. Event is now active.",
-    "closeFailed": "Failed to close responses. Please try again.",
-    "openedSuccess": "Responses have been opened. Event is now accepting responses.",
-    "openFailed": "Failed to open responses. Please try again.",
+    "closedSuccess": "Registration has been closed.",
+    "closeFailed": "Failed to close registration. Please try again.",
+    "openedSuccess": "Registration is now open.",
+    "openFailed": "Failed to open registration. Please try again.",
     "acceptanceQueuedCount": "{count, plural, =0 {} one {The acceptance email is on its way to # recipient} other {Acceptance emails are on their way to # recipients}}",
     "sendAcceptanceFailed": "Failed to send acceptance emails",
     "testSentCount": "{count, plural, one {Test emails sent to # recipient} other {Test emails sent to # recipients}}",
@@ -1569,14 +1662,14 @@
     "columns": "Columns",
     "refresh": "Refresh",
     "closing": "Closing...",
-    "closeResponses": "Close Responses",
+    "closeResponses": "Close Registration",
     "opening": "Opening...",
-    "openResponses": "Open Responses",
+    "openResponses": "Open Registration",
     "noneFound": "No submissions found.",
-    "closeConfirmTitle": "Close Responses?",
-    "openConfirmTitle": "Open Responses?",
-    "closeConfirmDescription": "Are you sure you want to close responses for this event? The event status will change from \"open\" to \"active\" and no new responses will be accepted.",
-    "openConfirmDescription": "Are you sure you want to open responses for this event? The event status will change from \"active\" to \"open\" and new responses will be accepted."
+    "closeConfirmTitle": "Close registration?",
+    "openConfirmTitle": "Open registration?",
+    "closeConfirmDescription": "No new registrations will be accepted. If a Google Form is attached, it will stop accepting responses too.",
+    "openConfirmDescription": "Members will be able to register right away. Any past deadline or future open time will be cleared."
   },
   "customEventForm": {
     "eventInformation": "Event Information",
@@ -1607,25 +1700,23 @@
     "rowCount": "{count, plural, one {# row} other {# rows}}"
   },
   "formsCopyItem": {
+    "label": "Google Form",
+    "help": "Creates a Google Form for this event and grants your Google account edit access. Members fill it out when registering, and any edits you make appear right away.",
+    "helpLabel": "About Google Form",
     "attachedSuccess": "Access granted.",
     "attachFailed": "Failed to request access. Please try again.",
     "unattachFailed": "Failed to remove form. Please try again.",
     "attached": "Form is ready",
-    "attachForm": "Attach a Form",
-    "attachedDescription": "Members will now have to fill out the form before signing up to the event.",
-    "attachedEditHint": "You can edit the form in Google Forms and members will be shown the latest updated form.",
-    "createDescription": "Enter your Google email to create a form and get edit access to it",
-    "requestAccessDescription": "A form already exists for this event. Enter your Google email to get access to it",
+    "attachForm": "Google Form",
     "emailPlaceholder": "name@gmail.com",
     "openForm": "Open Form",
-    "sharedWith": "Shared with {email}",
-    "requestDifferentEmail": "Request access for a different email",
+    "sharedWith": "{email}",
+    "requestDifferentEmail": "Request access for another email",
     "unattach": "Remove Form",
     "requestAccess": "Request Access",
-    "requestingAccess": "Requesting access...",
-    "createForm": "Create Form & Grant Access",
-    "creatingForm": "Creating form...",
-    "disabledTooltip": "Registration is disabled. Enable registration to manage Google Forms.",
+    "requestingAccess": "Requesting...",
+    "createForm": "Create Form",
+    "creatingForm": "Creating...",
     "moreActions": "More form actions"
   },
   "removeGoogleForm": {
@@ -1639,25 +1730,60 @@
     "removing": "Removing..."
   },
   "publishItem": {
-    "publishedSuccess": "Event published successfully.",
+    "draftTitle": "Draft",
+    "draftDescription": "Only staff can see it.",
+    "publishAndOpen": "Publish & Open Registration",
+    "publishOnly": "Publish without opening registration",
+    "publishEvent": "Publish Event",
+    "publishedOpenTitle": "Published, registration open",
+    "publishedOpenSubtitle": "Members can register now.",
+    "publishedNotOpenTitle": "Published without registration",
+    "publishedNotOpenSubtitle": "Visible to members. Registration has not opened yet.",
+    "publishedClosedTitle": "Published, registration closed",
+    "publishedClosedSubtitle": "No new registrations are accepted.",
+    "publishedFreeTitle": "Published with open attendance",
+    "publishedFreeSubtitle": "Visible to members with no sign-up required.",
+    "liveTitle": "Event is live",
+    "liveOpenSubtitle": "Registration is open.",
+    "liveClosedSubtitle": "Registration is closed.",
+    "liveFreeSubtitle": "Open attendance.",
+    "endedTitle": "Event ended",
+    "endedSubtitle": "Registration closed automatically on schedule.",
+    "openAttendance": "Open Attendance",
+    "openPublicPage": "Open Public Page",
+    "moreActions": "More actions",
+    "publishedAt": "Published {date}",
+    "openEvent": "Open public page",
+    "moveToDraft": "Move to Draft",
+    "cancelEvent": "Cancel Event",
+    "unpublishConfirmTitle": "Move this event back to Draft?",
+    "unpublishConfirmDescription": "The event will be hidden from members and registration will pause. You can publish it again anytime.",
+    "cancelConfirmTitle": "Cancel this event?",
+    "cancelConfirmIntro": "Cancelling an event has immediate effects:",
+    "cancelConsequenceRegistration": "Registration closes automatically and any attached Google Form stops accepting responses.",
+    "cancelConsequenceNotify": "Accepted registrants are notified that the event was cancelled.",
+    "cancelConsequencePoints": "The event is excluded from points and member history.",
+    "cancelConfirmButton": "Cancel Event",
+    "cancelling": "Cancelling...",
+    "cancelledTitle": "Event cancelled",
+    "cancelledDescription": "Registration is closed and the event is inactive.",
+    "cancelledAt": "Cancelled {date}",
+    "restoreAndPublish": "Restore & Publish",
+    "restoreAsDraft": "Restore as Draft",
+    "restoring": "Restoring...",
+    "publishedSuccess": "Event published.",
+    "publishedAndOpenedSuccess": "Event published and registration opened.",
+    "restoredPublishedSuccess": "Event restored and published.",
+    "restoredDraftSuccess": "Event restored as draft.",
     "publishFailed": "Failed to publish event. Please try again.",
-    "unpublishedSuccess": "Event unpublished successfully.",
+    "unpublishedSuccess": "Event moved back to draft.",
     "unpublishFailed": "Failed to unpublish event. Please try again.",
+    "cancelledSuccess": "Event cancelled.",
+    "cancelFailed": "Failed to cancel event. Please try again.",
+    "publishing": "Publishing...",
+    "unpublishing": "Moving to draft...",
     "linkCopied": "Event link copied to clipboard.",
     "copyFailed": "Failed to copy link. Please try again.",
-    "activeLocked": "Event is active - publish status cannot be changed",
-    "closedLocked": "Event is closed - publish status cannot be changed",
-    "openDescription": "Event is published and visible to members",
-    "closedDescription": "Publish to make the event visible to members",
-    "googleFormNote": "This also publishes or unpublishes the event's attached Google Form.",
-    "title": "Publish Event",
-    "openEvent": "Open Event",
-    "locked": "Locked",
-    "lockedTooltip": "Cannot control publish status anymore because the event is either active or closed",
-    "unpublishing": "Unpublishing...",
-    "publishing": "Publishing...",
-    "unpublish": "Unpublish",
-    "publish": "Publish",
     "qrCodeTitle": "Event QR Code",
     "qrCodeDescription": "Scan or share this QR code to open the event page.",
     "copyQrCode": "Copy QR Image",
@@ -1665,9 +1791,12 @@
     "qrCopied": "QR code copied to clipboard.",
     "qrCopyFailed": "Failed to copy QR code. Please try again.",
     "qrDownloadFailed": "Failed to download QR code. Please try again.",
-    "eventLink": "Public event link",
-    "copyLink": "Copy event link",
-    "showQr": "Show QR code"
+    "eventLink": "Event link",
+    "copyLink": "Copy",
+    "showQr": "Show QR code",
+    "sectionTitle": "Event Visibility",
+    "draftPastDateWarning": "This event's end date ({date}) has already passed. Publishing it now will mark it as Ended.",
+    "editDates": "Edit dates"
   },
   "memberSelectDialog": {
     "loading": "Loading members…",
@@ -1732,19 +1861,27 @@
     "endTime": "End Time"
   },
   "meetingUrlItem": {
-    "savedToast": "Meeting link saved",
-    "removedToast": "Meeting link removed",
-    "saveFailed": "Failed to save meeting link",
-    "title": "Meeting Link",
-    "descriptionSaved": "Members see a join button on the event page",
-    "descriptionEmpty": "Paste a link, or just a Google Meet code like abc-defg-hij",
+    "savedToast": "Meeting link saved.",
+    "visibilityUpdatedToast": "Meeting link visibility updated.",
+    "removedToast": "Meeting link removed.",
+    "saveFailed": "Failed to save meeting link.",
+    "title": "Meeting link",
+    "keptForRecordings": "Kept for Meet recordings",
+    "visibilityLabel": "Who sees the link",
+    "visibilityHelp": "Accepted: only accepted registrants see the link. Anyone: visible to all members on the event page. Hidden: staff only, never shown to members.",
+    "visibilityHelpLabel": "About meeting link visibility",
+    "visibility": {
+      "acceptedTitle": "Accepted",
+      "publicTitle": "Anyone",
+      "hiddenTitle": "Hidden"
+    },
     "placeholder": "https://meet.google.com/abc-defg-hij",
     "ariaLabel": "Meeting link",
     "save": "Save",
     "openLink": "Open meeting link",
     "removeLink": "Remove meeting link",
     "copyLink": "Copy meeting link",
-    "copied": "Meeting link copied",
+    "copied": "Meeting link copied.",
     "copyFailed": "Failed to copy link. Please try again."
   },
   "eventContent": {
@@ -1863,14 +2000,14 @@
     "pipeline": "Event pipeline",
     "eventCount": "{count, plural, one {# event} other {# events}}",
     "allClearTitle": "Nothing waiting on you",
-    "allClearBody": "No overdue events, stale drafts or unsent certificates. Enjoy it.",
+    "allClearBody": "No live events, stale drafts, or unsent certificates. Enjoy it.",
     "greeting": "Welcome, {name}",
     "yourRequests": "Your department's requests",
     "all": "All",
     "noRequests": "No requests yet. Book dates to start one.",
     "openInbox": "Open",
     "events": "Events",
-    "noEvents": "Nothing is running or open for registration.",
+    "noEvents": "No live or upcoming events right now.",
     "stages": {
       "club": "Across the club",
       "yours": "Your departments' pipeline",
@@ -1913,24 +2050,29 @@
       "emailsHint": "Across every provider"
     },
     "queue": {
-      "overdue": {
-        "title": "Attendance never closed",
-        "detail": "ended {days, plural, one {# day} other {# days}} ago, points not awarded",
-        "action": "Close event"
+      "liveNow": {
+        "title": "Live right now",
+        "detail": "event is running — open attendance at the door",
+        "action": "Attendance"
+      },
+      "draftSoon": {
+        "title": "Starts soon — still a draft",
+        "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
+        "action": "Publish"
       },
       "draft": {
-        "title": "Draft has never been published",
+        "title": "Draft has not been published",
         "detail": "created {days, plural, one {# day} other {# days}} ago",
         "action": "Finish setup"
       },
-      "closingSoon": {
-        "title": "Starts soon — review the registrations",
+      "registrationSoon": {
+        "title": "Registration open — starts soon",
         "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
         "action": "Review"
       },
       "certificates": {
         "title": "{count, plural, one {# certificate} other {# certificates}} ready to send",
-        "detail": "closed {days, plural, one {# day} other {# days}} ago",
+        "detail": "{days, plural, =0 {ended today} one {ended yesterday} other {ended # days ago}}",
         "action": "Send"
       }
     },
@@ -3184,13 +3326,22 @@
     "reviewNote": "{accepted} accepted, {rejected} not accepted",
     "statuses": {
       "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled",
       "open": "Open",
       "active": "Active",
       "closed": "Closed"
     },
+    "registrationStatuses": {
+      "not_open": "Not open",
+      "open": "Open",
+      "closed": "Closed"
+    },
     "fields": {
+      "attendance_points": "Attendance points",
       "name": "Name",
       "status": "Status",
+      "registration_status": "Registration status",
       "description": "Description",
       "location_type": "On-site or online",
       "location": "Location",
@@ -3211,6 +3362,9 @@
       "created": "created the event",
       "edited": "edited {count, plural, one {# thing} other {# things}}",
       "statusChanged": "changed the status from {from} to {to}",
+      "registrationStatusChanged": "changed registration from {from} to {to}",
+      "registrationChanged": "updated registration settings",
+      "content_link_changed": "updated event content links",
       "meetSet": "set the Meet link",
       "meetChanged": "changed the Meet link",
       "meetCleared": "removed the Meet link",

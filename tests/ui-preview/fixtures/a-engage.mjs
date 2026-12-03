@@ -17,7 +17,8 @@ const custom = (id, name, days, hidden = false) => ({
   location: "",
   start_datetime: dt(days, 10),
   end_datetime: dt(days, 12),
-  status: "closed",
+  status: "published",
+  phase: "ended",
   image_url: null,
   meeting_url: null,
   is_official: true,
@@ -105,9 +106,10 @@ const customMember = (id) => ({
 const eventDetails = (id) => {
   const e = [...EVENTS, ...CUSTOM_EVENTS].find((x) => String(x.id) === String(id)) ?? CUSTOM_EVENTS[0];
   return {
-    event: { ...e },
+    event: { ...e, level: "beginner" },
+    attendance_points: e.location_type === "none" || e.location_type === "hidden" ? null : 2,
     actions: [
-      { action_id: 2, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
+      { action_id: e.location_type === "none" || e.location_type === "hidden" ? 2 : 1, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
       { action_id: 3, ar_action_name: "حضور فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
     ],
     content_links: [
@@ -144,7 +146,91 @@ const JOBS = [
 ];
 
 export default [
-  { path: /^\/events$/, body: [...EVENTS, ...CUSTOM_EVENTS] },
+  { path: /^\/events$/, body: EVENTS },
+  {
+    path: /^\/bonuses$/,
+    body: CUSTOM_EVENTS.map((e) => ({
+      id: `bonus-${e.id}`,
+      title: e.name,
+      event_id: null,
+      semester_id: "sem-475",
+      given_at: e.start_datetime,
+      is_public: e.location_type !== "hidden",
+      grant_count: 2,
+      member_count: 3,
+      department_count: 2,
+      created_at: e.created_at,
+    })),
+  },
+  {
+    path: /^\/bonuses\/by-event\/\d+$/,
+    body: ({ pathname }) => {
+      const id = Number(pathname.split("/").pop());
+      const e = EVENTS.find((x) => x.id === id) ?? EVENTS[0];
+      return {
+        event_id: e.id,
+        event_name: e.name,
+        start_datetime: e.start_datetime,
+        end_datetime: e.end_datetime,
+        bonus_id: `bonus-ev-${e.id}`,
+        grants: [
+          {
+            id: `g-m-${e.id}`,
+            recipient_type: "member",
+            points: 5,
+            source_action_id: 5,
+            label_en: "Volunteering",
+            label_ar: "التطوع",
+            member_ids: [100, 101, 102],
+            department_ids: [],
+            created_at: e.created_at,
+          },
+        ],
+      };
+    },
+  },
+  {
+    path: /^\/bonuses\/[^/]+$/,
+    body: ({ pathname }) => {
+      const raw = pathname.split("/").pop();
+      const e = CUSTOM_EVENTS.find((x) => `bonus-${x.id}` === raw || String(x.id) === raw) ?? CUSTOM_EVENTS[0];
+      return {
+        id: `bonus-${e.id}`,
+        title: e.name,
+        event_id: null,
+        semester_id: "sem-475",
+        given_at: e.start_datetime,
+        is_public: e.location_type !== "hidden",
+        created_by: 1,
+        created_at: e.created_at,
+        updated_at: e.created_at,
+        grants: [
+          {
+            id: `g-d-1-${e.id}`,
+            recipient_type: "department",
+            points: 15,
+            source_action_id: 2,
+            label_en: "Organizing an event",
+            label_ar: "تنظيم فعالية",
+            member_ids: [],
+            department_ids: [11, 14],
+            created_at: e.created_at,
+          },
+          {
+            id: `g-m-1-${e.id}`,
+            recipient_type: "member",
+            points: 5,
+            source_action_id: 5,
+            label_en: "Volunteering",
+            label_ar: "التطوع",
+            member_ids: [100, 101, 102],
+            department_ids: [],
+            created_at: e.created_at,
+          },
+        ],
+      };
+    },
+  },
   { path: /^\/events\/\d+\/details$/, body: ({ pathname }) => eventDetails(pathname.split("/")[2]) },
   { path: /^\/custom\/departments\/\d+$/, body: ({ pathname }) => customDepartment(Number(pathname.split("/").pop())) },
   { path: /^\/custom\/members\/\d+$/, body: ({ pathname }) => customMember(Number(pathname.split("/").pop())) },
