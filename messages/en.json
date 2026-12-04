@@ -1824,7 +1824,10 @@
     "showQr": "Show QR code",
     "sectionTitle": "Event Visibility",
     "draftPastDateWarning": "This event's end date ({date}) has already passed. Publishing it now will mark it as Ended.",
-    "editDates": "Edit dates"
+    "editDates": "Edit dates",
+    "inPipelineTitle": "In the events pipeline",
+    "inPipelineDescription": "It is set up and published from its request; once published, it is edited here.",
+    "openRequest": "Open the request"
   },
   "memberSelectDialog": {
     "loading": "Loading members…",
@@ -2532,28 +2535,34 @@
       "returnFor": "You are returning it on Design's behalf, as a super admin. It still counts as Design's one return."
     },
     "publish": {
-      "title": "Publish the event",
-      "hint": "Every team is done. Publishing puts the event live with exactly what the teams confirmed: nothing to fill in here.",
-      "button": "Publish",
-      "published": "Published. The event is live.",
+      "title": "Put it live for members",
+      "hint": "It goes out with these settings right away, with no review after it.",
+      "button": "Publish the event",
+      "published": "Published. Members can see it now.",
       "failed": "Could not publish",
-      "done": "Published as event #{id}. It is live: members can see it and register.",
       "open": "Open the event",
-      "online": "Online",
-      "noPoster": "No poster: the event will go out without an image.",
       "confirmTitle": "Publish this event to everyone?",
-      "confirmBody": "This makes the event public right now. Members see it straight away and can start registering. There is no admin review after this.",
-      "confirmFinal": "You cannot undo this from the pipeline. Check the date, time, place and poster before you continue.",
+      "confirmBody": "This makes the event public right now and members see it. Registration stays closed until you open it from the event's page. There is no admin review after this.",
+      "confirmFinal": "You cannot undo this from the pipeline. Check the date, time, place and poster first.",
       "confirmCheck": "I checked everything and the event is ready to go public.",
       "confirmCancel": "Not yet",
-      "confirmButton": "Yes, publish it now",
-      "titleEarly": "Publish before the teams are done",
-      "hintEarly": "Only a super admin can do this: the event goes live with what has been confirmed so far.",
+      "confirmButton": "Yes, publish it",
+      "titleEarly": "Publish before Media?",
+      "hintEarly": "It goes out with what is confirmed so far.",
       "titleFor": "Ready for the department to publish",
-      "hintFor": "Every team is done. Publishing is the department's step; they have been notified.",
+      "hintFor": "They have been notified; publishing is theirs.",
       "buttonFor": "Publish for them",
-      "confirmEarly": "You are publishing {name}'s event before every team is done.",
-      "confirmFor": "You are publishing {name}'s event for them."
+      "confirmEarly": "You are publishing it for {name} before Media is done.",
+      "confirmFor": "You are publishing it for {name}.",
+      "buttonOpen": "Publish and open registration",
+      "publishOnly": "Publish without opening registration",
+      "more": "More actions",
+      "publishedOpen": "Published, and registration is open.",
+      "waitingTitle": "Once the teams are done",
+      "confirmBodyOpen": "This makes the event public right now: members see it and can register. There is no admin review after this.",
+      "confirmButtonOpen": "Yes, publish and open registration",
+      "confirmEarlyTitle": "Media isn't done. Publish anyway?",
+      "done": "Published as event #{id}. It is live: members can see it."
     },
     "autosave": {
       "saving": "Saving…",
@@ -2683,7 +2692,14 @@
         "briefEditedAfterSubmit": "edited the {team} brief after the request was submitted",
         "overriddenRescheduled": "booked {dates} for another event; the request is back to a draft with no dates",
         "overriddenCancelled": "booked {dates} for another event and cancelled the request",
-        "cancelledAt": "cancelled the request while it was {stage}"
+        "cancelledAt": "cancelled the request while it was {stage}",
+        "eventLevel": "set the event's level to {level}",
+        "eventLink": {
+          "accepted": "showed the meeting link to accepted members only",
+          "public": "showed the meeting link to everyone",
+          "hidden": "hid the meeting link from members"
+        },
+        "eventSettings": "changed the event's settings"
       }
     },
     "views": {
@@ -2830,12 +2846,13 @@
           "done": "Finished by {name} {ago}."
         },
         "publish": {
-          "later": "Once Media is done, {department} publishes it. The event goes live with exactly what the teams confirmed.",
-          "laterYours": "Once Media is done, you publish it. The event goes live with exactly what the teams confirmed.",
+          "later": "Once Media is done, {department} publishes it.",
+          "laterYours": "Once Media is done, you publish it. The event goes out with what the teams confirmed.",
           "ready": "Every team is done. Publishing is {department}'s step.",
-          "readyYours": "Every team is done. Publishing is your step.",
+          "readyYours": "Every team is done. Publishing is yours.",
           "published": "Published by {name} {ago}.",
-          "cancelled": "A cancelled request is never published."
+          "cancelled": "A cancelled request is never published.",
+          "prepareYours": "You can set it up now; you'll be notified when it's ready."
         }
       },
       "receives": {
@@ -2899,10 +2916,15 @@
       "perDay": "Days",
       "missingHere": "Still to fill in here:",
       "checklist": {
-        "title": "What gets published",
-        "poster": "The poster, from Design",
-        "confirmed": "The event as Logistics confirmed it",
+        "title": "What members will get",
+        "poster": "The poster",
+        "whenWhere": "Dates and place",
+        "whenWhereLink": "Dates, place and meeting link",
         "media": "Media's part",
+        "posterBy": "Uploaded by {name} from {team} {ago}",
+        "confirmedBy": "Confirmed by {name} from {team} {ago}",
+        "mediaBy": "Done by {name} {ago}",
+        "with": "With {team}",
         "ready": "Ready",
         "waiting": "Waiting"
       }
@@ -3199,6 +3221,30 @@
       "by": "By {name}",
       "nowhere": "Media didn't say where it was shared.",
       "noLink": "No link"
+    },
+    "event": {
+      "settings": "Event settings",
+      "autosaves": "Saves automatically",
+      "saving": "Saving…",
+      "saveFailed": "Couldn't save the change",
+      "readOnly": "These are the department's settings; you can only view them.",
+      "level": "Level",
+      "levelHelpLabel": "About the event's level",
+      "levelHelp": "Shown on the event card on the website and in the app, so members know whether it suits them.",
+      "linkFromLogistics": "The meeting link comes from Logistics.",
+      "linkNotYet": "Logistics adds the meeting link when it confirms.",
+      "previewTitle": "As members will see it",
+      "statusDraft": "Draft",
+      "statusPublished": "Published",
+      "noPoster": "The poster comes from Design",
+      "factWhen": "When",
+      "factTime": "Time",
+      "factWhere": "Where",
+      "online": "Online",
+      "linkHidden": "Link hidden from members",
+      "linkAccepted": "Link shown to accepted members",
+      "linkAll": "Link shown to everyone",
+      "draftNote": "A draft isn't on the website or in the app, and earns no points until it is published."
     }
   },
   "permissions": {
@@ -3386,7 +3432,9 @@
       "form_type": "Form type",
       "google_form_id": "Google Form",
       "google_responders_url": "Form link",
-      "admin_google_email": "Form editor"
+      "admin_google_email": "Form editor",
+      "level": "Level",
+      "meeting_url_visibility": "Who sees the meeting link"
     },
     "actions": {
       "created": "created the event",

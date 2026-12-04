@@ -1,5 +1,7 @@
 /** The events pipeline's API shapes. Mirrors `Backend/app/routers/pipeline_models.py`. */
 
+import type { EventLevel, EventStatus, LocationType, MeetingUrlVisibility } from "@/lib/api-types";
+
 export type PipelineTeam = "design" | "logistics" | "media";
 
 export interface PipelineDepartment {
@@ -264,6 +266,34 @@ export const VENUES = [
   "بيت الثقافة",
 ];
 
+/**
+ * The request's own event (GDG-56): a draft from submit, built from the request and what the teams
+ * confirmed, and the same event once published. Name, dates, place and poster follow the stations;
+ * only `level` and `meeting_url_visibility` are set on it directly, from the Publish station.
+ */
+export interface RequestEvent {
+  id: number;
+  status: EventStatus;
+  name: string;
+  description: string | null;
+  location_type: LocationType;
+  location: string;
+  start_datetime: string;
+  end_datetime: string;
+  image_url: string | null;
+  meeting_url: string | null;
+  is_official: boolean;
+  level: EventLevel;
+  meeting_url_visibility: MeetingUrlVisibility;
+  /** Whether members register (and get accepted) or just turn up. */
+  takes_registrations: boolean;
+}
+
+export interface EventSettingsInput {
+  level?: EventLevel;
+  meeting_url_visibility?: MeetingUrlVisibility;
+}
+
 export interface EventRequestDetail extends EventRequestSummary {
   /** Who did each step, and when. Each task says who marked its part done. */
   requested_by: PersonRef;
@@ -280,6 +310,8 @@ export interface EventRequestDetail extends EventRequestSummary {
   submitted_at: string | null;
   updated_at: string;
   event_id: number | null;
+  /** The draft (or, once published, the live) event; null before submit and after cancel. */
+  event: RequestEvent | null;
   can_edit: boolean;
   tasks: RequestTask[];
   missing: string[];
@@ -295,6 +327,8 @@ export interface EventRequestDetail extends EventRequestSummary {
     can_resubmit: boolean;
     complete: PipelineTeam[];
     can_publish: boolean;
+    /** Set the event's own settings (level, who sees the meeting link) while the pipeline holds it. */
+    can_edit_event: boolean;
     /** Design uploads or replaces the poster, until the request is published. */
     can_upload_poster: boolean;
     /** Logistics can have a Google Meet link made on the club's calendar while it confirms. */

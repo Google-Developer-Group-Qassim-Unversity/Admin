@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
 import type { Tone } from "@/components/najdi";
 import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useListFormat } from "@/lib/format";
 import type { EventRequestDetail, EventRequestStage, HistoryItem, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
@@ -53,6 +54,8 @@ function useDescribe() {
   const t = useTranslations("pipeline.history.actions");
   const tt = useTranslations("pipeline.teams");
   const ts = useTranslations("pipeline.stage");
+  const tl = useTranslations("eventLevels");
+  const list = useListFormat();
   const formatRange = useFormatDateRange();
   const range = (pair: unknown) => {
     const [start, end] = (Array.isArray(pair) ? pair : []) as (string | null)[];
@@ -67,8 +70,18 @@ function useDescribe() {
         return { text: t("booked", { dates: range([d.start_date, d.end_date]) }) };
       case "redated":
         return { text: t("redated", { dates: range(d.to) }) };
-      case "details_edited":
+      case "details_edited": {
+        // The event's own settings, set from the Publish station: each as `[before, after]`.
+        const event = (d.event ?? null) as Record<string, [string, string]> | null;
+        if (event) {
+          const parts = [
+            event.level ? t("eventLevel", { level: tl(event.level[1]) }) : null,
+            event.meeting_url_visibility ? t(`eventLink.${event.meeting_url_visibility[1]}`) : null,
+          ].filter(Boolean);
+          return { text: parts.length ? list(parts as string[]) : t("eventSettings") };
+        }
         return { text: t(d.after_submit ? "detailsEditedAfterSubmit" : "detailsEdited") };
+      }
       case "brief_edited":
         return { text: t(d.after_submit ? "briefEditedAfterSubmit" : "briefEdited", { team }) };
       case "returned":

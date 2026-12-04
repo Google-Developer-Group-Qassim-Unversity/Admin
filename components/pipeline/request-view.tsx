@@ -31,6 +31,7 @@ import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { LogisticsConfirmation } from "@/components/pipeline/logistics-confirmation";
 import { MediaJob, MediaReceives, MediaShared } from "@/components/pipeline/media-desk";
 import { NotionLink } from "@/components/pipeline/notion-link";
+import { EventPreview, EventSettings, hasOnlineDay } from "@/components/pipeline/event-preview";
 import { PublishPanel } from "@/components/pipeline/publish-panel";
 import { RequestHistory } from "@/components/pipeline/request-history";
 import {
@@ -516,6 +517,9 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
   const departmentName = useDepartmentName();
   const whoWhen = useWhoWhen();
   const department = isolate(departmentName(request.department));
+  const event = request.event;
+  // From submit until it is published, the station holds the request's draft event.
+  const holding = !!event && request.stage !== "published" && request.stage !== "cancelled";
   const line =
     request.stage === "cancelled"
       ? t("head.publish.cancelled")
@@ -526,45 +530,84 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
             ? t("head.publish.readyYours")
             : t("head.publish.ready", { department })
           : ownsDepartment
-            ? t("head.publish.laterYours")
+            ? holding
+              ? t("head.publish.prepareYours")
+              : t("head.publish.laterYours")
             : t("head.publish.later", { department });
 
   return (
     <>
       <StationHead station="publish" request={request} line={line} tone={headTone(station)} mine={station.mine} />
-      <PublishPanel request={request} />
-      {request.stage !== "published" && request.stage !== "cancelled" ? <PublishChecklist request={request} /> : null}
+      {holding && event ? (
+        // Phone: settings, the member preview, the door, then the checklist. Wide: the preview stays beside them.
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+          <div className="min-w-0 lg:col-start-1">
+            <EventSettings request={request} event={event} />
+          </div>
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+            <EventPreview request={request} event={event} />
+          </div>
+          <div className="min-w-0 lg:col-start-1">
+            <PublishPanel request={request} />
+          </div>
+          <div className="min-w-0 lg:col-start-1">
+            <PublishChecklist request={request} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <PublishPanel request={request} />
+          {request.stage !== "published" && request.stage !== "cancelled" ? <PublishChecklist request={request} /> : null}
+        </>
+      )}
       <MediaShared request={request} />
     </>
   );
 }
 
-/** What publishing takes from each team, and whether it is in: the poster, the confirmed event, Media's part. */
+/**
+ * What goes out to members, who handed each part over and when: the poster,
+ * the confirmed dates and place, and Media's part. Each part changes at its
+ * own station, never here.
+ */
 function PublishChecklist({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.stations.checklist");
-  const status = (team: PipelineTeam) => request.tasks.find((x) => x.team === team)?.status;
-  const poster = !!request.tasks.find((x) => x.team === "design")?.deliverable?.poster_url;
-  const rows: { key: string; label: string; ready: boolean }[] = [
-    { key: "poster", label: t("poster"), ready: status("design") === "done" && poster },
-    { key: "confirmed", label: t("confirmed"), ready: status("logistics") === "done" },
-    { key: "media", label: t("media"), ready: status("media") === "done" },
+  const tt = useTranslations("pipeline.teams");
+  const timeAgo = useTimeAgo();
+  const task = (team: PipelineTeam) => request.tasks.find((x) => x.team === team);
+  const poster = !!task("design")?.deliverable?.poster_url;
+  const online = request.event ? hasOnlineDay(request, request.event) : false;
+  const rows: { team: PipelineTeam; label: string; ready: boolean; doneKey: string }[] = [
+    { team: "design", label: t("poster"), ready: task("design")?.status === "done" && poster, doneKey: "posterBy" },
+    { team: "logistics", label: online ? t("whenWhereLink") : t("whenWhere"), ready: task("logistics")?.status === "done", doneKey: "confirmedBy" },
+    { team: "media", label: t("media"), ready: task("media")?.status === "done", doneKey: "mediaBy" },
   ];
 
   return (
     <section aria-labelledby="publish-checklist" className="flex flex-col gap-1">
-      <SectionHead id="publish-checklist" title={t("title")} />
+      <SectionHead id="publish-checklist" title={t("title")} as="h3" />
       <ul className="flex flex-col">
-        {rows.map((row) => (
-          <li key={row.key} className="border-rule flex min-h-12 items-center gap-3 border-b px-1 py-2.5">
-            {row.ready ? (
-              <Check className={cn("size-[18px] shrink-0", INK.green)} strokeWidth={2.25} aria-hidden="true" />
-            ) : (
-              <Mark tone="neutral" className="mx-1 size-2.5" />
-            )}
-            <span className="flex-1 text-[14.5px] font-medium">{row.label}</span>
-            <span className={cn("text-[12.5px] font-bold", row.ready ? INK.green : "text-ink-3")}>{row.ready ? t("ready") : t("waiting")}</span>
-          </li>
-        ))}
+        {rows.map((row) => {
+          const done = task(row.team);
+          return (
+            <li key={row.team} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2.5">
+              {row.ready ? (
+                <Check className={cn("size-[18px] shrink-0", INK.green)} strokeWidth={2.25} aria-hidden="true" />
+              ) : (
+                <Mark tone="neutral" className="mx-1 size-2.5" />
+              )}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[14.5px] font-medium">{row.label}</span>
+                <span className="text-ink-2 text-[12.5px]">
+                  {row.ready && done?.done_by
+                    ? t(row.doneKey, { name: isolate(done.done_by.name), team: tt(row.team), ago: timeAgo(done.done_at) })
+                    : t("with", { team: tt(row.team) })}
+                </span>
+              </span>
+              <span className={cn("text-[12.5px] font-bold", row.ready ? INK.green : "text-ink-3")}>{row.ready ? t("ready") : t("waiting")}</span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

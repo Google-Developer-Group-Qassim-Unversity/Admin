@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
 import { DeleteEventDialog } from "@/components/events/delete-event-dialog";
+import { InPipelineNotice } from "@/components/publish-item";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EventForm, type EventFormData } from "@/components/event-form";
@@ -83,6 +84,11 @@ export default function EventEditPage() {
 
   if (!event) {
     return null;
+  }
+
+  // A draft the events pipeline holds is edited from its request (the tab is hidden; this covers a direct link).
+  if (event.status === "draft" && event.in_pipeline_request_id) {
+    return <InPipelineNotice requestId={event.in_pipeline_request_id} />;
   }
 
   const handleSubmit = async (data: EventFormData) => {

@@ -140,7 +140,8 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   const showLocation = event.location_type !== "none" && event.location_type !== "hidden" && Boolean(event.location);
   const lifecycle = resolveLifecycleState(event, now);
   const showRegistrationBadge = lifecycle === "upcoming" || lifecycle === "live";
-  const showPublicLink = !isCustomEvent(event);
+  // A draft the events pipeline holds has no public page yet.
+  const showPublicLink = !isCustomEvent(event) && !event.in_pipeline_request_id;
   const eventUrl = `${config.memberAppUrl}/events/${event.id}`;
   const displayUrl = eventUrl.replace(/^https?:\/\//, "");
 
@@ -244,7 +245,12 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           className="bg-card border-rule sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 rounded-t-xl border-b px-2 sm:-mx-6 sm:px-4 md:static md:mx-0 md:px-2"
         >
           <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
-            {TAB_ITEMS.filter((tab) => tab.value !== "points" || !isCustomEvent(event)).map((tab) => {
+            {TAB_ITEMS.filter(
+              (tab) =>
+                (tab.value !== "points" || !isCustomEvent(event)) &&
+                // A draft the events pipeline holds is edited from its request, not here.
+                (tab.value !== "edit" || !event.in_pipeline_request_id),
+            ).map((tab) => {
               const isActive = isActiveTab(tab.path);
               const href = `/events/${eventId}${tab.path}`;
               return (

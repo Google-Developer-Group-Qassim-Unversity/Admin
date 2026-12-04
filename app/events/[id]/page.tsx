@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { parseLocalDateTime, isOvernightEvent, getEventDayCount, getEffectiveEndDate } from "@/lib/utils";
 import { EventHistory } from "@/components/events/event-history";
+import { InPipelineNotice } from "@/components/publish-item";
 import { useEventContext } from "@/contexts/event-context";
 import { useEventAttendance, useEventDetails } from "@/hooks/use-event";
 import { ArrowRight, MapPin, Globe, Calendar, Clock, ImageIcon, Trophy, Users, UserCheck, UserRound, SignalLow, SignalMedium, SignalHigh, ClipboardList, type LucideIcon } from "lucide-react";
@@ -104,111 +105,117 @@ export default function EventInfoPage() {
   const phase = resolveEventPhase(event);
   const showAttendance = event.status === "published" && (phase === "live" || phase === "ended");
 
+  // A draft the events pipeline holds is set up from its request.
+  const held = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+
   return (
-    // Phone: poster, facts, description stacked. lg+: poster beside the rest.
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-      {imageUrl ? (
-        <div className="bg-sunk ring-rule flex justify-center overflow-hidden rounded-xl ring-1">
-          <Image
-            src={imageUrl}
-            alt={event.name}
-            width={600}
-            height={600}
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="h-auto max-h-[60dvh] w-full object-contain lg:max-h-150"
-          />
-        </div>
-      ) : (
-        <div className="border-adobe text-ink-2 flex items-center justify-center gap-2 rounded-xl border border-dashed py-6 lg:aspect-square lg:flex-col lg:py-0">
-          <ImageIcon className="size-5 lg:size-10" strokeWidth={1.5} aria-hidden="true" />
-          <span className="text-sm">{t("noImage")}</span>
-        </div>
-      )}
+    <>
+      {held ? <InPipelineNotice requestId={held} /> : null}
+      {/* Phone: poster, facts, description stacked. lg+: poster beside the rest. */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+        {imageUrl ? (
+          <div className="bg-sunk ring-rule flex justify-center overflow-hidden rounded-xl ring-1">
+            <Image
+              src={imageUrl}
+              alt={event.name}
+              width={600}
+              height={600}
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="h-auto max-h-[60dvh] w-full object-contain lg:max-h-150"
+            />
+          </div>
+        ) : (
+          <div className="border-adobe text-ink-2 flex items-center justify-center gap-2 rounded-xl border border-dashed py-6 lg:aspect-square lg:flex-col lg:py-0">
+            <ImageIcon className="size-5 lg:size-10" strokeWidth={1.5} aria-hidden="true" />
+            <span className="text-sm">{t("noImage")}</span>
+          </div>
+        )}
 
-      <div className="flex min-w-0 flex-col gap-8">
-        <section aria-labelledby="event-details" className="panel flex flex-col gap-2">
-          <SectionHead id="event-details" title={t("details")} />
-          <dl>
-            <Fact icon={Calendar} label={t("date")}>
-              {singleDay ? (
-                startDate
-              ) : (
-                <>
-                  <span className="block">{startDate}</span>
-                  <span className="block">
-                    <ArrowRight className="text-ink-2 me-1.5 inline size-4 align-[-2px] rtl:-scale-x-100" aria-hidden="true" />
-                    {endDate}
-                  </span>
-                  {diffDays > 1 && (
-                    <span className="text-ink-2 block text-[13px] font-normal">{t("daysCount", { count: diffDays })}</span>
-                  )}
-                </>
-              )}
-            </Fact>
-
-            <Fact icon={Clock} label={t("time")}>
-              <span className="tabular" dir="auto">
-                {dailyStartTime} – {dailyEndTime}
-              </span>
-              {!singleDay && <span className="text-ink-2 ms-2 text-[13px] font-normal">{t("daily")}</span>}
-            </Fact>
-
-            {event.location_type !== "none" && (
-              <Fact icon={LocationIcon} label={getLocationTypeLabel()}>
-                <span dir="auto">{event.location}</span>
-              </Fact>
-            )}
-
-            <Fact icon={ClipboardList} label={t("registration")}>
-              <RegistrationBadge event={event} variant="pill" />
-            </Fact>
-
-            {showAttendance && (
-              <Fact icon={UserCheck} label={t("attendance")}>
-                <span className="tabular">{t("attendeesCount", { count: attendanceData?.attendance_count ?? 0 })}</span>
-              </Fact>
-            )}
-
-            {details && (
-              <Fact icon={UserRound} label={t("responsible")}>
-                {details.responsible ? (
-                  <bdi>{details.responsible.name}</bdi>
+        <div className="flex min-w-0 flex-col gap-8">
+          <section aria-labelledby="event-details" className="panel flex flex-col gap-2">
+            <SectionHead id="event-details" title={t("details")} />
+            <dl>
+              <Fact icon={Calendar} label={t("date")}>
+                {singleDay ? (
+                  startDate
                 ) : (
-                  <span className="text-ink-2 font-normal">{t("responsibleUnknown")}</span>
-                )}
-                {details.created_by && details.created_by.member_id !== details.responsible?.member_id && (
-                  <span className="text-ink-2 block text-[13px] font-normal">
-                    {t("createdBy", { name: isolate(details.created_by.name) })}
-                  </span>
+                  <>
+                    <span className="block">{startDate}</span>
+                    <span className="block">
+                      <ArrowRight className="text-ink-2 me-1.5 inline size-4 align-[-2px] rtl:-scale-x-100" aria-hidden="true" />
+                      {endDate}
+                    </span>
+                    {diffDays > 1 && (
+                      <span className="text-ink-2 block text-[13px] font-normal">{t("daysCount", { count: diffDays })}</span>
+                    )}
+                  </>
                 )}
               </Fact>
-            )}
 
-            <Fact icon={event.is_official ? Trophy : Users} label={t("eventType")}>
-              {event.is_official ? t("official") : t("unofficial")}
-            </Fact>
-
-            {event.level && (
-              <Fact icon={LEVEL_ICON[event.level]} label={t("level")}>
-                {tl(event.level)}
+              <Fact icon={Clock} label={t("time")}>
+                <span className="tabular" dir="auto">
+                  {dailyStartTime} – {dailyEndTime}
+                </span>
+                {!singleDay && <span className="text-ink-2 ms-2 text-[13px] font-normal">{t("daily")}</span>}
               </Fact>
+
+              {event.location_type !== "none" && (
+                <Fact icon={LocationIcon} label={getLocationTypeLabel()}>
+                  <span dir="auto">{event.location}</span>
+                </Fact>
+              )}
+
+              <Fact icon={ClipboardList} label={t("registration")}>
+                <RegistrationBadge event={event} variant="pill" />
+              </Fact>
+
+              {showAttendance && (
+                <Fact icon={UserCheck} label={t("attendance")}>
+                  <span className="tabular">{t("attendeesCount", { count: attendanceData?.attendance_count ?? 0 })}</span>
+                </Fact>
+              )}
+
+              {details && (
+                <Fact icon={UserRound} label={t("responsible")}>
+                  {details.responsible ? (
+                    <bdi>{details.responsible.name}</bdi>
+                  ) : (
+                    <span className="text-ink-2 font-normal">{t("responsibleUnknown")}</span>
+                  )}
+                  {details.created_by && details.created_by.member_id !== details.responsible?.member_id && (
+                    <span className="text-ink-2 block text-[13px] font-normal">
+                      {t("createdBy", { name: isolate(details.created_by.name) })}
+                    </span>
+                  )}
+                </Fact>
+              )}
+
+              <Fact icon={event.is_official ? Trophy : Users} label={t("eventType")}>
+                {event.is_official ? t("official") : t("unofficial")}
+              </Fact>
+
+              {event.level && (
+                <Fact icon={LEVEL_ICON[event.level]} label={t("level")}>
+                  {tl(event.level)}
+                </Fact>
+              )}
+            </dl>
+          </section>
+
+          <section aria-labelledby="event-description" className="panel flex flex-col gap-4">
+            <SectionHead id="event-description" title={t("description")} />
+            {event.description ? (
+              <p dir="auto" className="max-w-[70ch] text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+                {event.description}
+              </p>
+            ) : (
+              <p className="text-ink-2 text-sm">{t("noDescription")}</p>
             )}
-          </dl>
-        </section>
+          </section>
 
-        <section aria-labelledby="event-description" className="panel flex flex-col gap-4">
-          <SectionHead id="event-description" title={t("description")} />
-          {event.description ? (
-            <p dir="auto" className="max-w-[70ch] text-[15px] leading-relaxed break-words whitespace-pre-wrap">
-              {event.description}
-            </p>
-          ) : (
-            <p className="text-ink-2 text-sm">{t("noDescription")}</p>
-          )}
-        </section>
-
-        <EventHistory eventId={event.id} />
+          <EventHistory eventId={event.id} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

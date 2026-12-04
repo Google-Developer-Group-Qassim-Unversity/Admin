@@ -43,6 +43,11 @@ export interface Event {
   semester_id?: string | null;
   /** Published content links, attached server-side on the detail payloads. */
   content_links?: EventContentLink[];
+  /**
+   * Set on the detail while an events-pipeline request still holds this draft (GDG-56): it is set up
+   * and published from that request, and the Events page only reads it until then.
+   */
+  in_pipeline_request_id?: string | null;
   /** Lean registration metadata attached on list and detail payloads. */
   form_id?: number | null;
   form_type?: FormType | null;
