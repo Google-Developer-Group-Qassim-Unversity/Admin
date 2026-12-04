@@ -126,7 +126,7 @@ function initialDraft(request: EventRequestDetail): AmendDraft {
     modes[day] = (rawModes[day] as DayMode | undefined) ?? fallbackMode;
   }
 
-  return {
+  const draft: AmendDraft = {
     title: request.details.title ?? request.title ?? "",
     description: conf?.description ?? request.details.description ?? "",
     event_type: conf?.event_type ?? request.details.event_type ?? null,
@@ -144,6 +144,40 @@ function initialDraft(request: EventRequestDetail): AmendDraft {
     venue: conf?.venue ?? brief?.venue ?? "",
     room: conf?.room ?? brief?.room ?? "",
     meet_link: conf?.meet_link ?? "",
+  };
+  return request.stage === "published" && request.event ? withLiveEvent(draft, request.event, rawModes) : draft;
+}
+
+/**
+ * A published event may have been edited on the Events page, so the sheet starts from what members
+ * see. Mirrors Backend `pipeline_amendment._pull_from_event`, which does the same before amending.
+ */
+function withLiveEvent(
+  draft: AmendDraft,
+  event: NonNullable<EventRequestDetail["event"]>,
+  rawModes: Record<string, DayMode | string>,
+): AmendDraft {
+  // Wall-clock Riyadh times, "YYYY-MM-DDTHH:MM:SS".
+  const start = event.start_datetime.slice(0, 10);
+  const end = event.end_datetime.slice(0, 10);
+  const days = daysBetween(start, end);
+  const online = event.location_type === "online";
+  const modes: Record<string, DayMode> = {};
+  for (const day of days) modes[day] = online ? "online" : ((rawModes[day] as DayMode | undefined) ?? "on_site");
+  if (!online && !Object.values(modes).includes("on_site")) for (const day of days) modes[day] = "on_site";
+  const place = online || !event.location || event.location.trim() === "-" ? [] : event.location.split("·", 2);
+  return {
+    ...draft,
+    title: event.name,
+    description: event.description ?? "",
+    start_date: start,
+    end_date: end,
+    day_modes: modes,
+    daily_start_time: hhmm(event.start_datetime.slice(11)),
+    daily_end_time: hhmm(event.end_datetime.slice(11)),
+    venue: place[0]?.trim() ?? "",
+    room: place[1]?.trim() ?? "",
+    meet_link: event.meeting_url ?? "",
   };
 }
 
