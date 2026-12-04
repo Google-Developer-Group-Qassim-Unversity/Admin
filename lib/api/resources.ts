@@ -77,6 +77,7 @@ import type {
   RosterEntry,
 } from "@/lib/club-structure-types";
 import type {
+  AmendRequestInput,
   BumpOutcome,
   EventRequestDetail,
   EventSettingsInput,
@@ -533,6 +534,15 @@ export function createApi(request: Requester) {
     /** The event's own settings, set from the Publish station while the pipeline holds it. */
     updateEvent: (id: string, body: EventSettingsInput) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/event`, { method: "PUT", body }),
+    /** Amend a submitted or published request in one atomic step, with selective team reopen. */
+    amend: (id: string, body: AmendRequestInput) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/amend`, { method: "POST", body }),
+    /** Reopen one finished team's task without wiping its deliverable. */
+    reopenTask: (id: string, team: PipelineTeam, reason: string) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/reopen`, {
+        method: "POST",
+        body: { reason },
+      }),
   };
 
   const access = {

@@ -1220,7 +1220,9 @@
     "deleteDescription": "This action cannot be undone. All associated data (forms, logs, points, submissions) will be permanently removed. If it was published from the events pipeline, its request and any late penalty go too, and its booked days are free again.",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
-    "confirmDelete": "Are you sure you want to delete <strong>{name}</strong>?"
+    "confirmDelete": "Are you sure you want to delete <strong>{name}</strong>?",
+    "pipelineSyncNote": "Edits saved here sync to the pipeline calendar, Notion, and the teams. Open the pipeline request if you also want to reopen a team’s task.",
+    "openPipelineRequest": "Open pipeline request"
   },
   "pointsLayout": {
     "title": "Manage Points",
@@ -2250,7 +2252,8 @@
       "deleteConfirm": "The request, its briefs and its files on the pipeline go away, and its Notion card moves to the trash. Its history is kept. This can't be undone.",
       "deleted": "Request deleted",
       "holdLine": "Your days are held. Send before the hold runs out:",
-      "holdLineFor": "{department}'s days are held. The hold ends in"
+      "holdLineFor": "{department}'s days are held. The hold ends in",
+      "amend": "Edit event details"
     },
     "details": {
       "title": "Event title",
@@ -2471,7 +2474,9 @@
         "dates_changed": "Logistics moved {title} to other dates",
         "overridden": "A super admin took the dates of {title}",
         "cancelled": "{title} was cancelled; nothing left to do on it",
-        "confirmation_changed": "Logistics confirmed {title} with changes; see why"
+        "confirmation_changed": "Logistics confirmed {title} with changes; see why",
+        "request_amended": "{title} was updated; review the changes",
+        "task_reopened": "Your team’s task on {title} was reopened"
       },
       "scope": {
         "label": "Which notifications",
@@ -2493,7 +2498,9 @@
         "ready_to_publish": "{title} is ready to publish",
         "dates_changed": "Logistics moved {title} to other dates",
         "cancelled": "{title} was cancelled",
-        "confirmation_changed": "Logistics confirmed {title} with changes"
+        "confirmation_changed": "Logistics confirmed {title} with changes",
+        "request_amended": "{title} was updated",
+        "task_reopened": "A team task on {title} was reopened"
       }
     },
     "inbox": {
@@ -2634,7 +2641,10 @@
       "generateMeetNeeds": "Set the dates and times first.",
       "meetGenerated": "Meet link generated.",
       "meetGenerateFailed": "Could not generate the link",
-      "meetOnCalendar": "On the club's calendar"
+      "meetOnCalendar": "On the club's calendar",
+      "reopenedTitle": "Event updated: review confirmation",
+      "reopenedTitleFor": "Logistics reopened for an update",
+      "reopenedHint": "Event details changed after Logistics confirmed. Review the highlighted fields and confirm again."
     },
     "notion": {
       "open": "Open in Notion",
@@ -2661,7 +2671,12 @@
       "tooLarge": "The poster must be 10 MB or smaller.",
       "failed": "Something went wrong",
       "titleFor": "Design's turn: the poster",
-      "finishFor": "Finish Design for them"
+      "finishFor": "Finish Design for them",
+      "reopenedTitle": "Event updated: review the poster",
+      "reopenedTitleFor": "Design reopened for an update",
+      "reopenedHint": "Event details changed after Design finished. Review the diff, upload an updated poster if needed, and confirm.",
+      "finishReopened": "Confirm updated poster",
+      "finishReopenedFor": "Confirm updated poster for Design"
     },
     "history": {
       "title": "Who did what",
@@ -2699,7 +2714,11 @@
           "public": "showed the meeting link to everyone",
           "hidden": "hid the meeting link from members"
         },
-        "eventSettings": "changed the event's settings"
+        "eventSettings": "changed the event's settings",
+        "amended": "amended the event request",
+        "amendedCount": "{count, plural, one {amended 1 field on the event} other {amended # fields on the event}}",
+        "taskReopened": "reopened {team}",
+        "eventSyncedBack": "updated from Events and synced back to the pipeline"
       }
     },
     "views": {
@@ -2804,7 +2823,8 @@
         "waiting": "Waiting",
         "published": "Live",
         "cancelled": "Cancelled",
-        "left": "{count} left"
+        "left": "{count} left",
+        "reopened": "Reopened"
       },
       "you": "You are here",
       "parallel": "Design and Logistics work at the same time.",
@@ -3220,7 +3240,9 @@
       "summaryTitle": "Shared on",
       "by": "By {name}",
       "nowhere": "Media didn't say where it was shared.",
-      "noLink": "No link"
+      "noLink": "No link",
+      "reopenedTitle": "Event updated: review posts",
+      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish."
     },
     "event": {
       "settings": "Event settings",
@@ -3245,6 +3267,67 @@
       "linkAccepted": "Link shown to accepted members",
       "linkAll": "Link shown to everyone",
       "draftNote": "A draft isn't on the website or in the app, and earns no points until it is published."
+    },
+    "amend": {
+      "title": "Edit event details",
+      "subtitle": "Update any permitted fields in one move. The event, calendar, Notion, and teams stay in sync.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "savedSuccess": "Changes saved and synced.",
+      "reopenedSuccess": "Task reopened and the team was notified.",
+      "failed": "Could not save changes.",
+      "publishedBanner": "This event is live. Saving updates the website, iOS app, calendar, and Notion right away.",
+      "datesLabel": "Event dates",
+      "pickDates": "Change dates",
+      "hideCalendar": "Hide calendar",
+      "lockoutOverrideNote": "You picked days inside the lockout window, allowed by your permission.",
+      "meetLink": "Google Meet link",
+      "impactHint": "Based on the changed fields, here is what happens to each team the request has reached.",
+      "teamDone": "Completed",
+      "teamWorking": "In progress",
+      "reasonField": "Reason for change",
+      "reasonHint": "Shown to affected teams and recorded in the request history.",
+      "reasonPlaceholder": "Example: Hall was booked by another club, moving dates.",
+      "whatChangedReopened": "What changed (task reopened)",
+      "whatChangedNotified": "Event details updated",
+      "reasonLabel": "Reason",
+      "changedFrom": "Changed from {before}",
+      "emptyValue": "None",
+      "yes": "Yes",
+      "no": "No",
+      "sections": {
+        "basics": "Event basics",
+        "schedule": "Dates, times & mode",
+        "where": "Venue & Meet link",
+        "impact": "Impact on teams",
+        "reason": "Reason for change"
+      },
+      "actions": {
+        "reopen": "Reopen",
+        "notify": "Notify only",
+        "none": "No action"
+      },
+      "fields": {
+        "title": "Event title",
+        "description": "Description",
+        "event_type": "Event type",
+        "presenter_name": "Presenter",
+        "presenter_email": "Presenter email",
+        "start_date": "Start date",
+        "end_date": "End date",
+        "day_modes": "Attendance mode",
+        "daily_start_time": "Start time",
+        "daily_end_time": "End time",
+        "audience": "Audience",
+        "registration": "Registration",
+        "location_scope": "Location scope",
+        "is_official": "Official event",
+        "points_tier": "Points tier",
+        "venue": "Venue",
+        "room": "Room",
+        "meet_link": "Meet link"
+      }
     }
   },
   "permissions": {

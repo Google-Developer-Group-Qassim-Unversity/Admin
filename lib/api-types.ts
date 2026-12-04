@@ -48,6 +48,11 @@ export interface Event {
    * and published from that request, and the Events page only reads it until then.
    */
   in_pipeline_request_id?: string | null;
+  /**
+   * Set on the detail for any event created by the events pipeline (draft or published): lets staff
+   * jump back to the request and shows that edits here sync to the pipeline calendar, Notion and teams.
+   */
+  pipeline_request_id?: string | null;
   /** Lean registration metadata attached on list and detail payloads. */
   form_id?: number | null;
   form_type?: FormType | null;

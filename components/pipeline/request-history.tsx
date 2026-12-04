@@ -45,6 +45,7 @@ const TONE: Partial<Record<HistoryItem["action"], Tone>> = {
   event_deleted: "madder",
   overridden: "madder",
   cancelled: "madder",
+  task_reopened: "ochre",
   task_done: "green",
   published: "green",
 };
@@ -124,6 +125,25 @@ function useDescribe() {
           text: t(d.outcome === "cancel" ? "overriddenCancelled" : "overriddenRescheduled", {
             dates: range([d.start_date, d.end_date]),
           }),
+        };
+      case "amended": {
+        const fields = Array.isArray(d.changes)
+          ? (d.changes as { field?: string }[]).map((c) => c.field).filter((f): f is string => Boolean(f))
+          : [];
+        return {
+          text: fields.length ? t("amendedCount", { count: fields.length }) : t("amended"),
+          note: typeof d.reason === "string" ? d.reason : undefined,
+        };
+      }
+      case "task_reopened":
+        return {
+          text: t("taskReopened", { team }),
+          note: typeof d.reason === "string" ? d.reason : undefined,
+        };
+      case "event_synced_back":
+        return {
+          text: t("eventSyncedBack"),
+          note: typeof d.reason === "string" ? d.reason : undefined,
         };
       default:
         return { text: t(item.action) };

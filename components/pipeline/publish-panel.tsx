@@ -76,7 +76,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   const early = request.stage !== "ready";
   if (!request.actions.can_publish) {
     // The department, before the teams finish: nothing to press yet.
-    if (!behalf && request.actions.can_edit_event && early) {
+    if (!behalf && can("pipeline.request", request.department.id) && early) {
       return (
         <div className="bg-sunk ring-rule rounded-xl px-4 py-3.5 ring-1 sm:px-5">
           <p className="text-[15px] font-bold">{t("waitingTitle")}</p>
@@ -152,12 +152,12 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <TriangleAlert className="text-door-madder-ink size-5 shrink-0" />
-            {behalf && early ? t("confirmEarlyTitle") : t("confirmTitle")}
+            {early ? t("confirmEarlyTitle") : t("confirmTitle")}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-2">
               <p>{asking?.openRegistration && takesRegistrations ? t("confirmBodyOpen") : t("confirmBody")}</p>
-              {behalf ? (
+              {early || behalf ? (
                 <p className="text-door-madder-ink font-medium">{t(early ? "confirmEarly" : "confirmFor", { name: department })}</p>
               ) : null}
               <p className="text-foreground font-medium">{t("confirmFinal")}</p>
@@ -202,9 +202,9 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   return (
     <Door tone="ochre" aria-labelledby="publish-title">
       <h2 id="publish-title" className="font-display text-[21px] leading-tight font-semibold">
-        {t("title")}
+        {early ? t("titleEarly") : t("title")}
       </h2>
-      <p className="text-sm font-medium">{t("hint")}</p>
+      <p className="text-sm font-medium">{early ? t("hintEarly") : t("hint")}</p>
       {actions}
       {dialog}
     </Door>

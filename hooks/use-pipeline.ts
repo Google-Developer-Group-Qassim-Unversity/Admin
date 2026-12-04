@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useApi } from "@/lib/api/client";
 import type {
+  AmendRequestInput,
   BumpOutcome,
   EventRequestDetail,
   EventSettingsInput,
@@ -253,4 +254,16 @@ export function usePublishRequest(id: string) {
 export function useUpdateRequestEvent(id: string) {
   const api = useApi();
   return useRequestMutation(id, (body: EventSettingsInput) => api.pipelineRequests.updateEvent(id, body));
+}
+
+export function useAmendRequest(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, (body: AmendRequestInput) => api.pipelineRequests.amend(id, body));
+}
+
+export function useReopenTask(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, ({ team, reason }: { team: PipelineTeam; reason: string }) =>
+    api.pipelineRequests.reopenTask(id, team, reason),
+  );
 }

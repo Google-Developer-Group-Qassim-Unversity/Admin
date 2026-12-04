@@ -7,12 +7,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleCheck, ExternalLink, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, Fact, Mark, SectionHead } from "@/components/najdi";
+import { Door, DoorPanel, Fact, Mark, SectionHead } from "@/components/najdi";
 import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/pipeline/draft-autosave";
 import { Choice, ChoiceSelect, Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { MeetMark } from "@/components/pipeline/meet-mark";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useFormatDateRange } from "@/components/pipeline/shared";
+import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -153,6 +154,9 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
     }
   };
 
+  const isReopened = Boolean(task.reopened_at);
+  const lastChange = task.last_change ?? null;
+
   return (
     <MissingProvider missing={task.deliverable_missing} shown={shown}>
       <section aria-labelledby="confirm-title" className="flex flex-col gap-3">
@@ -161,15 +165,22 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
         {behalf ? (
           <BehalfFrame
             party={behalf}
-            title={<span id="confirm-title">{t("titleFor")}</span>}
-            note={t("hintFor")}
-          />
+            title={<span id="confirm-title">{isReopened ? t("reopenedTitleFor") : t("titleFor")}</span>}
+            note={isReopened ? t("reopenedHint") : t("hintFor")}
+          >
+            {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
+          </BehalfFrame>
         ) : (
-          <Door tone="ochre" innerClassName="gap-1.5">
+          <Door tone="ochre" innerClassName="gap-2.5">
             <h2 id="confirm-title" className="font-display text-[21px] leading-tight font-semibold">
-              {t("title")}
+              {isReopened ? t("reopenedTitle") : t("title")}
             </h2>
-            <p className="text-sm font-medium">{t("hint")}</p>
+            <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
+            {lastChange ? (
+              <DoorPanel>
+                <TaskChangeDiff change={lastChange} />
+              </DoorPanel>
+            ) : null}
           </Door>
         )}
 
@@ -177,9 +188,11 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
           <FormSection title={t("sections.when")}>
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={t("startDate")} name="confirm.start_date">
+                <FieldChangedTag change={lastChange} field="start_date" />
                 <Input type="date" value={form.start_date ?? ""} onChange={(e) => set("start_date", e.target.value || null)} />
               </Field>
               <Field label={t("endDate")} name="confirm.end_date">
+                <FieldChangedTag change={lastChange} field="end_date" />
                 <Input type="date" value={form.end_date ?? ""} onChange={(e) => set("end_date", e.target.value || null)} />
               </Field>
             </div>
@@ -190,6 +203,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               </p>
             ) : null}
             <Field label={td("dayModes")} name="confirm.day_modes">
+              <FieldChangedTag change={lastChange} field="day_modes" />
               {days.length ? (
                 <ul className="flex flex-col">
                   {days.map((day) => {
@@ -219,9 +233,11 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
             </Field>
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={td("startTime")} name="confirm.daily_start_time">
+                <FieldChangedTag change={lastChange} field="daily_start_time" />
                 <Input type="time" value={hhmm(form.daily_start_time)} onChange={(e) => set("daily_start_time", e.target.value || null)} />
               </Field>
               <Field label={td("endTime")} name="confirm.daily_end_time">
+                <FieldChangedTag change={lastChange} field="daily_end_time" />
                 <Input type="time" value={hhmm(form.daily_end_time)} onChange={(e) => set("daily_end_time", e.target.value || null)} />
               </Field>
             </div>
@@ -234,6 +250,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
             {modes.has("on_site") ? (
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label={tb("logistics.venue")} name="confirm.venue">
+                  <FieldChangedTag change={lastChange} field="venue" />
                   <ChoiceSelect
                     value={otherVenue ? "__other" : (form.venue ?? null)}
                     options={[...VENUES, "__other"]}
@@ -249,12 +266,14 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                   ) : null}
                 </Field>
                 <Field label={tb("logistics.room")} optional>
+                  <FieldChangedTag change={lastChange} field="room" />
                   <Input value={form.room ?? ""} maxLength={100} onChange={(e) => set("room", e.target.value)} />
                 </Field>
               </div>
             ) : null}
             {modes.has("online") ? (
               <Field label={t("meetLink")} name="confirm.meet_link" hint={t("meetLinkHint")} className="md:max-w-xl">
+                <FieldChangedTag change={lastChange} field="meet_link" />
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <Input
                     type="url"
@@ -395,7 +414,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
   }
 
   return (
-    <section aria-labelledby="confirmed-title" className="flex flex-col gap-1">
+    <section aria-labelledby="confirmed-title" className="flex flex-col gap-3">
       <SectionHead
         id="confirmed-title"
         title={
@@ -406,6 +425,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
         }
         action={task.done_by ? <span className="text-ink-2 font-medium">{t("summary.by", { name: isolate(task.done_by.name) })}</span> : null}
       />
+      {task.last_change ? <TaskChangeDiff change={task.last_change} quiet /> : null}
       <dl className="grid grid-cols-[max-content_1fr]">
         {rows.map(([label, value]) => (
           <Fact key={label} term={label}>
