@@ -18,26 +18,29 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { BumpOutcome, PipelineMe, PipelineOverlaps } from "@/lib/pipeline-types";
 
 type Run = (bumps: Record<string, BumpOutcome>) => Promise<void>;
 
 /**
- * Booking over other requests. A super admin's booking first asks which
- * requests hold those days; when some do, the booking waits for the warning
- * below, where each one is kept, rescheduled or deleted. Everyone else, and a
- * booking that bumps nothing, goes straight through.
+ * Booking over other requests. Someone with `pipeline.override_bookings` first
+ * asks which requests hold those days; when some do, the booking waits for the
+ * warning below, where each one is kept, rescheduled or deleted. Everyone else,
+ * and a booking that bumps nothing, goes straight through.
  *
  *   const { guard, dialog } = useBookOver(me);
  *   guard(start, end, ignoreId, (bumps) => book.mutateAsync({ ..., bumps }));
  */
 export function useBookOver(me: PipelineMe) {
   const api = useApi();
+  const { can } = useAccess();
   const [pending, setPending] = React.useState<{ overlaps: PipelineOverlaps; run: Run } | null>(null);
+  const canOverride = can("pipeline.override_bookings");
 
   const guard = async (start: string, end: string, ignore: string | undefined, run: Run) => {
-    if (!me.is_super_admin) return run({});
+    if (!canOverride) return run({});
     const overlaps = await api.pipeline.overlaps(start, end, ignore);
     if (overlaps.requests.length === 0) return run({});
     setPending({ overlaps, run });

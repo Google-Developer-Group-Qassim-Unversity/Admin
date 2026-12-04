@@ -128,10 +128,14 @@ export function useStations(
       return { key, state: "later", tone: "umber", mine: false, status: t("later"), missing: 0 };
     }
 
-    const status = task(request, key)?.status;
+    const teamTask = task(request, key);
+    const status = teamTask?.status;
     const ownsTeam = role.ownsTeam(key);
     if (status === "done") return { key, state: "done", tone: "green", mine: false, status: t("done"), missing: 0 };
-    if (status === "open") return { key, state: "active", tone: ownsTeam ? "ochre" : "indigo", mine: ownsTeam, status: t(ownsTeam ? "yourTurn" : "working"), missing: 0 };
+    if (status === "open") {
+      const statusLabel = teamTask?.reopened_at ? t("reopened") : t(ownsTeam ? "yourTurn" : "working");
+      return { key, state: "active", tone: ownsTeam ? "ochre" : "indigo", mine: ownsTeam, status: statusLabel, missing: 0 };
+    }
     if (status === "returned") return { key, state: "returned", tone: "madder", mine: false, status: t("sentBack"), missing };
     if (key === "media") return { key, state: "later", tone: "umber", mine: false, status: t("later"), missing: 0 };
     // A brief the department is still writing: part of the draft.
@@ -154,11 +158,12 @@ export function useStations(
 export function landingStation(request: EventRequestDetail, role: PipelineRole, firstMissing: FormStation | null): StationKey {
   const stage = request.stage;
   if (stage === "cancelled") return "event";
-  if (stage === "published") return "publish";
   const status = (team: PipelineTeam) => task(request, team)?.status;
+  // Even on a published event, a team whose task was reopened lands on its own station.
+  for (const team of TEAM_STATIONS) if (role.ownsTeam(team) && status(team) === "open") return team;
+  if (stage === "published") return "publish";
   const writing: StationKey = stage === "returned" ? (firstMissing ?? "design") : (firstMissing ?? "event");
 
-  for (const team of TEAM_STATIONS) if (role.ownsTeam(team) && status(team) === "open") return team;
   if (role.ownsDepartment(request.department.id)) {
     if (stage === "draft" || stage === "returned") return writing;
     if (stage === "ready") return "publish";

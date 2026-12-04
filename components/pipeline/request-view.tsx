@@ -13,11 +13,13 @@ import {
   CircleDashed,
   FileQuestion,
   Hourglass,
+  PencilLine,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Door, INK, Mark, SectionHead, type Tone } from "@/components/najdi";
+import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { MAX_BOOKING_DAYS, useRangePicker } from "@/components/pipeline/book-panel";
 import { useBookOver } from "@/components/pipeline/override-dialog";
@@ -79,6 +81,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
+import { useAccess } from "@/hooks/use-access";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
@@ -154,9 +157,10 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   // Missing fields turn red only after someone tries to submit.
   const [shown, setShown] = React.useState(false);
 
+  const { can } = useAccess();
   const role = usePipelineRole(me);
   const ownsDepartment = role.ownsDepartment(request.department.id);
-  const canAct = me.is_super_admin || me.departments.some((d) => d.id === request.department.id);
+  const canAct = can("pipeline.request", request.department.id) || Boolean(request.actions.can_redate);
   const isDraft = request.stage === "draft";
   const isReturned = request.stage === "returned";
   const holdRanOut = isDraft && !!request.hold_expires_at && request.hold_expires_at <= request.now;
@@ -685,6 +689,7 @@ function RequestHeader({
   const formatRange = useFormatDateRange();
   const cancel = useCancelRequest(request.id);
   const [confirming, setConfirming] = React.useState(false);
+  const [amending, setAmending] = React.useState(false);
 
   const onCancel = async () => {
     try {
@@ -706,7 +711,7 @@ function RequestHeader({
 
   return (
     <header className="border-foreground flex flex-col gap-2 border-b pb-3 sm:gap-3 sm:pb-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/pipeline"
           className="text-ink-2 hover:text-foreground -ms-1 flex min-h-11 w-fit items-center gap-1 rounded-sm px-1 text-sm font-bold transition-colors"
@@ -714,7 +719,13 @@ function RequestHeader({
           <ArrowLeft className="size-4 rtl:-scale-x-100" />
           {t("back")}
         </Link>
-        <div className="-me-2 flex items-center gap-1.5">
+        <div className="-me-2 flex flex-wrap items-center justify-end gap-1.5">
+          {request.actions.can_amend ? (
+            <Button variant="outline" size="sm" className="min-h-11" onClick={() => setAmending(true)}>
+              <PencilLine />
+              <span>{t("amend")}</span>
+            </Button>
+          ) : null}
           <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
           {request.actions.can_cancel ? (
             <Button
@@ -769,6 +780,9 @@ function RequestHeader({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {request.actions.can_amend ? (
+        <AmendSheet request={request} me={me} open={amending} onOpenChange={setAmending} />
+      ) : null}
     </header>
   );
 }
@@ -846,8 +860,18 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
   const t = useTranslations("pipeline.request");
   const tb = useTranslations("pipeline.book");
   const formatRange = useFormatDateRange();
+  const { can } = useAccess();
   const [open, setOpen] = React.useState(false);
-  const range = useRangePicker(MAX_BOOKING_DAYS, (d) => isBookable(d, me));
+  const bookable = React.useCallback(
+    (d: Parameters<typeof isBookable>[0]) =>
+      isBookable(d, me, {
+        overrideLockout: request.actions.can_override_lockout ?? can("pipeline.override_lockout"),
+        overrideBookings: request.actions.can_override_bookings ?? can("pipeline.override_bookings"),
+        ownRequestId: request.id,
+      }),
+    [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
+  );
+  const range = useRangePicker(MAX_BOOKING_DAYS, bookable);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);
@@ -913,11 +937,13 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
             range={{ start: range.start, end: range.end }}
             flash={range.flash}
             onDayClick={range.onDayClick}
-            isSelectable={(d) => isBookable(d, me)}
+            isSelectable={bookable}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
-              {range.start && range.end ? formatRange(range.start, range.end) : tb(me.is_super_admin ? "hintSuperAdmin" : "hint", { max: MAX_BOOKING_DAYS })}
+              {range.start && range.end
+                ? formatRange(range.start, range.end)
+                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: MAX_BOOKING_DAYS })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>

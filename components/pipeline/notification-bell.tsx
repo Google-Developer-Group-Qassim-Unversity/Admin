@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Ban, Bell, CalendarClock, CalendarX2, CheckCheck, CornerUpLeft, Hourglass, Inbox, Megaphone, Send, XCircle, type LucideIcon } from "lucide-react";
+import { Ban, Bell, CalendarClock, CalendarX2, CheckCheck, CornerUpLeft, Hourglass, Inbox, Megaphone, PencilLine, RotateCcw, Send, XCircle, type LucideIcon } from "lucide-react";
 
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { Plate, type Tone } from "@/components/najdi";
@@ -31,6 +31,8 @@ const KIND: Record<NotificationKind, { tone: Tone; icon: LucideIcon }> = {
   overridden: { tone: "madder", icon: CalendarX2 },
   // News too: the work stops, nothing is asked of the reader.
   cancelled: { tone: "neutral", icon: XCircle },
+  request_amended: { tone: "neutral", icon: PencilLine },
+  task_reopened: { tone: "ochre", icon: RotateCcw },
 };
 
 
@@ -50,13 +52,14 @@ function NotificationPopover() {
   const tr = useTranslations("pipeline.requests");
   const departmentName = useDepartmentName();
   const timeAgo = useTimeAgo();
-  const { isSuperAdmin } = useAccess();
+  const { can } = useAccess();
+  const canViewClub = can("pipeline.view_all");
   const [open, setOpen] = React.useState(false);
-  // A super admin's bell rings for their own departments and teams only; the
+  // Club oversight's bell rings for their own departments and teams only; the
   // rest of the club is one tap away and never adds to the count.
   const [scope, setScope] = React.useState<NotificationScope>("mine");
   const mine = usePipelineNotifications();
-  const club = usePipelineNotifications({ scope: "club", enabled: isSuperAdmin && open && scope === "club" });
+  const club = usePipelineNotifications({ scope: "club", enabled: canViewClub && open && scope === "club" });
   const shown = scope === "club" ? club : mine;
   const read = useReadNotifications(scope);
   const { data, isPending } = shown;
@@ -104,7 +107,7 @@ function NotificationPopover() {
             <span className="h-8" />
           )}
         </div>
-        {isSuperAdmin ? (
+        {canViewClub ? (
           <div className="border-rule flex flex-col gap-2 border-b px-3 py-2.5">
             <SegmentedControl
               label={t("scope.label")}
@@ -128,7 +131,7 @@ function NotificationPopover() {
         ) : !data?.items.length ? (
           <div className="text-ink-2 flex flex-col items-center gap-2 px-6 py-10 text-center text-sm text-pretty">
             <Bell className="size-6 opacity-50" />
-            {isSuperAdmin && scope === "mine" ? t("noneMine") : t("none")}
+            {canViewClub && scope === "mine" ? t("noneMine") : t("none")}
           </div>
         ) : (
           <ul className="divide-rule max-h-[min(30rem,60dvh)] divide-y overflow-y-auto overscroll-contain">

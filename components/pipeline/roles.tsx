@@ -90,6 +90,10 @@ export function whoseTurn(request: Pick<EventRequestSummary, "stage" | "task_sta
     // Without task states (an older backend) both review teams are assumed to be at it.
     return { kind: "teams", teams: states.length ? open : ["design", "logistics"] };
   }
+  if (request.stage === "published") {
+    const open = (request.task_states ?? []).filter((s) => s.status === "open").map((s) => s.team);
+    if (open.length) return { kind: "teams", teams: open };
+  }
   return null;
 }
 
