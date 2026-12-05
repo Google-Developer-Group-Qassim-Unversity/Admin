@@ -97,3 +97,11 @@ The Manage points check verifies both role defaults, bonus/discount previews, wh
 ```bash
 node tests/ui-preview/shoot.mjs --routes /events/209/points --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/attendance-points-flow.mjs --out .preview-shots/manage-points-flow
 ```
+
+The acceptance-email reset check covers mixed selections, retry after a blocked
+send, successful clearing, preserved acceptance, refreshed data, and disabled
+reset actions after clearing:
+
+```bash
+node tests/ui-preview/shoot.mjs --routes /events/209/responses --viewports phone-small,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/reset-email-flow.mjs --out .preview-shots/reset-email
+```

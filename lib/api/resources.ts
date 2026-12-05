@@ -12,6 +12,8 @@ import type {
 } from "@/lib/permissions-types";
 import type {
   ActionsResponse,
+  Submission,
+  AcceptSubmissionPayload,
   AttendanceResponse,
   BlastEligibleCountResponse,
   CertificateSample,
@@ -129,6 +131,13 @@ export const SENDS_PAGE_SIZE = 30;
  * See that file's header for how to move the next one.
  */
 export function createApi(request: Requester) {
+  const submissions = {
+    list: (eventId: number) => request.json<Submission[]>(`/events/submissions/${eventId}`),
+    accept: (payload: AcceptSubmissionPayload[]) =>
+      request.json<void>("/submissions/accept", { method: "PUT", body: payload }),
+    resetEmailSent: (eventId: number, ids: number[]) =>
+      request.json<{ status: string }>(`/submissions/reset-email-sent/${eventId}`, { method: "PUT", body: ids }),
+  };
   const events = {
     list: (filters?: EventsFilters) =>
       request.json<Event[]>("/events/", {
@@ -609,7 +618,7 @@ export function createApi(request: Requester) {
   };
 
   return {
-    access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bonuses,
   };
 }

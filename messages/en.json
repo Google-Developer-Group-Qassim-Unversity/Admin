@@ -1566,6 +1566,7 @@
     "createFailedContactSupport": "Failed to create event. Please contact support."
   },
   "responses": {
+    "clearEmailSent": "Unmark email sent",
     "sendAcceptance": "{count, plural, =0 {Send Acceptance Email} other {Send Acceptance Email (#)}}",
     "summary": {
       "title": "Summary",
@@ -1652,6 +1653,8 @@
     "showColumn": "Show Column"
   },
   "responsesPage": {
+    "emailSentCleared": "Email sent cleared for {count} selected responses. You can send acceptance emails again.",
+    "clearEmailSentFailed": "Failed to clear email sent status",
     "copiedRowsAsTsv": "{count, plural, one {Copied # row as TSV} other {Copied # rows as TSV}}",
     "copyFailed": "Failed to copy data to clipboard",
     "generateTsvFailed": "Failed to generate TSV data",
