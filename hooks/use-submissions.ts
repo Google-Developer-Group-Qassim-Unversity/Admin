@@ -1,47 +1,35 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getSubmissions, acceptSubmissions } from "@/lib/api";
-import type { Submission, AcceptSubmissionPayload } from "@/lib/api-types";
+import { useApi } from "@/lib/api/index";
+import type { AcceptSubmissionPayload } from "@/lib/api-types";
 
-// Query keys
 export const submissionKeys = {
   all: ["submissions"] as const,
   byEvent: (eventId: number) => [...submissionKeys.all, "event", eventId] as const,
 };
 
-// Hooks
-export function useSubmissions(
-  eventId: number,
-  getToken?: () => Promise<string | null>
-) {
+export function useSubmissions(eventId: number) {
+  const api = useApi();
   return useQuery({
     queryKey: submissionKeys.byEvent(eventId),
-    queryFn: async (): Promise<Submission[]> => {
-      const result = await getSubmissions(eventId, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
-    enabled: Number.isFinite(eventId) && !!getToken,
+    queryFn: () => api.submissions.list(eventId),
+    enabled: Number.isFinite(eventId) && eventId > 0,
   });
 }
 
-export function useAcceptSubmissions(
-  getToken: () => Promise<string | null>
-) {
+export function useAcceptSubmissions() {
+  const api = useApi();
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: async (payload: AcceptSubmissionPayload[]) => {
-      const result = await acceptSubmissions(payload, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
-    onSuccess: () => {
-      // Invalidate all submission queries to refetch updated data
-      queryClient.invalidateQueries({ queryKey: submissionKeys.all });
-    },
+    mutationFn: (payload: AcceptSubmissionPayload[]) => api.submissions.accept(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: submissionKeys.all }),
+  });
+}
+
+export function useResetEmailSent(eventId: number) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: number[]) => api.submissions.resetEmailSent(eventId, ids),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: submissionKeys.byEvent(eventId) }),
   });
 }

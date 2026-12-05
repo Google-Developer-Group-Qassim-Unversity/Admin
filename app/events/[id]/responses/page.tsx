@@ -2,7 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { useSubmissions, useAcceptSubmissions } from "@/hooks/use-submissions";
+import { useSubmissions, useAcceptSubmissions, useResetEmailSent } from "@/hooks/use-submissions";
 import { useSendAcceptance, useSendAcceptanceTest } from "@/hooks/use-acceptance";
 import { useFormData, useFormSchema } from "@/hooks/use-form-data";
 import { useUpdateEventRegistration } from "@/hooks/use-event";
@@ -91,10 +91,11 @@ export default function EventResponsesPage() {
   const tc = useTranslations("common.actions");
   const { event, refetch } = useEventContext();
   const { getToken } = useAuth();
-  const { data: submissions, isLoading: submissionsLoading, error, refetch: refetchSubmissions } = useSubmissions(event?.id ?? 0, getToken);
+  const { data: submissions, isLoading: submissionsLoading, error, refetch: refetchSubmissions } = useSubmissions(event?.id ?? 0);
   const { data: formData, isLoading: formDataLoading, refetch: refetchForm } = useFormData(event?.id ?? 0);
   const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id, getToken);
-  const acceptSubmissionsMutation = useAcceptSubmissions(getToken);
+  const acceptSubmissionsMutation = useAcceptSubmissions();
+  const resetEmailSentMutation = useResetEmailSent(event?.id ?? 0);
   const updateRegistrationMutation = useUpdateEventRegistration();
   const sendAcceptanceMutation = useSendAcceptance(getToken);
   const sendAcceptanceTestMutation = useSendAcceptanceTest(getToken);
@@ -351,6 +352,20 @@ export default function EventResponsesPage() {
     }
   };
 
+  const handleResetEmailSent = async () => {
+    const ids = table.getFilteredSelectedRowModel().rows
+      .filter((row) => row.original.is_invited)
+      .map((row) => row.original.submission_id);
+    if (ids.length === 0) return;
+    try {
+      await resetEmailSentMutation.mutateAsync(ids);
+      setRowSelection({});
+      toast.success(t("emailSentCleared", { count: ids.length }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("clearEmailSentFailed"));
+    }
+  };
+
   // Computed each render: `table` is a stable instance, so memoising on it
   // froze this at whatever the first selection was.
   const selectedResponses = table.getFilteredSelectedRowModel().rows;
@@ -601,7 +616,9 @@ export default function EventResponsesPage() {
                 className="max-md:hidden"
                 allAccepted={allSelectedAccepted}
                 onAcceptSelected={handleAcceptSelected}
-                isLoading={acceptSubmissionsMutation.isPending}
+                isLoading={acceptSubmissionsMutation.isPending || resetEmailSentMutation.isPending}
+                canResetEmailSent={selectedResponses.some((row) => row.original.is_invited)}
+                onResetEmailSent={handleResetEmailSent}
               />
 
               <ActionsDropdown
@@ -723,10 +740,12 @@ export default function EventResponsesPage() {
               allAccepted={allSelectedAccepted}
               onAcceptSelected={handleAcceptSelected}
               onClearSelection={() => setRowSelection({})}
-              isLoading={acceptSubmissionsMutation.isPending}
+              canResetEmailSent={selectedResponses.some((row) => row.original.is_invited)}
+              onResetEmailSent={handleResetEmailSent}
+              isLoading={acceptSubmissionsMutation.isPending || resetEmailSentMutation.isPending}
             />
             {table.getFilteredSelectedRowModel().rows.length > 0 && (
-              <div aria-hidden="true" className="h-20 md:hidden" />
+              <div aria-hidden="true" className="h-40 md:hidden" />
             )}
           </>
         )}

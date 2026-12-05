@@ -12,10 +12,10 @@
  * nothing in a caller should mention a token at all.
  *
  * Migrated so far: events, their status transitions, attendance, certificates,
- * actions, bonuses, departments, forms, semesters, and the Mail page's emails
+ * actions, bonuses, departments, forms, semesters, submissions, and the Mail page's emails
  * (the outbox, blast, direct). Still here: the event pages' emails (custom,
  * acceptance, manual certificates, job polling, the dashboard's email stats),
- * members, submissions, uploads.
+ * members, uploads.
  *
  * To move the next one:
  *
@@ -43,8 +43,6 @@ import type {
   UpdateFormPayload,
   AttachFormPayload,
   GoogleFormSchema,
-  Submission,
-  AcceptSubmissionPayload,
   ActionsResponse,
   Action,
   ActionWithUsage,
@@ -423,25 +421,8 @@ export async function getFormSchema(
 }
 
 // =============================================================================
-// Submissions API
+// Acceptance emails API
 // =============================================================================
-
-export async function getSubmissions(
-  eventId: number,
-  getToken?: GetTokenFn
-): Promise<ApiResponse<Submission[]>> {
-  return apiFetch<Submission[]>(`/events/submissions/${eventId}`, {}, getToken);
-}
-
-export async function acceptSubmissions(
-  payload: AcceptSubmissionPayload[],
-  getToken?: GetTokenFn
-): Promise<ApiResponse<void>> {
-  return apiFetch<void>("/submissions/accept", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  }, getToken);
-}
 
 export async function sendAcceptanceBlasts(
   eventId: number,
