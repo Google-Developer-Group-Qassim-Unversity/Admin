@@ -1566,6 +1566,7 @@
     "createFailedContactSupport": "تعذر إنشاء الفعالية. يرجى التواصل مع الدعم."
   },
   "responses": {
+    "clearEmailSent": "إلغاء علامة إرسال البريد",
     "sendAcceptance": "{count, plural, =0 {إرسال بريد القبول} one {إرسال بريد القبول (#)} two {إرسال بريد القبول (#)} few {إرسال بريد القبول (#)} many {إرسال بريد القبول (#)} other {إرسال بريد القبول (#)}}",
     "summary": {
       "title": "الملخص",
@@ -1652,6 +1653,8 @@
     "showColumn": "إظهار العمود"
   },
   "responsesPage": {
+    "emailSentCleared": "أُلغيت علامة إرسال البريد لـ {count} من الردود المحددة. يمكنك إرسال بريد القبول مرة أخرى.",
+    "clearEmailSentFailed": "تعذّر إلغاء علامة إرسال البريد",
     "copiedRowsAsTsv": "{count, plural, =0 {} one {تم نسخ صف وحد كـ TSV} two {تم نسخ صفين كـ TSV} few {تم نسخ # صفوف كـ TSV} many {تم نسخ # صف كـ TSV} other {تم نسخ # صف كـ TSV}}",
     "copyFailed": "تعذر نسخ البيانات للحافظة",
     "generateTsvFailed": "تعذر إنشاء بيانات TSV",
