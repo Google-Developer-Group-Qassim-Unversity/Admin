@@ -422,14 +422,16 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
         main={
           <>
             {posterShows ? (
-              <DesignPoster request={request} />
+              <DesignPoster request={request} extra={<DesignTemplate request={request} />} />
             ) : (
-              <StationNote tone="indigo" icon={TEAM_ICON.design}>
-                <p className="font-bold">{tp("title")}</p>
-                <p className="text-ink-2">{tp("viewHint")}</p>
-              </StationNote>
+              <>
+                <StationNote tone="indigo" icon={TEAM_ICON.design}>
+                  <p className="font-bold">{tp("title")}</p>
+                  <p className="text-ink-2">{tp("viewHint")}</p>
+                </StationNote>
+                <DesignTemplate request={request} />
+              </>
             )}
-            <DesignTemplate request={request} />
             {status === "done" && role.ownsTeam("design") ? <NextOnDesk team="design" currentId={request.id} role={role} /> : null}
           </>
         }

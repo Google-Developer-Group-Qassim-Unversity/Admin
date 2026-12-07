@@ -36,29 +36,43 @@ export default function MonthlyTargetsPage() {
   const t = useTranslations("monthlyTargets");
   const api = useApi();
   const [month, setMonth] = React.useState(thisMonth);
-  const query = useQuery({ queryKey: ["kpi", "targets", month], queryFn: () => api.kpi.targets(month) });
+  const query = useQuery({
+    queryKey: ["kpi", "targets", month],
+    queryFn: () => api.kpi.targets(month),
+  });
   const fmt = useFormatters();
-  const monthName = fmt.custom(`${month}-01T12:00:00`, { month: "long", year: "numeric" });
+  const monthName = fmt.custom(`${month}-01T12:00:00`, {
+    month: "long",
+    year: "numeric",
+  });
   const isCurrent = month >= thisMonth();
+  // Unsaved values stay put: the arrows wait until they are saved or undone.
+  const [dirty, setDirty] = React.useState(false);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label={t("previous")} onClick={() => setMonth((m) => shiftMonth(m, -1))}>
-            <ChevronRight className="rtl:hidden" />
-            <ChevronLeft className="ltr:hidden" />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("previous")}
+            title={dirty ? t("unsaved") : undefined}
+            disabled={dirty}
+            onClick={() => setMonth((m) => shiftMonth(m, -1))}
+          >
+            <ChevronLeft className="rtl:-scale-x-100" />
           </Button>
           <h2 className="font-display min-w-[9ch] text-center text-[21px] leading-tight font-semibold">{monthName}</h2>
           <Button
             variant="ghost"
             size="icon"
             aria-label={t("next")}
-            disabled={isCurrent}
+            title={dirty ? t("unsaved") : undefined}
+            disabled={isCurrent || dirty}
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
           >
-            <ChevronLeft className="rtl:hidden" />
-            <ChevronRight className="ltr:hidden" />
+            <ChevronRight className="rtl:-scale-x-100" />
           </Button>
         </div>
         {query.data ? <SetLine data={query.data} /> : null}
@@ -69,7 +83,7 @@ export default function MonthlyTargetsPage() {
       ) : query.isError ? (
         <EmptyLine>{query.error instanceof Error ? query.error.message : t("failed")}</EmptyLine>
       ) : (
-        <TargetsForm key={`${month}-${query.data.set_at ?? ""}`} data={query.data} monthName={monthName} />
+        <TargetsForm key={`${month}-${query.data.set_at ?? ""}`} data={query.data} monthName={monthName} onDirty={setDirty} />
       )}
     </div>
   );
@@ -85,17 +99,36 @@ function SetLine({ data }: { data: MonthlyTargets }) {
       </span>
     );
   }
-  return <span className="text-ink-2 text-[13px] font-medium">{t("setBy", { name: isolate(data.set_by.name), when: ago(data.set_at) })}</span>;
+  return (
+    <span className="text-ink-2 text-[13px] font-medium">
+      {t("setBy", { name: isolate(data.set_by.name), when: ago(data.set_at) })}
+    </span>
+  );
 }
 
-function TargetsForm({ data, monthName }: { data: MonthlyTargets; monthName: string }) {
+function TargetsForm({
+  data,
+  monthName,
+  onDirty,
+}: {
+  data: MonthlyTargets;
+  monthName: string;
+  onDirty: (dirty: boolean) => void;
+}) {
   const t = useTranslations("monthlyTargets");
   const locale = useLocale();
   const api = useApi();
   const queryClient = useQueryClient();
-  const [values, setValues] = React.useState<Record<number, string>>(() =>
-    Object.fromEntries(data.departments.map((d) => [d.department_id, d.target == null ? "" : String(d.target)])),
+  const saved = React.useMemo(
+    () => Object.fromEntries(data.departments.map((d) => [d.department_id, d.target == null ? "" : String(d.target)])),
+    [data],
   );
+  const [values, setValues] = React.useState<Record<number, string>>(saved);
+  const dirty = data.departments.some((d) => (values[d.department_id] ?? "") !== saved[d.department_id]);
+  React.useEffect(() => {
+    onDirty(dirty);
+    return () => onDirty(false);
+  }, [dirty, onDirty]);
   const save = useMutation({
     mutationFn: (targets: { department_id: number; points: number | null }[]) => api.kpi.setTargets(data.month, targets),
     onSuccess: (fresh) => {
@@ -111,7 +144,11 @@ function TargetsForm({ data, monthName }: { data: MonthlyTargets; monthName: str
   const parsed = data.departments.map((d) => {
     const raw = (values[d.department_id] ?? "").trim();
     const points = raw === "" ? null : Number(raw);
-    return { department_id: d.department_id, points, bad: points !== null && (!Number.isInteger(points) || points < 0 || points > MAX) };
+    return {
+      department_id: d.department_id,
+      points,
+      bad: points !== null && (!Number.isInteger(points) || points < 0 || points > MAX),
+    };
   });
   const invalid = parsed.some((p) => p.bad);
 
@@ -122,7 +159,7 @@ function TargetsForm({ data, monthName }: { data: MonthlyTargets; monthName: str
 
   return (
     <>
-      <ul className="md:bg-card md:ring-rule flex flex-col md:rounded-xl md:ring-1">
+      <ul className="md:bg-card md:ring-rule flex max-w-[720px] flex-col md:rounded-xl md:ring-1">
         {data.departments.map((d, i) => {
           const name = locale === "ar" ? d.ar_name : d.name;
           return (
@@ -130,26 +167,40 @@ function TargetsForm({ data, monthName }: { data: MonthlyTargets; monthName: str
               key={d.department_id}
               className="border-rule grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b px-1 py-3 last:border-b-0 md:px-5"
             >
-              <span className="flex min-w-0 items-center gap-2.5">
-                <span aria-hidden="true" className="size-2.5 shrink-0 rounded-[1px]" style={{ backgroundColor: d.color }} />
-                <span className="flex min-w-0 flex-col">
-                  <b className="truncate text-[15px]">{name}</b>
-                  <span className="text-ink-2 text-[13px]">
-                    {d.delivery_points ? t("delivery", { points: d.delivery_points }) : t("noDelivery")}
-                  </span>
+              <span className="flex min-w-0 flex-col">
+                <b className="truncate text-[15px]">{name}</b>
+                <span className="text-ink-2 text-[13px]">
+                  {d.delivery_points ? t("delivery", { points: d.delivery_points }) : t("noDelivery")}
                 </span>
               </span>
-              <Input
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={2}
-                value={values[d.department_id] ?? ""}
-                placeholder="0"
-                aria-label={t("input", { name })}
-                aria-invalid={parsed[i].bad || undefined}
-                onChange={(e) => setValues((v) => ({ ...v, [d.department_id]: e.target.value.replace(/[^0-9٠-٩]/g, "").replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c))) }))}
-                className={cn("tabular w-[84px] text-center font-bold", parsed[i].bad && "border-door-madder")}
-              />
+              <span className="flex items-center gap-2">
+                <Input
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  value={values[d.department_id] ?? ""}
+                  placeholder=""
+                  aria-label={t("input", { name })}
+                  aria-invalid={parsed[i].bad || undefined}
+                  onChange={(e) =>
+                    setValues((v) => ({
+                      ...v,
+                      [d.department_id]: e.target.value
+                        .replace(/[^0-9٠-٩]/g, "")
+                        .replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c))),
+                    }))
+                  }
+                  className={cn("tabular w-[72px] text-center font-bold", parsed[i].bad && "border-door-madder")}
+                />
+                <span className="text-ink-3 tabular text-[13px] font-bold" dir="ltr">
+                  / {MAX}
+                </span>
+              </span>
+              {parsed[i].bad ? (
+                <span role="alert" className="text-door-madder-ink col-span-2 text-end text-[12.5px] font-bold">
+                  {t("rowError")}
+                </span>
+              ) : null}
             </li>
           );
         })}
@@ -159,6 +210,11 @@ function TargetsForm({ data, monthName }: { data: MonthlyTargets; monthName: str
           {save.isPending ? <Loader2 className="animate-spin" /> : null}
           {t("save", { month: monthName })}
         </Button>
+        {dirty ? (
+          <Button variant="ghost" onClick={() => setValues(saved)} disabled={save.isPending}>
+            {t("reset")}
+          </Button>
+        ) : null}
         <span className="text-ink-2 text-[13px]">{t("saveHint")}</span>
       </div>
     </>

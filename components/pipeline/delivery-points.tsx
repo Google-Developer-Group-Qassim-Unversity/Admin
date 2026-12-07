@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Check, Clock, Eye, FileText, Link2, Loader2, Lock, Minus, Upload, X } from "lucide-react";
+import { Check, Clock, EyeOff, FileText, Link2, Loader2, Lock, Minus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SectionHead } from "@/components/najdi";
@@ -10,6 +10,7 @@ import { FormSection } from "@/components/pipeline/form-kit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { useAccess } from "@/hooks/use-access";
 import { useSetTemplate, useTickExtra } from "@/hooks/use-pipeline";
 import { isolate, useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ export function PointsTag({ request, team, item }: { request: EventRequestDetail
   return (
     <span
       dir="ltr"
-      className="bg-door-madder-soft text-door-madder-ink tabular inline-flex h-[22px] items-center rounded-[3px] px-[7px] text-[12px] font-bold whitespace-nowrap"
+      className="bg-sunk text-ink-2 tabular inline-flex h-[22px] items-center rounded-[3px] px-[7px] text-[12px] font-bold whitespace-nowrap"
     >
       +{found.points}
     </span>
@@ -59,8 +60,8 @@ const STATE_ICON: Record<KpiState, React.ComponentType<{ className?: string }> |
 };
 
 const STATE_BOX: Record<KpiState, string> = {
-  on: "bg-door-green text-on-door",
-  open: "rounded-full border-[1.5px] border-dashed border-input",
+  on: "text-door-green-ink",
+  open: "border-[1.5px] border-dashed border-input",
   waiting: "bg-sunk text-ink-2",
   later: "bg-sunk text-ink-2",
   missed: "bg-door-madder-soft text-door-madder-ink",
@@ -87,13 +88,13 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
         <h3 id={`kpi-${team}`} className="text-base font-bold">
           {t("title", { team: isolate(tt(team)) })}
         </h3>
-        <span className="text-door-madder-ink inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11.5px] font-bold">
-          <Eye className="size-[13px]" aria-hidden="true" />
+        <span className="text-ink-2 inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11.5px] font-bold">
+          <EyeOff className="size-[13px]" aria-hidden="true" />
           {t("onlyYou")}
         </span>
       </div>
       <div className="flex items-baseline gap-1.5">
-        <b className="font-display tabular text-[40px] leading-none font-bold">{points.earned}</b>
+        <b className="tabular text-[40px] leading-none font-bold">{points.earned}</b>
         <span className="text-ink-2 font-bold">{t("of", { max: points.max })}</span>
       </div>
       <div
@@ -151,7 +152,7 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
       )}
     >
       <span className={cn("mt-0.5 grid size-[18px] place-items-center rounded-[2px]", STATE_BOX[item.state])} aria-hidden="true">
-        {Icon ? <Icon className="size-[13px]" /> : null}
+        {Icon ? <Icon className={item.state === "on" ? "size-4 stroke-[3]" : "size-[13px]"} /> : null}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="text-[14px] leading-snug font-bold">
@@ -200,13 +201,19 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
   const tk = useTranslations("pipeline.kpi");
   const fmt = useFormatters();
   const tick = useTickExtra(request.id);
+  const { can } = useAccess();
   const [pending, setPending] = React.useState<string | null>(null);
   const task = request.tasks.find((x) => x.team === team);
   const extras = task?.extras ?? [];
   if (!task || task.status === "brief" || !extras.length) return null;
   const canTick = request.actions.can_tick?.includes(team) ?? false;
+  // Someone else's checklist is read, not ticked; "locked" is only for after the lock date or a cancelled request.
+  const onTeam = can(`pipeline.${team}`);
+  const locked = onTeam && !canTick;
   // Ticking opens on a calendar day where the club is.
-  const today = new Date(request.now).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+  const today = new Date(request.now).toLocaleDateString("en-CA", {
+    timeZone: "Asia/Riyadh",
+  });
 
   const onChange = async (extra: TaskExtra, done: boolean) => {
     setPending(extra.item);
@@ -221,18 +228,44 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
 
   return (
     <div className="bg-card ring-rule flex flex-col gap-4 rounded-xl p-4 ring-1 sm:p-6">
-      <FormSection title={t(`${team}.title`)} description={canTick ? t(`${team}.hint`) : t("locked")}>
+      <FormSection
+        title={t(`${team}.title`)}
+        description={canTick ? t(`${team}.hint`) : locked ? t("locked") : t(`${team}.read`)}
+      >
         <ul className="flex flex-col">
           {extras.map((extra) => {
-            const early = !!extra.opens_on && today < extra.opens_on;
+            const early = !extra.done && !!extra.opens_on && today < extra.opens_on;
             const disabled = !canTick || early || pending !== null;
-            const hint = early
-              ? t("opensOn", { date: fmt.date(extra.opens_on!) })
-              : extra.done && extra.done_by
+            const hint =
+              extra.done && extra.done_by
                 ? t("doneBy", { name: isolate(extra.done_by.name) })
-                : extra.item === "bus"
-                  ? t("busHint")
-                  : null;
+                : early
+                  ? t("opensOn", { date: fmt.date(extra.opens_on!) })
+                  : extra.item === "bus"
+                    ? t("busHint")
+                    : null;
+            if (!onTeam) {
+              return (
+                <li key={extra.item} className="border-rule flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "grid size-[18px] shrink-0 place-items-center",
+                      extra.done ? "text-door-green-ink" : "border-input border-[1.5px] border-dashed",
+                    )}
+                  >
+                    {extra.done ? <Check className="size-4 stroke-[3]" /> : null}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className={cn("text-[15px] font-bold", !extra.done && "text-ink-2")}>
+                      {tk(`items.${team}.${extra.item}`)}
+                    </span>
+                    <span className="text-ink-2 text-[12.5px]">{extra.done ? hint : early ? hint : t("notYet")}</span>
+                  </span>
+                  <PointsTag request={request} team={team} item={extra.item} />
+                </li>
+              );
+            }
             return (
               <li key={extra.item} className={cn("border-rule flex flex-col border-b last:border-b-0", early && "opacity-60")}>
                 <label className={cn("flex min-h-12 items-center gap-3 py-1", disabled ? "cursor-default" : "cursor-pointer")}>
@@ -307,7 +340,6 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
         id="template-title"
         title={
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span aria-hidden="true" className="bg-door-ochre inline-block size-2.5 shrink-0 rounded-[1px]" />
             {t("title")}
             <span className="bg-sunk text-ink-2 inline-flex h-5 items-center rounded-[2px] px-1.5 text-[11.5px] font-bold">
               {t("optional")}
@@ -320,7 +352,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
 
       {url ? (
         <div className="bg-card flex items-center gap-3 rounded-[4px] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)]">
-          <span className="bg-door-ochre-soft text-door-ochre-ink grid size-10 shrink-0 place-items-center rounded-[3px]">
+          <span className="bg-sunk text-ink-2 grid size-10 shrink-0 place-items-center rounded-[3px]">
             {name ? <FileText className="size-5" /> : <Link2 className="size-5" />}
           </span>
           <a
@@ -339,7 +371,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
           ) : null}
         </div>
       ) : linking ? (
-        <form onSubmit={onLink} className="flex flex-wrap items-center gap-2">
+        <form onSubmit={onLink} noValidate className="flex flex-wrap items-center gap-2">
           <Input
             type="url"
             inputMode="url"
@@ -361,8 +393,8 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
           </Button>
         </form>
       ) : (
-        <div className="border-input flex flex-wrap items-center gap-3 rounded-[4px] border-[1.5px] border-dashed p-3.5">
-          <span className="flex flex-[1_1_200px] flex-col gap-0.5">
+        <div className="border-input grid gap-3 rounded-[4px] border-[1.5px] border-dashed p-3.5 sm:flex sm:flex-wrap sm:items-center">
+          <span className="flex flex-col gap-0.5 sm:flex-[1_1_200px]">
             <b className="text-[14px]">{t("empty")}</b>
             <span className="text-ink-2 text-[12.5px]">{t("types")}</span>
           </span>

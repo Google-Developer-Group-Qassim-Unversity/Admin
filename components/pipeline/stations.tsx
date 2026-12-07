@@ -391,7 +391,7 @@ export function StationRail({
                 {s.status}
               </span>
               {points?.[s.key] ? (
-                <span className="text-door-madder-ink tabular text-[11px] leading-tight font-bold" dir="ltr">
+                <span className="text-ink-2 tabular text-[11px] leading-tight font-bold" dir="ltr">
                   <span className="sr-only">{t("points")} </span>
                   {points[s.key]}
                 </span>

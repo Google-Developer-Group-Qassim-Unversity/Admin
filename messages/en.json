@@ -2807,7 +2807,7 @@
       "media": {
         "title": "Media's part",
         "doneLine": "Media finished {ago}.",
-        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared and finish Media: the department can then publish it."
+        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
       },
       "context": {
         "asked": "What {department} asked for",
@@ -3279,8 +3279,8 @@
         "media": "Decided when Media first finishes"
       },
       "note": {
-        "later": "Counts for {team} once the event is published. It can change until {date}.",
-        "counted": "Counted in {team}'s total. Changes until {date} apply straight away.",
+        "later": "Counts for {team} once the event is published. The team can change it until {date}.",
+        "counted": "Counted in {team}'s total. The team's changes until {date} apply straight away.",
         "cancelled": "The request was cancelled, so it earns no points."
       },
       "items": {
@@ -3298,10 +3298,10 @@
           "on_time": "Confirmed three days before"
         },
         "media": {
-          "whatsapp_telegram": "Posted on WhatsApp and Telegram",
-          "instagram": "Posted on Instagram",
-          "x": "Posted on X",
-          "tiktok": "Posted on TikTok",
+          "whatsapp_telegram": "WhatsApp and Telegram",
+          "instagram": "Instagram",
+          "x": "X",
+          "tiktok": "TikTok",
           "campaign": "Marketing campaign",
           "on_time": "Posted two days before",
           "coverage": "Full event coverage"
@@ -3311,17 +3311,20 @@
     "extras": {
       "logistics": {
         "title": "What Logistics provided",
-        "hint": "Tick what you provided for this event, even after you confirm it."
+        "hint": "Tick what you provided for this event, even after you confirm it.",
+        "read": "What Logistics ticked for this event."
       },
       "media": {
         "title": "Campaign and coverage",
-        "hint": "Tick them once done. Coverage can be ticked from the event's last day."
+        "hint": "Tick them once done. Coverage can be ticked from the event's last day.",
+        "read": "What Media ticked for this event."
       },
       "locked": "Nothing here can change any more.",
       "opensOn": "Can be ticked from {date}.",
       "doneBy": "Ticked by {name}.",
       "busHint": "On-site days only.",
-      "failed": "Couldn't save that. Try again."
+      "failed": "Couldn't save that. Try again.",
+      "notYet": "Not ticked yet"
     },
     "template": {
       "title": "Presentation template",
@@ -3819,6 +3822,9 @@
     "previous": "Previous month",
     "next": "Next month",
     "noSemester": "No semester had started by this month.",
-    "empty": "No departments on this semester's leaderboard."
+    "empty": "No departments on this semester's leaderboard.",
+    "rowError": "0 to 50",
+    "unsaved": "Save or undo your changes before changing month.",
+    "reset": "Undo changes"
   }
 }

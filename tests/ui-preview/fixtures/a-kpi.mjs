@@ -2,7 +2,7 @@
 // Points page's "Monthly target" tab. Sample data only. Sorts before a-roles.mjs
 // and a-stations.mjs, which add `withDeliveryPoints` to the request they answer.
 
-import { at } from "./core.mjs";
+import { at, detail } from "./core.mjs";
 
 const H = 3_600_000;
 
@@ -110,7 +110,21 @@ function targets(month, saved) {
 
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
+const TEAM_OF = { super: [], design: ["design"], logistics: ["logistics"], media: ["media"], dept: [] };
+
 export default [
+  // Ticking an extra answers with the request as the backend would after it.
+  {
+    method: "PUT",
+    path: /^\/pipeline\/requests\/[\w-]+\/tasks\/\w+\/extras\/\w+$/,
+    body: ({ pathname, body, as }) => {
+      const [, , , id, , team, , item] = pathname.split("/");
+      const ticks = ((TICKS[id] ??= {})[team] ??= []);
+      if (body.done && !ticks.includes(item)) ticks.push(item);
+      if (!body.done) ticks.splice(ticks.indexOf(item) >>> 0, ticks.includes(item) ? 1 : 0);
+      return withDeliveryPoints(detail(id), { super: as === "super" || !as, teams: TEAM_OF[as] ?? [] });
+    },
+  },
   {
     path: /^\/kpi\/targets$/,
     body: ({ query }) => {
