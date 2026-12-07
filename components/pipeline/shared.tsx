@@ -75,12 +75,27 @@ export function useFormatDateRange() {
 }
 
 /**
- * Whether the caller can pick this day to book: an open one, or for a super
- * admin also a closed or occupied one. Existing bookings may be kept. Never
- * inside the lockout.
+ * Whether the caller can pick this day to book: an open one, their own request's
+ * existing days when redating/amending, a locked day with `pipeline.override_lockout`,
+ * or an occupied/banned day with `pipeline.override_bookings` (or super admin).
  */
-export function isBookable(day: CalendarDay, me: PipelineMe) {
-  return day.status === "open" || (me.is_super_admin && day.status !== "locked");
+export function isBookable(
+  day: CalendarDay,
+  me: PipelineMe,
+  options?: { overrideLockout?: boolean; overrideBookings?: boolean; ownRequestId?: string },
+) {
+  if (day.status === "open") return true;
+  if (
+    options?.ownRequestId &&
+    day.status !== "locked" &&
+    day.status !== "banned" &&
+    day.requests?.length &&
+    day.requests.every((r) => r.id === options.ownRequestId)
+  ) {
+    return true;
+  }
+  if (day.status === "locked") return Boolean(options?.overrideLockout);
+  return Boolean(options?.overrideBookings ?? me.is_super_admin);
 }
 
 /** Whether the caller works on at least one pipeline team (or is a super admin). */

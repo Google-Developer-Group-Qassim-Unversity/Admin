@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
 import type { Tone } from "@/components/najdi";
 import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useListFormat } from "@/lib/format";
 import type { EventRequestDetail, EventRequestStage, HistoryItem, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
@@ -44,6 +45,7 @@ const TONE: Partial<Record<HistoryItem["action"], Tone>> = {
   event_deleted: "madder",
   overridden: "madder",
   cancelled: "madder",
+  task_reopened: "ochre",
   task_done: "green",
   published: "green",
 };
@@ -53,6 +55,8 @@ function useDescribe() {
   const t = useTranslations("pipeline.history.actions");
   const tt = useTranslations("pipeline.teams");
   const ts = useTranslations("pipeline.stage");
+  const tl = useTranslations("eventLevels");
+  const list = useListFormat();
   const formatRange = useFormatDateRange();
   const range = (pair: unknown) => {
     const [start, end] = (Array.isArray(pair) ? pair : []) as (string | null)[];
@@ -67,8 +71,18 @@ function useDescribe() {
         return { text: t("booked", { dates: range([d.start_date, d.end_date]) }) };
       case "redated":
         return { text: t("redated", { dates: range(d.to) }) };
-      case "details_edited":
+      case "details_edited": {
+        // The event's own settings, set from the Publish station: each as `[before, after]`.
+        const event = (d.event ?? null) as Record<string, [string, string]> | null;
+        if (event) {
+          const parts = [
+            event.level ? t("eventLevel", { level: tl(event.level[1]) }) : null,
+            event.meeting_url_visibility ? t(`eventLink.${event.meeting_url_visibility[1]}`) : null,
+          ].filter(Boolean);
+          return { text: parts.length ? list(parts as string[]) : t("eventSettings") };
+        }
         return { text: t(d.after_submit ? "detailsEditedAfterSubmit" : "detailsEdited") };
+      }
       case "brief_edited":
         return { text: t(d.after_submit ? "briefEditedAfterSubmit" : "briefEdited", { team }) };
       case "returned":
@@ -111,6 +125,25 @@ function useDescribe() {
           text: t(d.outcome === "cancel" ? "overriddenCancelled" : "overriddenRescheduled", {
             dates: range([d.start_date, d.end_date]),
           }),
+        };
+      case "amended": {
+        const fields = Array.isArray(d.changes)
+          ? (d.changes as { field?: string }[]).map((c) => c.field).filter((f): f is string => Boolean(f))
+          : [];
+        return {
+          text: fields.length ? t("amendedCount", { count: fields.length }) : t("amended"),
+          note: typeof d.reason === "string" ? d.reason : undefined,
+        };
+      }
+      case "task_reopened":
+        return {
+          text: t("taskReopened", { team }),
+          note: typeof d.reason === "string" ? d.reason : undefined,
+        };
+      case "event_synced_back":
+        return {
+          text: t("eventSyncedBack"),
+          note: typeof d.reason === "string" ? d.reason : undefined,
         };
       default:
         return { text: t(item.action) };

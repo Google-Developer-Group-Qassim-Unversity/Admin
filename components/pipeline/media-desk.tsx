@@ -6,11 +6,12 @@ import { useTranslations } from "next-intl";
 import { Check, CircleCheck, ExternalLink, FileCheck2, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, Fact, INK, Mark, Plate, SectionHead } from "@/components/najdi";
+import { Door, DoorPanel, Fact, INK, Mark, Plate, SectionHead } from "@/components/najdi";
 import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/pipeline/draft-autosave";
 import { Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useFormatDateRange } from "@/components/pipeline/shared";
+import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -110,6 +111,9 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
     }
   };
 
+  const isReopened = Boolean(task.reopened_at);
+  const lastChange = task.last_change ?? null;
+
   return (
     <MissingProvider missing={task.deliverable_missing} shown={shown}>
       <section aria-labelledby="media-job" className="flex flex-col gap-3">
@@ -118,13 +122,20 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
             party={behalf}
             title={<span id="media-job">{tr("teamTurn", { team: tt("media") })}</span>}
             note={tr("teamTurnFor", { team: isolate(tt("media")) })}
-          />
+          >
+            {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
+          </BehalfFrame>
         ) : (
-          <Door tone="ochre" innerClassName="gap-1.5">
+          <Door tone="ochre" innerClassName="gap-2.5">
             <h2 id="media-job" className="font-display text-[21px] leading-tight font-semibold">
-              {t("media.title")}
+              {isReopened ? ts("reopenedTitle") : t("media.title")}
             </h2>
-            <p className="text-sm font-medium">{t("media.door")}</p>
+            <p className="text-sm font-medium">{isReopened ? ts("reopenedHint") : t("media.door")}</p>
+            {lastChange ? (
+              <DoorPanel>
+                <TaskChangeDiff change={lastChange} />
+              </DoorPanel>
+            ) : null}
           </Door>
         )}
 
@@ -200,7 +211,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
   const shares = (task.deliverable as unknown as MediaShares | null) ?? NO_SHARES;
 
   return (
-    <section aria-labelledby="media-shared" className="flex flex-col gap-1">
+    <section aria-labelledby="media-shared" className="flex flex-col gap-3">
       <SectionHead
         id="media-shared"
         title={
@@ -211,6 +222,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
         }
         action={task.done_by ? <span className="text-ink-2 font-medium">{ts("by", { name: isolate(task.done_by.name) })}</span> : null}
       />
+      {task.last_change ? <TaskChangeDiff change={task.last_change} quiet /> : null}
       {shares.platforms.length ? (
         <dl className="grid grid-cols-[max-content_minmax(0,1fr)]">
           {shares.platforms.map((platform) => {

@@ -13,11 +13,13 @@ import {
   CircleDashed,
   FileQuestion,
   Hourglass,
+  PencilLine,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Door, INK, Mark, SectionHead, type Tone } from "@/components/najdi";
+import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { MAX_BOOKING_DAYS, useRangePicker } from "@/components/pipeline/book-panel";
 import { useBookOver } from "@/components/pipeline/override-dialog";
@@ -31,6 +33,7 @@ import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { LogisticsConfirmation } from "@/components/pipeline/logistics-confirmation";
 import { MediaJob, MediaReceives, MediaShared } from "@/components/pipeline/media-desk";
 import { NotionLink } from "@/components/pipeline/notion-link";
+import { EventPreview, EventSettings, hasOnlineDay } from "@/components/pipeline/event-preview";
 import { PublishPanel } from "@/components/pipeline/publish-panel";
 import { RequestHistory } from "@/components/pipeline/request-history";
 import {
@@ -78,6 +81,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
+import { useAccess } from "@/hooks/use-access";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
@@ -153,9 +157,10 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   // Missing fields turn red only after someone tries to submit.
   const [shown, setShown] = React.useState(false);
 
+  const { can } = useAccess();
   const role = usePipelineRole(me);
   const ownsDepartment = role.ownsDepartment(request.department.id);
-  const canAct = me.is_super_admin || me.departments.some((d) => d.id === request.department.id);
+  const canAct = can("pipeline.request", request.department.id) || Boolean(request.actions.can_redate);
   const isDraft = request.stage === "draft";
   const isReturned = request.stage === "returned";
   const holdRanOut = isDraft && !!request.hold_expires_at && request.hold_expires_at <= request.now;
@@ -516,6 +521,9 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
   const departmentName = useDepartmentName();
   const whoWhen = useWhoWhen();
   const department = isolate(departmentName(request.department));
+  const event = request.event;
+  // From submit until it is published, the station holds the request's draft event.
+  const holding = !!event && request.stage !== "published" && request.stage !== "cancelled";
   const line =
     request.stage === "cancelled"
       ? t("head.publish.cancelled")
@@ -526,45 +534,84 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
             ? t("head.publish.readyYours")
             : t("head.publish.ready", { department })
           : ownsDepartment
-            ? t("head.publish.laterYours")
+            ? holding
+              ? t("head.publish.prepareYours")
+              : t("head.publish.laterYours")
             : t("head.publish.later", { department });
 
   return (
     <>
       <StationHead station="publish" request={request} line={line} tone={headTone(station)} mine={station.mine} />
-      <PublishPanel request={request} />
-      {request.stage !== "published" && request.stage !== "cancelled" ? <PublishChecklist request={request} /> : null}
+      {holding && event ? (
+        // Phone: settings, the member preview, the door, then the checklist. Wide: the preview stays beside them.
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+          <div className="min-w-0 lg:col-start-1">
+            <EventSettings request={request} event={event} />
+          </div>
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+            <EventPreview request={request} event={event} />
+          </div>
+          <div className="min-w-0 lg:col-start-1">
+            <PublishPanel request={request} />
+          </div>
+          <div className="min-w-0 lg:col-start-1">
+            <PublishChecklist request={request} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <PublishPanel request={request} />
+          {request.stage !== "published" && request.stage !== "cancelled" ? <PublishChecklist request={request} /> : null}
+        </>
+      )}
       <MediaShared request={request} />
     </>
   );
 }
 
-/** What publishing takes from each team, and whether it is in: the poster, the confirmed event, Media's part. */
+/**
+ * What goes out to members, who handed each part over and when: the poster,
+ * the confirmed dates and place, and Media's part. Each part changes at its
+ * own station, never here.
+ */
 function PublishChecklist({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.stations.checklist");
-  const status = (team: PipelineTeam) => request.tasks.find((x) => x.team === team)?.status;
-  const poster = !!request.tasks.find((x) => x.team === "design")?.deliverable?.poster_url;
-  const rows: { key: string; label: string; ready: boolean }[] = [
-    { key: "poster", label: t("poster"), ready: status("design") === "done" && poster },
-    { key: "confirmed", label: t("confirmed"), ready: status("logistics") === "done" },
-    { key: "media", label: t("media"), ready: status("media") === "done" },
+  const tt = useTranslations("pipeline.teams");
+  const timeAgo = useTimeAgo();
+  const task = (team: PipelineTeam) => request.tasks.find((x) => x.team === team);
+  const poster = !!task("design")?.deliverable?.poster_url;
+  const online = request.event ? hasOnlineDay(request, request.event) : false;
+  const rows: { team: PipelineTeam; label: string; ready: boolean; doneKey: string }[] = [
+    { team: "design", label: t("poster"), ready: task("design")?.status === "done" && poster, doneKey: "posterBy" },
+    { team: "logistics", label: online ? t("whenWhereLink") : t("whenWhere"), ready: task("logistics")?.status === "done", doneKey: "confirmedBy" },
+    { team: "media", label: t("media"), ready: task("media")?.status === "done", doneKey: "mediaBy" },
   ];
 
   return (
     <section aria-labelledby="publish-checklist" className="flex flex-col gap-1">
-      <SectionHead id="publish-checklist" title={t("title")} />
+      <SectionHead id="publish-checklist" title={t("title")} as="h3" />
       <ul className="flex flex-col">
-        {rows.map((row) => (
-          <li key={row.key} className="border-rule flex min-h-12 items-center gap-3 border-b px-1 py-2.5">
-            {row.ready ? (
-              <Check className={cn("size-[18px] shrink-0", INK.green)} strokeWidth={2.25} aria-hidden="true" />
-            ) : (
-              <Mark tone="neutral" className="mx-1 size-2.5" />
-            )}
-            <span className="flex-1 text-[14.5px] font-medium">{row.label}</span>
-            <span className={cn("text-[12.5px] font-bold", row.ready ? INK.green : "text-ink-3")}>{row.ready ? t("ready") : t("waiting")}</span>
-          </li>
-        ))}
+        {rows.map((row) => {
+          const done = task(row.team);
+          return (
+            <li key={row.team} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2.5">
+              {row.ready ? (
+                <Check className={cn("size-[18px] shrink-0", INK.green)} strokeWidth={2.25} aria-hidden="true" />
+              ) : (
+                <Mark tone="neutral" className="mx-1 size-2.5" />
+              )}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[14.5px] font-medium">{row.label}</span>
+                <span className="text-ink-2 text-[12.5px]">
+                  {row.ready && done?.done_by
+                    ? t(row.doneKey, { name: isolate(done.done_by.name), team: tt(row.team), ago: timeAgo(done.done_at) })
+                    : t("with", { team: tt(row.team) })}
+                </span>
+              </span>
+              <span className={cn("text-[12.5px] font-bold", row.ready ? INK.green : "text-ink-3")}>{row.ready ? t("ready") : t("waiting")}</span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -642,6 +689,7 @@ function RequestHeader({
   const formatRange = useFormatDateRange();
   const cancel = useCancelRequest(request.id);
   const [confirming, setConfirming] = React.useState(false);
+  const [amending, setAmending] = React.useState(false);
 
   const onCancel = async () => {
     try {
@@ -663,7 +711,7 @@ function RequestHeader({
 
   return (
     <header className="border-foreground flex flex-col gap-2 border-b pb-3 sm:gap-3 sm:pb-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/pipeline"
           className="text-ink-2 hover:text-foreground -ms-1 flex min-h-11 w-fit items-center gap-1 rounded-sm px-1 text-sm font-bold transition-colors"
@@ -671,7 +719,13 @@ function RequestHeader({
           <ArrowLeft className="size-4 rtl:-scale-x-100" />
           {t("back")}
         </Link>
-        <div className="-me-2 flex items-center gap-1.5">
+        <div className="-me-2 flex flex-wrap items-center justify-end gap-1.5">
+          {request.actions.can_amend ? (
+            <Button variant="outline" size="sm" className="min-h-11" onClick={() => setAmending(true)}>
+              <PencilLine />
+              <span>{t("amend")}</span>
+            </Button>
+          ) : null}
           <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
           {request.actions.can_cancel ? (
             <Button
@@ -726,6 +780,9 @@ function RequestHeader({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {request.actions.can_amend ? (
+        <AmendSheet request={request} me={me} open={amending} onOpenChange={setAmending} />
+      ) : null}
     </header>
   );
 }
@@ -803,8 +860,18 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
   const t = useTranslations("pipeline.request");
   const tb = useTranslations("pipeline.book");
   const formatRange = useFormatDateRange();
+  const { can } = useAccess();
   const [open, setOpen] = React.useState(false);
-  const range = useRangePicker(MAX_BOOKING_DAYS, (d) => isBookable(d, me));
+  const bookable = React.useCallback(
+    (d: Parameters<typeof isBookable>[0]) =>
+      isBookable(d, me, {
+        overrideLockout: request.actions.can_override_lockout ?? can("pipeline.override_lockout"),
+        overrideBookings: request.actions.can_override_bookings ?? can("pipeline.override_bookings"),
+        ownRequestId: request.id,
+      }),
+    [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
+  );
+  const range = useRangePicker(MAX_BOOKING_DAYS, bookable);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);
@@ -870,11 +937,13 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
             range={{ start: range.start, end: range.end }}
             flash={range.flash}
             onDayClick={range.onDayClick}
-            isSelectable={(d) => isBookable(d, me)}
+            isSelectable={bookable}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
-              {range.start && range.end ? formatRange(range.start, range.end) : tb(me.is_super_admin ? "hintSuperAdmin" : "hint", { max: MAX_BOOKING_DAYS })}
+              {range.start && range.end
+                ? formatRange(range.start, range.end)
+                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: MAX_BOOKING_DAYS })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>

@@ -38,7 +38,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-import { sendManualCertificate, getSubmissions } from "@/lib/api";
+import { sendManualCertificate } from "@/lib/api";
+import { useApi } from "@/lib/api/index";
 import type { Event, Submission } from "@/lib/api-types";
 
 import type { CsvRow } from "./types";
@@ -66,6 +67,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   const tDirect = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
   const { getToken } = useAuth();
+  const api = useApi();
 
   const [csvRows, setCsvRows] = React.useState<CsvRow[]>([]);
   const [fileName, setFileName] = React.useState<string | null>(null);
@@ -99,10 +101,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
         const allSubmissions: Record<number, Submission[]> = {};
 
         for (const eventId of eventIds) {
-          const response = await getSubmissions(eventId, getToken);
-          if (response.success) {
-            allSubmissions[eventId] = response.data;
-          }
+          allSubmissions[eventId] = await api.submissions.list(eventId);
         }
 
         const verified: CsvRow[] = [];
@@ -148,7 +147,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [getToken],
+    [api],
   );
 
   const parseCSV = React.useCallback(

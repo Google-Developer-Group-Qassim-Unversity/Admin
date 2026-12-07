@@ -12,6 +12,8 @@ import type {
 } from "@/lib/permissions-types";
 import type {
   ActionsResponse,
+  Submission,
+  AcceptSubmissionPayload,
   AttendanceResponse,
   BlastEligibleCountResponse,
   CertificateSample,
@@ -77,8 +79,10 @@ import type {
   RosterEntry,
 } from "@/lib/club-structure-types";
 import type {
+  AmendRequestInput,
   BumpOutcome,
   EventRequestDetail,
+  EventSettingsInput,
   InboxItem,
   NotificationScope,
   PaginatedNotifications,
@@ -127,6 +131,13 @@ export const SENDS_PAGE_SIZE = 30;
  * See that file's header for how to move the next one.
  */
 export function createApi(request: Requester) {
+  const submissions = {
+    list: (eventId: number) => request.json<Submission[]>(`/events/submissions/${eventId}`),
+    accept: (payload: AcceptSubmissionPayload[]) =>
+      request.json<void>("/submissions/accept", { method: "PUT", body: payload }),
+    resetEmailSent: (eventId: number, ids: number[]) =>
+      request.json<{ status: string }>(`/submissions/reset-email-sent/${eventId}`, { method: "PUT", body: ids }),
+  };
   const events = {
     list: (filters?: EventsFilters) =>
       request.json<Event[]>("/events/", {
@@ -523,7 +534,24 @@ export function createApi(request: Requester) {
     complete: (id: string, team: PipelineTeam) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/complete`, { method: "POST" }),
     inbox: () => request.json<InboxItem[]>("/pipeline/inbox"),
-    publish: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}/publish`, { method: "POST" }),
+    /** Publishes the request's event. Registration opens with it unless `openRegistration` is false. */
+    publish: (id: string, openRegistration = true) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/publish`, {
+        method: "POST",
+        body: { open_registration: openRegistration },
+      }),
+    /** The event's own settings, set from the Publish station while the pipeline holds it. */
+    updateEvent: (id: string, body: EventSettingsInput) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/event`, { method: "PUT", body }),
+    /** Amend a submitted or published request in one atomic step, with selective team reopen. */
+    amend: (id: string, body: AmendRequestInput) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/amend`, { method: "POST", body }),
+    /** Reopen one finished team's task without wiping its deliverable. */
+    reopenTask: (id: string, team: PipelineTeam, reason: string) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/reopen`, {
+        method: "POST",
+        body: { reason },
+      }),
   };
 
   const access = {
@@ -590,7 +618,7 @@ export function createApi(request: Requester) {
   };
 
   return {
-    access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bonuses,
   };
 }

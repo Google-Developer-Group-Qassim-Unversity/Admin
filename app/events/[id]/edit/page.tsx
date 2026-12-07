@@ -1,10 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
+import { ExternalLink, RefreshCw } from "lucide-react";
 import { DeleteEventDialog } from "@/components/events/delete-event-dialog";
+import { InPipelineNotice } from "@/components/publish-item";
+import { Button } from "@/components/ui/button";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EventForm, type EventFormData } from "@/components/event-form";
@@ -83,6 +87,11 @@ export default function EventEditPage() {
 
   if (!event) {
     return null;
+  }
+
+  // A draft the events pipeline holds is edited from its request (the tab is hidden; this covers a direct link).
+  if (event.status === "draft" && event.in_pipeline_request_id) {
+    return <InPipelineNotice requestId={event.in_pipeline_request_id} />;
   }
 
   const handleSubmit = async (data: EventFormData) => {
@@ -181,6 +190,20 @@ export default function EventEditPage() {
           </div>
           <DeleteEventDialog event={event} />
         </div>
+        {event.pipeline_request_id ? (
+          <div className="bg-sunk ring-rule flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5 text-[13.5px]">
+              <RefreshCw className="text-ink-2 mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p className="text-ink-2 leading-relaxed text-pretty">{t("pipelineSyncNote")}</p>
+            </div>
+            <Button asChild variant="outline" size="sm" className="shrink-0">
+              <Link href={`/pipeline/requests/${event.pipeline_request_id}`}>
+                <ExternalLink />
+                {t("openPipelineRequest")}
+              </Link>
+            </Button>
+          </div>
+        ) : null}
         <EventForm
           mode="edit"
           eventId={event.id}

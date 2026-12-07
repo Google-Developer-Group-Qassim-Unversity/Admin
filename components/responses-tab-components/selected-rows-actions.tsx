@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CheckCheck, X, Loader2 } from "lucide-react";
+import { CheckCheck, X, Loader2, MailMinus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
@@ -11,6 +11,8 @@ interface SelectedRowsActionsProps {
   allAccepted: boolean;
   onAcceptSelected: () => void;
   isLoading?: boolean;
+  canResetEmailSent?: boolean;
+  onResetEmailSent?: () => void;
   /**
    * `inline` sits in the desktop toolbar. `floating` is the phone bulk bar:
    * pinned just above the bottom tab bar, so the action stays in thumb reach
@@ -26,6 +28,8 @@ export function SelectedRowsActions({
   allAccepted,
   onAcceptSelected,
   isLoading = false,
+  canResetEmailSent = false,
+  onResetEmailSent,
   variant = "inline",
   onClearSelection,
   className,
@@ -42,7 +46,7 @@ export function SelectedRowsActions({
       role={floating ? "region" : undefined}
       aria-label={floating ? t("selectedCount", { count: selectedCount }) : undefined}
       className={cn(
-        "flex items-center gap-2",
+        "flex flex-wrap items-center gap-2",
         floating &&
           "bg-card border-foreground fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t px-4 py-3",
         className
@@ -62,29 +66,42 @@ export function SelectedRowsActions({
       <span className={cn("tabular text-sm text-ink-2", floating && "flex-1 font-bold text-foreground")}>
         {t("selectedCount", { count: selectedCount })}
       </span>
-      <Button
-        variant={allAccepted ? "destructive" : "green"}
-        size={floating ? "lg" : "sm"}
-        onClick={onAcceptSelected}
-        disabled={isLoading}
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {t("processing")}
-          </>
-        ) : allAccepted ? (
-          <>
-            <X className="h-4 w-4" />
-            {t("removeAcceptance")}
-          </>
-        ) : (
-          <>
-            <CheckCheck className="h-4 w-4" />
-            {t("acceptSelected")}
-          </>
+      <div className={cn("flex gap-2", floating && "w-full flex-wrap *:flex-1")}>
+        <Button
+          variant={allAccepted ? "destructive" : "green"}
+          size={floating ? "lg" : "sm"}
+          onClick={onAcceptSelected}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {t("processing")}
+            </>
+          ) : allAccepted ? (
+            <>
+              <X className="h-4 w-4" />
+              {t("removeAcceptance")}
+            </>
+          ) : (
+            <>
+              <CheckCheck className="h-4 w-4" />
+              {t("acceptSelected")}
+            </>
+          )}
+        </Button>
+        {onResetEmailSent && (
+          <Button
+            variant="outline"
+            size={floating ? "lg" : "sm"}
+            onClick={onResetEmailSent}
+            disabled={isLoading || !canResetEmailSent}
+          >
+            <MailMinus className="size-4" />
+            {t("clearEmailSent")}
+          </Button>
         )}
-      </Button>
+      </div>
     </div>
   );
 }

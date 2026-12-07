@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Door, DoorPanel, Mark, SectionHead } from "@/components/najdi";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
+import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { TeamActionButtons } from "@/components/pipeline/team-actions";
 import { Button } from "@/components/ui/button";
 import { useCompleteTask, useUploadPoster } from "@/hooks/use-pipeline";
@@ -112,18 +113,21 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
   ) : null;
 
   // Design's turn, seen by a super admin who is not on Design: Design's poster, with the controls set apart.
+  const isReopened = Boolean(task.reopened_at);
+  const lastChange = task.last_change ?? null;
+
   if (canFinish && behalf) {
     return (
       <BehalfFrame
         party={behalf}
         aria-labelledby="poster-title"
-        title={<span id="poster-title">{t("titleFor")}</span>}
+        title={<span id="poster-title">{isReopened ? t("reopenedTitleFor") : t("titleFor")}</span>}
         actions={
           <>
             <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Button variant="green" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
                 <CircleCheck />
-                {t("finishFor")}
+                {isReopened ? t("finishReopenedFor") : t("finishFor")}
               </Button>
               {posterUrl ? (
                 <Button variant="outline" size="lg" onClick={() => input.current?.click()} disabled={upload.isPending}>
@@ -138,6 +142,7 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
           </>
         }
       >
+        {lastChange ? <TaskChangeDiff change={lastChange} className="mb-3" /> : null}
         {image}
         {fileInput}
       </BehalfFrame>
@@ -149,15 +154,18 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
     return (
       <Door tone="ochre" aria-labelledby="poster-title">
         <h2 id="poster-title" className="font-display text-[21px] leading-tight font-semibold">
-          {t("title")}
+          {isReopened ? t("reopenedTitle") : t("title")}
         </h2>
-        <p className="text-sm font-medium">{t("hint")}</p>
-        <DoorPanel className="gap-3">{image}</DoorPanel>
+        <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
+        <DoorPanel className="gap-4">
+          {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
+          {image}
+        </DoorPanel>
         {fileInput}
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Button variant="green" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
             <CircleCheck />
-            {t("finish")}
+            {isReopened ? t("finishReopened") : t("finish")}
           </Button>
           {posterUrl ? (
             <Button
@@ -211,6 +219,7 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
           ) : null
         }
       />
+      {lastChange ? <TaskChangeDiff change={lastChange} quiet /> : null}
       <p className="text-ink-2 text-[13px]">
         {canUpload ? t("hint") : task.done_by ? t("by", { name: isolate(task.done_by.name) }) : t("viewHint")}
       </p>

@@ -1,5 +1,7 @@
 /** The events pipeline's API shapes. Mirrors `Backend/app/routers/pipeline_models.py`. */
 
+import type { EventLevel, EventStatus, LocationType, MeetingUrlVisibility } from "@/lib/api-types";
+
 export type PipelineTeam = "design" | "logistics" | "media";
 
 export interface PipelineDepartment {
@@ -122,6 +124,22 @@ export interface TaskState {
 
 export type TaskStatus = "brief" | "open" | "returned" | "done";
 
+export type TeamAction = "reopen" | "notify" | "none";
+
+export interface FieldDiff {
+  field: string;
+  from: unknown;
+  to: unknown;
+}
+
+export interface TaskChange {
+  reason: string;
+  at: string;
+  actor: PersonRef | null;
+  changes: FieldDiff[];
+  action: TeamAction;
+}
+
 export interface RequestTask {
   team: PipelineTeam;
   status: TaskStatus;
@@ -137,6 +155,10 @@ export interface RequestTask {
   /** Who marked this team's part done, and when. */
   done_at: string | null;
   done_by: PersonRef | null;
+  /** Set while a finished task is reopened for an amendment; cleared when the team marks done again. */
+  reopened_at?: string | null;
+  /** The latest amendment diff/reason directed at this team (shown inside its DoorPanel). */
+  last_change?: TaskChange | null;
   /** Design only: its card on the design team's Notion board, once written. */
   notion_url: string | null;
   /** A change still to be written to the card (retried by the backend). */
@@ -173,7 +195,10 @@ export type HistoryAction =
   | "event_deleted"
   | "overridden"
   | "request_deleted"
-  | "block_edited";
+  | "block_edited"
+  | "amended"
+  | "task_reopened"
+  | "event_synced_back";
 
 export interface HistoryItem {
   action: HistoryAction;
@@ -264,6 +289,34 @@ export const VENUES = [
   "بيت الثقافة",
 ];
 
+/**
+ * The request's own event (GDG-56): a draft from submit, built from the request and what the teams
+ * confirmed, and the same event once published. Name, dates, place and poster follow the stations;
+ * only `level` and `meeting_url_visibility` are set on it directly, from the Publish station.
+ */
+export interface RequestEvent {
+  id: number;
+  status: EventStatus;
+  name: string;
+  description: string | null;
+  location_type: LocationType;
+  location: string;
+  start_datetime: string;
+  end_datetime: string;
+  image_url: string | null;
+  meeting_url: string | null;
+  is_official: boolean;
+  level: EventLevel;
+  meeting_url_visibility: MeetingUrlVisibility;
+  /** Whether members register (and get accepted) or just turn up. */
+  takes_registrations: boolean;
+}
+
+export interface EventSettingsInput {
+  level?: EventLevel;
+  meeting_url_visibility?: MeetingUrlVisibility;
+}
+
 export interface EventRequestDetail extends EventRequestSummary {
   /** Who did each step, and when. Each task says who marked its part done. */
   requested_by: PersonRef;
@@ -280,6 +333,8 @@ export interface EventRequestDetail extends EventRequestSummary {
   submitted_at: string | null;
   updated_at: string;
   event_id: number | null;
+  /** The draft (or, once published, the live) event; null before submit and after cancel. */
+  event: RequestEvent | null;
   can_edit: boolean;
   tasks: RequestTask[];
   missing: string[];
@@ -295,6 +350,8 @@ export interface EventRequestDetail extends EventRequestSummary {
     can_resubmit: boolean;
     complete: PipelineTeam[];
     can_publish: boolean;
+    /** Set the event's own settings (level, who sees the meeting link) while the pipeline holds it. */
+    can_edit_event: boolean;
     /** Design uploads or replaces the poster, until the request is published. */
     can_upload_poster: boolean;
     /** Logistics can have a Google Meet link made on the club's calendar while it confirms. */
@@ -302,6 +359,16 @@ export interface EventRequestDetail extends EventRequestSummary {
     /** The requesting department drops it at any stage before publish, then deletes it for good. */
     can_cancel: boolean;
     can_delete: boolean;
+    /** Unified amendment capabilities derived from the permission catalogue. */
+    can_amend?: boolean;
+    can_edit_submitted?: boolean;
+    can_redate?: boolean;
+    can_override_lockout?: boolean;
+    can_override_bookings?: boolean;
+    can_edit_confirmation?: boolean;
+    can_reopen_tasks?: boolean;
+    can_edit_published?: boolean;
+    can_publish_early?: boolean;
   };
   now: string;
 }
@@ -346,7 +413,37 @@ export type NotificationKind =
   | "dates_changed"
   | "confirmation_changed"
   | "overridden"
-  | "cancelled";
+  | "cancelled"
+  | "request_amended"
+  | "task_reopened";
+
+export interface AmendRequestInput {
+  title?: string | null;
+  description?: string | null;
+  event_type?: EventType | null;
+  presenter_name?: string | null;
+  presenter_email?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  day_modes?: Record<string, DayMode> | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  is_official?: boolean | null;
+  location_scope?: LocationScope | null;
+  audience?: Audience | null;
+  registration?: Registration | null;
+  expected_accepted?: number | null;
+  help_needed?: string | null;
+  department_action_id?: number | null;
+  member_action_id?: number | null;
+  partner_department_ids?: number[];
+  venue?: string | null;
+  room?: string | null;
+  meet_link?: string | null;
+  bumps?: Record<string, BumpOutcome>;
+  team_actions?: Partial<Record<PipelineTeam, TeamAction>>;
+  reason: string;
+}
 
 /** What happens to a request a super admin books over. */
 export type BumpOutcome = "keep" | "reschedule" | "cancel";

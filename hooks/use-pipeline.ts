@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useApi } from "@/lib/api/client";
 import type {
+  AmendRequestInput,
   BumpOutcome,
   EventRequestDetail,
+  EventSettingsInput,
   NotificationScope,
   PipelineTeam,
   RequestListParams,
@@ -105,6 +107,9 @@ export function useRequestMutation<V>(id: string, fn: (vars: V) => Promise<Event
       queryClient.setQueryData(pipelineKeys.request(id), data);
       queryClient.invalidateQueries({ queryKey: [...pipelineKeys.all, "calendar"] });
       queryClient.invalidateQueries({ queryKey: [...pipelineKeys.requests(), "list"] });
+      // The request's event (GDG-56) changes with it: drafted, set up, published or deleted.
+      // `eventKeys.all`, spelled out to keep use-event out of this module.
+      queryClient.invalidateQueries({ queryKey: ["events"] });
     },
   });
 }
@@ -241,5 +246,24 @@ export function useCompleteTask(id: string) {
 
 export function usePublishRequest(id: string) {
   const api = useApi();
-  return useRequestMutation<void>(id, () => api.pipelineRequests.publish(id));
+  return useRequestMutation(id, ({ openRegistration = true }: { openRegistration?: boolean } = {}) =>
+    api.pipelineRequests.publish(id, openRegistration),
+  );
+}
+
+export function useUpdateRequestEvent(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, (body: EventSettingsInput) => api.pipelineRequests.updateEvent(id, body));
+}
+
+export function useAmendRequest(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, (body: AmendRequestInput) => api.pipelineRequests.amend(id, body));
+}
+
+export function useReopenTask(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, ({ team, reason }: { team: PipelineTeam; reason: string }) =>
+    api.pipelineRequests.reopenTask(id, team, reason),
+  );
 }

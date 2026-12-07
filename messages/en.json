@@ -1220,7 +1220,9 @@
     "deleteDescription": "This action cannot be undone. All associated data (forms, logs, points, submissions) will be permanently removed. If it was published from the events pipeline, its request and any late penalty go too, and its booked days are free again.",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
-    "confirmDelete": "Are you sure you want to delete <strong>{name}</strong>?"
+    "confirmDelete": "Are you sure you want to delete <strong>{name}</strong>?",
+    "pipelineSyncNote": "Edits saved here sync to the pipeline calendar, Notion, and the teams. Open the pipeline request if you also want to reopen a team’s task.",
+    "openPipelineRequest": "Open pipeline request"
   },
   "pointsLayout": {
     "title": "Manage Points",
@@ -1564,6 +1566,7 @@
     "createFailedContactSupport": "Failed to create event. Please contact support."
   },
   "responses": {
+    "clearEmailSent": "Unmark email sent",
     "sendAcceptance": "{count, plural, =0 {Send Acceptance Email} other {Send Acceptance Email (#)}}",
     "summary": {
       "title": "Summary",
@@ -1650,6 +1653,8 @@
     "showColumn": "Show Column"
   },
   "responsesPage": {
+    "emailSentCleared": "Email sent cleared for {count} selected responses. You can send acceptance emails again.",
+    "clearEmailSentFailed": "Failed to clear email sent status",
     "copiedRowsAsTsv": "{count, plural, one {Copied # row as TSV} other {Copied # rows as TSV}}",
     "copyFailed": "Failed to copy data to clipboard",
     "generateTsvFailed": "Failed to generate TSV data",
@@ -1824,7 +1829,10 @@
     "showQr": "Show QR code",
     "sectionTitle": "Event Visibility",
     "draftPastDateWarning": "This event's end date ({date}) has already passed. Publishing it now will mark it as Ended.",
-    "editDates": "Edit dates"
+    "editDates": "Edit dates",
+    "inPipelineTitle": "In the events pipeline",
+    "inPipelineDescription": "It is set up and published from its request; once published, it is edited here.",
+    "openRequest": "Open the request"
   },
   "memberSelectDialog": {
     "loading": "Loading members…",
@@ -2247,7 +2255,8 @@
       "deleteConfirm": "The request, its briefs and its files on the pipeline go away, and its Notion card moves to the trash. Its history is kept. This can't be undone.",
       "deleted": "Request deleted",
       "holdLine": "Your days are held. Send before the hold runs out:",
-      "holdLineFor": "{department}'s days are held. The hold ends in"
+      "holdLineFor": "{department}'s days are held. The hold ends in",
+      "amend": "Edit event details"
     },
     "details": {
       "title": "Event title",
@@ -2468,7 +2477,9 @@
         "dates_changed": "Logistics moved {title} to other dates",
         "overridden": "A super admin took the dates of {title}",
         "cancelled": "{title} was cancelled; nothing left to do on it",
-        "confirmation_changed": "Logistics confirmed {title} with changes; see why"
+        "confirmation_changed": "Logistics confirmed {title} with changes; see why",
+        "request_amended": "{title} was updated; review the changes",
+        "task_reopened": "Your team’s task on {title} was reopened"
       },
       "scope": {
         "label": "Which notifications",
@@ -2490,7 +2501,9 @@
         "ready_to_publish": "{title} is ready to publish",
         "dates_changed": "Logistics moved {title} to other dates",
         "cancelled": "{title} was cancelled",
-        "confirmation_changed": "Logistics confirmed {title} with changes"
+        "confirmation_changed": "Logistics confirmed {title} with changes",
+        "request_amended": "{title} was updated",
+        "task_reopened": "A team task on {title} was reopened"
       }
     },
     "inbox": {
@@ -2532,28 +2545,34 @@
       "returnFor": "You are returning it on Design's behalf, as a super admin. It still counts as Design's one return."
     },
     "publish": {
-      "title": "Publish the event",
-      "hint": "Every team is done. Publishing puts the event live with exactly what the teams confirmed: nothing to fill in here.",
-      "button": "Publish",
-      "published": "Published. The event is live.",
+      "title": "Put it live for members",
+      "hint": "It goes out with these settings right away, with no review after it.",
+      "button": "Publish the event",
+      "published": "Published. Members can see it now.",
       "failed": "Could not publish",
-      "done": "Published as event #{id}. It is live: members can see it and register.",
       "open": "Open the event",
-      "online": "Online",
-      "noPoster": "No poster: the event will go out without an image.",
       "confirmTitle": "Publish this event to everyone?",
-      "confirmBody": "This makes the event public right now. Members see it straight away and can start registering. There is no admin review after this.",
-      "confirmFinal": "You cannot undo this from the pipeline. Check the date, time, place and poster before you continue.",
+      "confirmBody": "This makes the event public right now and members see it. Registration stays closed until you open it from the event's page. There is no admin review after this.",
+      "confirmFinal": "You cannot undo this from the pipeline. Check the date, time, place and poster first.",
       "confirmCheck": "I checked everything and the event is ready to go public.",
       "confirmCancel": "Not yet",
-      "confirmButton": "Yes, publish it now",
-      "titleEarly": "Publish before the teams are done",
-      "hintEarly": "Only a super admin can do this: the event goes live with what has been confirmed so far.",
+      "confirmButton": "Yes, publish it",
+      "titleEarly": "Publish before Media?",
+      "hintEarly": "It goes out with what is confirmed so far.",
       "titleFor": "Ready for the department to publish",
-      "hintFor": "Every team is done. Publishing is the department's step; they have been notified.",
+      "hintFor": "They have been notified; publishing is theirs.",
       "buttonFor": "Publish for them",
-      "confirmEarly": "You are publishing {name}'s event before every team is done.",
-      "confirmFor": "You are publishing {name}'s event for them."
+      "confirmEarly": "You are publishing it for {name} before Media is done.",
+      "confirmFor": "You are publishing it for {name}.",
+      "buttonOpen": "Publish and open registration",
+      "publishOnly": "Publish without opening registration",
+      "more": "More actions",
+      "publishedOpen": "Published, and registration is open.",
+      "waitingTitle": "Once the teams are done",
+      "confirmBodyOpen": "This makes the event public right now: members see it and can register. There is no admin review after this.",
+      "confirmButtonOpen": "Yes, publish and open registration",
+      "confirmEarlyTitle": "Media isn't done. Publish anyway?",
+      "done": "Published as event #{id}. It is live: members can see it."
     },
     "autosave": {
       "saving": "Saving…",
@@ -2625,7 +2644,10 @@
       "generateMeetNeeds": "Set the dates and times first.",
       "meetGenerated": "Meet link generated.",
       "meetGenerateFailed": "Could not generate the link",
-      "meetOnCalendar": "On the club's calendar"
+      "meetOnCalendar": "On the club's calendar",
+      "reopenedTitle": "Event updated: review confirmation",
+      "reopenedTitleFor": "Logistics reopened for an update",
+      "reopenedHint": "Event details changed after Logistics confirmed. Review the highlighted fields and confirm again."
     },
     "notion": {
       "open": "Open in Notion",
@@ -2652,7 +2674,12 @@
       "tooLarge": "The poster must be 10 MB or smaller.",
       "failed": "Something went wrong",
       "titleFor": "Design's turn: the poster",
-      "finishFor": "Finish Design for them"
+      "finishFor": "Finish Design for them",
+      "reopenedTitle": "Event updated: review the poster",
+      "reopenedTitleFor": "Design reopened for an update",
+      "reopenedHint": "Event details changed after Design finished. Review the diff, upload an updated poster if needed, and confirm.",
+      "finishReopened": "Confirm updated poster",
+      "finishReopenedFor": "Confirm updated poster for Design"
     },
     "history": {
       "title": "Who did what",
@@ -2683,7 +2710,18 @@
         "briefEditedAfterSubmit": "edited the {team} brief after the request was submitted",
         "overriddenRescheduled": "booked {dates} for another event; the request is back to a draft with no dates",
         "overriddenCancelled": "booked {dates} for another event and cancelled the request",
-        "cancelledAt": "cancelled the request while it was {stage}"
+        "cancelledAt": "cancelled the request while it was {stage}",
+        "eventLevel": "set the event's level to {level}",
+        "eventLink": {
+          "accepted": "showed the meeting link to accepted members only",
+          "public": "showed the meeting link to everyone",
+          "hidden": "hid the meeting link from members"
+        },
+        "eventSettings": "changed the event's settings",
+        "amended": "amended the event request",
+        "amendedCount": "{count, plural, one {amended 1 field on the event} other {amended # fields on the event}}",
+        "taskReopened": "reopened {team}",
+        "eventSyncedBack": "updated from Events and synced back to the pipeline"
       }
     },
     "views": {
@@ -2788,7 +2826,8 @@
         "waiting": "Waiting",
         "published": "Live",
         "cancelled": "Cancelled",
-        "left": "{count} left"
+        "left": "{count} left",
+        "reopened": "Reopened"
       },
       "you": "You are here",
       "parallel": "Design and Logistics work at the same time.",
@@ -2830,12 +2869,13 @@
           "done": "Finished by {name} {ago}."
         },
         "publish": {
-          "later": "Once Media is done, {department} publishes it. The event goes live with exactly what the teams confirmed.",
-          "laterYours": "Once Media is done, you publish it. The event goes live with exactly what the teams confirmed.",
+          "later": "Once Media is done, {department} publishes it.",
+          "laterYours": "Once Media is done, you publish it. The event goes out with what the teams confirmed.",
           "ready": "Every team is done. Publishing is {department}'s step.",
-          "readyYours": "Every team is done. Publishing is your step.",
+          "readyYours": "Every team is done. Publishing is yours.",
           "published": "Published by {name} {ago}.",
-          "cancelled": "A cancelled request is never published."
+          "cancelled": "A cancelled request is never published.",
+          "prepareYours": "You can set it up now; you'll be notified when it's ready."
         }
       },
       "receives": {
@@ -2899,10 +2939,15 @@
       "perDay": "Days",
       "missingHere": "Still to fill in here:",
       "checklist": {
-        "title": "What gets published",
-        "poster": "The poster, from Design",
-        "confirmed": "The event as Logistics confirmed it",
+        "title": "What members will get",
+        "poster": "The poster",
+        "whenWhere": "Dates and place",
+        "whenWhereLink": "Dates, place and meeting link",
         "media": "Media's part",
+        "posterBy": "Uploaded by {name} from {team} {ago}",
+        "confirmedBy": "Confirmed by {name} from {team} {ago}",
+        "mediaBy": "Done by {name} {ago}",
+        "with": "With {team}",
         "ready": "Ready",
         "waiting": "Waiting"
       }
@@ -3198,7 +3243,94 @@
       "summaryTitle": "Shared on",
       "by": "By {name}",
       "nowhere": "Media didn't say where it was shared.",
-      "noLink": "No link"
+      "noLink": "No link",
+      "reopenedTitle": "Event updated: review posts",
+      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish."
+    },
+    "event": {
+      "settings": "Event settings",
+      "autosaves": "Saves automatically",
+      "saving": "Saving…",
+      "saveFailed": "Couldn't save the change",
+      "readOnly": "These are the department's settings; you can only view them.",
+      "level": "Level",
+      "levelHelpLabel": "About the event's level",
+      "levelHelp": "Shown on the event card on the website and in the app, so members know whether it suits them.",
+      "linkFromLogistics": "The meeting link comes from Logistics.",
+      "linkNotYet": "Logistics adds the meeting link when it confirms.",
+      "previewTitle": "As members will see it",
+      "statusDraft": "Draft",
+      "statusPublished": "Published",
+      "noPoster": "The poster comes from Design",
+      "factWhen": "When",
+      "factTime": "Time",
+      "factWhere": "Where",
+      "online": "Online",
+      "linkHidden": "Link hidden from members",
+      "linkAccepted": "Link shown to accepted members",
+      "linkAll": "Link shown to everyone",
+      "draftNote": "A draft isn't on the website or in the app, and earns no points until it is published."
+    },
+    "amend": {
+      "title": "Edit event details",
+      "subtitle": "Update any permitted fields in one move. The event, calendar, Notion, and teams stay in sync.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "savedSuccess": "Changes saved and synced.",
+      "reopenedSuccess": "Task reopened and the team was notified.",
+      "failed": "Could not save changes.",
+      "publishedBanner": "This event is live. Saving updates the website, iOS app, calendar, and Notion right away.",
+      "datesLabel": "Event dates",
+      "pickDates": "Change dates",
+      "hideCalendar": "Hide calendar",
+      "lockoutOverrideNote": "You picked days inside the lockout window, allowed by your permission.",
+      "meetLink": "Google Meet link",
+      "impactHint": "Based on the changed fields, here is what happens to each team the request has reached.",
+      "teamDone": "Completed",
+      "teamWorking": "In progress",
+      "reasonField": "Reason for change",
+      "reasonHint": "Shown to affected teams and recorded in the request history.",
+      "reasonPlaceholder": "Example: Hall was booked by another club, moving dates.",
+      "whatChangedReopened": "What changed (task reopened)",
+      "whatChangedNotified": "Event details updated",
+      "reasonLabel": "Reason",
+      "changedFrom": "Changed from {before}",
+      "emptyValue": "None",
+      "yes": "Yes",
+      "no": "No",
+      "sections": {
+        "basics": "Event basics",
+        "schedule": "Dates, times & mode",
+        "where": "Venue & Meet link",
+        "impact": "Impact on teams",
+        "reason": "Reason for change"
+      },
+      "actions": {
+        "reopen": "Reopen",
+        "notify": "Notify only",
+        "none": "No action"
+      },
+      "fields": {
+        "title": "Event title",
+        "description": "Description",
+        "event_type": "Event type",
+        "presenter_name": "Presenter",
+        "presenter_email": "Presenter email",
+        "start_date": "Start date",
+        "end_date": "End date",
+        "day_modes": "Attendance mode",
+        "daily_start_time": "Start time",
+        "daily_end_time": "End time",
+        "audience": "Audience",
+        "registration": "Registration",
+        "location_scope": "Location scope",
+        "is_official": "Official event",
+        "points_tier": "Points tier",
+        "venue": "Venue",
+        "room": "Room",
+        "meet_link": "Meet link"
+      }
     }
   },
   "permissions": {
@@ -3386,7 +3518,9 @@
       "form_type": "Form type",
       "google_form_id": "Google Form",
       "google_responders_url": "Form link",
-      "admin_google_email": "Form editor"
+      "admin_google_email": "Form editor",
+      "level": "Level",
+      "meeting_url_visibility": "Who sees the meeting link"
     },
     "actions": {
       "created": "created the event",

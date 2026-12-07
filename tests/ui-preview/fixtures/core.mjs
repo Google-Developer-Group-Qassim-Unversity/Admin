@@ -181,7 +181,32 @@ const HISTORY = (s) => [
   { action: "poster_uploaded", at: at(-20 * H), actor: { member_id: 5, name: "Reem Alharbi" }, details: { replaced: false } },
   { action: "task_done", at: at(-19 * H), actor: { member_id: 5, name: "Reem Alharbi" }, details: { team: "design" } },
   { action: "hold_expired", at: at(-10 * H), actor: null, details: null },
+  { action: "details_edited", at: at(-2 * H), actor: { member_id: 1, name: "Ibrahim" }, details: { event: { meeting_url_visibility: ["public", "accepted"] } } },
 ];
+
+// The request's own event (GDG-56): a draft from submit, published with the request.
+function requestEvent(s, tasks) {
+  if (["draft", "cancelled"].includes(s.stage) || !s.start_date) return null;
+  const design = tasks.find((t) => t.team === "design");
+  const c = confirmation(s);
+  const online = s.end_date && s.end_date !== s.start_date;
+  return {
+    id: s.stage === "published" ? 214 : s.id === "r5" ? 220 : 300 + Number(s.id.slice(1)),
+    status: s.stage === "published" ? "published" : "draft",
+    name: s.title,
+    description: "وصف الفعالية.",
+    location_type: "on-site",
+    location: `${c.venue} · ${c.room}`,
+    start_datetime: `${s.start_date}T18:00:00`,
+    end_datetime: `${s.end_date ?? s.start_date}T20:00:00`,
+    image_url: design?.status === "done" ? POSTER : null,
+    meeting_url: online ? c.meet_link : null,
+    is_official: true,
+    level: s.id === "r5" ? "intermediate" : "beginner",
+    meeting_url_visibility: "accepted",
+    takes_registrations: true,
+  };
+}
 
 export function detail(id) {
   const s = byId[id] ?? REQUESTS[0];
@@ -216,7 +241,8 @@ export function detail(id) {
     within_official_hours: false,
     submitted_at: draft ? null : at(-2 * DAY),
     updated_at: at(-H),
-    event_id: s.stage === "published" ? 214 : null,
+    event_id: requestEvent(s, TASKS[id] ?? [])?.id ?? null,
+    event: requestEvent(s, TASKS[id] ?? []),
     can_edit: draft || s.stage === "returned",
     tasks: (TASKS[id] ?? []).map((t) => ({
       brief: t.team === "design" ? { design_type: "poster", size: "square", file_type: "png", content_status: draft ? undefined : "final", idea: "ألوان التطبيق، ونفس روح شعار GDG." } : t.team === "logistics" ? { venue: draft ? null : "التيك فالي (60)", services: ["organizing", "volunteers"], venue_needs: ["devices", "internet"], buses_needed: false } : null,
@@ -242,6 +268,7 @@ export function detail(id) {
       can_resubmit: s.stage === "returned",
       complete: id === "r2" ? ["design"] : id === "r7" ? ["logistics"] : id === "r4" ? ["media"] : [],
       can_publish: s.stage === "ready",
+      can_edit_event: !["draft", "published", "cancelled"].includes(s.stage),
       can_upload_poster: id === "r2",
       can_generate_meet: false,
       can_cancel: !["published", "cancelled"].includes(s.stage),
@@ -310,6 +337,8 @@ export const notifications = [
 
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
 export const EVENTS = [
+  // r5's draft event, held by the events pipeline until it is published (GDG-56).
+  { id: 220, name: "معسكر تحليل البيانات", description: "وصف الفعالية.", location_type: "on-site", location: "التيك فالي (60) · قاعة 2", start_datetime: dt(23, 18), end_datetime: dt(27, 20), status: "draft", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: "https://meet.google.com/abc-defg-hij", meeting_url_visibility: "accepted", level: "intermediate", is_official: true, created_at: at(-2 * DAY), published_at: null, department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0, in_pipeline_request_id: "r5" },
   { id: 209, name: "ورشة Git و GitHub", description: "أساسيات التحكم بالإصدارات.", location_type: "on-site", location: "التيك فالي", start_datetime: dt(-1, 18), end_datetime: dt(1, 20), status: "published", phase: "live", form_type: "registration", registration_status: "closed", effective_registration_status: "closed", is_registration_open: false, image_url: null, meeting_url: null, is_official: true, created_at: at(-20 * DAY), published_at: at(-14 * DAY), department_id: 14, department_name: "Web Development", department_ar_name: "تطوير الويب", attendance_count: 86 },
   { id: 211, name: "مقدمة في الحوسبة السحابية", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(3, 19), end_datetime: dt(3, 21), status: "published", phase: "upcoming", form_type: "google", registration_status: "open", effective_registration_status: "open", is_registration_open: true, image_url: null, meeting_url: null, is_official: true, created_at: at(-9 * DAY), published_at: at(-5 * DAY), department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0 },
   { id: 212, name: "أساسيات اختبار الاختراق", description: null, location_type: "on-site", location: "معمل الأمن السيبراني", start_datetime: dt(6, 17), end_datetime: dt(6, 19), status: "published", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: null, is_official: false, created_at: at(-7 * DAY), published_at: at(-4 * DAY), department_id: 13, department_name: "Cybersecurity", department_ar_name: "الأمن السيبراني", attendance_count: 0 },

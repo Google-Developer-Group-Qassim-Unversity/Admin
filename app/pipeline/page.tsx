@@ -18,6 +18,7 @@ import { waitingOnYou } from "@/components/dashboard/your-turn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAccess } from "@/hooks/use-access";
 import { useInbox, useRequestSlice } from "@/hooks/use-pipeline";
 import { cn } from "@/lib/utils";
 import type { PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
@@ -40,41 +41,43 @@ export default function PipelinePage() {
 type View = "department" | PipelineTeam | "club";
 
 /** The views the caller has, in the order the tabs show them. */
-function viewsFor(role: PipelineRole, hasDepartment: boolean): View[] {
+function viewsFor(role: PipelineRole, hasDepartment: boolean, canViewAll: boolean): View[] {
   return [
     ...(hasDepartment ? (["department"] as const) : []),
     ...role.deskTeams,
-    ...(role.isSuperAdmin ? (["club"] as const) : []),
+    ...(canViewAll ? (["club"] as const) : []),
   ];
 }
 
 /**
  * Where requests stand and where new ones start. Each team works its own desk
  * (Design, Logistics and Media never share a list), a department sees its own
- * requests, and a super admin also gets the whole club. The view lives in the
- * URL (`?view=design`), and booking mode too (`?book=1`) so the shell's Book
- * dates door can open it from anywhere.
+ * requests, and anyone holding `pipeline.view_all` also gets the whole club.
+ * The view lives in the URL (`?view=design`), and booking mode too (`?book=1`)
+ * so the shell's Book dates door can open it from anywhere.
  */
 function PipelineHome({ me }: { me: PipelineMe }) {
   const t = useTranslations("pipeline");
   const tv = useTranslations("pipeline.views");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { can } = useAccess();
   const role = usePipelineRole(me);
   const [bans, setBans] = React.useState(false);
   const booking = searchParams.get("book") === "1";
   const mode = booking ? "book" : bans ? "bans" : "view";
-  const canRequest = role.isSuperAdmin || role.ownDepartmentIds.size > 0;
-  const canBan = role.isSuperAdmin || role.ownsTeam("logistics");
+  const canRequest = can("pipeline.request");
+  const canBan = can("pipeline.bans");
+  const canViewAll = can("pipeline.view_all");
   const calendarRef = React.useRef<HTMLElement>(null);
 
-  const views = viewsFor(role, role.ownDepartmentIds.size > 0);
+  const views = viewsFor(role, role.ownDepartmentIds.size > 0, canViewAll);
   const counts = useViewCounts(role, views);
   const asked = searchParams.get("view") as View | null;
-  // Open on what waits on the caller: their team's desk, then their department; a super admin with nothing of their own, the club.
+  // Open on what waits on the caller: their team's desk, then their department; club oversight with nothing of their own, the club.
   const fallback =
     role.ownTeams.find((team) => counts[team]) ??
-    (counts.department ? "department" : role.isSuperAdmin && !role.ownTeams.length && !counts.department ? "club" : views[0]);
+    (counts.department ? "department" : canViewAll && !role.ownTeams.length && !counts.department ? "club" : views[0]);
   const view: View = asked && views.includes(asked) ? asked : (fallback ?? "department");
 
   React.useEffect(() => {
