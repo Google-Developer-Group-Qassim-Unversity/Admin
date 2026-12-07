@@ -12,6 +12,7 @@ import type {
 } from "@/lib/permissions-types";
 import type {
   ActionsResponse,
+  ActionWithUsage,
   Submission,
   AcceptSubmissionPayload,
   AttendanceResponse,
@@ -308,6 +309,8 @@ export function createApi(request: Requester) {
 
   const actions = {
     list: () => request.json<ActionsResponse>("/actions"),
+    /** Every action with how often bonuses used it. */
+    all: () => request.json<ActionWithUsage[]>("/actions/all"),
   };
 
   /** The Mail page: the outbox of sends, and the two ways to write one (members, specific people). */

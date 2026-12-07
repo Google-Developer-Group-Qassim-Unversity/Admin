@@ -3,14 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy, CalendarCheck, ListOrdered, Plus } from "lucide-react";
+import { Trophy, ListOrdered, Plus, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
 
 const TABS = [
-  { key: "custom", href: "/points", icon: Trophy, match: ["/points", "/points/", "/points/custom"] },
-  { key: "full", href: "/points/full", icon: CalendarCheck, match: ["/points/full"] },
+  { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"] },
   { key: "manage", href: "/points/manage", icon: ListOrdered, match: ["/points/manage"] },
 ] as const;
 
@@ -26,8 +25,8 @@ export default function PointsLayout({
   const t = useTranslations("pointsLayout");
   const pathname = usePathname();
 
-  // The create and edit screens are focused tasks with their own back link;
-  // the page header and tabs belong to the three list views only.
+  // The old create and edit routes only redirect; the header and tabs belong
+  // to the two list views.
   const isListView = TABS.some((tab) => (tab.match as readonly string[]).includes(pathname));
   if (!isListView) {
     return <div className="mx-auto w-full max-w-[1100px]">{children}</div>;
@@ -37,9 +36,10 @@ export default function PointsLayout({
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
       <PageHeader title={t("title")} description={t("subtitle")} icon={Trophy}>
         <Button asChild>
-          <Link href="/points/create">
+          {/* The log opens its Give points sheet from ?give=1. */}
+          <Link href="/points?give=1" scroll={false}>
             <Plus />
-            {t("createCustomEvent")}
+            {t("give")}
           </Link>
         </Button>
       </PageHeader>
