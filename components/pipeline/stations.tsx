@@ -307,11 +307,14 @@ export function StationRail({
   current,
   onSelect,
   railRef,
+  points,
 }: {
   stations: Station[];
   current: StationKey;
   onSelect: (key: StationKey) => void;
   railRef: React.Ref<HTMLDivElement>;
+  /** Each team's delivery points ("30/40"), for whoever sees them (GDG-59). */
+  points?: Partial<Record<StationKey, string>>;
 }) {
   const t = useTranslations("pipeline.stations");
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([]);
@@ -387,6 +390,12 @@ export function StationRail({
               <span className={cn("w-full truncate text-[11px] leading-tight font-bold sm:text-[12px]", STATUS_INK[s.state](s.tone, s.mine))}>
                 {s.status}
               </span>
+              {points?.[s.key] ? (
+                <span className="text-door-madder-ink tabular text-[11px] leading-tight font-bold" dir="ltr">
+                  <span className="sr-only">{t("points")} </span>
+                  {points[s.key]}
+                </span>
+              ) : null}
               {selected ? <span className="sr-only">{t("you")}</span> : null}
             </button>
           );
@@ -539,11 +548,14 @@ export function StationColumns({
   aside,
   asideTitle,
   foldOnPhone = false,
+  sideTop,
 }: {
   main: React.ReactNode;
   aside: React.ReactNode;
   asideTitle: string;
   foldOnPhone?: boolean;
+  /** First in the side column, above the context: the team's delivery points. */
+  sideTop?: React.ReactNode;
 }) {
   const t = useTranslations("pipeline.stations.context");
   return (
@@ -558,16 +570,19 @@ export function StationColumns({
         </details>
       ) : null}
       <div className="flex min-w-0 flex-col gap-6">{main}</div>
-      <aside
-        aria-label={asideTitle}
-        className={cn(
-          "bg-card ring-rule flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
-          foldOnPhone && "max-lg:hidden",
-        )}
-      >
-        <h3 className="border-foreground border-b pb-2 text-base font-bold">{asideTitle}</h3>
-        {aside}
-      </aside>
+      <div className="flex min-w-0 flex-col gap-6">
+        {sideTop}
+        <aside
+          aria-label={asideTitle}
+          className={cn(
+            "bg-card ring-rule flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            foldOnPhone && "max-lg:hidden",
+          )}
+        >
+          <h3 className="border-foreground border-b pb-2 text-base font-bold">{asideTitle}</h3>
+          {aside}
+        </aside>
+      </div>
     </div>
   );
 }

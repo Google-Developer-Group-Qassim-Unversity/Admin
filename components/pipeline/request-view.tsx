@@ -27,6 +27,7 @@ import { Countdown } from "@/components/pipeline/countdown";
 import { DesignBriefForm, LogisticsBriefForm } from "@/components/pipeline/brief-forms";
 import { DesignBriefSummary, EventFacts, LogisticsBriefSummary } from "@/components/pipeline/brief-summaries";
 import { DesignPoster } from "@/components/pipeline/design-poster";
+import { DesignTemplate, TeamExtras, TeamPointsCard, railPoints } from "@/components/pipeline/delivery-points";
 import { DetailsForm } from "@/components/pipeline/details-form";
 import { DraftSaveProvider } from "@/components/pipeline/draft-autosave";
 import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
@@ -228,7 +229,13 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
           <PenaltyNote request={request} />
 
           <div className="flex flex-col gap-5">
-            <StationRail stations={stations} current={nav.station} onSelect={nav.go} railRef={nav.railRef} />
+            <StationRail
+              stations={stations}
+              current={nav.station}
+              onSelect={nav.go}
+              railRef={nav.railRef}
+              points={railPoints(request)}
+            />
             <StationPanel station={nav.station} direction={nav.direction}>
               {nav.handoff ? (
                 <Handoff kind={nav.handoff} request={request} ownsDepartment={ownsDepartment} onDismiss={nav.dismissHandoff} />
@@ -411,6 +418,7 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
       <StationColumns
         asideTitle={t("context.asked", { department: isolate(departmentName(request.department)) })}
         aside={<AskedFor request={request} brief={<DesignBriefSummary request={request} />} />}
+        sideTop={<TeamPointsCard request={request} team="design" />}
         main={
           <>
             {posterShows ? (
@@ -421,6 +429,7 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
                 <p className="text-ink-2">{tp("viewHint")}</p>
               </StationNote>
             )}
+            <DesignTemplate request={request} />
             {status === "done" && role.ownsTeam("design") ? <NextOnDesk team="design" currentId={request.id} role={role} /> : null}
           </>
         }
@@ -470,6 +479,7 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
         foldOnPhone={confirming}
         asideTitle={t("context.asked", { department: isolate(departmentName(request.department)) })}
         aside={<AskedFor request={request} brief={<LogisticsBriefSummary request={request} />} />}
+        sideTop={<TeamPointsCard request={request} team="logistics" />}
         main={
           <>
             {shows ? (
@@ -480,6 +490,7 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
                 <p className="text-ink-2">{line}</p>
               </StationNote>
             )}
+            <TeamExtras request={request} team="logistics" />
             {status === "done" && role.ownsTeam("logistics") ? <NextOnDesk team="logistics" currentId={request.id} role={role} /> : null}
           </>
         }
@@ -498,6 +509,7 @@ function MediaStation({ request, role, station, ownsDepartment }: StationContext
       <StationHead station="media" request={request} line={line} tone={headTone(station)} mine={station.mine} />
       <StationColumns
         asideTitle={t("context.event")}
+        sideTop={<TeamPointsCard request={request} team="media" />}
         aside={
           <div className="pt-2">
             <EventFacts request={request} />
@@ -507,6 +519,7 @@ function MediaStation({ request, role, station, ownsDepartment }: StationContext
           <>
             <MediaJob request={request} />
             <MediaShared request={request} />
+            <TeamExtras request={request} team="media" />
             <MediaReceives request={request} />
             {status === "done" && role.ownsTeam("media") ? <NextOnDesk team="media" currentId={request.id} role={role} /> : null}
           </>

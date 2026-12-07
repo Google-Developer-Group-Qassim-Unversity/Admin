@@ -32,6 +32,7 @@ import PermissionsPage from "@/app/permissions/page";
 import PointsLayout from "@/app/points/layout";
 import PointsPage from "@/app/points/page";
 import PointsManagePage from "@/app/points/manage/page";
+import MonthlyTargetsPage from "@/app/points/targets/page";
 import ManageEmailsPage from "@/app/manage-emails/page";
 import SettingsPage from "@/app/settings/page";
 import SemestersPage from "@/app/settings/semesters/page";
@@ -76,6 +77,7 @@ const ROUTES = [
   ["/permissions", PermissionsPage],
   ["/points", points(PointsPage)],
   ["/points/manage", points(PointsManagePage)],
+  ["/points/targets", points(MonthlyTargetsPage)],
   ["/manage-emails", ManageEmailsPage],
   ["/settings", SettingsPage],
   ["/settings/semesters", SemestersPage],

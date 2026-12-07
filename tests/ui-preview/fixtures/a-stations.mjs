@@ -10,6 +10,7 @@
 // Sample data only.
 
 import { DEPARTMENTS, at, detail, iso } from "./core.mjs";
+import { withDeliveryPoints } from "./a-kpi.mjs";
 
 const H = 3_600_000;
 
@@ -93,7 +94,7 @@ function forPersona(d, as) {
   const open = (team) => d.tasks.find((t) => t.team === team)?.status === "open";
   const onTeam = (team) => p.super || p.teams.includes(team);
   const complete = ["design", "logistics", "media"].filter((team) => open(team) && onTeam(team));
-  return {
+  const out = {
     ...d,
     can_edit: requester && (d.stage === "draft" || d.stage === "returned"),
     actions: {
@@ -110,7 +111,9 @@ function forPersona(d, as) {
     },
     missing: requester ? d.missing : [],
   };
+  return withDeliveryPoints(out, p);
 }
+
 
 function submitted(id) {
   const d = base(id);

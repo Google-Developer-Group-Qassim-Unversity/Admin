@@ -1228,7 +1228,8 @@
     "give": "Give points",
     "tabs": {
       "log": "Log",
-      "manage": "Point values"
+      "manage": "Point values",
+      "targets": "Monthly target"
     },
     "sectionsLabel": "Points sections"
   },
@@ -2295,7 +2296,8 @@
       "confirm_meet_link": "Confirmation: Google Meet link",
       "confirm_event_type": "Confirmation: event type",
       "confirm_description": "Confirmation: description",
-      "poster_poster_url": "Design: the poster"
+      "poster_poster_url": "Design: the poster",
+      "share_whatsapp_telegram": "Media: WhatsApp and Telegram"
     },
     "briefs": {
       "choose": "Choose…",
@@ -2864,7 +2866,8 @@
         "with": "With {team}",
         "ready": "Ready",
         "waiting": "Waiting"
-      }
+      },
+      "points": "Delivery points"
     },
     "guide": {
       "open": "How it works",
@@ -3139,8 +3142,9 @@
     },
     "share": {
       "title": "Where it was shared",
-      "hint": "Tick everywhere the event was posted. All of it is optional.",
+      "hint": "Tick everywhere the event was posted. WhatsApp and Telegram are required; the rest is optional.",
       "platforms": {
+        "whatsapp_telegram": "WhatsApp and Telegram",
         "x": "X (formerly Twitter)",
         "instagram": "Instagram",
         "tiktok": "TikTok",
@@ -3159,7 +3163,9 @@
       "nowhere": "Media didn't say where it was shared.",
       "noLink": "No link",
       "reopenedTitle": "Event updated: review posts",
-      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish."
+      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish.",
+      "required": "Required",
+      "requiredHint": "Needed before Media can finish."
     },
     "event": {
       "settings": "Event settings",
@@ -3245,6 +3251,99 @@
         "room": "Room",
         "meet_link": "Meet link"
       }
+    },
+    "kpi": {
+      "title": "{team}'s points from this event",
+      "onlyYou": "Hidden from the team",
+      "of": "of {max}",
+      "meter": "Points earned",
+      "required": "Required",
+      "auto": "Automatic",
+      "state": {
+        "na": "Doesn't apply to this event",
+        "later": "Can be ticked from {date}",
+        "missed": "Missed",
+        "by": "Ticked by {name}"
+      },
+      "stateName": {
+        "on": "earned",
+        "open": "open",
+        "waiting": "decided later",
+        "later": "opens after the event",
+        "missed": "missed",
+        "na": "doesn't apply"
+      },
+      "onTime": {
+        "design": "Decided when Design first finishes",
+        "logistics": "Decided when Logistics first confirms",
+        "media": "Decided when Media first finishes"
+      },
+      "note": {
+        "later": "Counts for {team} once the event is published. It can change until {date}.",
+        "counted": "Counted in {team}'s total. Changes until {date} apply straight away.",
+        "cancelled": "The request was cancelled, so it earns no points."
+      },
+      "items": {
+        "design": {
+          "poster": "Final design uploaded",
+          "template": "Presentation template",
+          "on_time": "Design a day before the event"
+        },
+        "logistics": {
+          "confirmed": "Booking and venue confirmed",
+          "hospitality": "Hospitality",
+          "meet_link": "Meet link",
+          "bus": "Bus for female students",
+          "organised": "Event organised",
+          "on_time": "Confirmed three days before"
+        },
+        "media": {
+          "whatsapp_telegram": "Posted on WhatsApp and Telegram",
+          "instagram": "Posted on Instagram",
+          "x": "Posted on X",
+          "tiktok": "Posted on TikTok",
+          "campaign": "Marketing campaign",
+          "on_time": "Posted two days before",
+          "coverage": "Full event coverage"
+        }
+      }
+    },
+    "extras": {
+      "logistics": {
+        "title": "What Logistics provided",
+        "hint": "Tick what you provided for this event, even after you confirm it."
+      },
+      "media": {
+        "title": "Campaign and coverage",
+        "hint": "Tick them once done. Coverage can be ticked from the event's last day."
+      },
+      "locked": "Nothing here can change any more.",
+      "opensOn": "Can be ticked from {date}.",
+      "doneBy": "Ticked by {name}.",
+      "busHint": "On-site days only.",
+      "failed": "Couldn't save that. Try again."
+    },
+    "template": {
+      "title": "Presentation template",
+      "optional": "Optional",
+      "hint": "A PDF or PowerPoint file, or a Google Slides link. It reaches the department with the request, and you can add it until the event's day, even after you finish.",
+      "empty": "No template yet",
+      "types": "PDF or PowerPoint up to 30 MB, or a link",
+      "upload": "Upload a file",
+      "pasteLink": "Paste a link",
+      "linkLabel": "Template link",
+      "addLink": "Add link",
+      "cancel": "Cancel",
+      "openFile": "Open the file",
+      "openLink": "Open the link",
+      "remove": "Remove",
+      "uploaded": "Template uploaded.",
+      "linked": "Template link added.",
+      "removed": "Template removed.",
+      "wrongType": "The template must be a PDF or PowerPoint file.",
+      "tooLarge": "The template must be 30 MB or smaller.",
+      "notALink": "Paste the full link, starting with https://",
+      "failed": "Couldn't save the template. Try again."
     }
   },
   "permissions": {
@@ -3703,5 +3802,23 @@
   "createCustomEvent": {
     "errorDetail": "Error: {message}",
     "unexpectedError": "An unexpected error occurred. Please contact support."
+  },
+  "monthlyTargets": {
+    "title": "Monthly target",
+    "notSet": "Not set yet",
+    "setBy": "Set by {name} {when}",
+    "hint": "0 to 50 for each department, once a month, on top of delivery points. Counts in the department's total without a line in its public history.",
+    "delivery": "Delivery points this month: {points}",
+    "noDelivery": "No delivery points this month.",
+    "input": "Monthly target for {name}",
+    "save": "Save {month} targets",
+    "saved": "{month} targets saved.",
+    "failed": "Couldn't save the targets. Try again.",
+    "outOfRange": "Points must be between 0 and 50.",
+    "saveHint": "Once saved, they count in each department's leaderboard total.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "noSemester": "No semester had started by this month.",
+    "empty": "No departments on this semester's leaderboard."
   }
 }

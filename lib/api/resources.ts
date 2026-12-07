@@ -85,6 +85,7 @@ import type {
   EventRequestDetail,
   EventSettingsInput,
   InboxItem,
+  MonthlyTargets,
   NotificationScope,
   PaginatedNotifications,
   PaginatedRequests,
@@ -527,6 +528,17 @@ export function createApi(request: Requester) {
         body: { deliverable },
       }),
     uploadPoster: (id: string, file: File) => request.file<EventRequestDetail>(`/pipeline/requests/${id}/poster`, file),
+    /** Design's presentation template: a PDF/PowerPoint file, or a link. */
+    uploadTemplate: (id: string, file: File) => request.file<EventRequestDetail>(`/pipeline/requests/${id}/template`, file),
+    linkTemplate: (id: string, url: string) =>
+      request.form<EventRequestDetail>(`/pipeline/requests/${id}/template`, { url }),
+    removeTemplate: (id: string) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/template`, { method: "DELETE" }),
+    tick: (id: string, team: PipelineTeam, item: string, done: boolean) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/extras/${item}`, {
+        method: "PUT",
+        body: { done },
+      }),
     /** Logistics has a Google Meet link made on the club's calendar from the confirmation's dates and times. */
     generateMeet: (id: string) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/deliverables/logistics/meet`, { method: "POST" }),
@@ -620,9 +632,16 @@ export function createApi(request: Requester) {
       }),
   };
 
+  // Monthly targets for the departments (GDG-59), super admins by default (`kpi.targets`).
+  const kpi = {
+    targets: (month?: string) => request.json<MonthlyTargets>("/kpi/targets", { query: { month } }),
+    setTargets: (month: string, targets: { department_id: number; points: number | null }[]) =>
+      request.json<MonthlyTargets>(`/kpi/targets/${month}`, { method: "PUT", body: { targets } }),
+  };
+
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bonuses,
+    semesters, pipeline, pipelineRequests, bonuses, kpi,
   };
 }
 

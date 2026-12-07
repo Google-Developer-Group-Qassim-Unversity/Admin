@@ -10,6 +10,7 @@
 // Sample data only.
 
 import { ALL_PERMS, DEPARTMENTS, REQUESTS, at, detail, notifications } from "./core.mjs";
+import { withDeliveryPoints } from "./a-kpi.mjs";
 
 const H = 3_600_000;
 const SEMESTER = { id: "0192f0aa-0000-7000-8000-000000000001", name: "الفصل الأول 1448", hijri_code: 14481 };
@@ -168,8 +169,8 @@ export default [
   { path: /^\/pipeline\/requests$/, body: requests },
   // Only the requesting department (or a super admin) sets up and publishes the request's event.
   { path: /^\/pipeline\/requests\/[\w-]+$/, body: ({ pathname, as }) => {
-    const body = detail(pathname.split("/").pop());
     const p = who(as);
+    const body = withDeliveryPoints(detail(pathname.split("/").pop()), p);
     if (p.super || DEPARTMENTS[p.dept]?.id === body.department.id) return body;
     return { ...body, actions: { ...body.actions, can_edit_event: false, can_publish: false, can_cancel: false, can_resubmit: false } };
   } },
