@@ -260,7 +260,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
                     <span className={cn("text-[15px] font-bold", !extra.done && "text-ink-2")}>
                       {tk(`items.${team}.${extra.item}`)}
                     </span>
-                    <span className="text-ink-2 text-[12.5px]">{extra.done ? hint : early ? hint : t("notYet")}</span>
+                    <span className="text-ink-2 text-[12.5px]">{extra.done ? hint : early ? t("opensOnRead", { date: fmt.date(extra.opens_on!) }) : t("notYet")}</span>
                   </span>
                   <PointsTag request={request} team={team} item={extra.item} />
                 </li>

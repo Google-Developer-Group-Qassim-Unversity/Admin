@@ -3324,7 +3324,8 @@
       "doneBy": "Ticked by {name}.",
       "busHint": "On-site days only.",
       "failed": "Couldn't save that. Try again.",
-      "notYet": "Not ticked yet"
+      "notYet": "Not ticked yet",
+      "opensOnRead": "Opens on {date}."
     },
     "template": {
       "title": "Presentation template",
@@ -3825,6 +3826,8 @@
     "empty": "No departments on this semester's leaderboard.",
     "rowError": "0 to 50",
     "unsaved": "Save or undo your changes before changing month.",
-    "reset": "Undo changes"
+    "reset": "Undo changes",
+    "outOf": "of {max}",
+    "unsavedShort": "Save or undo before changing month."
   }
 }

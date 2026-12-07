@@ -192,9 +192,7 @@ function TargetsForm({
                   }
                   className={cn("tabular w-[72px] text-center font-bold", parsed[i].bad && "border-door-madder")}
                 />
-                <span className="text-ink-3 tabular text-[13px] font-bold" dir="ltr">
-                  / {MAX}
-                </span>
+                <span className="text-ink-3 text-[13px] font-bold whitespace-nowrap">{t("outOf", { max: MAX })}</span>
               </span>
               {parsed[i].bad ? (
                 <span role="alert" className="text-door-madder-ink col-span-2 text-end text-[12.5px] font-bold">
@@ -205,7 +203,7 @@ function TargetsForm({
           );
         })}
       </ul>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex max-w-[720px] flex-wrap items-center gap-3">
         <Button onClick={onSave} disabled={save.isPending}>
           {save.isPending ? <Loader2 className="animate-spin" /> : null}
           {t("save", { month: monthName })}
@@ -215,7 +213,7 @@ function TargetsForm({
             {t("reset")}
           </Button>
         ) : null}
-        <span className="text-ink-2 text-[13px]">{t("saveHint")}</span>
+        <span className="text-ink-2 text-[13px]">{dirty ? t("unsavedShort") : t("saveHint")}</span>
       </div>
     </>
   );
