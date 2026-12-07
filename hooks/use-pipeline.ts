@@ -186,6 +186,26 @@ export function useUploadPoster(id: string) {
   return useRequestMutation(id, (file: File) => api.pipelineRequests.uploadPoster(id, file));
 }
 
+/** Design's presentation template: a file, a link, or `null` to take it back. */
+export function useSetTemplate(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, (value: File | string | null) =>
+    value === null
+      ? api.pipelineRequests.removeTemplate(id)
+      : typeof value === "string"
+        ? api.pipelineRequests.linkTemplate(id, value)
+        : api.pipelineRequests.uploadTemplate(id, value),
+  );
+}
+
+/** A team ticks or unticks one of its extras (GDG-59). */
+export function useTickExtra(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, ({ team, item, done }: { team: PipelineTeam; item: string; done: boolean }) =>
+    api.pipelineRequests.tick(id, team, item, done),
+  );
+}
+
 export function useSubmitRequest(id: string) {
   const api = useApi();
   return useRequestMutation<void>(id, () => api.pipelineRequests.submit(id));

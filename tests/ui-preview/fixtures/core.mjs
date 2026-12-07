@@ -28,6 +28,7 @@ export const ALL_PERMS = [
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "points.catalogue", "points.custom",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
   "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media",
+  "kpi.view", "kpi.targets",
 ];
 
 const access = {
@@ -116,7 +117,7 @@ export const TASKS = {
   r4: [
     { team: "design", status: "done" },
     { team: "logistics", status: "done" },
-    { team: "media", status: "open", deliverable: { platforms: ["x", "instagram", "other"], other_platform: "", links: { x: "https://x.com/gdgqassim/status/1846" } }, deliverable_missing: ["share.other_platform"] },
+    { team: "media", status: "open", deliverable: { platforms: ["x", "instagram", "other"], other_platform: "", links: { x: "https://x.com/gdgqassim/status/1846" } }, deliverable_missing: ["share.whatsapp_telegram", "share.other_platform"] },
   ],
   r5: [
     { team: "design", status: "done" },

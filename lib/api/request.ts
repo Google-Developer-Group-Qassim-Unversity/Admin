@@ -37,6 +37,8 @@ export interface Requester {
   upload<T>(path: string, file: File): Promise<T>;
   /** A file to a backend route, as the `file` field of a multipart form, with optional progress callback. */
   file<T>(path: string, file: File, onProgress?: (progress: number) => void): Promise<T>;
+  /** Plain fields to a backend route as a multipart form, for routes that also take a file. */
+  form<T>(path: string, fields: Record<string, string>): Promise<T>;
   /** This app's own Next route handlers, on the same origin. */
   route<T>(path: string, options?: RequestOptions): Promise<T>;
 }
@@ -161,6 +163,21 @@ export function createRequester(getToken: GetToken): Requester {
         return await toResult<T>(response);
       } catch (error) {
         throw asNetworkError(error, "Upload error occurred");
+      }
+    },
+
+    async form<T>(path: string, fields: Record<string, string>) {
+      const formData = new FormData();
+      for (const [key, value] of Object.entries(fields)) formData.append(key, value);
+      try {
+        const response = await fetch(`${config.backendApiUrl}${path}`, {
+          method: "POST",
+          headers: await authHeaders(),
+          body: formData,
+        });
+        return await toResult<T>(response);
+      } catch (error) {
+        throw asNetworkError(error, "Network error occurred");
       }
     },
 

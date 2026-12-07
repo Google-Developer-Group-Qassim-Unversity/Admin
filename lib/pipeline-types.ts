@@ -165,6 +165,64 @@ export interface RequestTask {
   notion_pending: boolean;
   /** Why the last write failed; super admins only. */
   notion_error: string | null;
+  /** The extras the team ticks once it has the request (hospitality, bus, campaign...); only the ones that fit the event. */
+  extras?: TaskExtra[];
+}
+
+/** One item a team ticks on the request (GDG-59 delivery points). */
+export interface TaskExtra {
+  item: string;
+  done: boolean;
+  done_by: PersonRef | null;
+  done_at: string | null;
+  /** Set for items that happen at the event: they can be ticked from the event's last day. */
+  opens_on: string | null;
+  /** The day after which nothing changes (three days after the event). */
+  closes_on: string | null;
+}
+
+/** Mirrors `State` in Backend/app/services/pipeline_kpi.py. */
+export type KpiState = "on" | "open" | "waiting" | "later" | "missed" | "na";
+export type KpiKind = "required" | "form" | "tick" | "on_time";
+
+export interface KpiItem {
+  item: string;
+  points: number;
+  kind: KpiKind;
+  state: KpiState;
+}
+
+export interface KpiTeam {
+  team: PipelineTeam;
+  earned: number;
+  /** What the team can earn on this event: items that don't fit it don't count. */
+  max: number;
+  items: KpiItem[];
+}
+
+/** Each team's delivery points on the request; only for `kpi.view` (super admins by default). */
+export interface RequestKpi {
+  teams: KpiTeam[];
+  locks_on: string | null;
+  /** Whether the points count yet: they are granted when the event is published. */
+  counted: boolean;
+}
+
+export interface MonthlyTargetRow {
+  department_id: number;
+  name: string;
+  ar_name: string;
+  color: string;
+  delivery_points: number;
+  target: number | null;
+}
+
+export interface MonthlyTargets {
+  month: string;
+  semester_hijri_code: number | null;
+  departments: MonthlyTargetRow[];
+  set_by: PersonRef | null;
+  set_at: string | null;
 }
 
 export interface PersonRef {
@@ -251,11 +309,14 @@ export interface LogisticsConfirmation {
   change_reason: string | null;
 }
 
-/** Mirrors `MediaPlatform` in Backend/app/services/event_deliverables.py; `other` is named in `other_platform`. */
-export type MediaPlatform = "x" | "instagram" | "tiktok" | "other";
-export const MEDIA_PLATFORMS: MediaPlatform[] = ["x", "instagram", "tiktok", "other"];
+/**
+ * Mirrors `MediaPlatform` in Backend/app/services/event_deliverables.py; `other` is named in `other_platform`.
+ * `whatsapp_telegram` is the club's two channels, posted together, and is required to finish.
+ */
+export type MediaPlatform = "whatsapp_telegram" | "x" | "instagram" | "tiktok" | "other";
+export const MEDIA_PLATFORMS: MediaPlatform[] = ["whatsapp_telegram", "x", "instagram", "tiktok", "other"];
 
-/** Mirrors `MediaDeliverableV1`: where Media shared the event. All of it is optional. */
+/** Mirrors `MediaDeliverableV1`: where Media shared the event. WhatsApp + Telegram is required, the rest optional. */
 export interface MediaShares {
   platforms: MediaPlatform[];
   other_platform: string | null;
@@ -369,8 +430,14 @@ export interface EventRequestDetail extends EventRequestSummary {
     can_reopen_tasks?: boolean;
     can_edit_published?: boolean;
     can_publish_early?: boolean;
+    /** Design hands over the presentation template, until the event's last day. */
+    can_upload_template?: boolean;
+    /** The teams whose extras can be ticked now. */
+    can_tick?: PipelineTeam[];
   };
   now: string;
+  /** Delivery points, for `kpi.view` only; absent or null for everyone else. */
+  kpi?: RequestKpi | null;
 }
 
 export interface InboxItem {

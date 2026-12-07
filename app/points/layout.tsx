@@ -3,14 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy, ListOrdered, Plus, ScrollText } from "lucide-react";
+import { Trophy, ListOrdered, Plus, ScrollText, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
+import { useAccess } from "@/hooks/use-access";
 
 const TABS = [
   { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"] },
   { key: "manage", href: "/points/manage", icon: ListOrdered, match: ["/points/manage"] },
+  // Monthly targets (GDG-59): only for `kpi.targets`, super admins by default.
+  { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perm: "kpi.targets" },
 ] as const;
 
 function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
@@ -24,6 +27,8 @@ export default function PointsLayout({
 }) {
   const t = useTranslations("pointsLayout");
   const pathname = usePathname();
+  const { can } = useAccess();
+  const tabs = TABS.filter((tab) => !("perm" in tab) || can(tab.perm));
 
   // The old create and edit routes only redirect; the header and tabs belong
   // to the two list views.
@@ -51,7 +56,7 @@ export default function PointsLayout({
         className="bg-card border-rule rounded-t-xl sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 -mt-2 border-b px-2 sm:static sm:mx-0 sm:px-2"
       >
         <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
-          {TABS.map((tab) => {
+          {tabs.map((tab) => {
             const isActive = (tab.match as readonly string[]).includes(pathname);
             return (
               <Link
