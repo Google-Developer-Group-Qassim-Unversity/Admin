@@ -21,9 +21,9 @@ import { useSemesterOptions } from "@/hooks/use-semesters";
 import { ApiRequestError } from "@/lib/api/errors";
 import type { EffectiveRegistrationStatus, EventPhase, EventStatus } from "@/lib/api-types";
 
-type LifecycleView = "all" | "live" | "upcoming" | "drafts" | "ended" | "cancelled";
+export type LifecycleView = "all" | "live" | "upcoming" | "drafts" | "ended" | "cancelled";
 
-const LIFECYCLE_VIEWS: {
+export const LIFECYCLE_VIEWS: {
   id: LifecycleView;
   tone?: Tone;
   query: { status?: EventStatus; phase?: EventPhase };
@@ -75,11 +75,11 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export function EventsContent() {
+export function EventsContent({ initialView = "all" }: { initialView?: LifecycleView }) {
   const t = useTranslations("events");
   const semesterOptions = useSemesterOptions();
 
-  const [lifecycleView, setLifecycleView] = React.useState<LifecycleView>("all");
+  const [lifecycleView, setLifecycleView] = React.useState<LifecycleView>(initialView);
   const [registrationFilter, setRegistrationFilter] = React.useState<"all" | EffectiveRegistrationStatus>("all");
   const [semester, setSemester] = React.useState("all");
   const [searchQuery, setSearchQuery] = React.useState("");

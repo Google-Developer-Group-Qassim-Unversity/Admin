@@ -2111,7 +2111,8 @@
         "title": "{count, plural, one {# certificate} other {# certificates}} ready to send",
         "detail": "{days, plural, =0 {ended today} one {ended yesterday} other {ended # days ago}}",
         "action": "Send"
-      }
+      },
+      "oldDrafts": "{count, plural, one {# old draft to clean up} other {# old drafts to clean up}}"
     },
     "noOwnDepartment": "You are not on a department's roster this semester, so no requests are yours.",
     "attentionClub": "Needs attention across the club",
