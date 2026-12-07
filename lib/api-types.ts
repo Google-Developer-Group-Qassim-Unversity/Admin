@@ -564,6 +564,8 @@ export interface BonusGrantInput {
   recipient_type: PointRowType;
   points: number;
   source_action_id?: number | null;
+  /** With `source_action_id`: keep `points` instead of the action's value. */
+  points_override?: boolean;
   label_en?: string | null;
   label_ar?: string | null;
   member_ids?: number[];
@@ -581,6 +583,8 @@ export interface BonusSummary {
   member_count: number;
   department_count: number;
   created_at: string;
+  created_by: number | null;
+  grants: BonusGrant[];
 }
 
 export interface BonusDetail {
@@ -618,6 +622,8 @@ export interface UpdateBonusPayload {
   title?: string;
   given_at?: string;
   is_public?: boolean;
+  /** A number links the bonus to that event; null unlinks it; left out keeps it. */
+  event_id?: number | null;
   semester_id?: string | null;
   grants?: BonusGrantInput[];
 }

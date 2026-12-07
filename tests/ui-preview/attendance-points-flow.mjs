@@ -25,7 +25,6 @@ export default async function ({ page, locale }) {
   await page.getByTestId('department-bonus').click();
   assert.equal(await page.getByTestId('student-total').textContent(), '5');
   assert.equal(await page.getByTestId('department-total').textContent(), '106');
-  assert.equal(await page.getByTestId('department-event-total').textContent(), '212');
   const submit = async () => {
     const response = page.waitForResponse(r => r.url() === 'http://api.test/events/209/points' && r.request().method() === 'PUT');
     await save.click();

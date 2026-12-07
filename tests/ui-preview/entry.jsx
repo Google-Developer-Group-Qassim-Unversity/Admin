@@ -31,11 +31,6 @@ import CreateDepartmentPage from "@/app/club-structure/create/page";
 import PermissionsPage from "@/app/permissions/page";
 import PointsLayout from "@/app/points/layout";
 import PointsPage from "@/app/points/page";
-import PointsDetailPage from "@/app/points/[id]/page";
-import PointsEventDetailPage from "@/app/points/events/[id]/page";
-import PointsCreatePage from "@/app/points/create/page";
-import PointsCustomPage from "@/app/points/custom/page";
-import PointsFullPage from "@/app/points/full/page";
 import PointsManagePage from "@/app/points/manage/page";
 import ManageEmailsPage from "@/app/manage-emails/page";
 import SettingsPage from "@/app/settings/page";
@@ -80,12 +75,7 @@ const ROUTES = [
   ["/club-structure/create", CreateDepartmentPage],
   ["/permissions", PermissionsPage],
   ["/points", points(PointsPage)],
-  ["/points/create", PointsCreatePage],
-  ["/points/custom", points(PointsCustomPage)],
-  ["/points/full", points(PointsFullPage)],
   ["/points/manage", points(PointsManagePage)],
-  ["/points/events/:id", PointsEventDetailPage],
-  ["/points/:id", PointsDetailPage],
   ["/manage-emails", ManageEmailsPage],
   ["/settings", SettingsPage],
   ["/settings/semesters", SemestersPage],

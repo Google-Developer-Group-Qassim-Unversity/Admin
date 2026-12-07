@@ -1,68 +1,75 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Plus, Trophy } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { CustomEventsList } from "@/components/custom-events-list";
-import { PointsEmpty, PointsListSkeleton, PointsLoadError } from "@/components/points-list-states";
-import { useApi } from "@/lib/api/client";
-import { ApiRequestError } from "@/lib/api/errors";
-import type { BonusSummary } from "@/lib/api-types";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-/** Standalone bonuses. The page header and tabs come from the points layout. */
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { RowsSkeleton } from "@/components/najdi";
+import { GivePointsSheet } from "@/components/points/give-points-sheet";
+import { PointsLog } from "@/components/points/points-log";
+import { useBonuses, useGiveOptions } from "@/hooks/use-points";
+
+/**
+ * The Points log: every bonus, with or without an event. `?give=1` opens the
+ * Give points sheet (the header button, the command palette, old
+ * /points/create links); `?bonus=<id>` opens one bonus in it.
+ */
 export default function PointsPage() {
-  const t = useTranslations("pointsList");
-  const te = useTranslations("editCustomEvent");
-  const api = useApi();
-  const [bonuses, setBonuses] = useState<BonusSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<{ message: string; isServerError?: boolean } | null>(null);
+  // useSearchParams needs a Suspense boundary to prerender.
+  return (
+    <React.Suspense>
+      <PointsLogPage />
+    </React.Suspense>
+  );
+}
 
-  useEffect(() => {
-    let cancelled = false;
+function PointsLogPage() {
+  const t = useTranslations("pointsLog");
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const bonusId = params.get("bonus");
+  const open = params.get("give") === "1" || bonusId !== null;
+  const bonuses = useBonuses();
+  const options = useGiveOptions();
 
-    async function fetchBonuses() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const data = await api.bonuses.list({ standaloneOnly: true });
-        if (!cancelled) setBonuses(data);
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof ApiRequestError
-              ? { message: err.message, isServerError: err.isServerError }
-              : { message: err instanceof Error ? err.message : te("loadFailed") }
-          );
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
+  const go = (query: string) => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
 
-    fetchBonuses();
-    return () => {
-      cancelled = true;
-    };
-  }, [api, te]);
+  const lookupsFailed = options.departments.isError || options.events.isError || options.actions.isError;
+  const loading = bonuses.isPending || options.departments.isPending || options.events.isPending || options.actions.isPending;
 
-  if (isLoading) return <PointsListSkeleton />;
-  if (error) return <PointsLoadError message={error.message} isServerError={error.isServerError} />;
-  if (bonuses.length === 0) {
-    return (
-      <PointsEmpty icon={Trophy} title={t("noneYetTitle")} description={t("noneYetDescription")}>
-        <Button asChild>
-          <Link href="/points/create">
-            <Plus />
-            {t("createFirst")}
-          </Link>
-        </Button>
-      </PointsEmpty>
-    );
-  }
-  return <CustomEventsList bonuses={bonuses} />;
+  return (
+    <>
+      {bonuses.isError || lookupsFailed ? (
+        <Alert variant="destructive">
+          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <Button
+            variant="outline"
+            onClick={() => {
+              bonuses.refetch();
+              options.departments.refetch();
+              options.events.refetch();
+              options.actions.refetch();
+            }}
+          >
+            {t("retry")}
+          </Button>
+        </Alert>
+      ) : loading ? (
+        <section className="panel" aria-busy="true">
+          <RowsSkeleton rows={6} />
+        </section>
+      ) : (
+        <PointsLog
+          bonuses={bonuses.data ?? []}
+          lookups={{ departments: options.departments.data ?? [], events: options.events.data ?? [], actions: options.actions.data ?? [] }}
+          onOpen={(id) => go(`bonus=${encodeURIComponent(id)}`)}
+          onGive={() => go("give=1")}
+        />
+      )}
+      <GivePointsSheet open={open} onOpenChange={(next) => !next && go("")} bonusId={bonusId} />
+    </>
+  );
 }
