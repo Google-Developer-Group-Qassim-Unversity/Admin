@@ -148,7 +148,7 @@ export default function DashboardPage() {
         {greeting}
         <div className="grid gap-7 lg:grid-cols-2">
           <EventsNow events={events} isPending={eventsPending} panel />
-          <AttentionList items={attention.items} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
+          <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
         </div>
         <Stats stats={stats} />
       </div>
@@ -167,7 +167,7 @@ export default function DashboardPage() {
         {yourRequests}
         <StageStrip requests={all} title={stagesTitle} isPending={overview.isPending} quiet={role.isSuperAdmin} />
         <EventsNow events={events} isPending={eventsPending} />
-        <AttentionList items={attention.items} isPending={attention.isPending} club={access?.is_super_admin === true} />
+        <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} />
         <Stats stats={stats} />
       </div>
 
@@ -184,7 +184,7 @@ export default function DashboardPage() {
           <StageBoard requests={all} title={stagesTitle} isPending={overview.isPending} isMine={(r) => isMyTurn(role, r)} />
         </div>
         <EventsNow events={events} isPending={eventsPending} panel />
-        <AttentionList items={attention.items} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
+        <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
         <div className="col-span-2">
           <Stats stats={stats} />
         </div>
