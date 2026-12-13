@@ -19,7 +19,12 @@ import { useFuzzySearch } from "@/lib/search-utils";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import type { Member } from "@/lib/api-types";
 
-import type { MemberOption } from "./point-detail-row";
+export interface MemberOption {
+  id: number;
+  label: string;
+  uni_id: string | null;
+  email: string;
+}
 
 interface MemberSelectDialogProps {
   open: boolean;

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Door, DoorPanel, Fact, INK, Mark, Plate, SectionHead } from "@/components/najdi";
 import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/pipeline/draft-autosave";
 import { Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
+import { PointsTag } from "@/components/pipeline/delivery-points";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useFormatDateRange } from "@/components/pipeline/shared";
 import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
@@ -31,8 +32,9 @@ import {
  * so the station is built the same way theirs are: what comes in (Design's
  * poster, Logistics' confirmed event), then Media's own part.
  *
- * Media's own part is where it shared the event (X, Instagram, TikTok, or
- * somewhere it names, each with the post's link if it has one), all optional:
+ * Media's own part is where it shared the event (WhatsApp + Telegram, which it
+ * needs to finish, then X, Instagram, TikTok, or somewhere it names, each with
+ * the post's link if it has one):
  * read from `task.deliverable`, checked by `task.deliverable_missing` (a name
  * for "somewhere else", a link that is a link), and shown on Publish once
  * Media is done, the way the poster and the confirmation are.
@@ -149,7 +151,18 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1">
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
+                      {platform === "whatsapp_telegram" ? (
+                        <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-5 items-center rounded-[2px] px-1.5 text-[11.5px] font-bold">
+                          {ts("required")}
+                        </span>
+                      ) : null}
+                      {platform === "other" ? null : <PointsTag request={request} team="media" item={platform} />}
                     </label>
+                    {platform === "whatsapp_telegram" && !on ? (
+                      <p data-field="share.whatsapp_telegram" className="text-door-ochre-ink -mt-1 ps-[30px] pb-2.5 text-[12.5px] font-bold">
+                        {ts("requiredHint")}
+                      </p>
+                    ) : null}
                     {on ? (
                       <div className="grid gap-3 ps-[30px] pb-4 md:grid-cols-2">
                         {platform === "other" ? (

@@ -42,6 +42,8 @@ const DEPARTMENTS = [
   { id: 21, name: "Design", ar_name: "التصميم", type: "administrative" },
   { id: 22, name: "Logistics", ar_name: "اللوجستيات", type: "administrative" },
   { id: 23, name: "Media", ar_name: "الإعلام", type: "administrative" },
+  { id: 15, name: "Robotics", ar_name: "الروبوتات", type: "practical" },
+  { id: 24, name: "Organising and Meetings", ar_name: "التنظيم والاجتماعات", type: "administrative" },
 ];
 
 const MEMBERS = [
@@ -83,6 +85,57 @@ const ACTIONS = [
   action(6, "Best department of the month", "أفضل قسم في الشهر", "bonus", 25, 6, 6, true),
   action(7, "Late design delivery", "تأخير تسليم التصميم", "bonus", -5, 3, 7, true),
   action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8),
+  // The values list's most used reasons, as production has them.
+  action(9, "Publishing educational content", "نشر محتوى تعليمي", "department", 10, 51, 9),
+  action(10, "Organising an internal competition", "تنظيم مسابقة داخلية", "department", 15, 49, 10),
+  action(11, "Organising a Telegram competition", "تنظيم مسابقة تليجرام", "department", 10, 16, 11),
+  action(12, "Organising a partnership or sponsorship", "تنظيم شراكة او رعاية", "department", 15, 11, 12),
+  action(13, "Working with an outside society", "تعاون مع جمعية خارجية", "department", 30, 4, 13),
+  action(14, "First place", "المركز الاول", "member", 6, 9, 14),
+  action(15, "Second place", "المركز الثاني", "member", 5, 9, 15),
+  action(16, "Third place", "المركز الثالث", "member", 4, 8, 16),
+];
+
+/** Bonuses the Points log lists: titles, reasons and amounts like production's. */
+const grant = (id, recipient_type, points, source_action_id, ids, label = null) => ({
+  id,
+  recipient_type,
+  points,
+  source_action_id,
+  label_en: label ?? ACTIONS.find((a) => a.id === source_action_id)?.action_name ?? null,
+  label_ar: label ?? ACTIONS.find((a) => a.id === source_action_id)?.ar_action_name ?? null,
+  member_ids: recipient_type === "member" ? ids : [],
+  department_ids: recipient_type === "department" ? ids : [],
+  created_at: at(-2 * DAY),
+});
+const bonus = (id, title, givenDays, loggedDays, grants, extra = {}) => ({
+  id,
+  title,
+  event_id: null,
+  semester_id: "sem-475",
+  given_at: dt(givenDays, 10),
+  is_public: true,
+  created_by: 1,
+  created_at: at(loggedDays * DAY),
+  updated_at: at(loggedDays * DAY),
+  grants,
+  grant_count: grants.length,
+  member_count: new Set(grants.flatMap((g) => g.member_ids)).size,
+  department_count: new Set(grants.flatMap((g) => g.department_ids)).size,
+  ...extra,
+});
+const BONUSES = [
+  bonus("b1", "مقال الروبوتات-هندسة الميكاترونيكس", -19, -2, [grant("g1", "department", 10, 9, [15])]),
+  bonus("b2", "مسابقة تيليجرام قسم الذكاء الاصطناعي", -17, -2, [grant("g2", "department", 10, 11, [12])]),
+  bonus("b3", "فائزين مسابقة اليوم الختامي", -1, -1, [
+    grant("g3a", "member", 6, 14, [100]),
+    grant("g3b", "member", 5, 15, [101]),
+    grant("g3c", "member", 4, 16, [102]),
+  ], { event_id: 209 }),
+  bonus("b4", "تنظيم مسابقة داخلية", -1, -1, [grant("g4", "department", 15, 10, [15])], { event_id: 209 }),
+  bonus("b5", "رعاية تحايا قسم التنظيم", -25, -3, [grant("g5", "department", 15, 12, [24])]),
+  bonus("b6", "معرض اليوم الوطني بونس", -75, -70, [grant("g6", "department", 10, null, [15, 12, 14, 21, 23])]),
+  bonus("b7", "تأخير رفع التقرير", -80, -79, [grant("g7", "department", -5, null, [22], "تأخير")], { is_public: false }),
 ];
 
 const customDepartment = (id) => ({
@@ -149,88 +202,9 @@ export default [
   { path: /^\/events$/, body: EVENTS },
   {
     path: /^\/bonuses$/,
-    body: CUSTOM_EVENTS.map((e) => ({
-      id: `bonus-${e.id}`,
-      title: e.name,
-      event_id: null,
-      semester_id: "sem-475",
-      given_at: e.start_datetime,
-      is_public: e.location_type !== "hidden",
-      grant_count: 2,
-      member_count: 3,
-      department_count: 2,
-      created_at: e.created_at,
-    })),
+    body: ({ query }) => (query.event_id ? BONUSES.filter((b) => String(b.event_id) === query.event_id) : BONUSES),
   },
-  {
-    path: /^\/bonuses\/by-event\/\d+$/,
-    body: ({ pathname }) => {
-      const id = Number(pathname.split("/").pop());
-      const e = EVENTS.find((x) => x.id === id) ?? EVENTS[0];
-      return {
-        event_id: e.id,
-        event_name: e.name,
-        start_datetime: e.start_datetime,
-        end_datetime: e.end_datetime,
-        bonus_id: `bonus-ev-${e.id}`,
-        grants: [
-          {
-            id: `g-m-${e.id}`,
-            recipient_type: "member",
-            points: 5,
-            source_action_id: 5,
-            label_en: "Volunteering",
-            label_ar: "التطوع",
-            member_ids: [100, 101, 102],
-            department_ids: [],
-            created_at: e.created_at,
-          },
-        ],
-      };
-    },
-  },
-  {
-    path: /^\/bonuses\/[^/]+$/,
-    body: ({ pathname }) => {
-      const raw = pathname.split("/").pop();
-      const e = CUSTOM_EVENTS.find((x) => `bonus-${x.id}` === raw || String(x.id) === raw) ?? CUSTOM_EVENTS[0];
-      return {
-        id: `bonus-${e.id}`,
-        title: e.name,
-        event_id: null,
-        semester_id: "sem-475",
-        given_at: e.start_datetime,
-        is_public: e.location_type !== "hidden",
-        created_by: 1,
-        created_at: e.created_at,
-        updated_at: e.created_at,
-        grants: [
-          {
-            id: `g-d-1-${e.id}`,
-            recipient_type: "department",
-            points: 15,
-            source_action_id: 2,
-            label_en: "Organizing an event",
-            label_ar: "تنظيم فعالية",
-            member_ids: [],
-            department_ids: [11, 14],
-            created_at: e.created_at,
-          },
-          {
-            id: `g-m-1-${e.id}`,
-            recipient_type: "member",
-            points: 5,
-            source_action_id: 5,
-            label_en: "Volunteering",
-            label_ar: "التطوع",
-            member_ids: [100, 101, 102],
-            department_ids: [],
-            created_at: e.created_at,
-          },
-        ],
-      };
-    },
-  },
+  { path: /^\/bonuses\/[^/]+$/, body: ({ pathname }) => BONUSES.find((b) => b.id === pathname.split("/").pop()) ?? BONUSES[0] },
   { path: /^\/events\/\d+\/details$/, body: ({ pathname }) => eventDetails(pathname.split("/")[2]) },
   { path: /^\/custom\/departments\/\d+$/, body: ({ pathname }) => customDepartment(Number(pathname.split("/").pop())) },
   { path: /^\/custom\/members\/\d+$/, body: ({ pathname }) => customMember(Number(pathname.split("/").pop())) },

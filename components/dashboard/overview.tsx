@@ -304,11 +304,13 @@ const ATTENTION_ICON: Record<AttentionKind, LucideIcon> = {
 /** Everything waiting on an admin, ranked by how much it hurts to leave it. */
 export function AttentionList({
   items,
+  oldDraftsCount = 0,
   isPending,
   panel = false,
   club = false,
 }: {
   items: AttentionItem[];
+  oldDraftsCount?: number;
   isPending: boolean;
   panel?: boolean;
   /** A super admin sees every department's events: say so, and name each event's department. */
@@ -360,6 +362,16 @@ export function AttentionList({
           ))}
         </ul>
       )}
+      {!isPending && oldDraftsCount > 0 ? (
+        <Link
+          href="/events?view=drafts"
+          className="border-rule text-ink-2 hover:text-foreground flex min-h-11 items-center gap-2.5 border-t px-1 py-2 text-[13px] transition-colors"
+        >
+          <Mark tone="umber" />
+          <span className="min-w-0 flex-1 truncate">{tq("oldDrafts", { count: oldDraftsCount })}</span>
+          <ChevronRight aria-hidden className="text-ink-3 size-4 shrink-0 rtl:-scale-x-100" />
+        </Link>
+      ) : null}
     </section>
   );
 }

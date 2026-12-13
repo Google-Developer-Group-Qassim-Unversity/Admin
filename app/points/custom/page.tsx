@@ -1,2 +1,5 @@
-// /points/custom is the same list as /points (the layout treats them as one tab).
-export { default } from "@/app/points/page";
+import { redirect } from "next/navigation";
+
+export default function CustomPointsRedirect() {
+  redirect("/points");
+}

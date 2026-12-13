@@ -11,6 +11,7 @@ import {
   KeyRound,
   House,
   LayoutGrid,
+  ListOrdered,
   Mail,
   Network,
   Search,
@@ -76,6 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "engage",
     items: [
       { href: "/points", key: "points", icon: Trophy },
+      { href: "/points/manage", key: "managePoints", icon: ListOrdered },
       { href: "/manage-emails", key: "emails", icon: Mail },
     ],
   },
@@ -99,9 +101,21 @@ export function useNavGroups(): NavGroup[] {
   );
 }
 
-/** "/" only matches itself; every other entry owns its subtree. */
-function isActive(pathname: string, href: string) {
+const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+/** "/" only matches itself; every other entry owns its subtree, with the most specific nav href winning. */
+function matchesHref(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function activeNavItem(pathname: string): NavItem | undefined {
+  let best: NavItem | undefined;
+  for (const item of ALL_NAV_ITEMS) {
+    if (matchesHref(pathname, item.href) && (!best || item.href.length > best.href.length)) {
+      best = item;
+    }
+  }
+  return best;
 }
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -109,6 +123,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const groups = useNavGroups();
   const waiting = useWaitingOnYou();
+  const activeHref = activeNavItem(pathname)?.href;
 
   return (
     <div className="flex flex-col gap-4">
@@ -117,7 +132,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           <span className="text-ink-3 px-3 pb-1 text-xs font-bold">{t(`groups.${group.key}`)}</span>
           {group.items.map((item) => {
             const Icon = item.icon;
-            const active = isActive(pathname, item.href);
+            const active = item.href === activeHref;
             return (
               <Link
                 key={item.href}
@@ -261,10 +276,11 @@ function BottomNav() {
   const canBook = Boolean(access) && canOpen("/pipeline");
   // With the Book door in the middle there is room for three destinations and More.
   const { primary, overflow } = useMobileNav(canBook ? 3 : 4);
-  const overflowActive = overflow.some((item) => isActive(pathname, item.href));
+  const activeHref = activeNavItem(pathname)?.href;
+  const overflowActive = overflow.some((item) => item.href === activeHref);
   const waiting = useWaitingOnYou();
   const tabs = primary.map((item) => {
-    const active = isActive(pathname, item.href);
+    const active = item.href === activeHref;
     const count = item.href === "/pipeline" ? waiting : 0;
     const label = item.key === "pipeline" ? t("pipelineShort") : t(item.key);
     return (
@@ -329,6 +345,7 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const pathname = usePathname();
+  const activeHref = activeNavItem(pathname)?.href;
 
   return (
     <SheetContent
@@ -347,7 +364,7 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
         <ul className="border-rule mx-4 flex flex-col border-t">
           {items.map((item) => {
             const Icon = item.icon;
-            const active = isActive(pathname, item.href);
+            const active = item.href === activeHref;
             return (
               <li key={item.href}>
                 <Link
@@ -387,7 +404,7 @@ function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
-  const current = NAV_GROUPS.flatMap((g) => g.items).find((i) => isActive(pathname, i.href));
+  const current = activeNavItem(pathname);
 
   return (
     <header className="sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">

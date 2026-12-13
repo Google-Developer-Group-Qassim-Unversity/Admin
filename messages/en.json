@@ -243,6 +243,7 @@
     "home": "Home",
     "events": "Events",
     "points": "Points",
+    "managePoints": "Point values",
     "members": "Members",
     "settings": "Settings",
     "menu": "Menu",
@@ -435,7 +436,7 @@
     "subtitle": "Create, publish, and track every event."
   },
   "eventPoints": {
-    "title": "Manage points",
+    "title": "Attendance points",
     "hint": "Adjust the student and department awards for this event. Defaults stay unchanged; saving replaces the bonus or discount for existing and future awards.",
     "student": "Student points",
     "department": "Department points",
@@ -449,9 +450,6 @@
     "calculation": "Default + adjustment",
     "perCheckIn": "Points per check-in",
     "perDepartmentDay": "Points per department day",
-    "eventTotal": "Total for this event",
-    "studentTotalHint": "For a student attending all {count} event days. Each check-in earns the amount above.",
-    "departmentTotalHint": "Across {count} department day awards for this event.",
     "invalidAmount": "Enter a whole number from 0 to 2,147,483,647.",
     "loading": "Loading event points",
     "retry": "Try again",
@@ -1197,7 +1195,7 @@
       "content": "Content",
       "manage": "Publish & Registration",
       "responses": "Responses",
-      "points": "Manage points",
+      "points": "Points",
       "attendance": "Attendance",
       "edit": "Edit Event"
     }
@@ -1225,53 +1223,15 @@
     "openPipelineRequest": "Open pipeline request"
   },
   "pointsLayout": {
-    "title": "Manage Points",
-    "subtitle": "View and manage point events for departments and members",
-    "createCustomEvent": "Create Custom Event",
+    "title": "Points",
+    "subtitle": "Every point given to a department or member, with or without an event.",
+    "give": "Give points",
     "tabs": {
-      "custom": "Custom Events",
-      "full": "Full Events",
-      "manage": "Manage Points"
+      "log": "Log",
+      "manage": "Point values",
+      "targets": "Monthly target"
     },
     "sectionsLabel": "Points sections"
-  },
-  "pointsList": {
-    "loadingEvents": "Loading events...",
-    "noneYetTitle": "No Custom Events Yet",
-    "noneYetDescription": "Get started by creating your first custom point event.",
-    "createFirst": "Create Your First Custom Event",
-    "title": "Points",
-    "subtitle": "Award and manage points for custom, non-attendance activities."
-  },
-  "fullEvents": {
-    "title": "Full Events Points",
-    "subtitle": "Manage points for full events",
-    "noneFound": "No Full Events Found",
-    "noneMatchSemester": "No full events match the selected semester filter."
-  },
-  "createCustomEvent": {
-    "title": "Create Custom Event",
-    "description": "Create a new custom event with department or member point details",
-    "createFailedContactSupport": "Failed to create custom event. Please contact support.",
-    "errorDetail": "Error: {message}",
-    "createdSuccess": "Custom event created successfully!",
-    "unexpectedError": "An unexpected error occurred. Please contact support."
-  },
-  "editCustomEvent": {
-    "loadFailed": "Failed to load event details.",
-    "updateEventInfoFailedContactSupport": "Failed to update event info. Please contact support.",
-    "deleteFailedCount": "{count, plural, one {Failed to delete # point detail.} other {Failed to delete # point details.}}",
-    "updateFailedCount": "{count, plural, one {Failed to update # point detail.} other {Failed to update # point details.}}",
-    "createDeptFailedContactSupport": "Failed to create new department point details. Please contact support.",
-    "createMemberFailedContactSupport": "Failed to create new member point details. Please contact support.",
-    "updatedSuccess": "Event points updated successfully!",
-    "deletedSuccess": "Custom event deleted successfully!",
-    "deleteConfirmTitle": "Delete this custom event?",
-    "deleteConfirmDescription": "This removes the custom event and all points awarded through it. This cannot be undone.",
-    "titleFull": "Edit Points for Full Event",
-    "titleCustom": "Edit Custom Event",
-    "descriptionFull": "Edit department and member point assignments for this event",
-    "descriptionCustom": "Edit event details and department/member point assignments"
   },
   "manageActions": {
     "types": {
@@ -1704,34 +1664,6 @@
     "closeConfirmDescription": "No new registrations will be accepted. If a Google Form is attached, it will stop accepting responses too.",
     "openConfirmDescription": "Members will be able to register right away. Any past deadline or future open time will be cleared."
   },
-  "customEventForm": {
-    "eventInformation": "Event Information",
-    "eventName": "Event Name",
-    "eventNamePlaceholder": "Enter event name...",
-    "selectOrCreateEvent": "Select or create event...",
-    "searchEvents": "Search events...",
-    "noMatchingEvents": "No matching events.",
-    "date": "Date",
-    "selectDate": "Select date...",
-    "eventVisibility": "Event Visibility",
-    "visible": "Visible",
-    "hidden": "Hidden",
-    "visibleHint": "This custom event will be visible in reports",
-    "hiddenHint": "This custom event will be hidden from reports",
-    "pointDetails": "Point Details",
-    "addRow": "Add Row",
-    "departmentRow": "Department Row",
-    "memberRow": "Member Row",
-    "eventNameRequired": "Event name is required",
-    "dateRequired": "Date is required",
-    "rowsRequired": "At least one point detail is required",
-    "rowDepartmentRequired": "Row {number}: Department is required",
-    "rowMemberRequired": "Row {number}: Member is required",
-    "rowActionRequired": "Row {number}: Action is required",
-    "createCustomEvent": "Create Custom Event",
-    "saveChanges": "Save Changes",
-    "rowCount": "{count, plural, one {# row} other {# rows}}"
-  },
   "formsCopyItem": {
     "label": "Google Form",
     "help": "Creates a Google Form for this event and grants your Google account edit access. Members fill it out when registering, and any edits you make appear right away.",
@@ -1848,24 +1780,6 @@
     "noneSelected": "No members selected",
     "apply": "Apply ({count, number})",
     "noneAvailable": "No members available"
-  },
-  "pointDetailRow": {
-    "department": "Department",
-    "member": "Member",
-    "selectDepartments": "Select departments...",
-    "searchDepartments": "Search departments...",
-    "noDepartmentsFound": "No departments found.",
-    "selectMembers": "Select members...",
-    "oneMember": "1 member",
-    "moreCount": "+{count} more",
-    "points": "Points",
-    "pointsLockedTooltip": "Points locked to selected action's value",
-    "action": "Action",
-    "reason": "Reason",
-    "optional": "(optional)",
-    "delete": "Del",
-    "removeRow": "Remove row",
-    "compositeLocked": "Set by a combined action"
   },
   "actionReasonSelect": {
     "selectAction": "Select action...",
@@ -2022,7 +1936,7 @@
     "events": "Events",
     "bookDates": "Book dates for an event",
     "newEvent": "Create an event",
-    "grantPoints": "Grant custom points",
+    "grantPoints": "Give points",
     "addMember": "Add a member",
     "resetCache": "Rebuild the leaderboard"
   },
@@ -2110,7 +2024,8 @@
         "title": "{count, plural, one {# certificate} other {# certificates}} ready to send",
         "detail": "{days, plural, =0 {ended today} one {ended yesterday} other {ended # days ago}}",
         "action": "Send"
-      }
+      },
+      "oldDrafts": "{count, plural, one {# old draft to clean up} other {# old drafts to clean up}}"
     },
     "noOwnDepartment": "You are not on a department's roster this semester, so no requests are yours.",
     "attentionClub": "Needs attention across the club",
@@ -2381,7 +2296,8 @@
       "confirm_meet_link": "Confirmation: Google Meet link",
       "confirm_event_type": "Confirmation: event type",
       "confirm_description": "Confirmation: description",
-      "poster_poster_url": "Design: the poster"
+      "poster_poster_url": "Design: the poster",
+      "share_whatsapp_telegram": "Media: WhatsApp and Telegram"
     },
     "briefs": {
       "choose": "Choose…",
@@ -2891,7 +2807,7 @@
       "media": {
         "title": "Media's part",
         "doneLine": "Media finished {ago}.",
-        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared and finish Media: the department can then publish it."
+        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
       },
       "context": {
         "asked": "What {department} asked for",
@@ -2950,7 +2866,8 @@
         "with": "With {team}",
         "ready": "Ready",
         "waiting": "Waiting"
-      }
+      },
+      "points": "Delivery points"
     },
     "guide": {
       "open": "How it works",
@@ -3225,8 +3142,9 @@
     },
     "share": {
       "title": "Where it was shared",
-      "hint": "Tick everywhere the event was posted. All of it is optional.",
+      "hint": "Tick everywhere the event was posted. WhatsApp and Telegram are required; the rest is optional.",
       "platforms": {
+        "whatsapp_telegram": "WhatsApp and Telegram",
         "x": "X (formerly Twitter)",
         "instagram": "Instagram",
         "tiktok": "TikTok",
@@ -3245,7 +3163,9 @@
       "nowhere": "Media didn't say where it was shared.",
       "noLink": "No link",
       "reopenedTitle": "Event updated: review posts",
-      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish."
+      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish.",
+      "required": "Required",
+      "requiredHint": "Needed before Media can finish."
     },
     "event": {
       "settings": "Event settings",
@@ -3331,6 +3251,103 @@
         "room": "Room",
         "meet_link": "Meet link"
       }
+    },
+    "kpi": {
+      "title": "{team}'s points from this event",
+      "onlyYou": "Hidden from the team",
+      "of": "of {max}",
+      "meter": "Points earned",
+      "required": "Required",
+      "auto": "Automatic",
+      "state": {
+        "na": "Doesn't apply to this event",
+        "later": "Can be ticked from {date}",
+        "missed": "Missed",
+        "by": "Ticked by {name}"
+      },
+      "stateName": {
+        "on": "earned",
+        "open": "open",
+        "waiting": "decided later",
+        "later": "opens after the event",
+        "missed": "missed",
+        "na": "doesn't apply"
+      },
+      "onTime": {
+        "design": "Decided when Design first finishes",
+        "logistics": "Decided when Logistics first confirms",
+        "media": "Decided when Media first finishes"
+      },
+      "note": {
+        "later": "Counts for {team} once the event is published. The team can change it until {date}.",
+        "counted": "Counted in {team}'s total. The team's changes until {date} apply straight away.",
+        "cancelled": "The request was cancelled, so it earns no points."
+      },
+      "items": {
+        "design": {
+          "poster": "Final design uploaded",
+          "template": "Presentation template",
+          "on_time": "Design a day before the event"
+        },
+        "logistics": {
+          "confirmed": "Booking and venue confirmed",
+          "hospitality": "Hospitality",
+          "meet_link": "Meet link",
+          "bus": "Bus for female students",
+          "organised": "Event organised",
+          "on_time": "Confirmed three days before"
+        },
+        "media": {
+          "whatsapp_telegram": "WhatsApp and Telegram",
+          "instagram": "Instagram",
+          "x": "X",
+          "tiktok": "TikTok",
+          "campaign": "Marketing campaign",
+          "on_time": "Posted two days before",
+          "coverage": "Full event coverage"
+        }
+      }
+    },
+    "extras": {
+      "logistics": {
+        "title": "What Logistics provided",
+        "hint": "Tick what you provided for this event, even after you confirm it.",
+        "read": "What Logistics ticked for this event."
+      },
+      "media": {
+        "title": "Campaign and coverage",
+        "hint": "Tick them once done. Coverage can be ticked from the event's last day.",
+        "read": "What Media ticked for this event."
+      },
+      "locked": "Nothing here can change any more.",
+      "opensOn": "Can be ticked from {date}.",
+      "doneBy": "Ticked by {name}.",
+      "busHint": "On-site days only.",
+      "failed": "Couldn't save that. Try again.",
+      "notYet": "Not ticked yet",
+      "opensOnRead": "Opens on {date}."
+    },
+    "template": {
+      "title": "Presentation template",
+      "optional": "Optional",
+      "hint": "A PDF or PowerPoint file, or a Google Slides link. It reaches the department with the request, and you can add it until the event's day, even after you finish.",
+      "empty": "No template yet",
+      "types": "PDF or PowerPoint up to 30 MB, or a link",
+      "upload": "Upload a file",
+      "pasteLink": "Paste a link",
+      "linkLabel": "Template link",
+      "addLink": "Add link",
+      "cancel": "Cancel",
+      "openFile": "Open the file",
+      "openLink": "Open the link",
+      "remove": "Remove",
+      "uploaded": "Template uploaded.",
+      "linked": "Template link added.",
+      "removed": "Template removed.",
+      "wrongType": "The template must be a PDF or PowerPoint file.",
+      "tooLarge": "The template must be 30 MB or smaller.",
+      "notALink": "Paste the full link, starting with https://",
+      "failed": "Couldn't save the template. Try again."
     }
   },
   "permissions": {
@@ -3673,5 +3690,144 @@
     "beginner": "Beginner",
     "intermediate": "Intermediate",
     "advanced": "Advanced"
+  },
+  "givePoints": {
+    "title": "Give points",
+    "editTitle": "Edit points",
+    "eventTitle": "Give points · {event}",
+    "description": "A title, recipients and points. The event is optional.",
+    "what": "What happened?",
+    "titleLabel": "Title",
+    "titlePlaceholder": "For example: Robotics article",
+    "titleHint": "Members see this title in their history.",
+    "reason": "Reason",
+    "optional": "optional",
+    "required": "required",
+    "moreReasons": "Other reason",
+    "searchReasons": "Search point values...",
+    "noReasons": "No reason by that name",
+    "noReason": "No reason",
+    "reasonHint": "A reason from the point values fills in the amount.",
+    "reasonPoints": "{name} · {points}",
+    "who": "Who gets them?",
+    "departments": "Departments",
+    "members": "Members",
+    "recipientKind": "Recipient type",
+    "typeDepartment": "Type part of a department name...",
+    "typeMember": "Type part of a name or university ID...",
+    "noMatch": "Nobody by that name",
+    "remove": "Remove {name}",
+    "suggestions": "Suggestions",
+    "amount": "How many points?",
+    "each": "each",
+    "fewer": "Fewer",
+    "more": "More",
+    "amountFromReason": "From the reason. A change here applies to this grant only.",
+    "amountLocked": "Set by the reason. Only super admins can change it.",
+    "minus": "Deduct instead",
+    "group": "Group {number}",
+    "removeGroup": "Remove group {number}",
+    "addGroup": "Add others with a different amount",
+    "addWinners": "Competition winners ({points})",
+    "place1": "First place",
+    "place2": "Second place",
+    "place3": "Third place",
+    "when": "When did it happen?",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "pickDate": "Another date",
+    "dateHint": "The day it happened, not the day you log it.",
+    "dateFromEvent": "Starts on the event's date; you can change it.",
+    "event": "Was it at an event?",
+    "noEvent": "No event",
+    "searchEvents": "Search events...",
+    "noEvents": "No event by that name",
+    "change": "Change",
+    "eventHint": "Link it if it happened at an event, and it shows on that event's points. Suggestions are the events nearest the date.",
+    "visibility": "Visibility",
+    "visible": "Shown to members",
+    "visibleHint": "In their points history in the app and on the website. Hidden points still count.",
+    "recipients": "{count, plural, =0 {nobody picked} one {1 recipient} other {# recipients}}",
+    "noEventShort": "no event",
+    "atEvent": "at {event}",
+    "saveAnother": "Save and add another",
+    "give": "Give",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "deleteTitle": "Delete these points?",
+    "deleteBody": "They come off every recipient and the leaderboard.",
+    "cancel": "Cancel",
+    "given": "Points given",
+    "saved": "Changes saved",
+    "deleted": "Points deleted",
+    "failed": "We couldn't save the points. Try again.",
+    "issues": {
+      "title": "Add a title",
+      "recipients": "Pick at least one department or member",
+      "points": "Points must be more than zero",
+      "reason": "Each group needs a point-values reason at its own amount"
+    },
+    "loadFailed": "We couldn't load the options.",
+    "retry": "Try again",
+    "loading": "Loading..."
+  },
+  "pointsLog": {
+    "search": "Search by title, department or event...",
+    "filters": "Filter the log",
+    "all": "All",
+    "departments": "To departments",
+    "members": "To members",
+    "linked": "Linked to an event",
+    "dated": "Dated {date}",
+    "logged": "logged {date}",
+    "hidden": "Hidden",
+    "memberCount": "{count, plural, one {1 member} other {# members}}",
+    "departmentCount": "{count, plural, one {1 department} other {# departments}}",
+    "andMore": "{names} and {count} more",
+    "each": "each",
+    "total": "total",
+    "emptyTitle": "No points given yet",
+    "emptyAction": "Give the first points",
+    "noMatch": "No points match the search",
+    "loadFailed": "We couldn't load the log.",
+    "retry": "Try again",
+    "attendanceNote": "Attendance points don't show here. Each event's Points tab has them.",
+    "open": "Open {title}"
+  },
+  "eventPointsExtra": {
+    "title": "Extra points",
+    "hint": "Given at this event: winners, organising and the like.",
+    "give": "Give points",
+    "empty": "No extra points on this event.",
+    "loadFailed": "We couldn't load the extra points.",
+    "retry": "Try again"
+  },
+  "createCustomEvent": {
+    "errorDetail": "Error: {message}",
+    "unexpectedError": "An unexpected error occurred. Please contact support."
+  },
+  "monthlyTargets": {
+    "title": "Monthly target",
+    "notSet": "Not set yet",
+    "setBy": "Set by {name} {when}",
+    "hint": "0 to 50 for each department, once a month, on top of delivery points. Counts in the department's total without a line in its public history.",
+    "delivery": "Delivery points this month: {points}",
+    "noDelivery": "No delivery points this month.",
+    "input": "Monthly target for {name}",
+    "save": "Save {month} targets",
+    "saved": "{month} targets saved.",
+    "failed": "Couldn't save the targets. Try again.",
+    "outOfRange": "Points must be between 0 and 50.",
+    "saveHint": "Once saved, they count in each department's leaderboard total.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "noSemester": "No semester had started by this month.",
+    "empty": "No departments on this semester's leaderboard.",
+    "rowError": "0 to 50",
+    "unsaved": "Save or undo your changes before changing month.",
+    "reset": "Undo changes",
+    "outOf": "of {max}",
+    "unsavedShort": "Save or undo before changing month."
   }
 }

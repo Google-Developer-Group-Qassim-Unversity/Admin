@@ -23,7 +23,7 @@ import { parseLocalDateTime } from "@/lib/utils";
 const QUICK_ACTIONS = [
   { href: "/pipeline?book=1", key: "bookDates", icon: CalendarPlus },
   { href: "/events/create", key: "newEvent", icon: CalendarCheck },
-  { href: "/points/create", key: "grantPoints", icon: Trophy },
+  { href: "/points?give=1", key: "grantPoints", icon: Trophy },
   { href: "/manage-members", key: "addMember", icon: UserPlus },
   { href: "/settings", key: "resetCache", icon: RotateCcw },
 ] as const;

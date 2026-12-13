@@ -21,9 +21,10 @@ const MAX_BYTES = 10 * 1024 * 1024;
 /**
  * Design's deliverable: the poster. Design uploads it (and can replace it
  * until the event is published), then finishes its part. Everyone who can see
- * the request sees the poster; publish makes it the event's image.
+ * the request sees the poster; publish makes it the event's image. `extra`
+ * sits inside Design's part, before its finish button: the optional template.
  */
-export function DesignPoster({ request }: { request: EventRequestDetail }) {
+export function DesignPoster({ request, extra }: { request: EventRequestDetail; extra?: React.ReactNode }) {
   const t = useTranslations("pipeline.poster");
   const tr = useTranslations("pipeline.review");
   const fmt = useFormatters();
@@ -145,6 +146,7 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
         {lastChange ? <TaskChangeDiff change={lastChange} className="mb-3" /> : null}
         {image}
         {fileInput}
+        {extra ? <div className="mt-5">{extra}</div> : null}
       </BehalfFrame>
     );
   }
@@ -161,6 +163,7 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
           {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
           {image}
         </DoorPanel>
+        {extra ? <DoorPanel>{extra}</DoorPanel> : null}
         {fileInput}
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Button variant="green" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
@@ -225,6 +228,7 @@ export function DesignPoster({ request }: { request: EventRequestDetail }) {
       </p>
       {image}
       {fileInput}
+      {extra ? <div className="mt-3">{extra}</div> : null}
     </section>
   );
 }
