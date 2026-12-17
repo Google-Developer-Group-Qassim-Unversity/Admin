@@ -15,26 +15,12 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
 import { PageHeader } from "@/components/page-header";
-import { Mark, type Tone } from "@/components/najdi";
+import { Mark } from "@/components/najdi";
 import { useEventsPaginated } from "@/hooks/use-event";
 import { useSemesterOptions } from "@/hooks/use-semesters";
 import { ApiRequestError } from "@/lib/api/errors";
-import type { EffectiveRegistrationStatus, EventPhase, EventStatus } from "@/lib/api-types";
-
-export type LifecycleView = "all" | "live" | "upcoming" | "drafts" | "ended" | "cancelled";
-
-export const LIFECYCLE_VIEWS: {
-  id: LifecycleView;
-  tone?: Tone;
-  query: { status?: EventStatus; phase?: EventPhase };
-}[] = [
-  { id: "all", query: {} },
-  { id: "live", tone: "green", query: { status: "published", phase: "live" } },
-  { id: "upcoming", tone: "indigo", query: { status: "published", phase: "upcoming" } },
-  { id: "drafts", tone: "umber", query: { status: "draft" } },
-  { id: "ended", tone: "neutral", query: { status: "published", phase: "ended" } },
-  { id: "cancelled", tone: "madder", query: { status: "cancelled" } },
-];
+import type { EffectiveRegistrationStatus } from "@/lib/api-types";
+import { LIFECYCLE_VIEWS, type LifecycleView } from "@/app/events/lifecycle-views";
 
 const REGISTRATION_FILTERS: EffectiveRegistrationStatus[] = ["open", "not_open", "closed", "none"];
 const PAGE_SIZE_OPTIONS = ["12", "24", "48"] as const;
