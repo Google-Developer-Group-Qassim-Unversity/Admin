@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -40,42 +39,31 @@ import { useAmendRequest, useReopenTask } from "@/hooks/use-pipeline";
 import { useApi } from "@/lib/api/client";
 import { intlLocale } from "@/lib/format";
 import {
+  amendConfirmationMissing,
+  computeSmartImpact,
+  daysBetween,
+  hhmm,
+  initialAmendDraft,
+  type AmendDraft,
+} from "@/lib/pipeline-amend";
+import {
   AUDIENCES,
   EVENT_TYPES,
   REGISTRATIONS,
   VENUES,
   type AmendRequestInput,
-  type Audience,
   type BumpOutcome,
   type CalendarDay,
   type DayMode,
   type EventRequestDetail,
-  type EventType,
   type FieldDiff,
-  type LogisticsConfirmation,
   type PipelineMe,
   type PipelineTeam,
-  type Registration,
   type TeamAction,
 } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
 
 const ALL_TEAMS: PipelineTeam[] = ["design", "logistics", "media"];
-const ACTION_RANK: Record<TeamAction, number> = { none: 0, notify: 1, reopen: 2 };
-const MAX_DAY_ROWS = 14;
-
-const higherAction = (a: TeamAction, b: TeamAction): TeamAction => (ACTION_RANK[a] >= ACTION_RANK[b] ? a : b);
-
-const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
-
-function daysBetween(start: string | null, end: string | null): string[] {
-  if (!start || !end || end < start) return [];
-  const days: string[] = [];
-  for (let d = parseISO(start); format(d, "yyyy-MM-dd") <= end && days.length < MAX_DAY_ROWS; d = addDays(d, 1)) {
-    days.push(format(d, "yyyy-MM-dd"));
-  }
-  return days;
-}
 
 /** 30-minute time slots from 07:00 to 23:30, plus any existing non-standard time. */
 function buildTimeSlots(extras: (string | null | undefined)[]): string[] {
@@ -89,157 +77,6 @@ function buildTimeSlots(extras: (string | null | undefined)[]): string[] {
     if (clean) slots.add(clean);
   }
   return [...slots].sort();
-}
-
-interface AmendDraft {
-  title: string;
-  description: string;
-  event_type: EventType | null;
-  presenter_name: string;
-  presenter_email: string;
-  start_date: string | null;
-  end_date: string | null;
-  day_modes: Record<string, DayMode>;
-  daily_start_time: string;
-  daily_end_time: string;
-  audience: Audience | null;
-  registration: Registration | null;
-  department_action_id: number | null;
-  member_action_id: number | null;
-  venue: string;
-  room: string;
-  meet_link: string;
-}
-
-function initialDraft(request: EventRequestDetail): AmendDraft {
-  const logTask = request.tasks.find((t) => t.team === "logistics");
-  const conf = (logTask?.deliverable ?? null) as Partial<LogisticsConfirmation> | null;
-  const brief = (logTask?.brief ?? null) as { venue?: string | null; room?: string | null } | null;
-
-  const start = conf?.start_date ?? request.start_date;
-  const end = conf?.end_date ?? request.end_date;
-  const days = daysBetween(start, end);
-  const rawModes = conf?.day_modes ?? request.details.day_modes ?? {};
-  const fallbackMode: DayMode = (Object.values(rawModes)[0] as DayMode | undefined) ?? "on_site";
-  const modes: Record<string, DayMode> = {};
-  for (const day of days) {
-    modes[day] = (rawModes[day] as DayMode | undefined) ?? fallbackMode;
-  }
-
-  const draft: AmendDraft = {
-    title: request.details.title ?? request.title ?? "",
-    description: conf?.description ?? request.details.description ?? "",
-    event_type: conf?.event_type ?? request.details.event_type ?? null,
-    presenter_name: request.details.presenter_name ?? "",
-    presenter_email: request.details.presenter_email ?? "",
-    start_date: start,
-    end_date: end,
-    day_modes: modes,
-    daily_start_time: hhmm(conf?.daily_start_time ?? request.details.daily_start_time),
-    daily_end_time: hhmm(conf?.daily_end_time ?? request.details.daily_end_time),
-    audience: request.details.audience ?? null,
-    registration: request.details.registration ?? null,
-    department_action_id: request.details.department_action_id ?? null,
-    member_action_id: request.details.member_action_id ?? null,
-    venue: conf?.venue ?? brief?.venue ?? "",
-    room: conf?.room ?? brief?.room ?? "",
-    meet_link: conf?.meet_link ?? "",
-  };
-  return request.stage === "published" && request.event ? withLiveEvent(draft, request.event, rawModes) : draft;
-}
-
-/**
- * A published event may have been edited on the Events page, so the sheet starts from what members
- * see. Mirrors Backend `pipeline_amendment._pull_from_event`, which does the same before amending.
- */
-function withLiveEvent(
-  draft: AmendDraft,
-  event: NonNullable<EventRequestDetail["event"]>,
-  rawModes: Record<string, DayMode | string>,
-): AmendDraft {
-  // Wall-clock Riyadh times, "YYYY-MM-DDTHH:MM:SS".
-  const start = event.start_datetime.slice(0, 10);
-  const end = event.end_datetime.slice(0, 10);
-  const days = daysBetween(start, end);
-  const online = event.location_type === "online";
-  const modes: Record<string, DayMode> = {};
-  for (const day of days) modes[day] = online ? "online" : ((rawModes[day] as DayMode | undefined) ?? "on_site");
-  if (!online && !Object.values(modes).includes("on_site")) for (const day of days) modes[day] = "on_site";
-  const place = online || !event.location || event.location.trim() === "-" ? [] : event.location.split("·", 2);
-  return {
-    ...draft,
-    title: event.name,
-    description: event.description ?? "",
-    start_date: start,
-    end_date: end,
-    day_modes: modes,
-    daily_start_time: hhmm(event.start_datetime.slice(11)),
-    daily_end_time: hhmm(event.end_datetime.slice(11)),
-    venue: place[0]?.trim() ?? "",
-    room: place[1]?.trim() ?? "",
-    meet_link: event.meeting_url ?? "",
-  };
-}
-
-/** Mirror Backend `pipeline_amendment.compute_impact` so preview matches server behavior. */
-function computeSmartImpact(
-  request: EventRequestDetail,
-  changedFields: Set<string>,
-  actorIsLogistics: boolean,
-): Record<PipelineTeam, TeamAction> {
-  const result: Record<PipelineTeam, TeamAction> = { design: "none", logistics: "none", media: "none" };
-  if (changedFields.size === 0) return result;
-  const tasks = new Map(request.tasks.map((t) => [t.team, t]));
-
-  const suggest = (team: PipelineTeam, whenDone: TeamAction, whenOpen: TeamAction) => {
-    const task = tasks.get(team);
-    if (!task || task.status === "brief") return;
-    const action = task.status === "done" ? whenDone : whenOpen;
-    result[team] = higherAction(result[team], action);
-  };
-
-  if (["start_date", "end_date", "daily_start_time", "daily_end_time"].some((f) => changedFields.has(f))) {
-    suggest("design", "reopen", "notify");
-    suggest("logistics", actorIsLogistics ? "notify" : "reopen", "notify");
-    suggest("media", "reopen", "notify");
-  }
-  if (changedFields.has("day_modes")) {
-    suggest("design", "reopen", "notify");
-    suggest("logistics", actorIsLogistics ? "notify" : "reopen", "notify");
-    suggest("media", "reopen", "notify");
-  }
-  if (changedFields.has("venue")) {
-    suggest("design", "reopen", "notify");
-    suggest("logistics", "notify", "notify");
-    suggest("media", "notify", "notify");
-  }
-  if (changedFields.has("room") && !changedFields.has("venue")) {
-    suggest("design", "notify", "notify");
-    suggest("logistics", "notify", "notify");
-    suggest("media", "notify", "notify");
-  }
-  if (changedFields.has("meet_link")) {
-    suggest("logistics", "notify", "notify");
-  }
-  if (changedFields.has("title") || changedFields.has("event_type")) {
-    suggest("design", "reopen", "notify");
-    suggest("logistics", "notify", "notify");
-    suggest("media", "reopen", "notify");
-  }
-  if (changedFields.has("description") || changedFields.has("presenter_name")) {
-    suggest("design", "notify", "notify");
-    suggest("logistics", "notify", "notify");
-    suggest("media", "notify", "notify");
-  }
-  if (changedFields.has("registration")) {
-    suggest("design", "notify", "notify");
-    suggest("media", "notify", "notify");
-  }
-  if (changedFields.has("audience")) {
-    suggest("design", "notify", "notify");
-    suggest("logistics", "notify", "notify");
-  }
-  return result;
 }
 
 /**
@@ -281,7 +118,7 @@ export function AmendSheet({
   const canOverrideLockout = Boolean(request.actions.can_override_lockout);
   const canOverrideBookings = Boolean(request.actions.can_override_bookings);
 
-  const baseline = React.useMemo(() => initialDraft(request), [request]);
+  const baseline = React.useMemo(() => initialAmendDraft(request), [request]);
   const [form, setForm] = React.useState<AmendDraft>(baseline);
   const [reason, setReason] = React.useState("");
   const [calendarOpen, setCalendarOpen] = React.useState(false);
@@ -298,7 +135,7 @@ export function AmendSheet({
     wasOpen.current = open;
     lastId.current = request.id;
     if (justOpened || (open && idChanged)) {
-      const fresh = initialDraft(request);
+      const fresh = initialAmendDraft(request);
       setForm(fresh);
       setReason("");
       setCalendarOpen(false);
@@ -475,9 +312,28 @@ export function AmendSheet({
     [locale],
   );
 
+  const logTask = request.tasks.find((task) => task.team === "logistics");
+  const requiresPlaceOrLink =
+    isPublished || (logTask?.status === "done" && effectiveTeamActions.logistics !== "reopen");
+  const missingConfirmation = React.useMemo(
+    () =>
+      amendConfirmationMissing({
+        request,
+        form,
+        changedFields,
+        logisticsAction: effectiveTeamActions.logistics,
+      }),
+    [request, form, changedFields, effectiveTeamActions.logistics],
+  );
+
   const hasChanges = diffs.length > 0 || manualReopens.length > 0;
   const busy = amend.isPending || reopenTask.isPending;
-  const canSubmit = hasChanges && reason.trim().length > 0 && !busy;
+  const canSubmit =
+    hasChanges &&
+    reason.trim().length > 0 &&
+    !missingConfirmation.venue &&
+    !missingConfirmation.meet_link &&
+    !busy;
 
   const submitAmend = async (bumps: Record<string, BumpOutcome>) => {
     const trimmedReason = reason.trim();
@@ -827,6 +683,9 @@ export function AmendSheet({
                           onChange={(e) => setForm((f) => ({ ...f, venue: e.target.value }))}
                         />
                       ) : null}
+                      {missingConfirmation.venue ? (
+                        <p className="text-destructive text-[12.5px] font-medium">{t("venueRequired")}</p>
+                      ) : null}
                     </Field>
                     <Field label={tb("logistics.room")} optional>
                       <Input
@@ -839,7 +698,7 @@ export function AmendSheet({
                 ) : null}
 
                 {hasOnline ? (
-                  <Field label={t("meetLink")} optional>
+                  <Field label={t("meetLink")} optional={!requiresPlaceOrLink}>
                     <Input
                       type="url"
                       inputMode="url"
@@ -848,6 +707,9 @@ export function AmendSheet({
                       placeholder="https://meet.google.com/…"
                       onChange={(e) => setForm((f) => ({ ...f, meet_link: e.target.value }))}
                     />
+                    {missingConfirmation.meet_link ? (
+                      <p className="text-destructive text-[12.5px] font-medium">{t("meetLinkRequired")}</p>
+                    ) : null}
                   </Field>
                 ) : null}
               </FormSection>
