@@ -3,7 +3,8 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { serverApi } from "@/lib/api/server";
 import { getQueryClient } from "@/lib/query-client";
 import { eventsPaginatedQuery } from "@/hooks/use-event";
-import { EventsContent, LIFECYCLE_VIEWS, type LifecycleView } from "@/app/events/events-content";
+import { EventsContent } from "@/app/events/events-content";
+import { LIFECYCLE_VIEWS, type LifecycleView } from "@/app/events/lifecycle-views";
 
 const DEFAULT_PARAMS = { page: 1, pageSize: 12, excludeCustom: true };
 
