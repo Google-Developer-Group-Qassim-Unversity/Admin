@@ -3206,6 +3206,8 @@
       "hideCalendar": "Hide calendar",
       "lockoutOverrideNote": "You picked days inside the lockout window, allowed by your permission.",
       "meetLink": "Google Meet link",
+      "venueRequired": "Pick a venue when any day is on-site.",
+      "meetLinkRequired": "Add a valid Google Meet link when any day is online.",
       "impactHint": "Based on the changed fields, here is what happens to each team the request has reached.",
       "teamDone": "Completed",
       "teamWorking": "In progress",
