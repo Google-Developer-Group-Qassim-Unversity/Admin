@@ -3206,6 +3206,8 @@
       "hideCalendar": "إخفاء التقويم",
       "lockoutOverrideNote": "اخترت أيام ضمن فترة القفل، وهذا مسموح بصلاحيتك الحالية.",
       "meetLink": "رابط Google Meet",
+      "venueRequired": "لازم تختار المكان ما دام فيه يوم حضوري.",
+      "meetLinkRequired": "لازم تحط رابط Google Meet صحيح ما دام فيه يوم عن بعد.",
       "impactHint": "حسب الحقول اللي تغيرت، هذا اللي بيصير لكل فريق وصل له الطلب.",
       "teamDone": "أنهى مهمته",
       "teamWorking": "شغال حاليا",
