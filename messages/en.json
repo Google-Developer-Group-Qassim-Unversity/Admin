@@ -1589,7 +1589,8 @@
       "noRecipientsButton": "No Recipients",
       "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}",
       "resetDraft": "Reset template",
-      "draftSaved": "Draft saved for this event."
+      "draftSaved": "Draft saved for this event.",
+      "bodyRefreshedNotice": "Event details changed, so the email template was refreshed with the latest details."
     },
     "answers": "Answers",
     "clearSelection": "Clear selection",

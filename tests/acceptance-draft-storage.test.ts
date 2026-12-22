@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 // @ts-expect-error Node's strip-types runner requires the source extension.
-import { acceptanceDraftKey, clearAcceptanceDraft, loadAcceptanceDraft, saveAcceptanceDraft } from "../lib/acceptance-draft-storage.ts";
-import type { StorageLike } from "../lib/acceptance-draft-storage";
+import { acceptanceDraftKey, clearAcceptanceDraft, defaultAcceptanceSubject, eventSnapshotsEqual, loadAcceptanceDraft, resolveAcceptanceDraft, saveAcceptanceDraft } from "../lib/acceptance-draft-storage.ts";
+import type { AcceptanceEventSnapshot, StorageLike } from "../lib/acceptance-draft-storage";
 
 function makeMemoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -17,26 +17,38 @@ function makeMemoryStorage(): StorageLike {
   };
 }
 
+const BASE_EVENT: AcceptanceEventSnapshot = {
+  name: "ورشة Flutter",
+  start_datetime: "2026-12-25 18:00:00",
+  end_datetime: "2026-12-25 20:00:00",
+  location: "ROOM-A",
+};
+
 test("saves and loads an acceptance draft scoped by event id", () => {
   const storage = makeMemoryStorage();
   saveAcceptanceDraft(
     42,
-    { subject: "قبول ورشة Flutter", whatsappUrl: "https://chat.whatsapp.com/abc", bodyHtml: "<p>مرحباً</p>" },
+    {
+      subject: "قبول ورشة Flutter - الدفعة الثانية",
+      whatsappUrl: "https://chat.whatsapp.com/abc",
+      bodyHtml: "<p>مرحباً</p>",
+      eventSnapshot: BASE_EVENT,
+    },
     storage,
   );
   saveAcceptanceDraft(
     99,
-    { subject: "قبول هاكاثون", whatsappUrl: "https://chat.whatsapp.com/xyz" },
+    { whatsappUrl: "https://chat.whatsapp.com/xyz" },
     storage,
   );
 
   assert.deepEqual(loadAcceptanceDraft(42, storage), {
-    subject: "قبول ورشة Flutter",
+    subject: "قبول ورشة Flutter - الدفعة الثانية",
     whatsappUrl: "https://chat.whatsapp.com/abc",
     bodyHtml: "<p>مرحباً</p>",
+    eventSnapshot: BASE_EVENT,
   });
   assert.deepEqual(loadAcceptanceDraft(99, storage), {
-    subject: "قبول هاكاثون",
     whatsappUrl: "https://chat.whatsapp.com/xyz",
   });
   assert.equal(loadAcceptanceDraft(100, storage), null);
@@ -58,10 +70,12 @@ test("ignores corrupt or invalid stored payloads and undefined event ids", () =>
   storage.setItem(acceptanceDraftKey(5), "{not valid json");
   storage.setItem(acceptanceDraftKey(6), JSON.stringify({ subject: 123, whatsappUrl: "" }));
   storage.setItem(acceptanceDraftKey(7), JSON.stringify({ subject: "ok", whatsappUrl: "", bodyHtml: 99 }));
+  storage.setItem(acceptanceDraftKey(8), JSON.stringify({ whatsappUrl: "", eventSnapshot: { name: "x" } }));
 
   assert.equal(loadAcceptanceDraft(5, storage), null);
   assert.equal(loadAcceptanceDraft(6, storage), null);
   assert.equal(loadAcceptanceDraft(7, storage), null);
+  assert.equal(loadAcceptanceDraft(8, storage), null);
   assert.equal(loadAcceptanceDraft(undefined, storage), null);
 });
 
@@ -81,4 +95,77 @@ test("swallows storage exceptions cleanly", () => {
   assert.doesNotThrow(() => saveAcceptanceDraft(10, { subject: "x", whatsappUrl: "" }, throwing));
   assert.equal(loadAcceptanceDraft(10, throwing), null);
   assert.doesNotThrow(() => clearAcceptanceDraft(10, throwing));
+});
+
+test("resolveAcceptanceDraft restores body when event details still match", () => {
+  const resolved = resolveAcceptanceDraft(
+    {
+      whatsappUrl: "https://chat.whatsapp.com/abc",
+      bodyHtml: "<p>ROOM-A custom</p>",
+      eventSnapshot: { ...BASE_EVENT },
+    },
+    BASE_EVENT,
+  );
+
+  assert.deepEqual(resolved, {
+    subject: defaultAcceptanceSubject(BASE_EVENT.name),
+    customSubject: false,
+    whatsappUrl: "https://chat.whatsapp.com/abc",
+    bodyHtml: "<p>ROOM-A custom</p>",
+    bodyRefreshed: false,
+    hasDraft: true,
+  });
+});
+
+test("resolveAcceptanceDraft drops stale body when event location, time, or name changes, keeping WhatsApp link and custom subject", () => {
+  const saved = {
+    subject: "رسالة مخصصة",
+    whatsappUrl: "https://chat.whatsapp.com/abc",
+    bodyHtml: "<p>ROOM-A custom</p>",
+    eventSnapshot: BASE_EVENT,
+  };
+
+  for (const changed of [
+    { ...BASE_EVENT, location: "ROOM-B" },
+    { ...BASE_EVENT, start_datetime: "2026-12-26 18:00:00" },
+    { ...BASE_EVENT, end_datetime: "2026-12-25 21:00:00" },
+    { ...BASE_EVENT, name: "ورشة Dart" },
+  ]) {
+    const resolved = resolveAcceptanceDraft(saved, changed);
+    assert.equal(resolved.bodyHtml, undefined);
+    assert.equal(resolved.bodyRefreshed, true);
+    assert.equal(resolved.whatsappUrl, "https://chat.whatsapp.com/abc");
+    assert.equal(resolved.subject, "رسالة مخصصة");
+    assert.equal(resolved.customSubject, true);
+    assert.equal(resolved.hasDraft, true);
+  }
+});
+
+test("resolveAcceptanceDraft drops body from legacy drafts missing eventSnapshot", () => {
+  const resolved = resolveAcceptanceDraft(
+    { whatsappUrl: "", bodyHtml: "<p>old</p>" },
+    BASE_EVENT,
+  );
+
+  assert.equal(resolved.bodyHtml, undefined);
+  assert.equal(resolved.bodyRefreshed, true);
+  assert.equal(resolved.hasDraft, false);
+});
+
+test("resolveAcceptanceDraft uses renamed event's default subject when only WhatsApp link was saved", () => {
+  const resolved = resolveAcceptanceDraft(
+    { whatsappUrl: "https://chat.whatsapp.com/abc" },
+    { ...BASE_EVENT, name: "ورشة Next.js" },
+  );
+
+  assert.equal(resolved.subject, "قبول ورشة Next.js");
+  assert.equal(resolved.customSubject, false);
+  assert.equal(resolved.whatsappUrl, "https://chat.whatsapp.com/abc");
+  assert.equal(resolved.hasDraft, true);
+});
+
+test("eventSnapshotsEqual compares all four template fields", () => {
+  assert.equal(eventSnapshotsEqual(BASE_EVENT, { ...BASE_EVENT }), true);
+  assert.equal(eventSnapshotsEqual(BASE_EVENT, { ...BASE_EVENT, location: "ROOM-B" }), false);
+  assert.equal(eventSnapshotsEqual(BASE_EVENT, undefined), false);
 });
