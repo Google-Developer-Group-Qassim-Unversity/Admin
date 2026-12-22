@@ -23,7 +23,7 @@ import { memberStatsQuery } from "@/hooks/use-members";
 import { useInbox, usePipelineMe, usePipelineOverview } from "@/hooks/use-pipeline";
 import { useApi } from "@/lib/api/client";
 import { useFormatters } from "@/lib/format";
-import { isCustomEvent, isEventLive, isEventRegistrationOpen } from "@/lib/event-lifecycle";
+import { isEventLive, isEventRegistrationOpen } from "@/lib/event-lifecycle";
 
 /**
  * Home. The event pipeline is the club's main way to make an event, so it is
@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
   const [now] = React.useState(() => Date.now());
   const counts = React.useMemo(() => {
-    const list = (events ?? []).filter((e) => !isCustomEvent(e) && e.status === "published");
+    const list = (events ?? []).filter((e) => e.status === "published");
     return {
       open: list.filter((e) => isEventRegistrationOpen(e, now)).length,
       live: list.filter((e) => isEventLive(e, now)).length,

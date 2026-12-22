@@ -25,7 +25,10 @@ pnpm run dev              # port 3000; Website uses it too, Next moves to the ne
 pnpm run typecheck        # CI runs typecheck and lint
 pnpm run lint             # 0 errors expected; existing warnings are fine
 pnpm test                 # node:test unit tests in tests/*.test.ts
+pnpm types                # regenerate lib/api/schema.generated.ts from api-dev.gdg-q.com
 ```
+
+`lib/api/schema.generated.ts` is generated from the Backend OpenAPI schema — do not edit it by hand.
 
 The Club Structure browser check runs from Backend (`RUN_CLUB_BROWSER=1 uv run pytest` there, with
 this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.

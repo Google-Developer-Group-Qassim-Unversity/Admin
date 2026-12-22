@@ -46,7 +46,7 @@ export function EventRow({ event, now }: { event: Event; now: number }) {
   const departmentName = useDepartmentName();
   const dept = departmentName(event);
   const LocationIcon = event.location_type === "online" ? Globe : MapPin;
-  const showLocation = event.location_type !== "none" && event.location_type !== "hidden" && Boolean(event.location);
+  const showLocation = Boolean(event.location);
   const lifecycle = resolveLifecycleState(event, now);
   const showRegistration = lifecycle === "upcoming" || lifecycle === "live";
   const showAttendance = lifecycle === "live" || lifecycle === "ended";

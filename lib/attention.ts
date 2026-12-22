@@ -39,10 +39,6 @@ export function calendarDaysBetween(from: Date, to: Date): number {
   return Math.round((startOfLocalDayMs(to) - startOfLocalDayMs(from)) / DAY_MS);
 }
 
-function isCustom(event: Pick<Event, "location_type">): boolean {
-  return event.location_type === "none" || event.location_type === "hidden";
-}
-
 function eventPhase(event: Pick<Event, "start_datetime" | "end_datetime" | "phase">, nowMs: number): "upcoming" | "live" | "ended" {
   if (event.phase === "upcoming" || event.phase === "live" || event.phase === "ended") {
     return event.phase;
@@ -108,7 +104,7 @@ export function buildAttention({
   let oldDraftsCount = 0;
 
   for (const event of events) {
-    if (isCustom(event) || event.status === "cancelled") continue;
+    if (event.status === "cancelled") continue;
 
     const start = parseNaive(event.start_datetime);
     const end = parseNaive(event.end_datetime);

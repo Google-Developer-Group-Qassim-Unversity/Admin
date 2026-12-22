@@ -5,7 +5,7 @@ import { useApi } from "@/lib/api/client";
 import { useEvents } from "@/hooks/use-event";
 import { useSemesters } from "@/hooks/use-semesters";
 import { buildAttention, type AttentionItem, type AttentionKind } from "@/lib/attention";
-import { isCustomEvent, isEventEnded } from "@/lib/event-lifecycle";
+import { isEventEnded } from "@/lib/event-lifecycle";
 import { parseLocalDateTime } from "@/lib/utils";
 import { useAccess } from "@/hooks/use-access";
 
@@ -31,7 +31,7 @@ export function useAttention() {
   const recentlyEnded = React.useMemo(
     () =>
       (events ?? [])
-        .filter((e) => !isCustomEvent(e) && isEventEnded(e, nowMs))
+        .filter((e) => isEventEnded(e, nowMs))
         .sort(
           (a, b) =>
             parseLocalDateTime(b.end_datetime).getTime() -

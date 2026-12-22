@@ -123,7 +123,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       event_id: event.id,
       name: event.name,
       date: toDateString(event.start_datetime),
-      official: event.is_official,
+      official: Boolean(event.is_official),
     });
     setComboboxOpen(false);
   };

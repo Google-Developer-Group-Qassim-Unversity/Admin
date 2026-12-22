@@ -89,7 +89,7 @@ export function EventsTable({ events, now }: { events: Event[]; now: number }) {
                   </td>
 
                   <td className="text-ink-2 max-w-[200px] px-4 py-3">
-                    {event.location_type === "none" || event.location_type === "hidden" ? (
+                    {!event.location ? (
                       <span className="text-[12.5px]">—</span>
                     ) : (
                       <span className="flex items-center gap-1.5 text-[13px]">

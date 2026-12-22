@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AttentionItem, AttentionKind } from "@/hooks/use-attention";
 import {
-  isCustomEvent,
   isEventLive,
   isEventRegistrationOpen,
   isEventUpcoming,
@@ -239,7 +238,7 @@ export function EventsNow({ events, isPending, panel = false }: { events: Event[
   const now = React.useMemo(() => new Date(), []);
   const nowMs = now.getTime();
   const list = (events ?? [])
-    .filter((e) => !isCustomEvent(e) && (isEventLive(e, nowMs) || isEventUpcoming(e, nowMs)))
+    .filter((e) => isEventLive(e, nowMs) || isEventUpcoming(e, nowMs))
     .sort((a, b) => {
       const aLive = isEventLive(a, nowMs);
       const bLive = isEventLive(b, nowMs);

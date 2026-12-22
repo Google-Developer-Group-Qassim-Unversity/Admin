@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "export-env": "infisical export --env=dev --path=/admin-frontend --format=dotenv --output-file=./.env.local",
     "fonts": "node scripts/fetch-thmanyah.mjs",
+    "types": "openapi-typescript https://api-dev.gdg-q.com/openapi.json -o lib/api/schema.generated.ts",
     "test": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.ts"
   },
   "dependencies": {
@@ -58,6 +59,7 @@
     "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.1.0",
+    "openapi-typescript": "^7.13.0",
     "playwright": "1.63.0",
     "tailwindcss": "^4",
     "typescript": "^5"

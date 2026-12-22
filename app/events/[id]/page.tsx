@@ -95,8 +95,6 @@ export default function EventInfoPage() {
         return t("onlineEvent");
       case "on-site":
         return t("onsiteEvent");
-      case "none":
-        return t("noLocation");
       default:
         return event.location_type;
     }
@@ -159,11 +157,9 @@ export default function EventInfoPage() {
                 {!singleDay && <span className="text-ink-2 ms-2 text-[13px] font-normal">{t("daily")}</span>}
               </Fact>
 
-              {event.location_type !== "none" && (
-                <Fact icon={LocationIcon} label={getLocationTypeLabel()}>
-                  <span dir="auto">{event.location}</span>
-                </Fact>
-              )}
+              <Fact icon={LocationIcon} label={getLocationTypeLabel()}>
+                <span dir="auto">{event.location}</span>
+              </Fact>
 
               <Fact icon={ClipboardList} label={t("registration")}>
                 <RegistrationBadge event={event} variant="pill" />

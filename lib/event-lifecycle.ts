@@ -118,7 +118,3 @@ export function isEventUpcoming(event: LifecycleLikeEvent, now: number = Date.no
 export function isEventEnded(event: LifecycleLikeEvent, now: number = Date.now()): boolean {
   return event.status === "published" && resolveEventPhase(event, now) === "ended";
 }
-
-export function isCustomEvent(event: Pick<Event, "location_type">): boolean {
-  return event.location_type === "none" || event.location_type === "hidden";
-}

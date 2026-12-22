@@ -391,7 +391,7 @@ function CertificateSample({ send }: { send: SendDetail }) {
     () =>
       sample.data && template.data
         ? template.data
-            .replace(/\[Name\]|\[Event Name\]/g, (token) => escapeHtml(token === "[Name]" ? sample.data.recipient.name : sample.data.event_name))
+            .replace(/\[Name\]|\[Event Name\]/g, (token) => escapeHtml(token === "[Name]" ? (sample.data.recipient.name ?? sample.data.recipient.email) : sample.data.event_name))
         : null,
     [sample.data, template.data],
   );
@@ -439,7 +439,7 @@ function CertificateSample({ send }: { send: SendDetail }) {
     );
   }
 
-  const name = data.recipient.name;
+  const name = data.recipient.name ?? data.recipient.email;
   return (
     <div
       className="flex flex-col gap-3 transition-opacity duration-200 ease-out motion-reduce:transition-none aria-busy:opacity-60"
