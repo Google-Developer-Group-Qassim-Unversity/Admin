@@ -1,6 +1,8 @@
+import { useAuth } from '@clerk/nextjs';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { GoogleFormData, FormType } from '@/lib/api-types';
-import { getFormByEventId, updateForm, attachForm, unattachForm, getFormSchema } from '@/lib/api';
+import type { Form, GoogleFormData, FormType } from '@/lib/api-types';
+import { ApiRequestError, updateForm, attachForm, unattachForm, getFormSchema } from '@/lib/api';
+import { useApi } from '@/lib/api/client';
 
 type GetTokenFn = () => Promise<string | null>;
 
@@ -16,29 +18,40 @@ export const formSchemaKeys = {
 };
 
 // Hooks
+
+/**
+ * The event's form. It waits for the session: the backend answers a request
+ * with no token too, but leaves out the Google ids and the organizers' emails,
+ * and the page would then show an attached form as missing.
+ */
 export function useFormData(eventId: number) {
+  const { isSignedIn } = useAuth();
+  const api = useApi();
+
   return useQuery({
+    enabled: isSignedIn === true,
     queryKey: formKeys.byEvent(eventId),
     queryFn: async (): Promise<GoogleFormData | null> => {
-      const result = await getFormByEventId(eventId);
-
-      if (!result.success) {
+      let form: Form;
+      try {
+        form = await api.forms.forEvent(eventId);
+      } catch (error) {
         // No form exists for this event (404) - this is expected
-        if (result.error.status === 404) return null;
-        throw new Error(result.error.message);
+        if (error instanceof ApiRequestError && error.status === 404) return null;
+        throw error;
       }
 
       return {
-        id: result.data.id,
-        formType: result.data.form_type,
-        googleFormId: result.data.google_form_id,
-        googleWatchId: result.data.google_watch_id,
-        googleRespondersUrl: result.data.google_responders_url,
-        adminGoogleEmail: result.data.admin_google_email,
-        grantedEmails: result.data.granted_emails,
-        registrationStatus: result.data.registration_status ?? null,
-        effectiveRegistrationStatus: result.data.effective_registration_status,
-        isRegistrationOpen: result.data.is_registration_open,
+        id: form.id,
+        formType: form.form_type,
+        googleFormId: form.google_form_id,
+        googleWatchId: form.google_watch_id,
+        googleRespondersUrl: form.google_responders_url,
+        adminGoogleEmail: form.admin_google_email,
+        grantedEmails: form.granted_emails,
+        registrationStatus: form.registration_status ?? null,
+        effectiveRegistrationStatus: form.effective_registration_status,
+        isRegistrationOpen: form.is_registration_open,
       };
     },
   });
