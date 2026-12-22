@@ -342,7 +342,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       return (
         <Button asChild className="flex-1 sm:flex-none">
           <a href={eventUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="rtl:-scale-x-100" />
+            <ExternalLink />
             {t("openPublicPage")}
           </a>
         </Button>

@@ -86,7 +86,7 @@ function GoogleFormsCallbackInner() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
       <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
 
       <div className="panel flex flex-col gap-5 px-5 py-6">
@@ -131,7 +131,7 @@ export default function GoogleFormsOAuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
+        <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
           <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
           <div className="panel flex items-center gap-3 px-5 py-6">
             <Loader2 className="text-ink-2 h-5 w-5 animate-spin motion-reduce:animate-none" />

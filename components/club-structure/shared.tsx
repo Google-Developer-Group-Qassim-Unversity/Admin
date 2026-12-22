@@ -141,7 +141,7 @@ export function ClubLoading({ overview = false }: { overview?: boolean }) {
       <div aria-hidden="true" className="flex flex-col gap-2">
         {Array.from({ length: overview ? 4 : 3 }, (_, index) => (
           <div key={index} className="border-rule flex items-center gap-3 border-b py-3">
-            <Skeleton className="h-11 w-10 rounded-[4px]" />
+            <Skeleton className="h-11 w-10 rounded-full" />
             <div className="flex flex-1 flex-col gap-1.5">
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="h-3 w-1/2" />

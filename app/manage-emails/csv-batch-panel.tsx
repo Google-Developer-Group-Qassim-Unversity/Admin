@@ -675,11 +675,11 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                               {row.eventName || "\u2014"}
                             </span>
                             {row.matchedEvent ? (
-                              <span className={`shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-semibold ${SOFT.green}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.green}`}>
                                 {t("matched")}
                               </span>
                             ) : row.eventName ? (
-                              <span className={`shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-semibold ${SOFT.ochre}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.ochre}`}>
                                 {t("unmatched")}
                               </span>
                             ) : null}
@@ -813,11 +813,11 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                                 {row.eventName || "\u2014"}
                               </div>
                               {row.matchedEvent ? (
-                                <span className={`w-fit rounded-sm px-1.5 text-[10.5px] font-semibold ${SOFT.green}`}>
+                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.green}`}>
                                   {t("matched")}
                                 </span>
                               ) : row.eventName ? (
-                                <span className={`w-fit rounded-sm px-1.5 text-[10.5px] font-semibold ${SOFT.ochre}`}>
+                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.ochre}`}>
                                   {t("unmatched")}
                                 </span>
                               ) : null}

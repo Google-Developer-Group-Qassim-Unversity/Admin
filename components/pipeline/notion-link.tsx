@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/najdi";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
@@ -40,17 +41,17 @@ export function NotionLink({ request, isSuperAdmin }: { request: EventRequestDet
 
   if (task.notion_url) {
     return (
-      <a
-        href={task.notion_url}
+      <Button asChild variant="outline" size="sm" className="min-h-11">
+        <a href={task.notion_url}
         target="_blank"
         rel="noreferrer"
         title={t("openHint")}
-        className="focus-visible:outline-ring inline-flex h-9 items-center gap-2 rounded-lg bg-white ps-2.5 pe-3 text-[13.5px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] outline-none transition-[box-shadow,transform] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px pointer-coarse:h-11"
-      >
+        >
         <NotionMark className="size-[18px]" />
         {t("open")}
-        <ExternalLink className="size-3.5 opacity-55 rtl:-scale-x-100" aria-hidden="true" />
+        <ExternalLink className="size-3.5 opacity-55" aria-hidden="true" />
       </a>
+      </Button>
     );
   }
 

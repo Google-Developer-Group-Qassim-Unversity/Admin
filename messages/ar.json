@@ -378,7 +378,7 @@
       "cancelled": "الملغاة"
     },
     "registrationFilter": "التسجيل",
-    "allRegistration": "كل حالات التسجيل",
+    "allRegistration": "التسجيل: الكل",
     "filters": {
       "search": "ابحث في الفعاليات...",
       "semester": "الفصل الدراسي",
@@ -1367,7 +1367,7 @@
       "female": "إناث",
       "summary": "{total} عضو · {authenticated} موثّق · {manual} يدوي"
     },
-    "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم الجامعي أو الجوال...",
+    "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم...",
     "memberCount": "{count, plural, =0 {لا يوجد أعضاء} one {عضو وحد} two {عضوان} few {# أعضاء} many {# عضو} other {# عضو}}",
     "filteredFromTotal": " (مصفّى من {total} إجمالي)",
     "noneMatchSearch": "ما فيه أعضاء يطابقون بحثك",

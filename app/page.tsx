@@ -136,7 +136,7 @@ export default function DashboardPage() {
 
   if (!pipeline) {
     return (
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-7">
+      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
         {greeting}
         <div className="grid gap-7 lg:grid-cols-2">
           <EventsNow events={events} isPending={eventsPending} panel />
@@ -148,7 +148,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-7">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
       {greeting}
 
       {/* Phone: one column, in the order the job happens. */}

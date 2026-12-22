@@ -85,7 +85,7 @@ export default function ManageEmailsPage() {
       : t("feed.empty");
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
       <PageHeader title={t("title")} description={t("subtitle")}>
         {canCertify && (
           <Button ref={certificateTrigger} variant="outline" onClick={() => setCertificateOpen(true)}>

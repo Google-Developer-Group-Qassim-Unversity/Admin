@@ -214,11 +214,11 @@ function Sidebar() {
   const canBook = Boolean(access) && canOpen("/pipeline");
 
   return (
-    <aside className="bg-sidebar border-line sticky top-4 ms-4 my-4 hidden h-[calc(100svh-2rem)] w-[248px] shrink-0 flex-col gap-4 self-start rounded-4xl border p-3 pt-5 shadow-[var(--e2)] lg:flex">
+    <aside className="bg-sidebar border-line sticky top-4 z-[41] ms-4 my-4 hidden h-[calc(100svh-2rem)] w-[248px] shrink-0 flex-col gap-4 self-start rounded-4xl border p-3 pt-5 shadow-[var(--e2)] lg:flex">
       <div className="px-2">
         <BrandBlock size="lg" />
       </div>
-      <nav aria-label={t("menu")} className="no-scrollbar flex-1 overflow-y-auto">
+      <nav aria-label={t("menu")} className="no-scrollbar mt-2 flex-1 overflow-y-auto">
         <NavLinks />
       </nav>
       {canBook ? (
@@ -410,9 +410,10 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
 
         {/* Filled by the page's `PageTitle`. Until then, the section's name. */}
         <div ref={titleRef} className="peer min-w-0 flex-1 empty:hidden max-lg:hidden" />
-        <span className="min-w-0 flex-1 truncate text-[25px] font-extrabold peer-[:not(:empty)]:hidden max-lg:invisible">
+        <span className="min-w-0 flex-1 truncate text-[25px] font-extrabold peer-[:not(:empty)]:hidden max-lg:hidden">
           {current ? t(current.key) : t("brand")}
         </span>
+        <span className="flex-1 lg:hidden" aria-hidden="true" />
 
         <button
           type="button"

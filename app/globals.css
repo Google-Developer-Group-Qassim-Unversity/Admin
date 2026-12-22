@@ -317,6 +317,11 @@
   --door-panel-rule: rgb(255 255 255 / 0.12);
 }
 
+/* "Opens elsewhere" points away from the text, so it turns with the direction. */
+[dir="rtl"] .lucide-external-link {
+  scale: -1 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

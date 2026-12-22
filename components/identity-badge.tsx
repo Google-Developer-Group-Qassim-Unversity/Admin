@@ -66,14 +66,14 @@ export function IdentityBadge() {
           )}
         >
           {superAdmin ? (
-            <SuperAdminSeal compact className="sm:hidden" />
+            <SuperAdminSeal compact className="bg-surface-2 text-ink-2 sm:hidden" />
           ) : (
             <Plate tone="neutral" icon={Building2} size="sm" className="size-8 sm:hidden" />
           )}
           {departmentName ? (
             <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden">
               <bdi className="max-w-44 truncate text-sm font-bold">{departmentName}</bdi>
-              <span className={cn("truncate text-[13px] font-medium", superAdmin ? "text-red-ink" : "text-ink-3")}>
+              <span className="text-ink-3 truncate text-[13px] font-medium">
                 {superAdmin ? t("superAdmin") : tr(topRole(primary!.roles))}
                 {more > 0 ? ` · ${t("badge.more", { count: more })}` : ""}
               </span>
@@ -149,7 +149,7 @@ function AccessCard({
                     <bdi className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{name(d)}</bdi>
                     <span className="flex shrink-0 gap-1">
                       {[...d.roles].sort((a, b) => (ROLE_RANK[a] ?? 9) - (ROLE_RANK[b] ?? 9)).map((role) => (
-                        <span key={role} className="bg-sunk rounded-sm px-2 py-1 text-[12px] leading-none font-bold">
+                        <span key={role} className="bg-sunk rounded-full px-2 py-1 text-[12px] leading-none font-bold">
                           {tr(role)}
                         </span>
                       ))}

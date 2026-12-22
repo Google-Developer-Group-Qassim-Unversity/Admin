@@ -147,7 +147,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             {...attributes}
             {...listeners}
             aria-label={t("dragToReorder", { name: action.action_name })}
-            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-sm active:cursor-grabbing"
+            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-full active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </button>

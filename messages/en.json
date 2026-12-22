@@ -378,7 +378,7 @@
       "cancelled": "Cancelled"
     },
     "registrationFilter": "Registration",
-    "allRegistration": "All registration",
+    "allRegistration": "Registration: all",
     "filters": {
       "search": "Search events...",
       "semester": "Semester",
@@ -1367,7 +1367,7 @@
       "female": "Female",
       "summary": "{total} members · {authenticated} verified · {manual} manual"
     },
-    "searchPlaceholder": "Search by name, email, uni ID, phone...",
+    "searchPlaceholder": "Search name, email or number...",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "filteredFromTotal": " (filtered from {total} total)",
     "noneMatchSearch": "No members match your search",

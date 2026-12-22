@@ -218,7 +218,7 @@ function ClubStructureOverview() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
       <PageHeader title={t("title")} description={t("subtitle")}>
         {/* Phones: the semester picker takes its own full-width row above the
             two actions; from sm everything sits on the header's trailing side. */}

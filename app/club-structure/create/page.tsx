@@ -55,7 +55,7 @@ function CreateDepartment() {
     return <AccessDenied title={denied("fallbackTitle")} description={denied("fallbackDescription")} />;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-2xl flex-col gap-5">
       <PageHeader
         title={t("newDepartment")}
         description={t("createDescription", { semester: semester?.name ?? "" })}

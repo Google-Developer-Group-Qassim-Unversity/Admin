@@ -287,7 +287,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
           type="button"
           onClick={() => onJump(field)}
           className={cn(
-            "focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-sm px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
+            "focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
             shown ? "bg-door-madder-soft text-door-madder-ink" : "bg-door-ochre-soft text-door-ochre-ink",
           )}
         >
@@ -730,14 +730,14 @@ function RequestHeader({
       <PageTitle title={<bdi>{request.title || t("untitled")}</bdi>} back={{ href: "/pipeline", label: t("back") }} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="bg-sunk inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold">
+          <span className="bg-sunk inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold">
             <Mark tone="umber" />
             {departmentName(request.department)}
           </span>
           <StageBadge stage={request.stage} />
           <p className="text-ink-2 tabular text-[13.5px]">{meta}</p>
         </div>
-        <div className="-me-2 flex flex-wrap items-center justify-end gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:-me-2 sm:justify-end">
           {request.actions.can_amend ? (
             <Button variant="outline" size="sm" className="min-h-11" onClick={() => setAmending(true)}>
               <PencilLine />
@@ -748,12 +748,11 @@ function RequestHeader({
           {request.actions.can_cancel ? (
             <Button
               variant="ghost"
-              className="text-door-madder-ink hover:text-door-madder-ink min-h-11 max-sm:min-w-11 max-sm:px-0"
-              aria-label={t("cancel")}
+              className="text-door-madder-ink hover:text-door-madder-ink min-h-11"
               onClick={() => setConfirming(true)}
             >
               <Ban />
-              <span className="max-sm:sr-only">{t("cancel")}</span>
+              <span>{t("cancel")}</span>
             </Button>
           ) : null}
         </div>

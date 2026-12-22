@@ -34,11 +34,11 @@ export default function PointsLayout({
   // to the two list views.
   const isListView = TABS.some((tab) => (tab.match as readonly string[]).includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full max-w-[1100px]">{children}</div>;
+    return <div className="mx-auto w-full lg:mx-0 max-w-[1100px]">{children}</div>;
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
       <PageHeader title={t("title")} description={t("subtitle")}>
         <Button asChild>
           {/* The log opens its Give points sheet from ?give=1. */}

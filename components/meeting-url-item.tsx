@@ -153,7 +153,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
               title={t("openLink")}
               aria-label={t("openLink")}
             >
-              <ExternalLink className="rtl:-scale-x-100" />
+              <ExternalLink />
             </a>
           </Button>
         </div>
@@ -224,7 +224,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
                   title={t("openLink")}
                   aria-label={t("openLink")}
                 >
-                  <ExternalLink className="rtl:-scale-x-100" />
+                  <ExternalLink />
                 </a>
               </Button>
               <Button

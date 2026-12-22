@@ -24,7 +24,7 @@ import { useAccess } from "@/hooks/use-access";
 export default function PermissionsPage() {
   const t = useTranslations("permissions");
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
       {/* useSearchParams needs a Suspense boundary for the static build. */}
       <Suspense fallback={<Skeleton className="h-60 w-full" />}>

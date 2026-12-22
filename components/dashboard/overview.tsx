@@ -318,7 +318,7 @@ export function AttentionList({
         <Skeleton className="my-2 h-14 w-full" />
       ) : !items.length ? (
         <div className="flex items-center gap-3 py-3">
-          <span className={cn("grid size-8 shrink-0 place-items-center rounded-sm", SOFT.green)}>
+          <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", SOFT.green)}>
             <Award className="size-4" />
           </span>
           <div className="flex flex-col">

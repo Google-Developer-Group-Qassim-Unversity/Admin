@@ -25,7 +25,7 @@ import type { PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 
 export default function PipelinePage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
       <PipelineGate>
         {(me) => (
           // useSearchParams needs a boundary so the page can still prerender.

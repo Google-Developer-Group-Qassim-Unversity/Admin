@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { FILL, SOFT, type DoorTone, type Tone } from "@/components/najdi";
@@ -80,6 +81,8 @@ export const GOOGLE_AUTH_TONE: Record<"connected" | "unreachable" | "expired", D
 };
 
 const PILL = "inline-flex w-fit items-center gap-1.5 h-[26px] rounded-full px-2.5 text-[13px] leading-none font-bold whitespace-nowrap";
+/** A draft is not a state anyone has to notice, so it is only an outline. */
+const DRAFT = "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--line-strong)]";
 const DOT = "inline-block size-[7px] shrink-0 rounded-full";
 
 type StatusBadgeEvent = Pick<Event, "status" | "start_datetime" | "end_datetime"> & {
@@ -114,7 +117,7 @@ export function StatusBadge(props: StatusDotProps) {
   const state = resolveBadgeState(props);
 
   return (
-    <span className={`${PILL} ${state === "ended" ? "bg-sunk text-ink-2" : SOFT[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}>
+    <span className={`${PILL} ${state === "draft" ? DRAFT : state === "ended" ? "bg-sunk text-ink-2" : SOFT[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}>
       <StatusDot state={state} />
       {t(state)}
     </span>
@@ -251,21 +254,30 @@ export function StageBadge({ stage, className }: { stage: RequestStage; classNam
   const tone = STAGE_TONE[stage];
   return (
     <span className={`${PILL} ${stage === "cancelled" ? "bg-sunk text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      {stage === "returned" ? (
+        <Undo2 className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      )}
       {t(stage)}
     </span>
   );
 }
 
 /**
- * A pill for any state: a dot and a label in the state's tone. Add a
+ * A pill for any state: a dot and a label in the state's tone. Something wrong
+ * (madder) gets a warning sign instead, since a red dot means "live now". Add a
  * new kind of status by mapping it to a tone in this file (like `STAGE_TONE`)
  * and rendering it with this, never with a page's own colours.
  */
 export function StatePill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
     <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      {tone === "madder" ? (
+        <TriangleAlert className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      )}
       {children}
     </span>
   );

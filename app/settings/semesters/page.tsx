@@ -123,7 +123,7 @@ export default function ManageSemestersPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1200px] flex-col gap-6">
       <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/settings", label: tn("settings") }}>
         <Button onClick={openAdd}>
           <CalendarPlus className="h-4 w-4" />

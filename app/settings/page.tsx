@@ -297,7 +297,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-6">
       <PageHeader title={t("title")} description={t("subtitle")} />
 
       <ul className="panel flex flex-col">

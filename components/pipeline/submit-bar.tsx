@@ -73,7 +73,7 @@ export function MissingList({
               type="button"
               onClick={() => onJump(field)}
               className={cn(
-                "inline-flex min-h-8 items-center rounded-sm px-2.5 text-[13px] font-bold transition-colors outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-10",
+                "inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold transition-colors outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-10",
                 shown ? "bg-door-madder-soft text-door-madder-ink" : "bg-door-ochre-soft text-door-ochre-ink",
               )}
             >
@@ -86,7 +86,7 @@ export function MissingList({
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center rounded-sm px-2.5 text-[13px] font-bold underline-offset-2 hover:underline pointer-coarse:min-h-10"
+              className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold underline-offset-2 hover:underline pointer-coarse:min-h-10"
             >
               {t("more", { count: missing.length - visible.length })}
             </button>

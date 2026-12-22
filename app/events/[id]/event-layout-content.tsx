@@ -84,7 +84,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5" aria-busy="true">
+      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-5" aria-busy="true">
         <Skeleton className="h-9 w-32" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-9 w-2/3 max-w-lg" />
@@ -156,7 +156,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   return (
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 sm:gap-5">
+      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-4 sm:gap-5">
         <PageTitle title={<bdi>{event.name}</bdi>} back={{ href: backHref, label: backLabel }} />
 
         <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
@@ -221,7 +221,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
                     title={tp("openEvent")}
                     aria-label={tp("openEvent")}
                   >
-                    <ExternalLink className="rtl:-scale-x-100" />
+                    <ExternalLink />
                   </a>
                 </Button>
               ) : null}
