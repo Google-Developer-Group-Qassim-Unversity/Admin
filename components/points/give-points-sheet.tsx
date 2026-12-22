@@ -306,7 +306,7 @@ function GiveForm({
         </Collapsible>
       </div>
 
-      <div className="bg-card border-foreground flex flex-col gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="bg-card border-line flex flex-col gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {shown.length > 0 ? (
           <ul role="alert" className="text-door-madder-ink text-[13px] font-medium">
             {shown.map((issue) => (

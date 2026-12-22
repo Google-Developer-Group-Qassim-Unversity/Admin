@@ -202,7 +202,7 @@ function StagingSignInFlow() {
     return (
       <div className={card}>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="font-display text-2xl leading-tight font-semibold">{copy.codeTitle}</h1>
+          <h1 className="text-2xl leading-tight font-extrabold">{copy.codeTitle}</h1>
           <p className={subtle}>{copy.codeSubtitle}</p>
           <p className={`${subtle} flex items-center gap-1`}>
             <span dir="ltr">{email}</span>
@@ -300,7 +300,7 @@ function StagingSignInFlow() {
         {/* eslint-disable-next-line @next/next/no-img-element -- Clerk's hosted logo, as its own page loads it */}
         <img src={LOGO_URL} alt="" className="size-12" />
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl leading-tight font-semibold">{t("title")}</h1>
+          <h1 className="text-2xl leading-tight font-extrabold">{t("title")}</h1>
           <p className={subtle}>{t("subtitle")}</p>
         </div>
       </div>

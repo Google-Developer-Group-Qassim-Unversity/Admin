@@ -73,7 +73,7 @@ function CreateDepartment() {
             <Plate tone="neutral">
               <DepartmentPlusIcon className="size-[18px]" />
             </Plate>
-            <h1 className="font-display text-[26px] leading-tight font-semibold">{t("newDepartment")}</h1>
+            <h1 className="text-[26px] leading-tight font-extrabold">{t("newDepartment")}</h1>
           </CardTitle>
           <CardDescription className="mt-1">{t("createDescription", { semester: semester?.name ?? "" })}</CardDescription>
         </CardHeader>

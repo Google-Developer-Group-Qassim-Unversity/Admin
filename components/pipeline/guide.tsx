@@ -68,7 +68,7 @@ export function PipelineGuide({ me }: { me: PipelineMe }) {
         </div>
 
         <nav aria-labelledby="guide-toc" className="flex flex-col gap-1 max-lg:hidden lg:sticky lg:top-24">
-          <h2 id="guide-toc" className="text-ink-2 border-foreground border-b pb-2 text-[12.5px] font-bold">
+          <h2 id="guide-toc" className="text-ink-2 border-line border-b pb-2 text-[12.5px] font-bold">
             {t("toc")}
           </h2>
           <ul className="flex flex-col">
@@ -260,7 +260,7 @@ function CalendarSection() {
       <ul className="flex flex-col">
         {DAYS.map((day) => (
           <li key={day} className="border-rule flex items-start gap-3 border-b py-3">
-            <span aria-hidden="true" className={cn("mt-0.5 h-5 w-7 shrink-0 rounded-[2px]", PIPELINE_DAY_STYLES[day].dot)} />
+            <span aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0 rounded-[7px]", PIPELINE_DAY_STYLES[day].dot)} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[15px] font-bold">{tc(day)}</span>
               <p className="text-ink-2 text-sm text-pretty">{t(`days.${day}`)}</p>

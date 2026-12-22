@@ -30,7 +30,7 @@ export function SignInView({ staging }: { staging: boolean }) {
         <div className="flex items-center justify-center gap-3">
           <GdgLogo height={30} priority />
           <div className="flex min-w-0 flex-col">
-            <span className="font-display text-[22px] leading-tight font-semibold">{tNav("brand")}</span>
+            <span className="text-[22px] leading-tight font-extrabold">{tNav("brand")}</span>
             <span className="text-ink-2 text-[13px] leading-tight">{tNav("consoleLabel")}</span>
           </div>
         </div>

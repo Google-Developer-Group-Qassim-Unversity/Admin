@@ -21,15 +21,15 @@ import {
 /**
  * The one status vocabulary. Colour is bound to state everywhere in the
  * console (DESIGN.md §1), so these maps are the only place a status gets a
- * colour: indigo upcoming/informational, green live or done, ochre waiting on
- * someone, madder cancelled/returned/failed, umber draft or ended.
+ * colour: indigo upcoming/informational, green published or done, a red dot live now, ochre waiting on
+ * someone, madder returned/failed, grey draft, ended or cancelled.
  */
 export const EVENT_LIFECYCLE_TONE: Record<EventLifecycleState, DoorTone> = {
   draft: "umber",
   upcoming: "indigo",
-  live: "green",
+  live: "madder",
   ended: "umber",
-  cancelled: "madder",
+  cancelled: "umber",
 };
 
 /** Raw publication status tones (use `EVENT_LIFECYCLE_TONE` when phase is available). */
@@ -79,8 +79,8 @@ export const GOOGLE_AUTH_TONE: Record<"connected" | "unreachable" | "expired", D
   expired: "madder",
 };
 
-const PILL = "inline-flex w-fit items-center gap-1.5 rounded-sm px-2 py-1 text-[12px] leading-none font-bold";
-const SQUARE = "inline-block size-2 shrink-0 rounded-[1px]";
+const PILL = "inline-flex w-fit items-center gap-1.5 h-[26px] rounded-full px-2.5 text-[13px] leading-none font-bold whitespace-nowrap";
+const DOT = "inline-block size-[7px] shrink-0 rounded-full";
 
 type StatusBadgeEvent = Pick<Event, "status" | "start_datetime" | "end_datetime"> & {
   phase?: EventPhase | null;
@@ -103,7 +103,7 @@ export function StatusDot(props: StatusDotProps) {
   const state = resolveBadgeState(props);
   return (
     <span
-      className={`${SQUARE} ${state === "ended" ? "bg-adobe" : FILL[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}
+      className={`${DOT} ${state === "ended" ? "bg-adobe" : FILL[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}
       aria-hidden="true"
     />
   );
@@ -154,7 +154,7 @@ export function RegistrationBadge({
   if (variant === "pill") {
     return (
       <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-        <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
         {label}
       </span>
     );
@@ -162,7 +162,7 @@ export function RegistrationBadge({
 
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 text-[12px] leading-none font-medium ${
+      className={`inline-flex w-fit items-center gap-1.5 text-[13px] leading-none font-medium ${
         effective === "open"
           ? "text-door-green-ink font-bold"
           : effective === "not_open"
@@ -170,30 +170,29 @@ export function RegistrationBadge({
             : "text-ink-2"
       } ${className ?? ""}`}
     >
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
       {label}
     </span>
   );
 }
 
 export function UrgencyDot({ urgency, className }: { urgency: Urgency; className?: string }) {
-  return <span className={`${SQUARE} size-2.5 ${FILL[URGENCY_TONE[urgency]]} ${className ?? ""}`} aria-hidden="true" />;
+  return <span className={`${DOT} size-2.5 ${FILL[URGENCY_TONE[urgency]]} ${className ?? ""}`} aria-hidden="true" />;
 }
 
 /**
- * Events pipeline calendar days, laid as bricks: a day nobody can book is sunk
- * into the wall, a closed day is madder, a day held by a draft waits in ochre,
- * a booked day is an indigo plate, a published event a green one.
+ * Events pipeline calendar days: grey for a day nobody can book, red closed,
+ * yellow held by a draft, blue booked, green published.
  */
 export type PipelineDayStatus = "locked" | "banned" | "open" | "held" | "booked" | "published";
 
 export const PIPELINE_DAY_STYLES: Record<PipelineDayStatus, { dot: string; cell: string }> = {
-  locked: { dot: "bg-sunk shadow-[inset_0_0_0_1px_var(--rule)]", cell: "bg-sunk text-ink-3" },
-  banned: { dot: "bg-door-madder-soft shadow-[inset_0_0_0_1px_var(--door-madder-ink)]", cell: "bg-door-madder-soft text-door-madder-ink" },
-  open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--rule)]", cell: "bg-card text-foreground" },
-  held: { dot: "bg-door-ochre-soft shadow-[inset_0_0_0_1.5px_var(--door-ochre)]", cell: "bg-door-ochre-soft text-door-ochre-ink shadow-[inset_0_0_0_1.5px_var(--door-ochre)]" },
-  booked: { dot: "bg-door-indigo", cell: "bg-door-indigo text-on-door" },
-  published: { dot: "bg-door-green", cell: "bg-door-green text-on-door" },
+  locked: { dot: "bg-surface-2", cell: "bg-surface-2 text-ink-3" },
+  banned: { dot: "bg-red-soft", cell: "bg-red-soft text-red-ink" },
+  open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]", cell: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]" },
+  held: { dot: "bg-yellow-soft shadow-[inset_0_0_0_1.5px_var(--yellow)]", cell: "bg-yellow-soft text-yellow-ink shadow-[inset_0_0_0_1.5px_var(--yellow)]" },
+  booked: { dot: "bg-blue-soft", cell: "bg-blue-soft text-blue-ink" },
+  published: { dot: "bg-green-soft", cell: "bg-green-soft text-green-ink" },
 };
 
 /** Where an event request is. */
@@ -252,21 +251,21 @@ export function StageBadge({ stage, className }: { stage: RequestStage; classNam
   const tone = STAGE_TONE[stage];
   return (
     <span className={`${PILL} ${stage === "cancelled" ? "bg-sunk text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
       {t(stage)}
     </span>
   );
 }
 
 /**
- * A pill for any state: a square mark and a label in the state's tone. Add a
+ * A pill for any state: a dot and a label in the state's tone. Add a
  * new kind of status by mapping it to a tone in this file (like `STAGE_TONE`)
  * and rendering it with this, never with a page's own colours.
  */
 export function StatePill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
     <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
       {children}
     </span>
   );

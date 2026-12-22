@@ -73,7 +73,6 @@ export function TeamActionButtons({
         <Button
           variant="outline"
           size="lg"
-          className={onWall ? undefined : "text-on-door-ochre shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-black/8"}
           onClick={() => setReturning(true)}
         >
           <CornerUpLeft />
@@ -109,7 +108,7 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
         }
       >
         {request.return_notes ? (
-          <blockquote className="bg-door-madder-soft text-door-madder-ink rounded-sm px-3.5 py-3 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+          <blockquote className="bg-door-madder-soft text-door-madder-ink rounded-2xl px-4 py-3 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
             {request.return_notes}
           </blockquote>
         ) : null}
@@ -120,7 +119,7 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
   return (
     <Door tone="madder" aria-labelledby="returned-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="returned-title" className="font-display text-[21px] leading-tight font-semibold">
+        <h2 id="returned-title" className="text-xl leading-snug font-extrabold">
           {t("returnedTitle")}
         </h2>
         {clock ? (

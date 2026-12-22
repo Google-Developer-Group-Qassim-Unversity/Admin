@@ -55,7 +55,7 @@ export default function EventContentPage() {
 
   return (
     <section aria-labelledby="content-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <div className="border-foreground flex flex-wrap items-end justify-between gap-3 border-b pb-3">
+      <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="content-title" className="text-base font-bold">
             {t('title')}

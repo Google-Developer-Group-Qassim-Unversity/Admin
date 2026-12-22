@@ -105,7 +105,7 @@ export default function DashboardPage() {
 
   const greeting = (
     <header className="flex flex-col gap-1">
-      <h1 className="font-display text-[26px] leading-relaxed font-semibold sm:text-[30px]">
+      <h1 className="text-[26px] leading-relaxed font-extrabold sm:text-[30px]">
         {user?.firstName ? t("greeting", { name: user.firstName }) : t("title")}
       </h1>
       <p className="text-ink-2 max-w-[70ch] text-[15px] text-pretty">

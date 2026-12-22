@@ -16,7 +16,7 @@ export function PointsListSkeleton({ rows = 5 }: { rows?: number }) {
     <ul className={POINTS_LIST} aria-hidden="true">
       {Array.from({ length: rows }, (_, i) => (
         <li key={i} className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-3 last:border-b-0 md:px-4">
-          <Skeleton className="h-11 w-10 rounded-t-[4px] rounded-b-[2px]" />
+          <Skeleton className="size-10 rounded-[14px]" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-1/2" />
             <Skeleton className="h-3 w-1/3" />

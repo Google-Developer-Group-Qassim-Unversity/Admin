@@ -139,7 +139,7 @@ export function usePartyName() {
 }
 
 /**
- * The super admin's seal: a madder stamp with a crown. Madder because it is a
+ * The super admin's seal: a red chip with a crown. Red because it is a
  * caution, not a rank: these powers skip every rule, and what they do cannot
  * always be taken back. It appears on the top bar and wherever a super admin
  * is acting for someone else.
@@ -149,7 +149,7 @@ export function SuperAdminSeal({ className, compact = false }: { className?: str
   return (
     <span
       className={cn(
-        "plate-depth bg-door-madder text-on-door inline-flex h-7 shrink-0 items-center gap-1.5 rounded-t-[4px] rounded-b-[2px] text-[12.5px] leading-none font-bold",
+        "bg-red-soft text-red-ink inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full text-[13px] leading-none font-bold",
         compact ? "w-7 justify-center" : "px-2.5",
         className,
       )}

@@ -92,7 +92,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
       type="button"
       onClick={() => input.current?.click()}
       disabled={upload.isPending}
-      className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-sm border-2 border-dashed border-current/35 px-4 py-6 text-sm transition-colors hover:bg-black/5 disabled:opacity-60"
+      className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong px-4 py-6 text-sm transition-colors hover:bg-surface-2 disabled:opacity-60"
     >
       {upload.isPending ? <Loader2 className="size-6 animate-spin" /> : <Upload className="size-6" />}
       <span className="font-bold">{t("pick")}</span>
@@ -155,7 +155,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
   if (canFinish) {
     return (
       <Door tone="ochre" aria-labelledby="poster-title">
-        <h2 id="poster-title" className="font-display text-[21px] leading-tight font-semibold">
+        <h2 id="poster-title" className="text-xl leading-snug font-extrabold">
           {isReopened ? t("reopenedTitle") : t("title")}
         </h2>
         <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
@@ -174,7 +174,6 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
             <Button
               variant="outline"
               size="lg"
-              className="text-on-door-ochre shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-black/8"
               onClick={() => input.current?.click()}
               disabled={upload.isPending}
             >
@@ -188,7 +187,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         {/* Design may still send the request back early on; the button lives here
             so Design's turn is one door. */}
         {request.actions.can_return ? (
-          <div className="flex flex-col gap-2 border-t border-current/20 pt-3">
+          <div className="flex flex-col gap-2 border-t border-line-strong pt-3">
             {request.return_deadline ? (
               <p className="flex items-center gap-1.5 text-[13px] font-bold">
                 <CornerUpLeft className="size-4 shrink-0" />

@@ -448,7 +448,7 @@ export function AmendSheet({
           onOpenAutoFocus={(e) => e.preventDefault()}
           className="flex flex-col gap-0 overflow-x-hidden p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
         >
-          <SheetHeader className="border-foreground border-b px-5 py-4">
+          <SheetHeader className="border-line border-b px-5 py-4">
             <SheetTitle className="flex items-center gap-2 pe-8">
               <PencilLine className="size-5 shrink-0" aria-hidden="true" />
               {t("title")}
@@ -812,7 +812,7 @@ export function AmendSheet({
             </FormSection>
           </div>
 
-          <SheetFooter className="border-foreground bg-card flex-row items-center justify-end gap-2 border-t px-5 py-3.5">
+          <SheetFooter className="border-line bg-card flex-row items-center justify-end gap-2 border-t px-5 py-3.5">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("cancel")}
             </Button>

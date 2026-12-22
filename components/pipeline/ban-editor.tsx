@@ -59,7 +59,7 @@ export function BanEditor({ onDone }: { onDone: () => void }) {
           </Button>
         }
       />
-      <div className="bg-card border-foreground flex flex-col gap-3 border-t px-4 py-3 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 md:flex-row md:items-center md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
+      <div className="bg-card border-line flex flex-col gap-3 border-t px-4 py-3 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 md:flex-row md:items-center md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
         <b className={selected.size ? "shrink-0 text-[15px] font-bold" : "text-ink-2 shrink-0 text-sm font-medium"}>
           {t("selected", { count: selected.size })}
         </b>

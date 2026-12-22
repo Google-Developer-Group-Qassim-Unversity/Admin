@@ -129,7 +129,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
           </BehalfFrame>
         ) : (
           <Door tone="ochre" innerClassName="gap-2.5">
-            <h2 id="media-job" className="font-display text-[21px] leading-tight font-semibold">
+            <h2 id="media-job" className="text-xl leading-snug font-extrabold">
               {isReopened ? ts("reopenedTitle") : t("media.title")}
             </h2>
             <p className="text-sm font-medium">{isReopened ? ts("reopenedHint") : t("media.door")}</p>
@@ -152,7 +152,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
                       {platform === "whatsapp_telegram" ? (
-                        <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-5 items-center rounded-[2px] px-1.5 text-[11.5px] font-bold">
+                        <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
                           {ts("required")}
                         </span>
                       ) : null}

@@ -725,7 +725,7 @@ function RequestHeader({
     .join(" · ");
 
   return (
-    <header className="border-foreground flex flex-col gap-2 border-b pb-3 sm:gap-3 sm:pb-4">
+    <header className="border-line flex flex-col gap-2 border-b pb-3 sm:gap-3 sm:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/pipeline"
@@ -755,7 +755,7 @@ function RequestHeader({
           ) : null}
         </div>
       </div>
-      <h1 className="font-display text-[26px] leading-tight font-semibold text-balance sm:text-[32px]">
+      <h1 className="text-[26px] leading-tight font-extrabold text-balance sm:text-[32px]">
         <bdi>{request.title || t("untitled")}</bdi>
       </h1>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
@@ -822,7 +822,7 @@ function CancelledDoor({ request }: { request: EventRequestDetail }) {
 
   return (
     <Door tone="umber" aria-labelledby="cancelled-title">
-      <h2 id="cancelled-title" className="font-display text-[21px] leading-tight font-semibold">
+      <h2 id="cancelled-title" className="text-xl leading-snug font-extrabold">
         {t("cancelledTitle")}
       </h2>
       <p className="text-sm font-medium">
@@ -833,7 +833,7 @@ function CancelledDoor({ request }: { request: EventRequestDetail }) {
       </p>
       {request.actions.can_delete ? (
         <div>
-          <Button size="lg" className="bg-card text-foreground hover:bg-card/90" onClick={() => setConfirming(true)}>
+          <Button size="lg" onClick={() => setConfirming(true)}>
             <Trash2 />
             {t("delete")}
           </Button>
@@ -931,13 +931,13 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
         />
       ) : (
         <Door tone="madder" aria-labelledby="lost-dates">
-          <h2 id="lost-dates" className="font-display text-[21px] leading-tight font-semibold">
+          <h2 id="lost-dates" className="text-xl leading-snug font-extrabold">
             {t(LOST_DATES[request.undated_reason ?? "hold_expired"])}
           </h2>
           <p className="text-sm font-medium">{t("lostDatesBody")}</p>
           {!open ? (
             <div>
-              <Button size="lg" className="bg-card text-foreground hover:bg-card/90" onClick={() => setOpen(true)}>
+              <Button size="lg" onClick={() => setOpen(true)}>
                 <CalendarPlus />
                 {t("redate")}
               </Button>

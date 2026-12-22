@@ -63,7 +63,7 @@ export default function MonthlyTargetsPage() {
           >
             <ChevronLeft className="rtl:-scale-x-100" />
           </Button>
-          <h2 className="font-display min-w-[9ch] text-center text-[21px] leading-tight font-semibold">{monthName}</h2>
+          <h2 className="min-w-[9ch] text-center text-[21px] leading-tight font-extrabold">{monthName}</h2>
           <Button
             variant="ghost"
             size="icon"

@@ -15,7 +15,7 @@ export function TableSkeleton() {
   return (
     <>
       {/* Summary Statistics Skeleton */}
-      <div className="bg-mortar mb-5 grid grid-cols-2 gap-1 rounded-lg p-1 sm:mb-6 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="bg-surface-3 dark:bg-surface-2 mb-5 grid grid-cols-2 gap-0.5 rounded-2xl p-1 sm:mb-6 sm:grid-cols-3 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}

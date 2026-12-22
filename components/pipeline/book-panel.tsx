@@ -165,7 +165,7 @@ export function BookPanel({ me, onDone, ownIds }: { me: PipelineMe; onDone: () =
       {/* One department is the answer already; only ask when there is a choice. */}
       {ordered.length > 1 ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="border-foreground mb-2 w-full border-b pb-2 text-base font-bold">{t("pickDepartment")}</legend>
+          <legend className="border-line mb-2 w-full border-b pb-2 text-base font-bold">{t("pickDepartment")}</legend>
           {own.length ? (
             <DepartmentChoices
               label={others.length ? t("yourDepartments") : undefined}
@@ -188,7 +188,7 @@ export function BookPanel({ me, onDone, ownIds }: { me: PipelineMe; onDone: () =
         </fieldset>
       ) : null}
 
-      <div className="bg-card border-foreground flex items-center gap-3 border-t px-4 pt-3 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
+      <div className="bg-card border-line flex items-center gap-3 border-t px-4 pt-3 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
         <div className="flex min-w-0 flex-1 flex-col leading-snug">
           {range.start && range.end ? (
             <>

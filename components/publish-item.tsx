@@ -59,11 +59,11 @@ interface PublishItemProps {
 }
 
 const STEP_RING: Record<DoorTone, string> = {
-  green: "bg-door-green text-on-door ring-2 ring-door-green ring-offset-2 ring-offset-background",
-  ochre: "bg-door-ochre text-on-door-ochre ring-2 ring-door-ochre ring-offset-2 ring-offset-background",
-  madder: "bg-door-madder text-on-door ring-2 ring-door-madder ring-offset-2 ring-offset-background",
-  indigo: "bg-door-indigo text-on-door ring-2 ring-door-indigo ring-offset-2 ring-offset-background",
-  umber: "bg-door-umber text-on-door ring-2 ring-door-umber ring-offset-2 ring-offset-background",
+  green: "bg-green-soft text-green-ink ring-2 ring-green",
+  ochre: "bg-yellow-soft text-yellow-ink ring-2 ring-yellow",
+  madder: "bg-red-soft text-red-ink ring-2 ring-red",
+  indigo: "bg-blue-soft text-blue-ink ring-2 ring-blue",
+  umber: "bg-surface-2 text-foreground ring-2 ring-line-strong",
 };
 
 type StepKey = "draft" | "published" | "live" | "ended";
@@ -440,12 +440,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
                   <span
                     aria-hidden="true"
-                    className={`tabular relative z-10 grid size-7 shrink-0 place-items-center rounded-md text-xs font-bold ${
+                    className={`tabular relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
                       isDone
                         ? "bg-door-green text-on-door"
                         : isCurrent
                           ? STEP_RING[doorTone]
-                          : "bg-sunk text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]"
+                          : "bg-surface-2 text-ink-3"
                     }`}
                   >
                     {isDone ? <Check className="size-3.5" strokeWidth={2.25} /> : index + 1}
@@ -478,11 +478,11 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       {heldBy ? (
         <InPipelineNotice requestId={heldBy} />
       ) : (
-        // Single painted Door: status + one primary next move + overflow
+        // One card: status + one primary next move + overflow
         <Door tone={doorTone} aria-labelledby="manage-publication">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-col gap-0.5">
-              <h2 id="manage-publication" className="font-display text-[21px] leading-snug font-semibold">
+              <h2 id="manage-publication" className="text-xl leading-snug font-extrabold">
                 {doorTitle}
               </h2>
               <p className="text-sm font-medium opacity-90">{doorSubtitle}</p>
@@ -516,7 +516,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                       disabled={isBusy}
                       aria-label={t("moreActions")}
                       title={t("moreActions")}
-                      className="bg-card shrink-0"
+                      className="shrink-0"
                     >
                       <Ellipsis />
                     </Button>

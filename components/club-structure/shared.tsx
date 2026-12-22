@@ -82,26 +82,26 @@ export function DepartmentIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "plate-depth grid shrink-0 place-items-center rounded-t-[4px] rounded-b-[2px]",
-        size === "sm" && "h-9 w-8 [&_svg]:size-4",
-        size === "md" && "h-11 w-10 [&_svg]:size-[18px]",
-        size === "lg" && "h-[52px] w-12 [&_svg]:size-6",
+        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_16%,transparent)]",
+        size === "sm" && "size-9 rounded-[12px] [&_svg]:size-4",
+        size === "md" && "size-10 rounded-[14px] [&_svg]:size-[18px]",
+        size === "lg" && "size-14 rounded-[16px] [&_svg]:size-6",
       )}
-      style={{ backgroundColor: color, color: isLight(color) ? "#2b1c0c" : "#ffffff" }}
+      style={{ "--dept": color } as React.CSSProperties}
     >
       <Icon strokeWidth={1.75} />
     </span>
   );
 }
 
-/** A member's initials on a small square of plaster. */
+/** A member's initials in a circle. */
 export function MemberAvatar({ name, small = false }: { name: string; small?: boolean }) {
   const initials = memberInitials(name);
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "bg-sunk text-foreground flex shrink-0 items-center justify-center rounded-[3px] font-bold shadow-[inset_0_0_0_1px_var(--rule)]",
+        "bg-surface-2 text-ink-2 flex shrink-0 items-center justify-center rounded-full font-bold",
         small ? "size-6 text-[10px]" : "size-9 text-xs",
       )}
     >

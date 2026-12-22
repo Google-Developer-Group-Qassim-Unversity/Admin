@@ -46,7 +46,7 @@ export function SegmentedControl({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("bg-mortar flex w-full gap-1 rounded-lg p-1", disabled && "opacity-60", className)}
+      className={cn("bg-surface-3 dark:bg-surface-2 flex w-full gap-0.5 rounded-2xl p-1", disabled && "opacity-60", className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -66,8 +66,8 @@ export function SegmentedControl({
             onClick={() => onValueChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold transition-[background-color,color] outline-none focus-visible:outline-2 focus-visible:outline-offset-2",
-              selected ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground",
+              "focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-[background-color,color] outline-none focus-visible:outline-2 focus-visible:outline-offset-2",
+              selected ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground",
             )}
           >
             {Icon ? <Icon className="size-4 shrink-0" /> : null}

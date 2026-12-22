@@ -15,9 +15,9 @@ export const LIFECYCLE_VIEWS: {
   query: { status?: EventStatus; phase?: EventPhase };
 }[] = [
   { id: "all", query: {} },
-  { id: "live", tone: "green", query: { status: "published", phase: "live" } },
+  { id: "live", tone: "madder", query: { status: "published", phase: "live" } },
   { id: "upcoming", tone: "indigo", query: { status: "published", phase: "upcoming" } },
   { id: "drafts", tone: "umber", query: { status: "draft" } },
   { id: "ended", tone: "neutral", query: { status: "published", phase: "ended" } },
-  { id: "cancelled", tone: "madder", query: { status: "cancelled" } },
+  { id: "cancelled", tone: "umber", query: { status: "cancelled" } },
 ];

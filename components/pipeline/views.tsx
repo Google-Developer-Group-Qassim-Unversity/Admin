@@ -321,7 +321,7 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
               <a
                 key={cell.key}
                 href={`#club-${cell.key}`}
-                className="bg-card hover:bg-background focus-visible:outline-ring flex min-h-16 items-center gap-2.5 rounded-[2px] px-3 py-2.5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+                className="bg-card hover:bg-background focus-visible:outline-ring flex min-h-16 items-center gap-2.5 px-4 py-3 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
               >
                 <cell.icon className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-col">

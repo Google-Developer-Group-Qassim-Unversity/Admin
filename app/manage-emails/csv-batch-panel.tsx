@@ -475,10 +475,10 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
             <Popover open={batchComboboxOpen} onOpenChange={setBatchComboboxOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="field"
                   role="combobox"
                   disabled={hasEventColumn && csvRows.length > 0}
-                  className="w-full justify-between h-10 px-3"
+                  className="w-full justify-between px-3.5"
                 >
                   {batchSelectedEvent ? (
                     <span dir="auto" className="truncate font-medium">{batchSelectedEvent.name}</span>

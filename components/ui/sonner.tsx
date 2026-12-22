@@ -40,9 +40,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast !font-sans !font-bold",
-          success: "!bg-door-green-soft !text-door-green-ink !border-door-green/40",
-          error: "!bg-door-madder-soft !text-door-madder-ink !border-door-madder/40",
-          warning: "!bg-door-ochre-soft !text-door-ochre-ink !border-door-ochre/50",
+          success: "!bg-door-green-soft !text-door-green-ink !border-transparent",
+          error: "!bg-door-madder-soft !text-door-madder-ink !border-transparent",
+          warning: "!bg-door-ochre-soft !text-door-ochre-ink !border-transparent",
         },
       }}
       {...props}

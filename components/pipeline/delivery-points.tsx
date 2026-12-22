@@ -36,7 +36,7 @@ export function PointsTag({ request, team, item }: { request: EventRequestDetail
   return (
     <span
       dir="ltr"
-      className="bg-sunk text-ink-2 tabular inline-flex h-[22px] items-center rounded-[3px] px-[7px] text-[12px] font-bold whitespace-nowrap"
+      className="bg-sunk text-ink-2 tabular inline-flex h-[22px] items-center rounded-full px-2 text-[12px] font-bold whitespace-nowrap"
     >
       +{found.points}
     </span>
@@ -84,7 +84,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
       aria-labelledby={`kpi-${team}`}
       className="bg-card ring-rule flex min-w-0 flex-col gap-3 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5"
     >
-      <div className="border-foreground flex items-start justify-between gap-2.5 border-b pb-2">
+      <div className="border-line flex items-start justify-between gap-2.5 border-b pb-2">
         <h3 id={`kpi-${team}`} className="text-base font-bold">
           {t("title", { team: isolate(tt(team)) })}
         </h3>
@@ -103,7 +103,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
         aria-valuemax={points.max}
         aria-valuenow={points.earned}
         aria-label={t("meter")}
-        className="bg-sunk flex h-2 overflow-hidden rounded-[2px] shadow-[inset_0_0_0_1px_var(--rule)]"
+        className="bg-sunk flex h-2 overflow-hidden rounded-full"
       >
         <i className="bg-door-green block h-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
@@ -151,7 +151,7 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
         item.state === "na" && "opacity-55",
       )}
     >
-      <span className={cn("mt-0.5 grid size-[18px] place-items-center rounded-[2px]", STATE_BOX[item.state])} aria-hidden="true">
+      <span className={cn("mt-0.5 grid size-[18px] place-items-center rounded-[6px]", STATE_BOX[item.state])} aria-hidden="true">
         {Icon ? <Icon className={item.state === "on" ? "size-4 stroke-[3]" : "size-[13px]"} /> : null}
       </span>
       <span className="flex min-w-0 flex-col">
@@ -182,7 +182,7 @@ function Tag({ tone, children }: { tone?: "ochre"; children: React.ReactNode }) 
   return (
     <span
       className={cn(
-        "ms-1.5 inline-flex h-5 items-center rounded-[2px] px-1.5 align-[2px] text-[11.5px] font-bold whitespace-nowrap",
+        "ms-1.5 inline-flex h-5 items-center rounded-full px-2 align-[2px] text-[11.5px] font-bold whitespace-nowrap",
         tone === "ochre" ? "bg-door-ochre-soft text-door-ochre-ink" : "bg-sunk text-ink-2",
       )}
     >
@@ -341,7 +341,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
         title={
           <span className="inline-flex flex-wrap items-center gap-2">
             {t("title")}
-            <span className="bg-sunk text-ink-2 inline-flex h-5 items-center rounded-[2px] px-1.5 text-[11.5px] font-bold">
+            <span className="bg-sunk text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
               {t("optional")}
             </span>
             <PointsTag request={request} team="design" item="template" />
@@ -352,7 +352,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
 
       {url ? (
         <div className="bg-card flex items-center gap-3 rounded-[4px] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)]">
-          <span className="bg-sunk text-ink-2 grid size-10 shrink-0 place-items-center rounded-[3px]">
+          <span className="bg-sunk text-ink-2 grid size-10 shrink-0 place-items-center rounded-[14px]">
             {name ? <FileText className="size-5" /> : <Link2 className="size-5" />}
           </span>
           <a

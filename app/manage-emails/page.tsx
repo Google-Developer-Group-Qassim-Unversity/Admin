@@ -138,7 +138,7 @@ function KindChips({ value, onChange }: { value: SendKindFilter | undefined; onC
   const t = useTranslations("manageEmails.filters");
   const locale = useLocale();
   const chip =
-    "h-11 shrink-0 rounded-sm px-3 text-[13.5px] font-bold pointer-coarse:h-11 bg-card text-ink-2 ring-1 ring-rule hover:bg-sunk hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background data-[state=on]:ring-foreground";
+    "h-11 shrink-0 rounded-full px-4 text-sm font-bold pointer-coarse:h-11 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background data-[state=on]:ring-foreground";
   return (
     <ToggleGroup
       type="single"

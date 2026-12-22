@@ -112,7 +112,7 @@ export function FormSection({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="border-foreground flex flex-col gap-0.5 border-b pb-2">
+      <div className="border-line flex flex-col gap-0.5 border-b pb-2">
         <h3 className="text-base font-bold">{title}</h3>
         {description ? <p className="text-ink-2 text-[13px]">{description}</p> : null}
       </div>

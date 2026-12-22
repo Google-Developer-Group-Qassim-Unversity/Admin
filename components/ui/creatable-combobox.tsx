@@ -87,11 +87,11 @@ export function CreatableCombobox({
       <PopoverTrigger asChild>
         <Button
           id={id}
-          variant="outline"
+          variant="field"
           role="combobox"
           aria-expanded={open}
           disabled={disabled || isLoading}
-          className={cn("h-auto min-h-9 w-full justify-between whitespace-normal py-2 text-start", className)}
+          className={cn("h-auto min-h-11 w-full justify-between whitespace-normal px-3.5 py-2 text-start", className)}
         >
           <span className="break-words" dir="auto">{value || placeholder}</span>
           <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />

@@ -44,7 +44,7 @@ export function LeadersPanel() {
         <p className="text-ink-2 max-w-[70ch] text-[13px]">{t("hint")}</p>
       </div>
 
-      <div className="bg-mortar flex flex-wrap gap-1 rounded-lg p-1" role="radiogroup" aria-label={t("pickTarget")}>
+      <div className="bg-surface-3 dark:bg-surface-2 flex flex-wrap gap-0.5 rounded-2xl p-1" role="radiogroup" aria-label={t("pickTarget")}>
         <TargetChip active={target === "all"} onClick={() => setTarget("all")} count={shared.size}>
           {t("everyDepartment")}
         </TargetChip>
@@ -104,14 +104,14 @@ function TargetChip({
       onClick={onClick}
       className={cn(
         "flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        active ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground",
+        active ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground",
       )}
     >
       {children}
       <span
         className={cn(
-          "rounded-[2px] px-1.5 text-xs tabular-nums",
-          active ? "bg-background/20" : "bg-sunk text-ink-2",
+          "grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-xs tabular-nums",
+          active ? "bg-surface-2 text-ink-2" : "bg-card text-ink-2",
         )}
       >
         {plus ? `+${count}` : count}
@@ -174,7 +174,7 @@ function PermissionChecklist({
       {groups.map(({ group, rows }) =>
         rows.length === 0 ? null : (
           <fieldset key={group} className="flex flex-col gap-2">
-            <legend className="border-foreground mb-2 w-full border-b pb-2 text-[15px] font-bold">
+            <legend className="border-line mb-2 w-full border-b pb-2 text-[15px] font-bold">
               {t(`groups.${group}`)}
             </legend>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -216,7 +216,7 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      <div className="bg-card border-foreground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:bottom-0">
+      <div className="bg-card border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:bottom-0">
         <Button onClick={onSave} disabled={!dirty || pending}>
           {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
         </Button>

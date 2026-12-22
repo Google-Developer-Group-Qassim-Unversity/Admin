@@ -40,7 +40,7 @@ export function stageCounts(requests: EventRequestSummary[]) {
 }
 
 /**
- * The pipeline at a glance on a phone: five doorways in mortar, a count in
+ * The pipeline at a glance on a phone: five cells, a count in
  * each, coloured by whose turn the step is.
  */
 export function StageStrip({
@@ -68,7 +68,7 @@ export function StageStrip({
       ) : (
         <Mortar className="grid-cols-5">
           {STEPS.map((step, i) => (
-            <div key={step} className="bg-card flex min-h-[76px] flex-col items-center justify-center gap-0.5 rounded-[2px] px-1 py-2 text-center">
+            <div key={step} className="bg-card flex min-h-[76px] flex-col items-center justify-center gap-1 px-1 py-2 text-center">
               <b className={cn("tabular text-[21px] leading-none font-bold", counts[i] ? INK[tone[i]] : "text-ink-3")}>{counts[i]}</b>
               <span className="text-ink-2 text-[11.5px] leading-tight font-medium">{t(`stepNames.${step}`)}</span>
             </div>
@@ -86,7 +86,7 @@ export function StageStrip({
 }
 
 /**
- * The pipeline on a wide screen: one column per step, laid in mortar, each
+ * The pipeline on a wide screen: one column per step, each
  * request a card that names whose turn it is.
  */
 export function StageBoard({
@@ -123,16 +123,8 @@ export function StageBoard({
           {STEPS.map((step, i) => {
             const items = requests.filter((r) => STAGE_STEP[r.stage] === i);
             return (
-              <div key={step} className="bg-background flex min-h-40 flex-col gap-2 rounded-[2px] p-2.5">
+              <div key={step} className="bg-background flex min-h-40 flex-col gap-2 p-3">
                 <header className="border-rule flex items-center gap-2 border-b pb-1.5 text-[13px]">
-                  <svg viewBox="-1 -1 14 12" width="14" height="12" aria-hidden="true">
-                    <polygon
-                      points="0,10.5 12,10.5 6,0.5"
-                      strokeWidth="1.4"
-                      strokeLinejoin="round"
-                      className={i === 4 ? "fill-door-green stroke-door-green" : "stroke-adobe fill-none"}
-                    />
-                  </svg>
                   <h3 className="flex-1 font-bold">{t(`stepNames.${step}`)}</h3>
                   <span className="text-ink-2 tabular font-bold">{counts[i]}</span>
                 </header>
@@ -146,10 +138,10 @@ export function StageBoard({
                       className={cn(
                         "flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-shadow outline-none focus-visible:outline-2 focus-visible:outline-ring",
                         r.stage === "returned"
-                          ? "bg-door-madder-soft shadow-[inset_0_0_0_1px_var(--door-madder-ink)]"
+                          ? "bg-door-madder-soft "
                           : (r.stage === "draft" || r.stage === "ready") && mine
-                            ? "bg-card shadow-[inset_0_0_0_1.5px_var(--door-ochre)] hover:shadow-[inset_0_0_0_1.5px_var(--door-ochre),var(--shadow-lift)]"
-                            : "bg-card shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--adobe),var(--shadow-lift)]",
+                            ? "bg-card shadow-[inset_0_0_0_1.5px_var(--door-ochre)] hover:bg-yellow-soft"
+                            : "bg-card shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]",
                       )}
                     >
                       <span className={cn("flex items-center gap-1.5 text-xs font-bold", INK[tone])}>

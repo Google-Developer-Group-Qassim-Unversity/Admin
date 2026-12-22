@@ -302,7 +302,7 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
         </Button>
 
         <div className="space-y-2 pt-2 md:pt-0">
-          <p className="border-foreground tabular border-b pb-2 text-base font-bold">{t("scanCount", { count: entries.length })}</p>
+          <p className="border-line tabular border-b pb-2 text-base font-bold">{t("scanCount", { count: entries.length })}</p>
           {entries.length === 0 ? (
             <p className="text-sm text-ink-2">{t("noScansYet")}</p>
           ) : (

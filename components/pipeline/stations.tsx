@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
+  CornerUpLeft,
   CalendarDays,
   ChevronDown,
   CircleCheck,
@@ -275,17 +277,17 @@ export function useStationNav(request: EventRequestDetail, role: PipelineRole, f
 /* ------------------------------------------------------------------ the rail */
 
 const MARK_FILL: Record<StationState, (tone: DoorTone) => string> = {
-  done: () => "fill-door-green stroke-door-green",
-  returned: () => "fill-door-madder stroke-door-madder",
+  done: () => "bg-green-soft text-green-ink",
+  returned: () => "bg-red-soft text-red-ink",
   active: (tone) =>
     ({
-      ochre: "fill-door-ochre-soft stroke-door-ochre",
-      indigo: "fill-door-indigo-soft stroke-door-indigo-ink",
-      umber: "fill-door-umber-soft stroke-door-umber",
-      green: "fill-door-green-soft stroke-door-green",
-      madder: "fill-door-madder-soft stroke-door-madder",
+      ochre: "bg-yellow",
+      indigo: "bg-blue",
+      umber: "bg-line-strong",
+      green: "bg-green",
+      madder: "bg-red",
     })[tone],
-  later: () => "fill-none stroke-adobe",
+  later: () => "shadow-[inset_0_0_0_2px_var(--line-strong)]",
 };
 
 const STATUS_INK: Record<StationState, (tone: DoorTone, mine: boolean) => string> = {
@@ -334,7 +336,7 @@ export function StationRail({
 
   return (
     <div ref={railRef} className="scroll-mt-24">
-      <div role="tablist" aria-label={t("label")} className="bg-mortar grid grid-cols-5 gap-1 rounded-lg p-1">
+      <div role="tablist" aria-label={t("label")} className="bg-surface-3 dark:bg-surface-2 grid grid-cols-5 gap-0.5 rounded-2xl p-1">
         {stations.map((s, i) => {
           const selected = s.key === current;
           return (
@@ -352,24 +354,26 @@ export function StationRail({
               onClick={() => onSelect(s.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "group relative flex min-h-[78px] min-w-0 flex-col items-center justify-center gap-1 rounded-[3px] px-1 pt-2 pb-2.5 text-center transition-colors duration-150 outline-none",
+                "group relative flex min-h-[78px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 pt-2 pb-2.5 text-center transition-colors duration-150 outline-none",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
-                selected ? "bg-card shadow-[inset_0_-3px_0_var(--foreground)]" : "bg-background hover:bg-card",
+                selected ? "bg-card dark:bg-surface-3 shadow-[var(--e1)]" : "hover:bg-card/60",
                 // Design and Logistics run side by side: a wider joint before Design and after Logistics groups them.
                 s.key === "design" && "ms-0.5",
                 s.key === "media" && "ms-0.5",
               )}
             >
               <span className="relative flex h-[22px] items-end">
-                <svg viewBox="-1 -1 24 21" width="24" height="21" aria-hidden="true" className="overflow-visible">
-                  <polygon
-                    key={`${s.state}-${s.tone}`}
-                    points="0,19 22,19 11,0.5"
-                    strokeLinejoin="round"
-                    strokeWidth={s.state === "active" ? 2 : 1.6}
-                    className={cn("animate-tarma", MARK_FILL[s.state](s.tone), s.state === "later" && "opacity-80")}
-                  />
-                </svg>
+                <span
+                  key={`${s.state}-${s.tone}`}
+                  aria-hidden="true"
+                  className={cn(
+                    "animate-tarma grid place-items-center rounded-full",
+                    s.state === "active" ? "my-[7px] h-2 w-7" : s.state === "later" ? "my-1 size-3.5" : "size-[22px]",
+                    MARK_FILL[s.state](s.tone),
+                  )}
+                >
+                  {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : s.state === "returned" ? <CornerUpLeft className="size-3.5" strokeWidth={2.5} /> : null}
+                </span>
                 {s.missing ? (
                   <Count
                     tone={s.state === "returned" ? "madder" : "ochre"}
@@ -457,7 +461,7 @@ export function StationHead({
     : t("owner.theirs", { name: isolate(partyName(party)) });
 
   return (
-    <header className="border-foreground flex items-start gap-3 border-b pb-3">
+    <header className="border-line flex items-start gap-3 border-b pb-3">
       <Plate tone={tone} icon={STATION_ICON[station]} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -579,7 +583,7 @@ export function StationColumns({
             foldOnPhone && "max-lg:hidden",
           )}
         >
-          <h3 className="border-foreground border-b pb-2 text-base font-bold">{asideTitle}</h3>
+          <h3 className="border-line border-b pb-2 text-base font-bold">{asideTitle}</h3>
           {aside}
         </aside>
       </div>
@@ -644,7 +648,7 @@ export function NextOnDesk({ team, currentId, role }: { team: PipelineTeam; curr
 
   return (
     <section aria-labelledby="next-on-desk" className="flex flex-col gap-2">
-      <div className="border-foreground flex min-h-10 items-end justify-between gap-3 border-b pb-2">
+      <div className="border-line flex min-h-10 items-end justify-between gap-3 border-b pb-2">
         <h3 id="next-on-desk" className="inline-flex items-center gap-2 text-base font-bold">
           <CircleCheck className={cn("size-[18px]", INK.green)} aria-hidden="true" />
           {t("title")}

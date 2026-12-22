@@ -280,9 +280,9 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                   <PopoverTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="field"
                       role="combobox"
-                      className="w-full justify-between px-3 text-sm"
+                      className="w-full justify-between px-3.5"
                     >
                       {selectedEvent ? (
                         <span dir="auto" className="truncate">{selectedEvent.name}</span>

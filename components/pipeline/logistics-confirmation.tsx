@@ -172,7 +172,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
           </BehalfFrame>
         ) : (
           <Door tone="ochre" innerClassName="gap-2.5">
-            <h2 id="confirm-title" className="font-display text-[21px] leading-tight font-semibold">
+            <h2 id="confirm-title" className="text-xl leading-snug font-extrabold">
               {isReopened ? t("reopenedTitle") : t("title")}
             </h2>
             <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
@@ -355,7 +355,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 
           {/* Sticks to the bottom of the screen (above the phone's bottom bar)
               while the form is in view, so Confirm is always one tap away. */}
-          <div className="bg-card border-foreground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 -mb-4 flex items-center gap-3 border-t px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:bottom-0 md:rounded-b-xl">
+          <div className="bg-card border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 -mb-4 flex items-center gap-3 border-t px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:bottom-0 md:rounded-b-xl">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               {behalf ? <span className="text-door-madder-ink text-[12.5px] font-bold">{t("asSuperAdmin")}</span> : null}
               <DraftSaveStatus />

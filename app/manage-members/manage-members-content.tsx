@@ -409,7 +409,7 @@ export function ManageMembersContent() {
       ) : (
         <>
           {/* Phones: one compact card per member. */}
-          <div className={`border-foreground border-t transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
+          <div className={`border-line border-t transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
             {isPending ? (
               <ul className="flex flex-col">
                 {Array.from({ length: 6 }).map((_, i) => (
