@@ -1,79 +1,49 @@
 import type { Perm } from "@/lib/access";
+import type { components } from "@/lib/api/schema.generated";
 
-export interface CataloguePermission {
+type Schema<K extends keyof components["schemas"]> = components["schemas"][K];
+
+export type CataloguePermission = Omit<Schema<"CataloguePermission">, "key" | "scope"> & {
   key: Perm;
   scope: "club" | "dept";
-  label: string;
-  ar_label: string;
-}
+};
 
-export interface PersonRef {
-  member_id: number;
-  name: string;
-}
+export type PersonRef = Schema<"PersonRef">;
 
-export interface DepartmentAssignment {
-  department_id: number;
-  name: string;
-  ar_name: string;
+export type DepartmentAssignment = Omit<Schema<"DepartmentAssignment">, "permissions"> & {
   permissions: Perm[];
-}
+};
 
-export interface Assignments {
+export type Assignments = Omit<Schema<"AssignmentsResponse">, "shared" | "departments"> & {
   shared: Perm[];
   departments: DepartmentAssignment[];
-}
+};
 
-export interface SuperAdminEntry extends PersonRef {
-  added_at: string;
-  added_by: PersonRef | null;
-}
+export type SuperAdminEntry = Schema<"SuperAdminEntry">;
 
-export interface GrantEntry {
-  id: string;
-  member: PersonRef;
+export type GrantEntry = Omit<Schema<"GrantEntry">, "permission"> & {
   permission: Perm;
-  granted_by: PersonRef;
-  granted_at: string;
-  revoked_by: PersonRef | null;
-  revoked_at: string | null;
-}
+};
 
-export interface DepartmentGrants {
-  department_id: number;
+export type DepartmentGrants = Omit<Schema<"DepartmentGrantsResponse">, "grantable" | "grants"> & {
   grantable: Perm[];
-  members: PersonRef[];
   grants: GrantEntry[];
-}
+};
 
 /** Why a member holds a permission in a department (see the backend's `explain_access`). */
 export type PermissionSource = "shared" | "department" | "team" | "grant";
 
-export interface HeldPermission {
+export type HeldPermission = Omit<Schema<"HeldPermission">, "permission" | "sources"> & {
   permission: Perm;
   sources: PermissionSource[];
-  granted_by: PersonRef | null;
-  granted_at: string | null;
-}
+};
 
-export interface MemberDepartmentAccess {
-  department_id: number;
-  name: string;
-  ar_name: string;
-  /** `#rrggbb`, as on the club structure page. */
-  color: string;
-  /** A key of `DEPARTMENT_ICON_COMPONENTS`. */
-  icon: string;
-  roles: string[];
+export type MemberDepartmentAccess = Omit<Schema<"MemberDepartmentAccess">, "permissions"> & {
   permissions: HeldPermission[];
-}
+};
 
-export interface MemberAccess {
-  member: PersonRef;
-  is_super_admin: boolean;
-  is_staff: boolean;
-  semester: { id: string; name: string } | null;
+export type MemberAccess = Omit<Schema<"MemberAccessResponse">, "basics" | "departments" | "permissions"> & {
   basics: Perm[];
   departments: MemberDepartmentAccess[];
   permissions: Perm[];
-}
+};

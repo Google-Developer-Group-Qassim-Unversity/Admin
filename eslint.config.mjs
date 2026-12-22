@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated from Backend /openapi.json via `pnpm types`.
+    "lib/api/schema.generated.ts",
     // Design mockups, not part of the app.
     "design-options/**",
   ]),

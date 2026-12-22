@@ -78,9 +78,9 @@ export default function EventEditPage() {
       startDate: parseLocalDateTime(eventDetails.event.start_datetime),
       endDate: parseLocalDateTime(eventDetails.event.end_datetime),
       is_official: eventDetails.event.is_official === 1,
-      level: eventDetails.event.level,
+      level: eventDetails.event.level ?? undefined,
       image_url: eventDetails.event.image_url,
-      department_id: departmentId,
+      department_id: departmentId ?? undefined,
       composite_action: compositeAction,
     };
   }, [eventDetails, findCompositeAction]);

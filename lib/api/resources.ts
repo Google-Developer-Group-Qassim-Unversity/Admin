@@ -248,11 +248,8 @@ export function createApi(request: Requester) {
     getDriveStorageQuota: () =>
       request.json<DriveStorageQuotaResponse>("/upload/drive-storage-quota", { revalidate: 60 }),
 
-    /** Events that can carry certificates - the placeholder location types cannot. */
-    withCertificates: async () => {
-      const all = await events.list();
-      return all.filter((event) => event.location_type !== "none" && event.location_type !== "hidden");
-    },
+    /** Events that can carry certificates. */
+    withCertificates: () => events.list(),
   };
 
   // Publication & cancellation transitions. Registration opening/closing is

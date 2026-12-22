@@ -269,14 +269,7 @@ export async function updateEvent(
 }
 
 export async function getCertificateEvents(getToken?: GetTokenFn): Promise<ApiResponse<Event[]>> {
-  const result = await getEvents();
-  if (result.success) {
-    return {
-      success: true,
-      data: result.data.filter((e) => e.location_type !== "none" && e.location_type !== "hidden"),
-    };
-  }
-  return result;
+  return getEvents();
 }
 
 export async function sendManualCertificate(

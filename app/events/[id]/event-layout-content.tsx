@@ -27,7 +27,7 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
 import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
 import { useDepartmentName, useEventDates } from "@/components/event-bits";
-import { isCustomEvent, resolveLifecycleState } from "@/lib/event-lifecycle";
+import { resolveLifecycleState } from "@/lib/event-lifecycle";
 import { getEffectiveEndDate, parseLocalDateTime } from "@/lib/utils";
 import { config } from "@/lib/config";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
@@ -137,11 +137,11 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   const end = getEffectiveEndDate(start, parseLocalDateTime(event.end_datetime));
   const dept = departmentName(event);
   const LocationIcon = event.location_type === "online" ? Globe : MapPin;
-  const showLocation = event.location_type !== "none" && event.location_type !== "hidden" && Boolean(event.location);
+  const showLocation = Boolean(event.location);
   const lifecycle = resolveLifecycleState(event, now);
   const showRegistrationBadge = lifecycle === "upcoming" || lifecycle === "live";
   // A draft the events pipeline holds has no public page yet.
-  const showPublicLink = !isCustomEvent(event) && !event.in_pipeline_request_id;
+  const showPublicLink = !event.in_pipeline_request_id;
   const eventUrl = `${config.memberAppUrl}/events/${event.id}`;
   const displayUrl = eventUrl.replace(/^https?:\/\//, "");
 
@@ -247,9 +247,8 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
             {TAB_ITEMS.filter(
               (tab) =>
-                (tab.value !== "points" || !isCustomEvent(event)) &&
                 // A draft the events pipeline holds is edited from its request, not here.
-                (tab.value !== "edit" || !event.in_pipeline_request_id),
+                tab.value !== "edit" || !event.in_pipeline_request_id,
             ).map((tab) => {
               const isActive = isActiveTab(tab.path);
               const href = `/events/${eventId}${tab.path}`;
