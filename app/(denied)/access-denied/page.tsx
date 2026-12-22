@@ -85,7 +85,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="w-full max-w-md">
-        <Card className="pt-2">{children}</Card>
+        <Card>{children}</Card>
       </div>
     </div>
   );

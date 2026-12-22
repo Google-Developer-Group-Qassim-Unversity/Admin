@@ -35,9 +35,9 @@ export function SignInView({ staging }: { staging: boolean }) {
           </div>
         </div>
 
-        {/* One door on the wall: the parapet on top, the sign-in form inside. */}
+        {/* The sign-in form's card. */}
         <div>
-          <div className="bg-card ring-rule overflow-hidden rounded-b-xl ring-1">
+          <div className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
             {staging ? (
               <>
                 <StagingSignIn />
