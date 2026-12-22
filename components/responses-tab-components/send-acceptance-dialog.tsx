@@ -12,13 +12,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, ChevronDown, ChevronUp, Mail } from "lucide-react";
+import { Loader2, ChevronDown, ChevronUp, Mail, RotateCcw } from "lucide-react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useTranslations } from "next-intl";
+import {
+  clearAcceptanceDraft,
+  loadAcceptanceDraft,
+  saveAcceptanceDraft,
+} from "@/lib/acceptance-draft-storage";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -39,6 +44,7 @@ interface Recipient {
 }
 
 interface EventData {
+  id?: number;
   name: string;
   start_datetime: string;
   end_datetime: string;
@@ -183,6 +189,20 @@ function sanitizeHtml(html: string): string {
   return doc.documentElement.outerHTML;
 }
 
+function sanitizeBodyHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  doc.body.querySelectorAll("script").forEach((el) => el.remove());
+  doc.body
+    .querySelectorAll("[onclick], [onerror], [onload], [onmouseover]")
+    .forEach((el) => {
+      el.removeAttribute("onclick");
+      el.removeAttribute("onerror");
+      el.removeAttribute("onload");
+      el.removeAttribute("onmouseover");
+    });
+  return doc.body.innerHTML;
+}
+
 export function SendAcceptanceDialog({
   open,
   onOpenChange,
@@ -205,14 +225,77 @@ export function SendAcceptanceDialog({
   const [templateStyles, setTemplateStyles] = useState("");
   const [templateLoaded, setTemplateLoaded] = useState(false);
   const [templateError, setTemplateError] = useState<string | null>(null);
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
   const [recipientsOpen, setRecipientsOpen] = useState(false);
   const [testSectionOpen, setTestSectionOpen] = useState(false);
   const [testEmails, setTestEmails] = useState("");
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [dialogKey, setDialogKey] = useState(0);
-  const prevEventRef = useRef<EventData | undefined>(undefined);
+  const [iframeKey, setIframeKey] = useState(0);
+  const prevEventIdRef = useRef<number | undefined>(undefined);
+  const subjectRef = useRef("");
+  const whatsappUrlRef = useRef("");
+  const latestBodyRef = useRef<string | undefined>(undefined);
+  const defaultBodyRef = useRef("");
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const iframeCleanupRef = useRef<(() => void) | null>(null);
+  const eventId = event?.id;
+
+  const persistDraft = useCallback(
+    (overrides?: { subject?: string; whatsappUrl?: string; bodyHtml?: string | undefined }) => {
+      if (eventId == null) return;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const nextSubject = overrides?.subject ?? subjectRef.current;
+      const nextWhatsapp = overrides?.whatsappUrl ?? whatsappUrlRef.current;
+      const nextBody =
+        overrides && "bodyHtml" in overrides ? overrides.bodyHtml : latestBodyRef.current;
+      saveAcceptanceDraft(eventId, {
+        subject: nextSubject,
+        whatsappUrl: nextWhatsapp,
+        ...(nextBody !== undefined ? { bodyHtml: nextBody } : {}),
+      });
+      setHasSavedDraft(true);
+    },
+    [eventId],
+  );
+
+  const flushIframeDraft = useCallback(() => {
+    if (eventId == null) return;
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (latestBodyRef.current !== undefined) {
+      const liveBody = iframeRef.current?.contentDocument?.body?.innerHTML;
+      if (liveBody !== undefined) {
+        latestBodyRef.current = liveBody;
+      }
+      saveAcceptanceDraft(eventId, {
+        subject: subjectRef.current,
+        whatsappUrl: whatsappUrlRef.current,
+        bodyHtml: latestBodyRef.current,
+      });
+    }
+  }, [eventId]);
 
   useEffect(() => {
+    return () => {
+      iframeCleanupRef.current?.();
+      iframeCleanupRef.current = null;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const saved = open ? loadAcceptanceDraft(event?.id) : null;
+
     async function loadTemplate() {
       try {
         const res = await fetch("/acceptance-template.html");
@@ -221,44 +304,110 @@ export function SendAcceptanceDialog({
         if (event) {
           html = replacePlaceholders(html, event);
         }
+        if (cancelled) return;
         const { styleContent, bodyContent } = extractTemplateParts(html);
+        defaultBodyRef.current = bodyContent;
         setTemplateStyles(styleContent);
-        setTemplateBody(bodyContent);
+        setTemplateBody(saved?.bodyHtml !== undefined ? sanitizeBodyHtml(saved.bodyHtml) : bodyContent);
         setTemplateLoaded(true);
         setTemplateError(null);
       } catch (err) {
+        if (cancelled) return;
         setTemplateError(
           err instanceof Error ? err.message : ts("loadTemplateFailed"),
         );
       }
     }
 
-    const eventChanged = event !== prevEventRef.current;
-    prevEventRef.current = event;
+    const eventChanged = event?.id !== prevEventIdRef.current;
+    prevEventIdRef.current = event?.id;
 
     if (open && (!templateLoaded || eventChanged)) {
+      const nextSubject = saved ? saved.subject : (event?.name ? `قبول ${event.name}` : "");
+      const nextWhatsapp = saved ? saved.whatsappUrl : "";
+      subjectRef.current = nextSubject;
+      whatsappUrlRef.current = nextWhatsapp;
+      latestBodyRef.current = saved?.bodyHtml;
+      setSubject(nextSubject);
+      setWhatsappUrl(nextWhatsapp);
+      setHasSavedDraft(Boolean(saved));
       loadTemplate();
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, templateLoaded, event, ts]);
 
-  useEffect(() => {
-    if (open && event?.name) {
-      setSubject(`قبول ${event.name}`);
+  const handleIframeLoad = useCallback(() => {
+    iframeCleanupRef.current?.();
+    iframeCleanupRef.current = null;
+    const body = iframeRef.current?.contentDocument?.body;
+    if (!body || eventId == null) return;
+
+    const handleInput = () => {
+      latestBodyRef.current = body.innerHTML;
+      setHasSavedDraft(true);
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = setTimeout(() => {
+        saveTimerRef.current = null;
+        saveAcceptanceDraft(eventId, {
+          subject: subjectRef.current,
+          whatsappUrl: whatsappUrlRef.current,
+          bodyHtml: latestBodyRef.current,
+        });
+      }, 250);
+    };
+
+    body.addEventListener("input", handleInput);
+    iframeCleanupRef.current = () => body.removeEventListener("input", handleInput);
+  }, [eventId]);
+
+  const handleSubjectChange = (value: string) => {
+    subjectRef.current = value;
+    setSubject(value);
+    persistDraft({ subject: value });
+  };
+
+  const handleWhatsappUrlChange = (value: string) => {
+    whatsappUrlRef.current = value;
+    setWhatsappUrl(value);
+    persistDraft({ whatsappUrl: value });
+  };
+
+  const handleResetDraft = () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
     }
-  }, [open, event]);
+    clearAcceptanceDraft(eventId);
+    const defaultSubject = event?.name ? `قبول ${event.name}` : "";
+    subjectRef.current = defaultSubject;
+    whatsappUrlRef.current = "";
+    latestBodyRef.current = undefined;
+    setSubject(defaultSubject);
+    setWhatsappUrl("");
+    setHasSavedDraft(false);
+    setTemplateBody(defaultBodyRef.current);
+    setIframeKey((k) => k + 1);
+  };
 
   const handleOpenChange = useCallback(
     (newOpen: boolean) => {
       if (isLoading && !newOpen) return;
-
+      if (!newOpen) {
+        flushIframeDraft();
+      }
       onOpenChange(newOpen);
     },
-    [isLoading, onOpenChange],
+    [isLoading, onOpenChange, flushIframeDraft],
   );
 
   const handleSubmit = async () => {
     if (!subject.trim()) return;
     if (!iframeRef.current?.contentDocument?.body) return;
+
+    flushIframeDraft();
 
     let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
     if (whatsappUrl.trim()) {
@@ -281,6 +430,8 @@ export function SendAcceptanceDialog({
       .filter((email) => email.length > 0);
 
     if (emailList.length === 0) return;
+
+    flushIframeDraft();
 
     let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
     if (whatsappUrl.trim()) {
@@ -307,8 +458,8 @@ return (
       <DialogContent
         onCloseAutoFocus={() => {
           if (open) return;
-          setSubject("");
-          setWhatsappUrl("");
+          iframeCleanupRef.current?.();
+          iframeCleanupRef.current = null;
           setTemplateBody("");
           setTemplateStyles("");
           setTemplateLoaded(false);
@@ -336,14 +487,31 @@ return (
         <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1 lg:flex-row">
           <div className="w-full shrink-0 lg:w-auto">
             <div className="space-y-2">
-              <Label>{td("emailContent")}</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label>{td("emailContent")}</Label>
+                {hasSavedDraft && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 gap-1.5 px-2 text-xs text-ink-2"
+                    onClick={handleResetDraft}
+                    disabled={isLoading || isTestLoading}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {t("resetDraft")}
+                  </Button>
+                )}
+              </div>
               {templateError ? (
                 <div className="p-4 border rounded-md bg-destructive/10 text-destructive">
                   {templateError}
                 </div>
               ) : (
                 <iframe
+                  key={iframeKey}
                   ref={iframeRef}
+                  onLoad={handleIframeLoad}
                   srcDoc={`
                     <!DOCTYPE html>
                     <html dir="rtl" lang="ar">
@@ -361,6 +529,9 @@ return (
                   className="h-[28rem] w-full rounded-md border lg:h-[667px] lg:w-[375px]"
                 />
               )}
+              {hasSavedDraft && (
+                <p className="text-xs text-ink-2">{t("draftSaved")}</p>
+              )}
             </div>
           </div>
 
@@ -371,7 +542,7 @@ return (
                 id="subject"
                 placeholder={td("subjectPlaceholder")}
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => handleSubjectChange(e.target.value)}
                 disabled={isLoading || isTestLoading}
               />
             </div>
@@ -386,7 +557,7 @@ return (
                   id="whatsappUrl"
                   placeholder={t("whatsappPlaceholder")}
                   value={whatsappUrl}
-                  onChange={(e) => setWhatsappUrl(e.target.value)}
+                  onChange={(e) => handleWhatsappUrlChange(e.target.value)}
                   disabled={isLoading || isTestLoading}
                   className="ps-10"
                 />
