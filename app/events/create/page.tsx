@@ -2,11 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { CalendarPlus, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { EventForm, type EventFormData } from "@/components/event-form";
 import { useApi } from "@/lib/api/client";
@@ -72,13 +69,7 @@ export default function CreateEventPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <Button variant="ghost" size="sm" asChild className="-ms-3 self-start">
-        <Link href="/events">
-          <ArrowLeft className="rtl:-scale-x-100" />
-          {tl("backToEvents")}
-        </Link>
-      </Button>
-      <PageHeader title={te("createNew")} description={t("subtitle")} icon={CalendarPlus} />
+      <PageHeader title={te("createNew")} description={t("subtitle")} back={{ href: "/events", label: tl("backToEvents") }} />
       <EventForm mode="create" onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </div>
   );

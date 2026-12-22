@@ -355,7 +355,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 
           {/* Sticks to the bottom of the screen (above the phone's bottom bar)
               while the form is in view, so Confirm is always one tap away. */}
-          <div className="bg-card border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 -mb-4 flex items-center gap-3 border-t px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:bottom-0 md:rounded-b-xl">
+          <div data-action-bar="" className="bg-card border-line sticky bottom-0 z-20 -mx-4 -mb-4 flex items-center gap-3 border-t px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:max-lg:bottom-24 md:rounded-b-xl">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               {behalf ? <span className="text-door-madder-ink text-[12.5px] font-bold">{t("asSuperAdmin")}</span> : null}
               <DraftSaveStatus />

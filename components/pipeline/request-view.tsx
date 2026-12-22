@@ -78,6 +78,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -725,15 +726,17 @@ function RequestHeader({
     .join(" · ");
 
   return (
-    <header className="border-line flex flex-col gap-2 border-b pb-3 sm:gap-3 sm:pb-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/pipeline"
-          className="text-ink-2 hover:text-foreground -ms-1 flex min-h-11 w-fit items-center gap-1 rounded-sm px-1 text-sm font-bold transition-colors"
-        >
-          <ArrowLeft className="size-4 rtl:-scale-x-100" />
-          {t("back")}
-        </Link>
+    <header className="flex flex-col gap-2">
+      <PageTitle title={<bdi>{request.title || t("untitled")}</bdi>} back={{ href: "/pipeline", label: t("back") }} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className="bg-sunk inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold">
+            <Mark tone="umber" />
+            {departmentName(request.department)}
+          </span>
+          <StageBadge stage={request.stage} />
+          <p className="text-ink-2 tabular text-[13.5px]">{meta}</p>
+        </div>
         <div className="-me-2 flex flex-wrap items-center justify-end gap-1.5">
           {request.actions.can_amend ? (
             <Button variant="outline" size="sm" className="min-h-11" onClick={() => setAmending(true)}>
@@ -754,17 +757,6 @@ function RequestHeader({
             </Button>
           ) : null}
         </div>
-      </div>
-      <h1 className="text-[26px] leading-tight font-extrabold text-balance sm:text-[32px]">
-        <bdi>{request.title || t("untitled")}</bdi>
-      </h1>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-        <span className="bg-sunk inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold">
-          <Mark tone="umber" />
-          {departmentName(request.department)}
-        </span>
-        <StageBadge stage={request.stage} />
-        <p className="text-ink-2 tabular text-[13.5px]">{meta}</p>
       </div>
       {whoseTurn(request) ? (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">

@@ -4,7 +4,6 @@ import { useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import * as React from "react";
 import {
-  ArrowLeft,
   Info,
   Link2,
   FolderUp,
@@ -22,6 +21,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
@@ -157,18 +157,10 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   return (
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 sm:gap-5">
-        <Button variant="ghost" size="sm" asChild className="-ms-3 self-start">
-          <Link href={backHref}>
-            <ArrowLeft className="rtl:-scale-x-100" />
-            {backLabel}
-          </Link>
-        </Button>
+        <PageTitle title={<bdi>{event.name}</bdi>} back={{ href: backHref, label: backLabel }} />
 
         <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <h1 className="line-clamp-3 text-[26px] leading-relaxed font-extrabold text-balance sm:text-[30px]">
-              <bdi>{event.name}</bdi>
-            </h1>
             <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px]">
               <StatusBadge event={event} now={now} />
               {showRegistrationBadge ? <RegistrationBadge event={event} now={now} variant="pill" /> : null}
@@ -242,7 +234,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
             tab in view. */}
         <nav
           aria-label={t("tabsLabel")}
-          className="bg-card border-rule sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 rounded-t-xl border-b px-2 sm:-mx-6 sm:px-4 md:static md:mx-0 md:px-2"
+          className="bg-background border-line sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-30 -mx-4 border-b px-2 sm:-mx-6 sm:px-4 md:static md:mx-0 md:px-0"
         >
           <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
             {TAB_ITEMS.filter(

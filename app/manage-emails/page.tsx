@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Award, Mail, SquarePen } from "lucide-react";
+import { Award, SquarePen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EmptyLine } from "@/components/najdi";
@@ -86,7 +86,7 @@ export default function ManageEmailsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Mail}>
+      <PageHeader title={t("title")} description={t("subtitle")}>
         {canCertify && (
           <Button ref={certificateTrigger} variant="outline" onClick={() => setCertificateOpen(true)}>
             <Award />

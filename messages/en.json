@@ -239,6 +239,8 @@
     }
   },
   "nav": {
+    "bookShort": "Book",
+    "searchShort": "Search",
     "clubStructure": "Club Structure",
     "home": "Home",
     "events": "Events",

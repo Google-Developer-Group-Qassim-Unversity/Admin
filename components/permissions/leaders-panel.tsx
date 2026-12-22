@@ -216,7 +216,7 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      <div className="bg-card border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:bottom-0">
+      <div data-action-bar="" className="bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24">
         <Button onClick={onSave} disabled={!dirty || pending}>
           {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
         </Button>

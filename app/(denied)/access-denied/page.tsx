@@ -72,7 +72,7 @@ export default function AccessDeniedPage() {
   );
 }
 
-/** A single door on the limewash wall: the logo above, the parapet on top of the card. */
+/** One card in the middle of the page, with the logo above it. */
 function Shell({ children }: { children: React.ReactNode }) {
   const tNav = useTranslations("nav");
   return (
@@ -85,7 +85,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="w-full max-w-md">
-        <Card className="rounded-t-none pt-2">{children}</Card>
+        <Card className="pt-2">{children}</Card>
       </div>
     </div>
   );

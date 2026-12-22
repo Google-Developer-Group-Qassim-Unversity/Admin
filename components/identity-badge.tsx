@@ -66,18 +66,15 @@ export function IdentityBadge() {
           )}
         >
           {superAdmin ? (
-            <>
-              <SuperAdminSeal compact className="sm:hidden" />
-              <SuperAdminSeal className="max-sm:hidden" />
-            </>
+            <SuperAdminSeal compact className="sm:hidden" />
           ) : (
-            <Plate tone="neutral" icon={Building2} size="sm" className="h-7 w-7" />
+            <Plate tone="neutral" icon={Building2} size="sm" className="size-8 sm:hidden" />
           )}
           {departmentName ? (
             <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden">
-              <bdi className="max-w-44 truncate text-[13px] font-bold">{departmentName}</bdi>
-              <span className="text-ink-2 truncate text-[11.5px] font-medium">
-                {tr(topRole(primary!.roles))}
+              <bdi className="max-w-44 truncate text-sm font-bold">{departmentName}</bdi>
+              <span className={cn("truncate text-[13px] font-medium", superAdmin ? "text-red-ink" : "text-ink-3")}>
+                {superAdmin ? t("superAdmin") : tr(topRole(primary!.roles))}
                 {more > 0 ? ` · ${t("badge.more", { count: more })}` : ""}
               </span>
             </span>

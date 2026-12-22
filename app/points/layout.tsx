@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Trophy, ListOrdered, Plus, ScrollText, Target } from "lucide-react";
+import { ListOrdered, Plus, ScrollText, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
@@ -39,7 +39,7 @@ export default function PointsLayout({
 
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Trophy}>
+      <PageHeader title={t("title")} description={t("subtitle")}>
         <Button asChild>
           {/* The log opens its Give points sheet from ?give=1. */}
           <Link href="/points?give=1" scroll={false}>
@@ -53,7 +53,7 @@ export default function PointsLayout({
           and scroll sideways instead of squashing. */}
       <nav
         aria-label={t("sectionsLabel")}
-        className="bg-card border-rule rounded-t-xl sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 -mt-2 border-b px-2 sm:static sm:mx-0 sm:px-2"
+        className="bg-background border-line sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-30 -mx-4 -mt-2 border-b px-2 sm:static sm:mx-0 sm:px-0"
       >
         <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
           {tabs.map((tab) => {

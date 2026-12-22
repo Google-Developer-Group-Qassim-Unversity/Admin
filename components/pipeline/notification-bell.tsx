@@ -78,9 +78,9 @@ function NotificationPopover() {
     >
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
-          <Bell className="size-5" strokeWidth={1.75} />
+          <Bell className="size-5" strokeWidth={2} />
           {unread > 0 ? (
-            <span className="bg-door-madder text-on-door tabular absolute top-1 end-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-sm px-1 text-[11px] leading-none font-bold shadow-[0_0_0_2px_var(--card)]">
+            <span className="bg-door-madder text-on-door tabular absolute top-0.5 end-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs leading-none font-bold ring-background ring-2">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}

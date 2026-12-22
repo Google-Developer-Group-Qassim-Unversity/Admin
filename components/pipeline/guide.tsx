@@ -1,17 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ArrowLeft,
   ArrowRight,
   Bell,
   Building2,
   CalendarDays,
   CalendarPlus,
   ChevronDown,
-  CircleHelp,
   Crown,
   Inbox,
   type LucideIcon,
@@ -46,16 +43,7 @@ export function PipelineGuide({ me }: { me: PipelineMe }) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <Link
-          href="/pipeline"
-          className="text-ink-2 hover:text-foreground -ms-1 flex min-h-11 w-fit items-center gap-1 rounded-sm px-1 text-sm font-bold transition-colors"
-        >
-          <ArrowLeft className="size-4 rtl:-scale-x-100" />
-          {t("back")}
-        </Link>
-        <PageHeader title={t("title")} description={t("subtitle")} icon={CircleHelp} />
-      </div>
+      <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/pipeline", label: t("back") }} />
 
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
         <div className="flex max-w-[76ch] min-w-0 flex-col gap-12">

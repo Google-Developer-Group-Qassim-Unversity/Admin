@@ -11,7 +11,6 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  Settings,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -299,7 +298,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Settings} />
+      <PageHeader title={t("title")} description={t("subtitle")} />
 
       <ul className="panel flex flex-col">
         {can("semesters.manage") ? (

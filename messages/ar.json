@@ -239,6 +239,8 @@
     }
   },
   "nav": {
+    "bookShort": "احجز",
+    "searchShort": "ابحث",
     "clubStructure": "هيكلة النادي",
     "home": "الرئيسية",
     "events": "الفعاليات",

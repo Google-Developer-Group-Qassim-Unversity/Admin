@@ -110,7 +110,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 sm:gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={CalendarDays}>
+      <PageHeader title={t("title")} description={t("subtitle")}>
         <Button asChild>
           <Link href="/events/create">
             <CalendarPlus />

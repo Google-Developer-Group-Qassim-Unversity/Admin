@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Ban, Building2, CalendarPlus, CircleHelp, Crown, Route } from "lucide-react";
+import { Ban, Building2, CalendarPlus, CircleHelp, Crown } from "lucide-react";
 
 import { SectionHead } from "@/components/najdi";
 import { PageHeader } from "@/components/page-header";
@@ -93,7 +93,7 @@ function PipelineHome({ me }: { me: PipelineMe }) {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Route}>
+      <PageHeader title={t("title")} description={t("subtitle")}>
         {mode === "view" ? (
           <>
             <Button asChild variant="outline">

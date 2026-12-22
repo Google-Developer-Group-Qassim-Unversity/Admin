@@ -3,7 +3,6 @@
 import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { KeyRound } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { GrantsPanel } from "@/components/permissions/grants-panel";
@@ -26,7 +25,7 @@ export default function PermissionsPage() {
   const t = useTranslations("permissions");
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={KeyRound} />
+      <PageHeader title={t("title")} description={t("subtitle")} />
       {/* useSearchParams needs a Suspense boundary for the static build. */}
       <Suspense fallback={<Skeleton className="h-60 w-full" />}>
         <PermissionsTabs />

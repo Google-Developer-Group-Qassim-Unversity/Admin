@@ -29,6 +29,7 @@ import { intlLocale, isolate } from "@/lib/format";
 
 export default function ManageSemestersPage() {
   const t = useTranslations("semestersPage");
+  const tn = useTranslations("nav");
   const tc = useTranslations("common.actions");
   const locale = useLocale();
   // The API sends plain YYYY-MM-DD; reading it as UTC keeps the day from shifting.
@@ -123,7 +124,7 @@ export default function ManageSemestersPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={CalendarRange}>
+      <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/settings", label: tn("settings") }}>
         <Button onClick={openAdd}>
           <CalendarPlus className="h-4 w-4" />
           {t("addSemester")}

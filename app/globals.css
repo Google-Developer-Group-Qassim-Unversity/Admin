@@ -427,3 +427,10 @@
     padding: 1.5rem;
   }
 }
+
+/* A page's own sticky action bar takes the tab bar's place on phones. */
+@media (width < 48rem) {
+  body:has([data-action-bar]) [data-tab-bar] {
+    display: none;
+  }
+}

@@ -295,7 +295,7 @@ export function ManageMembersContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Users}>
+      <PageHeader title={t("title")} description={t("subtitle")}>
         <Button variant="outline" onClick={() => setIsBatchDialogOpen(true)}>
           <Upload className="h-4 w-4" />
           {t("batchImport")}

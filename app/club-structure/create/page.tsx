@@ -1,17 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AccessDenied } from "@/components/ui/access-denied";
-import { Button } from "@/components/ui/button";
-import { Plate } from "@/components/najdi";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent } from "@/components/ui/card";
 import { DepartmentForm } from "@/components/club-structure/department-form";
-import { ClubLoading, DepartmentPlusIcon } from "@/components/club-structure/shared";
+import { ClubLoading } from "@/components/club-structure/shared";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { useClubMutation, useClubOverview } from "@/hooks/use-club-structure";
 import { useAccess } from "@/hooks/use-access";
@@ -58,25 +55,13 @@ function CreateDepartment() {
     return <AccessDenied title={denied("fallbackTitle")} description={denied("fallbackDescription")} />;
 
   return (
-    <div className="flex justify-center">
-      <Card className="w-full max-w-2xl">
-        <CardHeader>
-          <div className="mb-4">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href={semesterId ? `/club-structure?semester=${semesterId}` : "/club-structure"} className="flex items-center gap-2">
-                <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
-                {common("actions.back")}
-              </Link>
-            </Button>
-          </div>
-          <CardTitle className="flex items-center gap-3">
-            <Plate tone="neutral">
-              <DepartmentPlusIcon className="size-[18px]" />
-            </Plate>
-            <h1 className="text-[26px] leading-tight font-extrabold">{t("newDepartment")}</h1>
-          </CardTitle>
-          <CardDescription className="mt-1">{t("createDescription", { semester: semester?.name ?? "" })}</CardDescription>
-        </CardHeader>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <PageHeader
+        title={t("newDepartment")}
+        description={t("createDescription", { semester: semester?.name ?? "" })}
+        back={{ href: semesterId ? `/club-structure?semester=${semesterId}` : "/club-structure", label: common("actions.back") }}
+      />
+      <Card>
         <CardContent>
           {overview.error && (
             <p role="alert" className="text-door-madder-ink mb-6 text-sm">
