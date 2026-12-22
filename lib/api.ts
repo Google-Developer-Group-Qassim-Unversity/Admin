@@ -376,12 +376,6 @@ export async function getDepartments(params?: { endDate?: string }): Promise<Api
 // Forms API
 // =============================================================================
 
-export async function getFormByEventId(
-  eventId: number
-): Promise<ApiResponse<Form>> {
-  return apiFetch<Form>(`/events/${eventId}/form/`);
-}
-
 export async function updateForm(
   formId: number,
   payload: UpdateFormPayload,
