@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AccessDenied } from "@/components/ui/access-denied";
 import { GdgLogo } from "@/components/brand-mark";
-import { Shurfa } from "@/components/najdi";
 
 /**
  * Where the middleware sends anyone it will not let in.
@@ -86,7 +85,6 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="w-full max-w-md">
-        <Shurfa />
         <Card className="rounded-t-none pt-2">{children}</Card>
       </div>
     </div>

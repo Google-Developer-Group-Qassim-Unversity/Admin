@@ -100,11 +100,7 @@ const bundle = await build({
   },
 });
 
-// next/font is not available here: load the same Google faces and name them
-// the way app/layout.tsx does.
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap">
-<style>:root{--font-reem-kufi:"Reem Kufi";--font-tajawal:"Tajawal";--font-geist-mono:ui-monospace}</style>
 <link rel="stylesheet" href="/styles.css"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>`;
 
 const server = createServer(async (req, res) => {

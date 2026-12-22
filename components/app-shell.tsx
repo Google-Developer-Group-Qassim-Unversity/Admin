@@ -25,7 +25,7 @@ import {
 import { AuthButton } from "@/components/auth-button";
 import { GdgLogo } from "@/components/brand-mark";
 import { IdentityBadge } from "@/components/identity-badge";
-import { Count, Plate, Shurfa } from "@/components/najdi";
+import { Count, Plate } from "@/components/najdi";
 import { CommandPalette } from "@/components/command-palette";
 import { LanguageSegmented, LanguageToggle } from "@/components/language-toggle";
 import { NotificationBell } from "@/components/pipeline/notification-bell";
@@ -408,7 +408,6 @@ function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
-      <Shurfa className="h-3 md:h-3.5" />
       <div className="bg-card border-rule flex h-14 items-center gap-3 border-b ps-4 pe-2 sm:px-6 lg:px-8">
         <Link href="/" className="-ms-1 flex shrink-0 rounded-lg p-1 md:hidden" aria-label={t("brand")}>
           <GdgLogo height={22} priority />

@@ -312,11 +312,6 @@ export function SectionHead({
   );
 }
 
-/** The stepped shurfa parapet along the top of a header. Give it the header's background. */
-export function Shurfa({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("shurfa bg-card h-3.5 shrink-0", className)} />;
-}
-
 /** Bricks in mortar: a grid whose gaps read as mortar joints. Children are the bricks. */
 export function Mortar({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("bg-mortar grid gap-1 rounded-lg p-1", className)} {...props} />;
