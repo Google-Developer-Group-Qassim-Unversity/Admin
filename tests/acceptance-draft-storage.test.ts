@@ -169,3 +169,27 @@ test("eventSnapshotsEqual compares all four template fields", () => {
   assert.equal(eventSnapshotsEqual(BASE_EVENT, { ...BASE_EVENT, location: "ROOM-B" }), false);
   assert.equal(eventSnapshotsEqual(BASE_EVENT, undefined), false);
 });
+
+test("live event change while open with edited body drops stale body and persists clean draft", () => {
+  const storage = makeMemoryStorage();
+  const inMemoryBeforeChange = {
+    whatsappUrl: "https://chat.whatsapp.com/abc",
+    bodyHtml: "<p>edited ROOM-A</p>",
+    eventSnapshot: BASE_EVENT,
+  };
+  saveAcceptanceDraft(42, inMemoryBeforeChange, storage);
+
+  const updatedEvent: AcceptanceEventSnapshot = { ...BASE_EVENT, location: "ROOM-B" };
+  const resolved = resolveAcceptanceDraft(inMemoryBeforeChange, updatedEvent);
+
+  assert.equal(resolved.bodyHtml, undefined);
+  assert.equal(resolved.bodyRefreshed, true);
+  assert.equal(resolved.whatsappUrl, "https://chat.whatsapp.com/abc");
+  assert.equal(resolved.hasDraft, true);
+
+  saveAcceptanceDraft(42, { whatsappUrl: resolved.whatsappUrl }, storage);
+  const afterReopen = resolveAcceptanceDraft(loadAcceptanceDraft(42, storage), updatedEvent);
+  assert.equal(afterReopen.bodyHtml, undefined);
+  assert.equal(afterReopen.bodyRefreshed, false);
+  assert.equal(afterReopen.whatsappUrl, "https://chat.whatsapp.com/abc");
+});

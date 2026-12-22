@@ -337,6 +337,7 @@ export function SendAcceptanceDialog({
 
     async function loadTemplate(restoredBody?: string) {
       iframeReadyRef.current = false;
+      templateLoadedRef.current = false;
       try {
         const res = await fetch("/acceptance-template.html");
         if (!res.ok) throw new Error(ts("loadTemplateFailed"));
@@ -392,15 +393,39 @@ export function SendAcceptanceDialog({
       setTemplateLoaded(false);
       loadTemplate(resolved.bodyHtml);
     } else if (detailsChanged) {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const hadEditedBody = latestBodyRef.current !== undefined;
+      const inMemoryDraft = {
+        ...(customSubjectRef.current ? { subject: subjectRef.current } : {}),
+        whatsappUrl: whatsappUrlRef.current,
+        ...(hadEditedBody
+          ? { bodyHtml: latestBodyRef.current, eventSnapshot: eventSnapshotRef.current }
+          : {}),
+      };
+      const resolved = resolveAcceptanceDraft(inMemoryDraft, currentSnapshot);
       eventSnapshotRef.current = currentSnapshot;
-      if (!customSubjectRef.current) {
-        const nextDefault = defaultAcceptanceSubject(currentEvent?.name);
-        subjectRef.current = nextDefault;
-        setSubject(nextDefault);
+      subjectRef.current = resolved.subject;
+      customSubjectRef.current = resolved.customSubject;
+      latestBodyRef.current = resolved.bodyHtml;
+      setSubject(resolved.subject);
+      setHasSavedDraft(resolved.hasDraft);
+      if (resolved.bodyRefreshed) {
+        setBodyRefreshedNotice(true);
+        if (eventId != null) {
+          if (!resolved.customSubject && !resolved.whatsappUrl) {
+            clearAcceptanceDraft(eventId);
+          } else {
+            saveAcceptanceDraft(eventId, {
+              ...(resolved.customSubject ? { subject: resolved.subject } : {}),
+              whatsappUrl: resolved.whatsappUrl,
+            });
+          }
+        }
       }
-      if (latestBodyRef.current === undefined) {
-        loadTemplate(undefined);
-      }
+      loadTemplate(undefined);
     }
 
     return () => {
