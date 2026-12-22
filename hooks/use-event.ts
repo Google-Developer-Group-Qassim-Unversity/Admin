@@ -148,20 +148,6 @@ export function useUpdateEvent() {
 }
 
 /**
- * Hook for partial event updates (e.g., status changes).
- * Uses PATCH instead of PUT.
- */
-export function useUpdateEventPartial() {
-  const api = useApi();
-  const onEventChanged = useEventCacheUpdates();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<Event> }) => api.events.updatePartial(id, data),
-    onSuccess: (data, { id }) => onEventChanged(id, data),
-  });
-}
-
-/**
  * Hook for setting (or clearing) a remote event's join link and visibility policy
  * via PUT /events/[id]/meeting-url.
  */

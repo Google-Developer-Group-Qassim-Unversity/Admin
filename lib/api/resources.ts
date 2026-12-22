@@ -185,9 +185,6 @@ export function createApi(request: Requester) {
     update: (id: number, payload: UpdateEventPayload) =>
       request.json<Event>(`/events/${id}`, { method: "PUT", body: payload }),
 
-    updatePartial: (id: number, payload: Partial<Event>) =>
-      request.json<Event>(`/events/${id}`, { method: "PATCH", body: payload }),
-
     updateMeetingUrl: (
       id: number,
       payload: { meetingUrl?: string | null; meetingUrlVisibility?: MeetingUrlVisibility }
