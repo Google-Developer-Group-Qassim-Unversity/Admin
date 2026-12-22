@@ -16,7 +16,6 @@ import {
   Globe,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,9 +37,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-import { sendManualCertificate } from "@/lib/api";
-import { useApi } from "@/lib/api/index";
-import type { Event, Submission } from "@/lib/api-types";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
+import type { Event, ManualCertificateRequest, Submission } from "@/lib/api-types";
 
 import type { CsvRow } from "./types";
 import { AttendanceVerifyDialog } from "./attendance-verify-dialog";
@@ -66,7 +65,6 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   const tSend = useTranslations("manageEmails.sendCertificates");
   const tDirect = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
   const api = useApi();
 
   const [csvRows, setCsvRows] = React.useState<CsvRow[]>([]);
@@ -356,19 +354,19 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
     }
 
     for (const [eventId, rows] of groups) {
-      const payload: Parameters<typeof sendManualCertificate>[0] = {
+      const payload: ManualCertificateRequest = {
         language: "en",
         event_id: eventId,
         members: rows.map((r) => ({ member: { name: r.name, email: r.email, gender: r.gender } })),
       };
 
-      const response = await sendManualCertificate(payload, getToken);
-      if (response.success) {
+      try {
+        await api.certificates.sendManual(payload);
         ok += rows.length;
         rows.forEach((row) => queued.add(row));
-      } else {
+      } catch (err) {
         fail += rows.length;
-        toast.error(response.error.message);
+        toast.error(errorMessage(err, "An unexpected error occurred"));
       }
     }
 

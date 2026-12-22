@@ -4,7 +4,6 @@ import * as React from "react";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 import {
   DndContext,
   closestCenter,
@@ -71,7 +70,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { getAllActions, createAction, updateAction, reorderActions, deleteAction } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import type { ActionWithUsage, ActionType, CreateActionPayload, UpdateActionPayload } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
 
@@ -284,7 +284,7 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
 export default function ManagePointsPage() {
   const t = useTranslations("manageActions");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [actions, setActions] = useState<ActionWithUsage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -352,27 +352,27 @@ export default function ManagePointsPage() {
   useEffect(() => {
     async function loadActions() {
       setIsLoading(true);
-      const response = await getAllActions();
-      if (response.success) {
-        setActions(response.data);
-      } else {
-        toast.error(t("loadFailed", { error: response.error.message }));
+      try {
+        setActions(await api.actions.all());
+      } catch (err) {
+        toast.error(t("loadFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     loadActions();
-  }, [t]);
+  }, [api, t]);
 
   const fetchActions = useCallback(async () => {
     setIsLoading(true);
-    const response = await getAllActions();
-    if (response.success) {
-      setActions(response.data);
-    } else {
-      toast.error(t("loadFailed", { error: response.error.message }));
+    try {
+      setActions(await api.actions.all());
+    } catch (err) {
+      toast.error(t("loadFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
-  }, [t]);
+  }, [api, t]);
 
   const resetForm = () => {
     setFormData(initialFormData);
@@ -402,15 +402,14 @@ export default function ManagePointsPage() {
       is_hidden: newHiddenState,
     };
 
-    const response = await updateAction(action.id, payload, getToken);
-
-    if (response.success) {
+    try {
+      await api.actions.update(action.id, payload);
       setActions(actions.map(a => 
         a.id === action.id ? { ...a, is_hidden: newHiddenState } : a
       ));
       toast.success(newHiddenState ? t("actionHidden") : t("actionShown"));
-    } else {
-      toast.error(t("updateFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("updateFailed", { error: errorMessage(err, "An unexpected error occurred") }));
     }
   };
 
@@ -429,17 +428,17 @@ export default function ManagePointsPage() {
     }
 
     setIsDeleting(true);
-    const response = await deleteAction(deletingAction.id, replacementActionId, getToken);
-    setIsDeleting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.remove(deletingAction.id, replacementActionId);
       toast.success(t("deletedSuccess"));
       setIsDeleteDialogOpen(false);
       setDeletingAction(null);
       setReplacementActionId(null);
       fetchActions();
-    } else {
-      toast.error(t("deleteFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("deleteFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -462,10 +461,10 @@ export default function ManagePointsPage() {
         action_orders: updatedActions.map((a) => ({ id: a.id, order: a.order })),
       };
 
-      const response = await reorderActions(payload, getToken);
-
-      if (!response.success) {
-        toast.error(t("reorderFailed", { error: response.error.message }));
+      try {
+        await api.actions.reorder(payload);
+      } catch (err) {
+        toast.error(t("reorderFailed", { error: errorMessage(err, "An unexpected error occurred") }));
         setActions(actions);
       }
     }
@@ -485,16 +484,16 @@ export default function ManagePointsPage() {
       points: formData.points,
     };
 
-    const response = await createAction(payload, getToken);
-    setIsSubmitting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.create(payload);
       toast.success(t("createdSuccess"));
       setIsAddDialogOpen(false);
       resetForm();
       fetchActions();
-    } else {
-      toast.error(t("createFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("createFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -514,16 +513,16 @@ export default function ManagePointsPage() {
       is_hidden: formData.is_hidden,
     };
 
-    const response = await updateAction(editingAction.id, payload, getToken);
-    setIsSubmitting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.update(editingAction.id, payload);
       toast.success(t("updatedSuccess"));
       setIsEditDialogOpen(false);
       resetForm();
       fetchActions();
-    } else {
-      toast.error(t("updateFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("updateFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

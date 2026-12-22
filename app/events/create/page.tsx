@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CalendarPlus, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -23,9 +22,6 @@ export default function CreateEventPage() {
   const tl = useTranslations("eventLayout");
   const router = useRouter();
   const api = useApi();
-  // Still needed by EventForm, which forwards it to the image upload - the
-  // uploads resource has not migrated to the api module yet.
-  const { getToken } = useAuth();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const handleSubmit = async (data: EventFormData) => {
@@ -83,7 +79,7 @@ export default function CreateEventPage() {
         </Link>
       </Button>
       <PageHeader title={te("createNew")} description={t("subtitle")} icon={CalendarPlus} />
-      <EventForm mode="create" onSubmit={handleSubmit} isSubmitting={isSubmitting} getToken={getToken} />
+      <EventForm mode="create" onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useAuth } from "@clerk/nextjs";
 import { ExternalLink, Loader2, Upload, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -42,7 +43,6 @@ interface BatchImportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
-  getToken: () => Promise<string | null>;
 }
 
 function transformRowToMember(row: ExportTokenRow): BatchCreateMemberItem {
@@ -65,12 +65,13 @@ export function BatchImportDialog({
   open,
   onOpenChange,
   onSuccess,
-  getToken,
 }: BatchImportDialogProps) {
   const t = useTranslations("batchImport");
   const tb = useTranslations("attendance.backfill");
   const fmt = useFormatters();
-  const batchMutation = useBatchCreateMembers(getToken);
+  // Used only for the same-origin /api/attendance/verify-token route, which returns metadata even on non-2xx.
+  const { getToken } = useAuth();
+  const batchMutation = useBatchCreateMembers();
 
   const [token, setToken] = React.useState("");
   const [isVerifying, setIsVerifying] = React.useState(false);

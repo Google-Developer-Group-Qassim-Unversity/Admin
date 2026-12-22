@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getEmailJob } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
 import type { EmailJobStatus } from "@/lib/api-types";
 
 const TERMINAL_STATUSES: EmailJobStatus[] = ["succeeded", "partial", "failed"];
@@ -11,16 +11,11 @@ export const emailJobKeys = {
 };
 
 /** Polls a single job until it reaches a terminal status. Pass a falsy jobId to skip. */
-export function useEmailJob(jobId: number | null | undefined, getToken: () => Promise<string | null>) {
+export function useEmailJob(jobId: number | null | undefined) {
+  const api = useApi();
   return useQuery({
     queryKey: emailJobKeys.detail(jobId ?? -1),
-    queryFn: async () => {
-      const result = await getEmailJob(jobId as number, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    queryFn: () => api.emails.job(jobId as number),
     enabled: jobId != null,
     refetchInterval: (query) => {
       const status = query.state.data?.status;

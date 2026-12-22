@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Badge } from "@/components/ui/badge";
@@ -286,8 +285,7 @@ function GoogleFormsConnectionRow() {
 
 export default function SettingsPage() {
   const t = useTranslations("settingsPage");
-  const { getToken } = useAuth();
-  const resetCache = useResetLeaderboardCache(getToken);
+  const resetCache = useResetLeaderboardCache();
   const { can } = useAccess();
 
   const handleResetCache = async () => {

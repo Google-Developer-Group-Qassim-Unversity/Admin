@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { Ellipsis, ExternalLink, Loader2, Mail, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -41,14 +40,13 @@ export function FormsCopyItem({
 }: FormsCopyItemProps) {
   const t = useTranslations("formsCopyItem");
   const tCommon = useTranslations("common.actions");
-  const { getToken } = useAuth();
   const savedEmail = getSavedGoogleEmail();
   const [email, setEmail] = useState(savedEmail || "");
   const [requestingDifferentEmail, setRequestingDifferentEmail] = useState(false);
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
 
-  const attachForm = useAttachForm(eventId, getToken);
-  const unattachForm = useUnattachForm(eventId, getToken);
+  const attachForm = useAttachForm(eventId);
+  const unattachForm = useUnattachForm(eventId);
 
   const isLoading = attachForm.isPending || unattachForm.isPending;
   const hasExistingForm = Boolean(formData?.googleFormId);

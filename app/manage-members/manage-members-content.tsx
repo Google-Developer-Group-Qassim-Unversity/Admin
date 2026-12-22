@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useAuth } from "@clerk/nextjs";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useReactTable,
@@ -219,7 +218,6 @@ export function ManageMembersContent() {
   const t = useTranslations("manageMembersPage");
   const tc = useTranslations("common.errors");
   const createMemberT = useTranslations("createMember");
-  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const tf = useTranslations("common.fields");
   const fmt = useFormatters();
@@ -498,14 +496,12 @@ export function ManageMembersContent() {
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
         onSuccess={handleRefetch}
-        getToken={getToken}
       />
 
       <BatchImportDialog
         open={isBatchDialogOpen}
         onOpenChange={setIsBatchDialogOpen}
         onSuccess={handleRefetch}
-        getToken={getToken}
       />
     </div>
   );

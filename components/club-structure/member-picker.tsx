@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { MemberSelectDialog } from "@/components/member-select-dialog";
 import { useMembers } from "@/hooks/use-members";
@@ -23,8 +22,7 @@ export function ClubMemberPicker({
 }) {
   const t = useTranslations("clubStructure");
   const describeError = useClubError();
-  const { getToken } = useAuth();
-  const members = useMembers(getToken);
+  const members = useMembers();
   const options = useMemo(
     () =>
       (members.data ?? [])

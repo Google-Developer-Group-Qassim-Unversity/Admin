@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { DeleteEventDialog } from "@/components/events/delete-event-dialog";
 import { InPipelineNotice } from "@/components/publish-item";
@@ -22,9 +21,6 @@ import { useTranslations } from "next-intl";
 export default function EventEditPage() {
   const t = useTranslations("editEvent");
   const { event, refetch } = useEventContext();
-  // Still needed by EventForm, which forwards it to the image upload - the
-  // uploads resource has not migrated to the api module yet.
-  const { getToken } = useAuth();
 
   const { 
     data: eventDetails, 
@@ -211,7 +207,6 @@ export default function EventEditPage() {
           extraDepartment={existingDepartment}
           onSubmit={handleSubmit}
           isSubmitting={updateEventMutation.isPending}
-          getToken={getToken}
           submitButtonText={t("saveChanges")}
           submittingText={t("saving")}
         />

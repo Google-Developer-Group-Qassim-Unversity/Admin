@@ -15,7 +15,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -44,8 +43,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-import { getCertificateEvents, sendManualCertificate } from "@/lib/api";
-import type { Event, Member, CertificateLanguage } from "@/lib/api-types";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
+import type { Event, Member, CertificateLanguage, ManualCertificateRequest } from "@/lib/api-types";
 
 import type { RecipientRow, EventFormData } from "./types";
 import { MemberSearchDialog } from "./member-search-dialog";
@@ -75,7 +75,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
   const tf = useTranslations("common.fields");
   const tDirect = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [events, setEvents] = React.useState<Event[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -107,16 +107,16 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
     async function fetchEvents() {
       setIsLoading(true);
       setError(null);
-      const response = await getCertificateEvents(getToken);
-      if (response.success) {
-        setEvents(response.data);
-      } else {
-        setError(response.error.message);
+      try {
+        setEvents(await api.events.withCertificates());
+      } catch (err) {
+        setError(errorMessage(err, "An unexpected error occurred"));
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     fetchEvents();
-  }, [getToken]);
+  }, [api]);
 
   const handleSelectEvent = (event: Event) => {
     setEventForm({
@@ -186,7 +186,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
 
     setIsSubmitting(true);
 
-    const payload: Parameters<typeof sendManualCertificate>[0] = {
+    const payload: ManualCertificateRequest = {
       language,
       members: validRecipients.map((r) =>
         r.member_id
@@ -205,16 +205,16 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       };
     }
 
-    const response = await sendManualCertificate(payload, getToken);
-    if (response.success) {
-      toast.success(response.data.message);
+    try {
+      const data = await api.certificates.sendManual(payload);
+      toast.success(data.message);
       setRecipients([{ name: "", email: "", gender: "Male" }]);
       onSent({ close: true });
-    } else {
-      toast.error(response.error.message);
+    } catch (err) {
+      toast.error(errorMessage(err, "An unexpected error occurred"));
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
   };
 
   const sendButton = (
