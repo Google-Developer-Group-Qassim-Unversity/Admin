@@ -1,38 +1,11 @@
 // Points and event-email preview fixtures (the Mail page's are in mail.mjs). Sample data only.
 //
-// Named a-engage so it sorts before core.mjs: GET /events here answers with the
-// core events plus the custom (points-only) events the points pages list,
-// which is what the real endpoint returns too.
+// Named a-engage so it sorts before core.mjs.
 
 import { EVENTS, at, iso } from "./core.mjs";
 
 const DAY = 86_400_000;
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
-
-const custom = (id, name, days, hidden = false) => ({
-  id,
-  name,
-  description: null,
-  location_type: hidden ? "hidden" : "none",
-  location: "",
-  start_datetime: dt(days, 10),
-  end_datetime: dt(days, 12),
-  status: "published",
-  phase: "ended",
-  image_url: null,
-  meeting_url: null,
-  is_official: true,
-  created_at: at(days * DAY),
-  attendance_count: 0,
-});
-
-const CUSTOM_EVENTS = [
-  custom(301, "مشاركة في معرض الأندية", -3),
-  custom(302, "تنظيم يوم الترحيب بالطلاب", -9),
-  custom(303, "مكافأة أفضل قسم في الشهر", -14, true),
-  custom(304, "تغطية هاكاثون الجامعة", -21),
-  custom(305, "خصم تأخير تسليم التصاميم", -26, true),
-];
 
 const DEPARTMENTS = [
   { id: 11, name: "Mobile Development", ar_name: "تطوير التطبيقات", type: "practical" },
@@ -142,7 +115,7 @@ const customDepartment = (id) => ({
   event_id: id,
   start_datetime: dt(-3, 10),
   end_datetime: dt(-3, 12),
-  event_name: CUSTOM_EVENTS.find((e) => e.id === id)?.name ?? "مشاركة في معرض الأندية",
+  event_name: "مشاركة في معرض الأندية",
   point_details: [
     { log_id: 9001, departments_id: [11, 14], points: 15, action_id: 2, action_name: "Organizing an event" },
     { log_id: 9002, departments_id: [23], points: 10, action_id: null, action_name: "تغطية المعرض" },
@@ -152,17 +125,17 @@ const customMember = (id) => ({
   event_id: id,
   start_datetime: dt(-3, 10),
   end_datetime: dt(-3, 12),
-  event_name: CUSTOM_EVENTS.find((e) => e.id === id)?.name ?? "مشاركة في معرض الأندية",
+  event_name: "مشاركة في معرض الأندية",
   point_details: [{ log_id: 9101, member_ids: [100, 101, 102], points: 5, action_id: 5, action_name: "Volunteering" }],
 });
 
 const eventDetails = (id) => {
-  const e = [...EVENTS, ...CUSTOM_EVENTS].find((x) => String(x.id) === String(id)) ?? CUSTOM_EVENTS[0];
+  const e = EVENTS.find((x) => String(x.id) === String(id)) ?? EVENTS[0];
   return {
     event: { ...e, level: "beginner" },
-    attendance_points: e.location_type === "none" || e.location_type === "hidden" ? null : 2,
+    attendance_points: 2,
     actions: [
-      { action_id: e.location_type === "none" || e.location_type === "hidden" ? 2 : 1, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
+      { action_id: 1, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
       { action_id: 3, ar_action_name: "حضور فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
     ],
     content_links: [

@@ -1167,7 +1167,6 @@
     "daily": "(daily)",
     "onlineEvent": "Online Event",
     "onsiteEvent": "On-site Event",
-    "noLocation": "No Location",
     "attendance": "Attendance",
     "attendeesCount": "{count, plural, one {# attendee} other {# attendees}}",
     "registration": "Registration",

@@ -1167,7 +1167,6 @@
     "daily": "(يوميًا)",
     "onlineEvent": "فعالية عن بعد",
     "onsiteEvent": "فعالية حضورية",
-    "noLocation": "بدون موقع",
     "attendance": "الحضور",
     "attendeesCount": "{count, plural, =0 {لا يوجد حاضرين} one {حاضر وحد} two {حاضران} few {# حاضرين} many {# حاضر} other {# حاضر}}",
     "registration": "التسجيل",
