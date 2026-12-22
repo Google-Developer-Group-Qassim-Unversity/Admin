@@ -11,9 +11,30 @@ import type {
   SuperAdminEntry,
 } from "@/lib/permissions-types";
 import type {
+  AcceptanceBlastResponse,
+  Action,
   ActionsResponse,
   ActionWithUsage,
+  AttachFormPayload,
+  BatchCreateMemberItem,
+  BatchCreateMembersResponse,
+  CreateActionPayload,
+  CreatedMemberResponse,
+  CustomEmailRequest,
+  CustomEmailResponse,
+  CustomEmailTestRequest,
+  CustomEmailTestResponse,
+  EmailDashboardStats,
+  EmailJobModel,
+  GoogleFormSchema,
+  ManualCertificateRequest,
+  ManualCertificateResponse,
+  ManualMemberCreateRequest,
+  ReorderActionsPayload,
   Submission,
+  TestAcceptanceBlastResponse,
+  UpdateActionPayload,
+  UploadResponse,
   AcceptSubmissionPayload,
   AttendanceResponse,
   BlastEligibleCountResponse,
@@ -103,6 +124,12 @@ export interface EventsFilters {
   endDate?: Date;
 }
 
+export type CacheResetResponse = {
+  success: boolean;
+  message: string;
+  result?: { ok?: boolean; revalidated?: boolean; at?: number };
+};
+
 /**
  * How long a shared read (same response for every admin who could call it)
  * sits in Next's server Data Cache. Short enough that a write from one admin
@@ -121,16 +148,9 @@ export const SENDS_PAGE_SIZE = 30;
 /**
  * The endpoints this app calls, grouped by what they are about.
  *
- * Migrated from the flat list of one-line wrappers in `lib/api.ts`. Each entry
- * here is the URL and the payload shape and nothing else - the token, the
- * headers, the query string and the error handling all live in `Requester`, so
- * adding an endpoint is one line rather than a new exported function with its
- * own optional `getToken` parameter to forget.
- *
- * Resources are migrated a group at a time. Anything still exported from
- * `lib/api.ts` has not moved yet, and the invariant that tells you which is
- * which is: a caller still holding a `getToken` is on an un-migrated resource.
- * See that file's header for how to move the next one.
+ * Each entry here is the URL and the payload shape and nothing else - the
+ * token, the headers, the query string and the error handling all live in
+ * `Requester`.
  */
 export function createApi(request: Requester) {
   const submissions = {
@@ -184,9 +204,6 @@ export function createApi(request: Requester) {
 
     update: (id: number, payload: UpdateEventPayload) =>
       request.json<Event>(`/events/${id}`, { method: "PUT", body: payload }),
-
-    updatePartial: (id: number, payload: Partial<Event>) =>
-      request.json<Event>(`/events/${id}`, { method: "PATCH", body: payload }),
 
     updateMeetingUrl: (
       id: number,
@@ -303,15 +320,29 @@ export function createApi(request: Requester) {
 
     eligibleCount: (eventId: number) =>
       request.json<CertificateEligibleCount>(`/emails/certificate-event/eligible-count/${eventId}`),
+
+    sendManual: (payload: ManualCertificateRequest) =>
+      request.json<ManualCertificateResponse>("/emails/manual-certificate", { method: "POST", body: payload }),
   };
 
   const actions = {
     list: () => request.json<ActionsResponse>("/actions"),
     /** Every action with how often bonuses used it. */
     all: () => request.json<ActionWithUsage[]>("/actions/all"),
+    create: (payload: CreateActionPayload) =>
+      request.json<Action>("/actions", { method: "POST", body: payload }),
+    update: (actionId: number, payload: UpdateActionPayload) =>
+      request.json<Action>(`/actions/${actionId}`, { method: "PUT", body: payload }),
+    reorder: (payload: ReorderActionsPayload) =>
+      request.json<void>("/actions/reorder", { method: "PUT", body: payload }),
+    remove: (actionId: number, replacementId?: number | null) =>
+      request.json<void>(`/actions/${actionId}`, {
+        method: "DELETE",
+        query: { replacement_id: replacementId || undefined },
+      }),
   };
 
-  /** The Mail page: the outbox of sends, and the two ways to write one (members, specific people). */
+  /** Mail outbox, blasts, direct emails, custom event emails, acceptance blasts, and job status. */
   const emails = {
     sends: (filters: SendsFilters, before?: number) =>
       request.json<SendsPage>("/emails/sends", {
@@ -334,6 +365,27 @@ export function createApi(request: Requester) {
     uploadAttachment: (file: File) => request.upload<EmailAttachmentInfo>("/email-attachment", file),
 
     direct: (body: DirectEmailRequest) => request.json<DirectEmailResponse>("/emails/direct", { method: "POST", body }),
+
+    custom: (eventId: number, payload: CustomEmailRequest) =>
+      request.json<CustomEmailResponse>(`/emails/custom/${eventId}`, { method: "POST", body: payload }),
+
+    customTest: (eventId: number, payload: CustomEmailTestRequest) =>
+      request.json<CustomEmailTestResponse>(`/emails/custom/${eventId}/test`, { method: "POST", body: payload }),
+
+    sendAcceptanceBlasts: (eventId: number, subject: string, htmlContent: string) =>
+      request.html<AcceptanceBlastResponse>(`/emails/acceptance/blasts/${eventId}`, htmlContent, {
+        query: { subject },
+      }),
+
+    sendAcceptanceTestBlasts: (subject: string, htmlContent: string, emails: string[]) =>
+      request.html<TestAcceptanceBlastResponse>("/emails/acceptance/test", htmlContent, {
+        query: { subject, emails },
+      }),
+
+    job: (jobId: number) => request.json<EmailJobModel>(`/emails/jobs/${jobId}`),
+
+    dashboardStats: (period = 1) =>
+      request.json<EmailDashboardStats>("/emails/stats/dashboard", { query: { period } }),
   };
 
 
@@ -354,6 +406,16 @@ export function createApi(request: Requester) {
 
     update: (formId: number, payload: UpdateFormPayload) =>
       request.json<Form>(`/forms/${formId}/`, { method: "PUT", body: payload }),
+
+    attach: (eventId: number, adminGoogleEmail: string) =>
+      request.json<Form>(`/forms/${eventId}/attach`, {
+        method: "POST",
+        body: { admin_google_email: adminGoogleEmail } satisfies AttachFormPayload,
+      }),
+
+    unattach: (eventId: number) => request.json<Form>(`/forms/${eventId}/unattach`, { method: "POST" }),
+
+    schema: (formId: number) => request.json<GoogleFormSchema>(`/forms/${formId}/schema`),
 
     googleAuthStatus: (force?: boolean) =>
       request.json<GoogleFormsAuthStatus>("/forms/google-auth/status", {
@@ -389,6 +451,12 @@ export function createApi(request: Requester) {
     stats: () => request.json<MemberStats>("/members/stats", { revalidate: CACHE_TTL, tags: ["members"] }),
 
     get: (id: number) => request.json<Member>(`/members/${id}`),
+
+    createManual: (data: ManualMemberCreateRequest) =>
+      request.json<CreatedMemberResponse>("/members/manual", { method: "POST", body: data }),
+
+    batchCreate: (members: BatchCreateMemberItem[]) =>
+      request.json<BatchCreateMembersResponse>("/members/batch", { method: "POST", body: { members } }),
   };
 
   // Reads default to the current semester when `semesterId` is omitted; writes
@@ -636,9 +704,17 @@ export function createApi(request: Requester) {
       request.json<MonthlyTargets>(`/kpi/targets/${month}`, { method: "PUT", body: { targets } }),
   };
 
+  const uploads = {
+    file: (file: File) => request.upload<UploadResponse>("/", file),
+  };
+
+  const cache = {
+    resetLeaderboard: () => request.json<CacheResetResponse>("/cache/reset", { method: "POST" }),
+  };
+
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bonuses, kpi,
+    semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
   };
 }
 

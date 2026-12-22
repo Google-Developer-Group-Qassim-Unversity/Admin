@@ -28,9 +28,7 @@ interface CertificateTabProps {
 
 export function CertificateTab({ eventId }: CertificateTabProps) {
   const api = useApi();
-  // The log stream is an EventSource-style fetch that needs the raw bearer
-  // token, and the two email dialogs below are on resources that have not
-  // migrated yet.
+  // The log stream is an EventSource-style fetch that needs the raw bearer token.
   const { getToken } = useAuth();
   const t = useTranslations("attendance.certificateTab");
   const fmt = useFormatters();
@@ -194,7 +192,6 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
       {activeJob && (
         <EmailJobStatusCard
           jobId={activeJob.jobId}
-          getToken={getToken}
           itemKey="certificate"
           totalHint={activeJob.total}
         />
@@ -322,7 +319,6 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
         open={isCustomEmailOpen}
         onOpenChange={setIsCustomEmailOpen}
         eventId={eventId}
-        getToken={getToken}
         recipients={customEmailRecipients}
         onSent={(jobId, total) => setActiveJob({ jobId, total })}
       />

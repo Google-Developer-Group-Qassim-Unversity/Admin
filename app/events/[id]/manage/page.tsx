@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
 import * as React from "react";
 import { Loader2, UserCheck, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -20,10 +19,8 @@ import { resolveEventPhase } from "@/lib/event-lifecycle";
 export default function EventManagePage() {
   const t = useTranslations("eventManage");
   const { event, refetch } = useEventContext();
-  // `useUpdateFormType` is on the older forms resource in `lib/api.ts` which still takes `getToken`.
-  const { getToken } = useAuth();
   const { data: formData = null, refetch: refetchForm } = useFormData(event?.id ?? 0);
-  const updateFormType = useUpdateFormType(event?.id ?? 0, getToken);
+  const updateFormType = useUpdateFormType(event?.id ?? 0);
 
   if (!event) {
     return null;

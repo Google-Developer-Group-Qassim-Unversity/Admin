@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { FieldValues, Path, UseFormSetValue } from "react-hook-form";
-import { getEvents } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
 import type { Event, LocationType } from "@/lib/api-types";
 
 interface UseEventFormOptions<T extends FieldValues> {
@@ -17,6 +17,7 @@ export function useEventForm<T extends FieldValues>({
   setValue,
   skipLocationClear = false,
 }: UseEventFormOptions<T>) {
+  const api = useApi();
   const [existingEvents, setExistingEvents] = React.useState<Event[]>([]);
   const [isLoadingData, setIsLoadingData] = React.useState(true);
   const previousLocationType = React.useRef<LocationType>(watchLocationType);
@@ -27,10 +28,7 @@ export function useEventForm<T extends FieldValues>({
     async function fetchData() {
       setIsLoadingData(true);
       try {
-        const eventsResult = await getEvents();
-        if (eventsResult.success) {
-          setExistingEvents(eventsResult.data);
-        }
+        setExistingEvents(await api.events.list());
       } catch (error) {
         console.error("Failed to fetch initial data:", error);
       } finally {
@@ -39,7 +37,7 @@ export function useEventForm<T extends FieldValues>({
     }
 
     fetchData();
-  }, []);
+  }, [api]);
 
   // Get unique locations from existing events, filtered by location type
   const locationOptions = React.useMemo(() => {

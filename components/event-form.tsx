@@ -74,7 +74,6 @@ export interface EventFormProps {
   extraDepartment?: Department;
   onSubmit: (data: EventFormData) => Promise<void>;
   isSubmitting?: boolean;
-  getToken: () => Promise<string | null>;
   submitButtonText?: string;
   submittingText?: string;
 }
@@ -86,7 +85,6 @@ export function EventForm({
   extraDepartment,
   onSubmit,
   isSubmitting = false,
-  getToken,
   submitButtonText,
   submittingText,
 }: EventFormProps) {
@@ -469,7 +467,6 @@ export function EventForm({
             <EventImageUpload
               onChange={field.onChange}
               error={errors.image_url?.message}
-              getToken={getToken}
               initialValue={initialData?.image_url ?? undefined}
             />
           )}

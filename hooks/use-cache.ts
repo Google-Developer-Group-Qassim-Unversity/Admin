@@ -1,14 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
-import { resetLeaderboardCache } from '@/lib/api';
+import { useApi } from '@/lib/api/client';
 
-export function useResetLeaderboardCache(getToken: () => Promise<string | null>) {
+export function useResetLeaderboardCache() {
+  const api = useApi();
   return useMutation({
-    mutationFn: async () => {
-      const result = await resetLeaderboardCache(getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    mutationFn: () => api.cache.resetLeaderboard(),
   });
 }

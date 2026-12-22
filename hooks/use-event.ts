@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { useApi } from '@/lib/api/client';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import type {
   CreateContentLinkPayload,
   Event,
@@ -143,20 +143,6 @@ export function useUpdateEvent() {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateEventPayload }) => api.events.update(id, data),
-    onSuccess: (data, { id }) => onEventChanged(id, data),
-  });
-}
-
-/**
- * Hook for partial event updates (e.g., status changes).
- * Uses PATCH instead of PUT.
- */
-export function useUpdateEventPartial() {
-  const api = useApi();
-  const onEventChanged = useEventCacheUpdates();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<Event> }) => api.events.updatePartial(id, data),
     onSuccess: (data, { id }) => onEventChanged(id, data),
   });
 }

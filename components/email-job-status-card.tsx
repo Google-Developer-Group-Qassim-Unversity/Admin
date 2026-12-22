@@ -12,7 +12,6 @@ import type { Urgency } from "@/components/status-badge";
 
 interface EmailJobStatusCardProps {
   jobId: number | null | undefined;
-  getToken: () => Promise<string | null>;
   /** What one unit of the job is called - looks up manageEmails.jobStatus.nouns.{itemKey}. */
   itemKey: "certificate" | "email";
   /** recipient_count from the initial queue response, shown before the first poll resolves. */
@@ -24,14 +23,13 @@ interface EmailJobStatusCardProps {
 
 export function EmailJobStatusCard({
   jobId,
-  getToken,
   itemKey,
   totalHint,
   description,
   onGoToLogs,
 }: EmailJobStatusCardProps) {
   const t = useTranslations("jobStatus");
-  const { data: job } = useEmailJob(jobId, getToken);
+  const { data: job } = useEmailJob(jobId);
 
   const total = job?.total ?? totalHint;
   const noun = (n: number) => t(`nouns.${itemKey}`, { count: n });

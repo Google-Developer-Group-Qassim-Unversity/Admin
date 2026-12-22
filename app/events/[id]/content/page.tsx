@@ -14,7 +14,7 @@ import { SlidesDropzone } from '@/components/slides-dropzone';
 import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/najdi';
 import { useEventContext } from '@/contexts/event-context';
 import { useDriveStorageQuota, useEventDetails } from '@/hooks/use-event';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import type { EventContentLink } from '@/lib/api-types';
 
 /**

@@ -46,7 +46,8 @@ import {
   FileUploadList,
 } from "@/components/ui/file-upload";
 
-import { uploadEmailAttachment } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import type { Member, ManualCertificateMember, EmailAttachmentInfo } from "@/lib/api-types";
 import { useSendCustomEmail, useSendCustomEmailTest } from "@/hooks/use-custom-email";
 import { MemberSearchDialog } from "@/app/manage-emails/member-search-dialog";
@@ -257,7 +258,6 @@ interface SendCustomEmailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   eventId: number;
-  getToken: () => Promise<string | null>;
   /** The event's eligible/not-yet-sent members. Read-only here — use Test Mode to send to anyone else. */
   recipients: RecipientRow[];
   /** Called with the queued job right before the dialog closes, so the caller can track its progress. */
@@ -268,10 +268,10 @@ export function SendCustomEmailDialog({
   open,
   onOpenChange,
   eventId,
-  getToken,
   recipients,
   onSent,
 }: SendCustomEmailDialogProps) {
+  const api = useApi();
   const t = useTranslations("sendCustomEmail");
   const td = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
@@ -286,8 +286,8 @@ export function SendCustomEmailDialog({
   const [templateError, setTemplateError] = React.useState<string | null>(null);
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
 
-  const sendMutation = useSendCustomEmail(getToken);
-  const testMutation = useSendCustomEmailTest(getToken);
+  const sendMutation = useSendCustomEmail();
+  const testMutation = useSendCustomEmailTest();
 
   const isBusy = sendMutation.isPending || testMutation.isPending;
 
@@ -331,18 +331,20 @@ export function SendCustomEmailDialog({
     ]);
 
     for (const file of newFiles) {
-      const result = await uploadEmailAttachment(file, getToken);
-      setAttachmentEntries((prev) =>
-        prev.map((entry) =>
-          entry.file === file
-            ? result.success
-              ? { ...entry, status: "done" as const, info: result.data }
-              : { ...entry, status: "error" as const }
-            : entry
-        )
-      );
-      if (!result.success) {
-        toast.error(t("uploadFailed", { file: file.name, error: result.error.message }));
+      try {
+        const info = await api.emails.uploadAttachment(file);
+        setAttachmentEntries((prev) =>
+          prev.map((entry) =>
+            entry.file === file ? { ...entry, status: "done" as const, info } : entry
+          )
+        );
+      } catch (err) {
+        setAttachmentEntries((prev) =>
+          prev.map((entry) =>
+            entry.file === file ? { ...entry, status: "error" as const } : entry
+          )
+        );
+        toast.error(t("uploadFailed", { file: file.name, error: errorMessage(err, "Upload failed") }));
       }
     }
   };
