@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical } from "lucide-react";
+import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -81,6 +81,7 @@ interface ActionFormData {
   action_type: ActionType;
   points: number;
   is_hidden: boolean;
+  is_attendable: boolean;
 }
 
 const initialFormData: ActionFormData = {
@@ -89,6 +90,7 @@ const initialFormData: ActionFormData = {
   action_type: "bonus",
   points: 0,
   is_hidden: false,
+  is_attendable: false,
 };
 
 // Action type is a category, not a state, so it stays neutral (DESIGN.md:
@@ -155,8 +157,14 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
         </div>
       </TableCell>
       <TableCell className="font-bold">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span dir="auto">{action.action_name}</span>
+          {action.is_attendable && (
+            <Badge variant="outline" className="text-ink-2">
+              <UserCheck />
+              {t("takesAttendanceBadge")}
+            </Badge>
+          )}
           {action.is_hidden && (
             <Badge variant="secondary">
               <EyeOff />
@@ -239,6 +247,12 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
         ) : null}
         <div className="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
           <TypeBadge type={action.action_type} />
+          {action.is_attendable && (
+            <Badge variant="outline" className="text-ink-2">
+              <UserCheck />
+              {t("takesAttendanceBadge")}
+            </Badge>
+          )}
           {action.is_hidden && (
             <Badge variant="secondary">
               <EyeOff />
@@ -392,6 +406,7 @@ export default function ManagePointsPage() {
       action_type: action.action_type,
       points: action.points,
       is_hidden: action.is_hidden,
+      is_attendable: action.is_attendable,
     });
     setIsEditDialogOpen(true);
   };
@@ -482,6 +497,7 @@ export default function ManagePointsPage() {
       ar_action_name: formData.ar_action_name.trim(),
       action_type: formData.action_type,
       points: formData.points,
+      is_attendable: formData.is_attendable,
     };
 
     try {
@@ -511,6 +527,7 @@ export default function ManagePointsPage() {
       action_type: formData.action_type,
       points: formData.points,
       is_hidden: formData.is_hidden,
+      is_attendable: formData.is_attendable,
     };
 
     try {
@@ -748,6 +765,22 @@ export default function ManagePointsPage() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-1!">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="add_is_attendable"
+                  checked={formData.is_attendable}
+                  onChange={(e) => setFormData({ ...formData, is_attendable: e.target.checked })}
+                  disabled={isSubmitting}
+                  className="size-5 accent-[var(--foreground)]"
+                />
+                <label htmlFor="add_is_attendable" className="py-1 text-sm font-medium">
+                  {t("takesAttendance")}
+                </label>
+              </div>
+              <p className="text-ink-2 text-xs ps-7">{t("takesAttendanceHint")}</p>
+            </div>
           </div>
 
           <DialogFooter>
@@ -838,6 +871,22 @@ export default function ManagePointsPage() {
                   <SelectItem value="bonus">{t("types.bonus")}</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-1!">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="edit_is_attendable"
+                  checked={formData.is_attendable}
+                  onChange={(e) => setFormData({ ...formData, is_attendable: e.target.checked })}
+                  disabled={isSubmitting}
+                  className="size-5 accent-[var(--foreground)]"
+                />
+                <label htmlFor="edit_is_attendable" className="py-1 text-sm font-medium">
+                  {t("takesAttendance")}
+                </label>
+              </div>
+              <p className="text-ink-2 text-xs ps-7">{t("takesAttendanceHint")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0!">
               <input
