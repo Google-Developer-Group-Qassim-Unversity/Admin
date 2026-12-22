@@ -58,14 +58,6 @@ export function useRoleName(roles: ClubRole[]) {
   };
 }
 
-/** Whether a department colour is light enough that its plate needs dark ink. */
-function isLight(hex: string) {
-  const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex);
-  if (!match) return false;
-  const [r, g, b] = match.slice(1).map((part) => parseInt(part, 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
-}
-
 /**
  * The department's own door: its colour is its identity, so it paints the
  * plate (state colours stay on marks and pills around it).
