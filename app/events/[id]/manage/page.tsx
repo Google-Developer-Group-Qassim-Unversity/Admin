@@ -69,13 +69,13 @@ export default function EventManagePage() {
   const held = event.status === "draft" && Boolean(event.in_pipeline_request_id);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-4xl flex-col gap-6">
       {/* Region 1: 4-step lifecycle track + single status/action Door */}
       <PublishItem event={event} formData={formData} onEventChange={handleFormChange} />
 
-      {/* Region 2: Registration setup (flat rows on the wall, zero hint paragraphs) */}
+      {/* Region 2: Registration setup  */}
       {held ? null : (
-        <section aria-labelledby="manage-registration" className="flex flex-col">
+        <section aria-labelledby="manage-registration" className="panel flex flex-col">
           <SectionHead
             id="manage-registration"
             title={t("sections.registration")}
@@ -92,7 +92,7 @@ export default function EventManagePage() {
           />
 
           {/* Attendance mode row */}
-          <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Plate tone="neutral" size="sm" icon={requiresRegistration ? UserCheck : Users} />
               <span className="ms-1 text-[14.5px] font-bold">{t("modeLabel")}</span>
@@ -138,7 +138,7 @@ export default function EventManagePage() {
 
       {/* Region 3: Online meeting link & visibility (hide if ended/cancelled with no saved link) */}
       {!held && event.location_type === "online" && (!isRegistrationLocked || Boolean(event.meeting_url)) ? (
-        <section aria-labelledby="manage-meeting" className="flex flex-col">
+        <section aria-labelledby="manage-meeting" className="panel flex flex-col">
           <SectionHead id="manage-meeting" title={t("sections.meeting")} as="h2" />
           <MeetingUrlItem
             event={event}

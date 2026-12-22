@@ -54,7 +54,7 @@ export default function EventContentPage() {
   }
 
   return (
-    <section aria-labelledby="content-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <section aria-labelledby="content-title" className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-6">
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="content-title" className="text-base font-bold">
@@ -101,9 +101,9 @@ export default function EventContentPage() {
             />
 
             {!driveConfigured && (
-              <Alert className="border-door-ochre/30 bg-door-ochre-soft text-door-ochre-ink">
+              <Alert className="bg-yellow-soft text-yellow-ink border-transparent">
                 <AlertCircle className="size-4 text-door-ochre-ink" />
-                <AlertDescription className="text-xs">
+                <AlertDescription className="text-yellow-ink text-[13.5px]">
                   {t('driveUnconfiguredNotice')}
                 </AlertDescription>
               </Alert>

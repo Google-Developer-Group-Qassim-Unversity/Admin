@@ -90,7 +90,7 @@ export function FormsCopyItem({
   if (readOnly) {
     if (!hasExistingForm || !fileId) return null;
     return (
-      <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Plate tone="neutral" size="sm">
             <GoogleFormsIcon className="size-4" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function FormsCopyItem({
   return (
     <>
       <div
-        className={`border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
+        className={`border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between ${
           disabled ? "pointer-events-none opacity-50" : ""
         }`}
       >

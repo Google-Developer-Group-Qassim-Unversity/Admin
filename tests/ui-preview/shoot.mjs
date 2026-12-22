@@ -165,6 +165,10 @@ try {
       reducedMotion: "reduce",
     });
     await context.route(`${API}/**`, answer);
+    // Stand-in event posters: tall (the shape we ask for), square and wide.
+    await context.route("http://posters.test/**", (route) =>
+      route.fulfill({ path: path.join(here, "fixtures/posters", path.basename(new URL(route.request().url()).pathname)) }),
+    );
     await context.route(`${base}/api/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
     for (const locale of locales) {
       for (const theme of themes) {

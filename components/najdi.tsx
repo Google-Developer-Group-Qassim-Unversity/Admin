@@ -270,12 +270,12 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-h-10 items-center justify-between gap-3 pb-2", className)}>
+    <div className={cn("flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-2", className)}>
       <Tag id={id} className="inline-flex items-center gap-2.5 text-[17px] leading-snug font-extrabold">
         {title}
         {count != null ? <Count tone={countTone}>{count}</Count> : null}
       </Tag>
-      {action ? <div className="flex shrink-0 items-center gap-2 text-[13.5px] font-bold">{action}</div> : null}
+      {action ? <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13.5px] font-bold">{action}</div> : null}
     </div>
   );
 }

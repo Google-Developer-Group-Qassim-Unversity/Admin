@@ -1,4 +1,3 @@
-import type { Tone } from "@/components/najdi";
 import type { EventPhase, EventStatus } from "@/lib/api-types";
 
 /**
@@ -11,13 +10,12 @@ export type LifecycleView = "all" | "live" | "upcoming" | "drafts" | "ended" | "
 
 export const LIFECYCLE_VIEWS: {
   id: LifecycleView;
-  tone?: Tone;
   query: { status?: EventStatus; phase?: EventPhase };
 }[] = [
   { id: "all", query: {} },
-  { id: "live", tone: "madder", query: { status: "published", phase: "live" } },
-  { id: "upcoming", tone: "indigo", query: { status: "published", phase: "upcoming" } },
-  { id: "drafts", tone: "umber", query: { status: "draft" } },
-  { id: "ended", tone: "neutral", query: { status: "published", phase: "ended" } },
-  { id: "cancelled", tone: "umber", query: { status: "cancelled" } },
+  { id: "live", query: { status: "published", phase: "live" } },
+  { id: "upcoming", query: { status: "published", phase: "upcoming" } },
+  { id: "drafts", query: { status: "draft" } },
+  { id: "ended", query: { status: "published", phase: "ended" } },
+  { id: "cancelled", query: { status: "cancelled" } },
 ];

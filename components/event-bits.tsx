@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { CalendarDays } from "lucide-react";
 
-import { Plate, type DoorTone } from "@/components/najdi";
+import type { DoorTone } from "@/components/najdi";
 import { EVENT_LIFECYCLE_TONE, type Urgency } from "@/components/status-badge";
 import type { Event } from "@/lib/api-types";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
@@ -89,21 +89,47 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
   return event.image_url?.startsWith("http") ? event.image_url : null;
 }
 
+// Red is left out: beside an event it means "live".
+const NO_POSTER = ["bg-blue-soft text-blue-ink", "bg-green-soft text-green-ink", "bg-yellow-soft text-yellow-ink"];
+
 /**
- * The event's poster as a small square, or - with no poster - a tile in the
- * event's state colour, so a list row is always led by something.
+ * An event's picture, always in the 4:5 frame posters are made for. Another
+ * shape is shown whole over a blurred copy of itself; with no picture, a tile
+ * takes its place in a colour that stays the same for each department.
  */
-export function EventThumb({ event, size = 56, className }: { event: Event; size?: number; className?: string }) {
+export function EventPoster({
+  event,
+  sizes,
+  iconClassName = "size-6",
+  className,
+}: {
+  event: Pick<Event, "image_url" | "department_id">;
+  sizes: string;
+  iconClassName?: string;
+  className?: string;
+}) {
   const url = posterUrl(event);
-  if (!url) {
-    return <Plate tone={eventTone(event)} icon={CalendarDays} size={size >= 56 ? "lg" : "md"} className={className} />;
-  }
   return (
     <span
-      className={cn("bg-sunk relative block shrink-0 overflow-hidden rounded-[12px]", className)}
-      style={{ width: size, height: size }}
+      className={cn(
+        "relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden",
+        url ? "bg-surface-2" : event.department_id == null ? "bg-surface-2 text-ink-3" : NO_POSTER[event.department_id % NO_POSTER.length],
+        className,
+      )}
     >
-      <Image src={url} alt="" fill sizes={`${size}px`} className="object-cover" />
+      {url ? (
+        <>
+          <Image src={url} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
+          <Image src={url} alt="" fill sizes={sizes} className="object-contain" />
+        </>
+      ) : (
+        <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
+      )}
     </span>
   );
+}
+
+/** The poster at list size, leading a row. */
+export function EventThumb({ event, className }: { event: Event; className?: string }) {
+  return <EventPoster event={event} sizes="48px" iconClassName="size-[18px]" className={cn("w-9 rounded-[10px]", className)} />;
 }

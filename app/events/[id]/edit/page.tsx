@@ -149,7 +149,7 @@ export default function EventEditPage() {
 
   if (isLoadingDetails || isLoadingActions || isLoadingDepartments || isLoadingExistingDepartment) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4" aria-busy="true" aria-label={t("loadingDetails")}>
+      <div className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-4" aria-busy="true" aria-label={t("loadingDetails")}>
         <Skeleton className="h-8 w-1/3" />
         {[0, 1, 2, 3, 4].map((i) => (
           <Skeleton key={i} className="h-11 w-full" />
@@ -176,7 +176,7 @@ export default function EventEditPage() {
   return (
     // overflow-visible below md so the form's sticky save bar can stick; the
     // card's default overflow-hidden would pin it inside the card instead.
-    <section aria-labelledby="edit-title" className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+    <section aria-labelledby="edit-title" className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-5">
         <div className="border-line flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <h2 id="edit-title" className="text-base font-bold">

@@ -378,6 +378,7 @@
       "cancelled": "الملغاة"
     },
     "registrationFilter": "التسجيل",
+    "allSemesters": "كل الفصول",
     "allRegistration": "التسجيل: الكل",
     "filters": {
       "search": "ابحث في الفعاليات...",
@@ -434,6 +435,14 @@
       "attend": "سجّل الحضور",
       "done": "ما فيه شيء",
       "cancelled": "ملغاة"
+    },
+    "nextCard": {
+      "publish": "الفعالية ما انتشرت للحين",
+      "openRegistration": "التسجيل ما فتح للحين",
+      "review": "التسجيل مفتوح الحين",
+      "prepareAttendance": "التسجيل مقفل، وباقي التجهيز",
+      "attend": "الفعالية شغالة الحين",
+      "starts": "تاريخ البداية:"
     },
     "subtitle": "أنشئ الفعاليات وانشرها وتابعها."
   },
@@ -1190,6 +1199,7 @@
     "eventNotFoundDescription": "الفعالية اللي تدور عليها مو موجودة أو تم حذفها.",
     "goBackToEvents": "ارجع للفعاليات",
     "errorPrefix": "خطأ: {message}",
+    "openPoster": "افتح الملصق كامل",
     "tabsLabel": "أقسام الفعالية",
     "tabs": {
       "info": "معلومات الفعالية",

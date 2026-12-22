@@ -361,7 +361,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
 
             <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
               <CollapsibleTrigger asChild>
-                <Button type="button" variant="outline" className="w-full justify-between">
+                <Button type="button" variant="outline" className="h-auto min-h-11 w-full justify-between py-2 text-start whitespace-normal">
                   <span className="flex items-center gap-2">
                     <SlidersHorizontal className="h-4 w-4" />
                     {t('advancedRules')}

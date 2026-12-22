@@ -378,6 +378,7 @@
       "cancelled": "Cancelled"
     },
     "registrationFilter": "Registration",
+    "allSemesters": "All semesters",
     "allRegistration": "Registration: all",
     "filters": {
       "search": "Search events...",
@@ -434,6 +435,14 @@
       "attend": "Take attendance",
       "done": "Nothing to do",
       "cancelled": "Cancelled"
+    },
+    "nextCard": {
+      "publish": "This event isn't published yet",
+      "openRegistration": "Registration hasn't opened yet",
+      "review": "Registration is open",
+      "prepareAttendance": "Registration is closed, time to prepare",
+      "attend": "The event is running now",
+      "starts": "Starts:"
     },
     "subtitle": "Create, publish, and track every event."
   },
@@ -1190,6 +1199,7 @@
     "eventNotFoundDescription": "The event you're looking for doesn't exist or has been deleted.",
     "goBackToEvents": "Go back to Events",
     "errorPrefix": "Error: {message}",
+    "openPoster": "Open the full poster",
     "tabsLabel": "Event sections",
     "tabs": {
       "info": "Event Info",

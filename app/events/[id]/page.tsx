@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { parseLocalDateTime, isOvernightEvent, getEventDayCount, getEffectiveEndDate } from "@/lib/utils";
 import { EventHistory } from "@/components/events/event-history";
+import { NextStepCard } from "@/components/events/next-step-card";
 import { InPipelineNotice } from "@/components/publish-item";
 import { useEventContext } from "@/contexts/event-context";
 import { useEventAttendance, useEventDetails } from "@/hooks/use-event";
-import { ArrowRight, MapPin, Globe, Calendar, Clock, ImageIcon, Trophy, Users, UserCheck, UserRound, SignalLow, SignalMedium, SignalHigh, ClipboardList, type LucideIcon } from "lucide-react";
+import { ArrowRight, MapPin, Globe, Calendar, Clock, Trophy, Users, UserCheck, UserRound, SignalLow, SignalMedium, SignalHigh, ClipboardList, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SectionHead } from "@/components/najdi";
 import { RegistrationBadge } from "@/components/status-badge";
@@ -32,10 +32,10 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border-rule flex items-start gap-3 border-b py-3 last:border-b-0">
+    <div className="border-line flex items-start gap-3 border-b py-3 last:border-b-0">
       <Icon className="text-ink-2 mt-0.5 size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:gap-4">
-        <dt className="text-ink-2 shrink-0 text-[13.5px] leading-6 sm:w-36">{label}</dt>
+      <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
+        <dt className="text-ink-2 shrink-0 w-24 text-[14px] leading-6 sm:w-36">{label}</dt>
         <dd className="text-foreground text-[15px] leading-6 font-medium break-words">{children}</dd>
       </div>
     </div>
@@ -60,8 +60,6 @@ export default function EventInfoPage() {
   if (!event) {
     return null;
   }
-
-  const imageUrl = event.image_url?.startsWith('http') ? event.image_url : null;
 
   const LocationIcon = event.location_type === "online" ? Globe : MapPin;
 
@@ -109,27 +107,10 @@ export default function EventInfoPage() {
   return (
     <>
       {held ? <InPipelineNotice requestId={held} /> : null}
-      {/* Phone: poster, facts, description stacked. lg+: poster beside the rest. */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-        {imageUrl ? (
-          <div className="bg-sunk ring-rule flex justify-center overflow-hidden rounded-xl ring-1">
-            <Image
-              src={imageUrl}
-              alt={event.name}
-              width={600}
-              height={600}
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="h-auto max-h-[60dvh] w-full object-contain lg:max-h-150"
-            />
-          </div>
-        ) : (
-          <div className="border-adobe text-ink-2 flex items-center justify-center gap-2 rounded-xl border border-dashed py-6 lg:aspect-square lg:flex-col lg:py-0">
-            <ImageIcon className="size-5 lg:size-10" strokeWidth={1.5} aria-hidden="true" />
-            <span className="text-sm">{t("noImage")}</span>
-          </div>
-        )}
-
-        <div className="flex min-w-0 flex-col gap-8">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-[18px]">
+        {/* First on a phone, beside the details on a wide screen. */}
+        {held ? null : <NextStepCard event={event} className="lg:col-start-2" />}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-[18px]">
           <section aria-labelledby="event-details" className="panel flex flex-col gap-2">
             <SectionHead id="event-details" title={t("details")} />
             <dl>
@@ -209,6 +190,9 @@ export default function EventInfoPage() {
             )}
           </section>
 
+        </div>
+
+        <div className="min-w-0 lg:col-start-2">
           <EventHistory eventId={event.id} />
         </div>
       </div>
