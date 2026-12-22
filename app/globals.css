@@ -311,6 +311,14 @@
   --door-panel-rule: rgb(16 17 20 / 0.1);
 }
 
+/* After the shared block on purpose: same specificity, so order decides. The
+   panel holds theme-coloured text, so it has to go dark with the theme. */
+.dark {
+  --door-panel: #171a20;
+  --door-panel-ink: #f4f6fa;
+  --door-panel-rule: rgb(255 255 255 / 0.12);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
