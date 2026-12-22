@@ -3,7 +3,6 @@
 import * as React from "react";
 import { UserPlus, UserMinus, Copy, Upload, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { getMembers } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import { useMarkAttendanceManual, useRemoveAttendanceManual, useCopyAttendance } from "@/hooks/use-event";
 import type { Member, AttendanceRecord } from "@/lib/api-types";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
@@ -55,7 +55,7 @@ export function ManageAttendanceDialog({
 }: ManageAttendanceDialogProps) {
   const t = useTranslations("attendance.manageDialog");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [activeTab, setActiveTab] = React.useState<Tab>(initialTab);
   React.useEffect(() => {
@@ -79,15 +79,16 @@ export function ManageAttendanceDialog({
 
   const fetchAllMembers = React.useCallback(async () => {
     setIsLoadingMembers(true);
-    const response = await getMembers(getToken);
-    if (response.success) {
-      const sorted = [...response.data].sort((a, b) => a.name.localeCompare(b.name));
+    try {
+      const data = await api.members.list();
+      const sorted = [...data].sort((a, b) => a.name.localeCompare(b.name));
       setAllMembers(sorted);
-    } else {
-      toast.error(t("loadMembersFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("loadMembersFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsLoadingMembers(false);
     }
-    setIsLoadingMembers(false);
-  }, [getToken, t]);
+  }, [api, t]);
 
   React.useEffect(() => {
     if (open && activeTab === "mark" && allMembers.length === 0) {
@@ -440,7 +441,6 @@ export function ManageAttendanceDialog({
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
         onCreatedMember={handleCreatedMember}
-        getToken={getToken}
       />
     </>
   );

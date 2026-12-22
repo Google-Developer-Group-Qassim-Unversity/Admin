@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { useApi } from '@/lib/api/client';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import type {
   CreateContentLinkPayload,
   Event,

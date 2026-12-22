@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Search, X, Check, UserPlus } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -65,7 +64,6 @@ export function MemberSelectDialog({
 }: MemberSelectDialogProps) {
   const t = useTranslations("memberSelectDialog");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [pendingSelectedIds, setPendingSelectedIds] = React.useState<Set<number>>(new Set());
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
@@ -298,7 +296,6 @@ export function MemberSelectDialog({
           open={isCreateDialogOpen}
           onOpenChange={setIsCreateDialogOpen}
           onCreatedMember={handleMemberCreated}
-          getToken={getToken}
         />
       )}
     </>

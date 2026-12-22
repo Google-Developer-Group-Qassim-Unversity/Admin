@@ -18,17 +18,18 @@ import {
   FileUploadItemPreview,
   FileUploadList,
 } from "@/components/ui/file-upload";
-import { uploadFile, shouldContactSupport } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage, shouldContactSupport } from "@/lib/api/errors";
 
 interface EventImageUploadProps {
   onChange: (url: string | null) => void;
   error?: string;
-  getToken?: () => Promise<string | null>;
   /** Initial image URL for edit mode */
   initialValue?: string;
 }
 
-export function EventImageUpload({ onChange, error, getToken, initialValue }: EventImageUploadProps) {
+export function EventImageUpload({ onChange, error, initialValue }: EventImageUploadProps) {
+  const api = useApi();
   const t = useTranslations("eventImage");
   const tf = useTranslations("common.fields");
   const [uploadedFile, setUploadedFile] = React.useState<File | null>(null);
@@ -43,21 +44,22 @@ export function EventImageUpload({ onChange, error, getToken, initialValue }: Ev
     const file = files[0];
     setIsUploading(true);
 
-    const result = await uploadFile(file, getToken);
-    if (result.success) {
+    try {
+      const data = await api.uploads.file(file);
       setUploadedFile(file);
       setExistingImageUrl(null); // Clear existing image when new one is uploaded
-      onChange(result.data.url);
+      onChange(data.url);
       toast.success(t("uploaded"));
-    } else {
+    } catch (err) {
       onChange(null);
-      if (shouldContactSupport(result.error)) {
+      if (shouldContactSupport(err)) {
         toast.error(t("uploadFailed"));
       } else {
-        toast.error(result.error.message);
+        toast.error(errorMessage(err, t("uploadFailed")));
       }
+    } finally {
+      setIsUploading(false);
     }
-    setIsUploading(false);
   };
 
   const handleFileRemove = () => {

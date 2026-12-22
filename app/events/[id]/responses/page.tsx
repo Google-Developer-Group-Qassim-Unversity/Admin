@@ -20,7 +20,6 @@ import {
   getToggleSelectedPayload,
   type StatusFilter,
 } from "@/lib/responses-utils";
-import { useAuth } from "@clerk/nextjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeArabic } from "@/lib/search-utils";
 import {
@@ -90,15 +89,14 @@ export default function EventResponsesPage() {
   const t = useTranslations("responsesPage");
   const tc = useTranslations("common.actions");
   const { event, refetch } = useEventContext();
-  const { getToken } = useAuth();
   const { data: submissions, isLoading: submissionsLoading, error, refetch: refetchSubmissions } = useSubmissions(event?.id ?? 0);
   const { data: formData, isLoading: formDataLoading, refetch: refetchForm } = useFormData(event?.id ?? 0);
-  const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id, getToken);
+  const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id);
   const acceptSubmissionsMutation = useAcceptSubmissions();
   const resetEmailSentMutation = useResetEmailSent(event?.id ?? 0);
   const updateRegistrationMutation = useUpdateEventRegistration();
-  const sendAcceptanceMutation = useSendAcceptance(getToken);
-  const sendAcceptanceTestMutation = useSendAcceptanceTest(getToken);
+  const sendAcceptanceMutation = useSendAcceptance();
+  const sendAcceptanceTestMutation = useSendAcceptanceTest();
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [bulkAcceptDialogOpen, setBulkAcceptDialogOpen] = useState(false);

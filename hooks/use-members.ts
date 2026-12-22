@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { useApi } from '@/lib/api/client';
-import { getMembers, createMemberManual, batchCreateMembers, ApiRequestError } from '@/lib/api';
 import type { ManualMemberCreateRequest, BatchCreateMemberItem, MembersPageParams } from '@/lib/api-types';
 import type { Api } from '@/lib/api/resources';
 
@@ -57,48 +56,33 @@ export function useMemberDetails(id: number, enabled = true) {
   });
 }
 
-export function useMembers(getToken: () => Promise<string | null>, enabled = true) {
+export function useMembers(enabled = true) {
+  const api = useApi();
   return useQuery({
     enabled,
     queryKey: memberKeys.list(),
-    queryFn: async () => {
-      const result = await getMembers(getToken);
-      if (!result.success) {
-        throw new ApiRequestError(result.error);
-      }
-      return result.data;
-    },
+    queryFn: () => api.members.list(),
   });
 }
 
-export function useCreateMemberManual(getToken: () => Promise<string | null>) {
+export function useCreateMemberManual() {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: ManualMemberCreateRequest) => {
-      const result = await createMemberManual(data, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    mutationFn: (data: ManualMemberCreateRequest) => api.members.createManual(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: memberKeys.list() });
     },
   });
 }
 
-export function useBatchCreateMembers(getToken: () => Promise<string | null>) {
+export function useBatchCreateMembers() {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (members: BatchCreateMemberItem[]) => {
-      const result = await batchCreateMembers(members, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    mutationFn: (members: BatchCreateMemberItem[]) => api.members.batchCreate(members),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: memberKeys.list() });
     },

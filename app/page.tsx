@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { CalendarPlus } from "lucide-react";
@@ -21,7 +21,6 @@ import { useAttention } from "@/hooks/use-attention";
 import { useEvents } from "@/hooks/use-event";
 import { memberStatsQuery } from "@/hooks/use-members";
 import { useInbox, usePipelineMe, usePipelineOverview } from "@/hooks/use-pipeline";
-import { getEmailDashboardStats } from "@/lib/api";
 import { useApi } from "@/lib/api/client";
 import { useFormatters } from "@/lib/format";
 import { isCustomEvent, isEventLive, isEventRegistrationOpen } from "@/lib/event-lifecycle";
@@ -58,15 +57,9 @@ export default function DashboardPage() {
   const canSeeMembers = can("members.view");
   const api = useApi();
   const members = useQuery({ ...memberStatsQuery(api), enabled: canSeeMembers });
-  // Email stats have not moved to lib/api/ yet (lib/api.ts's header lists what has).
-  const { getToken } = useAuth();
   const { data: emailStats } = useQuery({
     queryKey: ["emails", "stats", "dashboard", 1],
-    queryFn: async () => {
-      const result = await getEmailDashboardStats(1, getToken);
-      if (!result.success) throw new Error(result.error.message);
-      return result.data;
-    },
+    queryFn: () => api.emails.dashboardStats(1),
   });
 
   const all = React.useMemo(() => (overview.data?.items ?? []).filter((r) => r.stage !== "cancelled"), [overview.data]);

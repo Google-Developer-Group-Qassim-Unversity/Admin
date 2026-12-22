@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useUploadDriveSlides } from '@/hooks/use-event';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import { cn, formatBytes } from '@/lib/utils';
 
 interface SlidesDropzoneProps {

@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { sendAcceptanceBlasts, sendAcceptanceTestBlasts } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
 import { submissionKeys } from "./use-submissions";
 
-export function useSendAcceptance(getToken: () => Promise<string | null>) {
+export function useSendAcceptance() {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       eventId,
       subject,
       htmlContent,
@@ -14,22 +15,17 @@ export function useSendAcceptance(getToken: () => Promise<string | null>) {
       eventId: number;
       subject: string;
       htmlContent: string;
-    }) => {
-      const result = await sendAcceptanceBlasts(eventId, subject, htmlContent, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    }) => api.emails.sendAcceptanceBlasts(eventId, subject, htmlContent),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: submissionKeys.all });
     },
   });
 }
 
-export function useSendAcceptanceTest(getToken: () => Promise<string | null>) {
+export function useSendAcceptanceTest() {
+  const api = useApi();
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       subject,
       htmlContent,
       emails,
@@ -37,12 +33,6 @@ export function useSendAcceptanceTest(getToken: () => Promise<string | null>) {
       subject: string;
       htmlContent: string;
       emails: string[];
-    }) => {
-      const result = await sendAcceptanceTestBlasts(subject, htmlContent, emails, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    }) => api.emails.sendAcceptanceTestBlasts(subject, htmlContent, emails),
   });
 }
