@@ -1227,10 +1227,27 @@
     "give": "Give points",
     "tabs": {
       "log": "Log",
+      "monthly": "Monthly best",
       "manage": "Point values",
       "targets": "Monthly target"
     },
     "sectionsLabel": "Points sections"
+  },
+  "monthlyBest": {
+    "hint": "Top members and departments by points for each month in the semester.",
+    "semester": "Semester",
+    "month": "Month",
+    "showTop": "Show top",
+    "topOption": "Top {count}",
+    "current": "Current",
+    "topMembers": "Top members",
+    "practicalDepartments": "Practical departments",
+    "administrativeDepartments": "Administrative departments",
+    "pointsCount": "{points} pts",
+    "noMemberPoints": "No member points recorded for this month.",
+    "noDepartmentPoints": "No department points recorded for this month.",
+    "noMonths": "No months configured for this semester.",
+    "loadFailed": "Could not load monthly points."
   },
   "manageActions": {
     "types": {

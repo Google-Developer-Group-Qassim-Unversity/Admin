@@ -1227,10 +1227,27 @@
     "give": "منح نقاط",
     "tabs": {
       "log": "السجل",
+      "monthly": "الأفضل شهريًا",
       "manage": "قيم النقاط",
       "targets": "الهدف الشهري"
     },
     "sectionsLabel": "أقسام النقاط"
+  },
+  "monthlyBest": {
+    "hint": "أعلى الأعضاء والأقسام نقاطًا في كل شهر من الفصل.",
+    "semester": "الفصل",
+    "month": "الشهر",
+    "showTop": "عدد الأوائل",
+    "topOption": "أعلى {count}",
+    "current": "الحالي",
+    "topMembers": "أفضل الأعضاء",
+    "practicalDepartments": "الأقسام العملية",
+    "administrativeDepartments": "الأقسام الإدارية",
+    "pointsCount": "{points} نقطة",
+    "noMemberPoints": "ما فيه نقاط مسجلة للأعضاء في هذا الشهر.",
+    "noDepartmentPoints": "ما فيه نقاط مسجلة للأقسام في هذا الشهر.",
+    "noMonths": "ما فيه شهور مسجلة لهذا الفصل.",
+    "loadFailed": "تعذر تحميل النقاط الشهرية."
   },
   "manageActions": {
     "types": {
