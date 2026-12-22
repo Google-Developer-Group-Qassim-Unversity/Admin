@@ -1247,7 +1247,8 @@
     "noMemberPoints": "ما فيه نقاط مسجلة للأعضاء في هذا الشهر.",
     "noDepartmentPoints": "ما فيه نقاط مسجلة للأقسام في هذا الشهر.",
     "noMonths": "ما فيه شهور مسجلة لهذا الفصل.",
-    "loadFailed": "تعذر تحميل النقاط الشهرية."
+    "loadFailed": "تعذر تحميل النقاط الشهرية.",
+    "loadFailedDescription": "تأكد من اتصالك وجرب مرة ثانية."
   },
   "manageActions": {
     "types": {

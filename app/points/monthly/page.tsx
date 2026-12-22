@@ -2,10 +2,13 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -13,22 +16,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { Member, MonthlyBestDepartment, MonthlyBestMember } from "@/lib/api-types";
 import { useFormatters } from "@/lib/format";
-import { defaultMonthlySelection, rankWithTies } from "@/lib/monthly-best";
+import { defaultMonthlySelection, topRankedWithTies } from "@/lib/monthly-best";
 
 const TOP_OPTIONS = [5, 10, 20] as const;
+const MAX_FETCH_TOP = 100;
+
+function currentRiyadhMonth(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }).slice(0, 7);
+}
 
 function RankListRow({
   rank,
   primary,
-  secondary,
+  secondaryParts,
   pointsLabel,
 }: {
   rank: number;
   primary: string;
-  secondary?: string | null;
+  secondaryParts?: readonly string[];
   pointsLabel: string;
 }) {
   return (
@@ -41,19 +50,22 @@ function RankListRow({
       >
         #{rank}
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14.5px] font-bold" dir="auto">
-          {primary}
+      <div className="min-w-0 flex-1 text-start">
+        <p className="truncate text-[14.5px] font-bold">
+          <bdi>{primary}</bdi>
         </p>
-        {secondary ? (
-          <p className="text-ink-2 truncate text-xs" dir="auto">
-            {secondary}
+        {secondaryParts && secondaryParts.length > 0 ? (
+          <p className="text-ink-2 truncate text-xs">
+            {secondaryParts.map((part, idx) => (
+              <React.Fragment key={idx}>
+                {idx > 0 ? " · " : null}
+                <bdi>{part}</bdi>
+              </React.Fragment>
+            ))}
           </p>
         ) : null}
       </div>
-      <span className="tabular shrink-0 text-sm font-bold">
-        {pointsLabel}
-      </span>
+      <span className="tabular shrink-0 text-sm font-bold">{pointsLabel}</span>
     </li>
   );
 }
@@ -61,15 +73,17 @@ function RankListRow({
 /**
  * Best members and departments per month (GDG-42).
  *
- * Reads `GET /points/monthly`, pairs each `member_id` with the staff member
- * directory so admins see full names and university IDs alongside public names,
- * and shows competition ranks so ties stand out.
+ * Fetches up to 100 ranked rows from `GET /points/monthly` and slices locally
+ * by competition rank (`rank <= top`) so entries tied at the cutoff are never
+ * silently dropped and changing the Top N filter does not refetch.
  */
 export default function MonthlyBestPage() {
   const t = useTranslations("monthlyBest");
+  const tc = useTranslations("common.actions");
   const locale = useLocale();
   const fmt = useFormatters();
   const api = useApi();
+  const { isSuperAdmin } = useAccess();
 
   const [semesterOverride, setSemesterOverride] = React.useState<number | undefined>(undefined);
   const [monthOverride, setMonthOverride] = React.useState<string | null>(null);
@@ -86,14 +100,14 @@ export default function MonthlyBestPage() {
   });
 
   const monthlyQuery = useQuery({
-    queryKey: ["points", "monthly", { semester: semesterOverride ?? null, top }],
-    queryFn: () => api.points.monthly({ semester: semesterOverride, top }),
+    queryKey: ["points", "monthly", { semester: semesterOverride ?? null, top: MAX_FETCH_TOP }],
+    queryFn: () => api.points.monthly({ semester: semesterOverride, top: MAX_FETCH_TOP }),
   });
 
-  const sortedSemesters = React.useMemo(() => {
-    const list = semestersQuery.data ?? [];
+  const visibleSemesters = React.useMemo(() => {
+    const list = (semestersQuery.data ?? []).filter((sem) => isSuperAdmin || sem.is_public);
     return [...list].sort((a, b) => b.hijri_code - a.hijri_code);
-  }, [semestersQuery.data]);
+  }, [semestersQuery.data, isSuperAdmin]);
 
   const memberById = React.useMemo(() => {
     const map = new Map<number, Member>();
@@ -108,7 +122,7 @@ export default function MonthlyBestPage() {
   const breakdown = React.useMemo(() => monthlyQuery.data?.breakdown ?? [], [monthlyQuery.data]);
 
   const defaultMonth = React.useMemo(
-    () => defaultMonthlySelection(breakdown, months),
+    () => defaultMonthlySelection(breakdown, months, currentRiyadhMonth()),
     [breakdown, months],
   );
   const selectedMonth =
@@ -120,16 +134,16 @@ export default function MonthlyBestPage() {
   );
 
   const rankedMembers = React.useMemo(
-    () => rankWithTies<MonthlyBestMember>(entry?.top_members ?? []),
-    [entry],
+    () => topRankedWithTies<MonthlyBestMember>(entry?.top_members ?? [], top),
+    [entry, top],
   );
   const rankedPractical = React.useMemo(
-    () => rankWithTies<MonthlyBestDepartment>(entry?.top_departments.practical ?? []),
-    [entry],
+    () => topRankedWithTies<MonthlyBestDepartment>(entry?.top_departments.practical ?? [], top),
+    [entry, top],
   );
   const rankedAdministrative = React.useMemo(
-    () => rankWithTies<MonthlyBestDepartment>(entry?.top_departments.administrative ?? []),
-    [entry],
+    () => topRankedWithTies<MonthlyBestDepartment>(entry?.top_departments.administrative ?? [], top),
+    [entry, top],
   );
 
   const formatMonth = React.useCallback(
@@ -149,7 +163,7 @@ export default function MonthlyBestPage() {
         <p className="text-ink-2 max-w-[60ch] text-[14px]">{t("hint")}</p>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          {sortedSemesters.length > 0 && activeSemester != null && (
+          {visibleSemesters.length > 0 && activeSemester != null && (
             <Select
               value={String(activeSemester)}
               onValueChange={(value) => {
@@ -161,7 +175,7 @@ export default function MonthlyBestPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {sortedSemesters.map((sem) => (
+                {visibleSemesters.map((sem) => (
                   <SelectItem key={sem.id} value={String(sem.hijri_code)}>
                     <span className="flex items-center gap-2">
                       <span className="tabular">{sem.hijri_code}</span>
@@ -210,9 +224,22 @@ export default function MonthlyBestPage() {
       {monthlyQuery.isPending ? (
         <RowsSkeleton rows={6} />
       ) : monthlyQuery.isError ? (
-        <EmptyLine>
-          {monthlyQuery.error instanceof Error ? monthlyQuery.error.message : t("loadFailed")}
-        </EmptyLine>
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t("loadFailedDescription")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void monthlyQuery.refetch()}
+              disabled={monthlyQuery.isFetching}
+            >
+              {tc("retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : months.length === 0 || !entry ? (
         <EmptyLine>{t("noMonths")}</EmptyLine>
       ) : (
@@ -226,19 +253,19 @@ export default function MonthlyBestPage() {
                 {rankedMembers.map((row) => {
                   const fullMember = memberById.get(row.member_id);
                   const primaryName = fullMember?.name || row.member_name;
-                  const metaParts: string[] = [];
+                  const secondaryParts: string[] = [];
                   if (fullMember?.name && row.member_name && row.member_name !== fullMember.name) {
-                    metaParts.push(row.member_name);
+                    secondaryParts.push(row.member_name);
                   }
                   if (fullMember?.uni_id) {
-                    metaParts.push(fullMember.uni_id);
+                    secondaryParts.push(fullMember.uni_id);
                   }
                   return (
                     <RankListRow
                       key={row.member_id}
                       rank={row.rank}
                       primary={primaryName}
-                      secondary={metaParts.length > 0 ? metaParts.join(" · ") : null}
+                      secondaryParts={secondaryParts}
                       pointsLabel={t("pointsCount", { points: row.total_points ?? 0 })}
                     />
                   );
@@ -272,7 +299,7 @@ export default function MonthlyBestPage() {
                         key={dept.department_id}
                         rank={dept.rank}
                         primary={primary}
-                        secondary={secondary}
+                        secondaryParts={secondary ? [secondary] : undefined}
                         pointsLabel={t("pointsCount", { points: dept.total_points ?? 0 })}
                       />
                     );
@@ -308,7 +335,7 @@ export default function MonthlyBestPage() {
                         key={dept.department_id}
                         rank={dept.rank}
                         primary={primary}
-                        secondary={secondary}
+                        secondaryParts={secondary ? [secondary] : undefined}
                         pointsLabel={t("pointsCount", { points: dept.total_points ?? 0 })}
                       />
                     );

@@ -1247,7 +1247,8 @@
     "noMemberPoints": "No member points recorded for this month.",
     "noDepartmentPoints": "No department points recorded for this month.",
     "noMonths": "No months configured for this semester.",
-    "loadFailed": "Could not load monthly points."
+    "loadFailed": "Could not load monthly points.",
+    "loadFailedDescription": "Check your connection and try again."
   },
   "manageActions": {
     "types": {

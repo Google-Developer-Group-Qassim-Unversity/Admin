@@ -22,6 +22,17 @@ export function rankWithTies<T extends RankedItem>(
   });
 }
 
+/**
+ * Ranks `items` with competition ties and keeps every entry whose rank is
+ * within `cutoff`, so people tied at the cutoff rank are never dropped.
+ */
+export function topRankedWithTies<T extends RankedItem>(
+  items: readonly T[],
+  cutoff: number,
+): Array<T & { rank: number }> {
+  return rankWithTies(items).filter((item) => item.rank <= cutoff);
+}
+
 function entryHasPoints(entry: MonthlyBestEntry): boolean {
   return (
     entry.top_members.length > 0 ||
@@ -31,16 +42,25 @@ function entryHasPoints(entry: MonthlyBestEntry): boolean {
 }
 
 /**
- * Picks the latest month in the semester that has logged points, falling back
- * to the most recent month listed for the semester.
+ * Picks the latest non-future month in the semester that has logged points,
+ * falling back to the latest non-future month (or the last listed month if
+ * all listed months are in the future).
  */
 export function defaultMonthlySelection(
   breakdown: readonly MonthlyBestEntry[],
   months: readonly string[],
+  currentMonth?: string,
 ): string {
+  const isAllowed = (month: string) => !currentMonth || month <= currentMonth;
+
   for (let i = breakdown.length - 1; i >= 0; i -= 1) {
-    if (entryHasPoints(breakdown[i])) {
+    if (isAllowed(breakdown[i].month) && entryHasPoints(breakdown[i])) {
       return breakdown[i].month;
+    }
+  }
+  for (let i = months.length - 1; i >= 0; i -= 1) {
+    if (isAllowed(months[i])) {
+      return months[i];
     }
   }
   return months[months.length - 1] ?? "";

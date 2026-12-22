@@ -193,6 +193,49 @@ export default [
     },
   },
   { path: /^\/actions\/all$/, body: ACTIONS },
+  {
+    path: /^\/points\/monthly$/,
+    body: {
+      semester: 481,
+      months: ["2026-09", "2026-10"],
+      breakdown: [
+        {
+          month: "2026-09",
+          top_members: [
+            { member_id: 100, member_name: "نورة العتيبي", total_points: 90 },
+            { member_id: 101, member_name: "خالد الحربي", total_points: 72 },
+          ],
+          top_departments: {
+            administrative: [
+              { department_id: 21, department_name: "Design", ar_department_name: "التصميم", department_type: "administrative", total_points: 90 },
+            ],
+            practical: [
+              { department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", department_type: "practical", total_points: 180 },
+            ],
+          },
+        },
+        {
+          month: "2026-10",
+          top_members: [
+            { member_id: 100, member_name: "نورة العتيبي", total_points: 46 },
+            { member_id: 101, member_name: "خالد الحربي", total_points: 41 },
+            { member_id: 102, member_name: "سارة المطيري", total_points: 41 },
+            { member_id: 103, member_name: "عمر الدوسري", total_points: 35 },
+          ],
+          top_departments: {
+            administrative: [
+              { department_id: 21, department_name: "Design", ar_department_name: "التصميم", department_type: "administrative", total_points: 109 },
+              { department_id: 22, department_name: "Logistics", ar_department_name: "اللوجستيات", department_type: "administrative", total_points: 50 },
+            ],
+            practical: [
+              { department_id: 15, department_name: "Robotics", ar_department_name: "الروبوتات", department_type: "practical", total_points: 70 },
+              { department_id: 12, department_name: "Artificial Intelligence", ar_department_name: "الذكاء الاصطناعي", department_type: "practical", total_points: 41 },
+            ],
+          },
+        },
+      ],
+    },
+  },
   { path: /^\/emails\/jobs\/\d+$/, body: ({ pathname }) => JOBS.find((j) => String(j.id) === pathname.split("/").pop()) ?? JOBS[0] },
   { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible_count: 48, eligible_members: [], sent_count: 0 } },
   { path: /^\/emails\/stats\/dashboard$/, body: { addresses: { "info@kerneltics.com": { usage: 412 }, "gdg.qu1@gmail.com": { usage: 1290 } }, by_type: { acceptance: 210, "event-certificate": 132, blast: 1284, "manual-certificate": 4 }, total_24h: 342 } },
