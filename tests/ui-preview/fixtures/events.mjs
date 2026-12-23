@@ -44,6 +44,17 @@ const submissions = (eventId) =>
     event_id: eventId,
     form_id: 70,
     google_form_id: "",
+    is_admin: i === 0 || i === 2,
+    admin_departments:
+      i === 0
+        ? [{ department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", roles: ["Lead"] }]
+        : i === 2
+          ? [{ department_id: 21, department_name: "Design", ar_department_name: "التصميم", roles: ["Member"] }]
+          : [],
+    recommendations:
+      i === 1
+        ? [{ id: "rec-1", recommended_by_id: 1, recommended_by_name: "إبراهيم الحربي", note: "خبرة قوية في Flutter", created_at: `${iso(-2)}T11:00:00` }]
+        : [],
   }));
 
 const attendance = (eventId, type) => {
@@ -124,6 +135,24 @@ export default [
     }),
   },
   { path: /^\/events\/submissions\/\d+$/, body: ({ pathname }) => submissions(Number(pathname.split("/").pop())) },
+  {
+    path: /^\/events\/\d+\/recommendations$/,
+    body: ({ pathname }) => {
+      const eventId = Number(pathname.split("/")[2]);
+      return [
+        {
+          id: "rec-1",
+          event_id: eventId,
+          member_id: MEMBERS[1].id,
+          member_name: MEMBERS[1].name,
+          recommended_by_id: 1,
+          recommended_by_name: "إبراهيم الحربي",
+          note: "خبرة قوية في Flutter",
+          created_at: `${iso(-2)}T11:00:00`,
+        },
+      ];
+    },
+  },
   { path: /^\/attendance\/\d+$/, body: ({ pathname, query }) => attendance(Number(pathname.split("/").pop()), query.type) },
   { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible: 48, total: 52 } },
   {

@@ -1,4 +1,8 @@
-import type { Submission } from "@/lib/api-types";
+import type {
+  ApplicantDepartment,
+  Submission,
+  SubmissionRecommendation,
+} from "@/lib/api-types";
 import type { ColumnDef, HeaderContext } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,6 +23,20 @@ import { ArrowUpDown, ArrowUp, ArrowDown, Eye, EyeOff, Check, X } from "lucide-r
 import { useFormatter, useTranslations } from "next-intl";
 import { SOFT } from "@/components/najdi";
 import { MemberDetailsTrigger } from "@/components/member-details";
+import {
+  AdminApplicantBadge,
+  RecommendationBadge,
+  RecommendStarButton,
+} from "@/components/responses-tab-components/applicant-badges";
+import { isRecommendedByMember } from "@/lib/recommendations";
+
+export interface RecommendationColumnActions {
+  canRecommend: boolean;
+  currentMemberId: number | null;
+  pendingMemberId: number | null;
+  onRequestRecommend: (member: { id: number; name: string }) => void;
+  onRemoveRecommendation: (member: { id: number; name: string }) => void;
+}
 
 // Type for transformed table row data
 // Using Record<string, unknown> to allow dynamic question keys
@@ -29,6 +47,9 @@ export type TableRowData = Record<string, unknown> & {
   is_accepted: boolean;
   is_invited: boolean;
   submission_type: string;
+  is_admin: boolean;
+  admin_departments: ApplicantDepartment[];
+  recommendations: SubmissionRecommendation[];
   // Member data (flattened)
   member_id: number;
   name: string;
@@ -64,6 +85,9 @@ export function transformSubmissionsToRows(
       is_accepted: submission.is_accepted,
       is_invited: submission.is_invited,
       submission_type: submission.submission_type,
+      is_admin: submission.is_admin ?? false,
+      admin_departments: submission.admin_departments ?? [],
+      recommendations: submission.recommendations ?? [],
       member_id: submission.member.id,
       name: submission.member.name,
       email: submission.member.email,
@@ -257,7 +281,8 @@ function createHeaderWithDropdown(titleKey: string, sortable: boolean = false, i
 
 // Create column definitions
 export function createColumns(
-  questionKeys: string[]
+  questionKeys: string[],
+  recommendationActions?: RecommendationColumnActions,
 ): ColumnDef<TableRowData>[] {
   // Select column for row selection
   function AcceptedHeader() {
@@ -352,24 +377,54 @@ export function createColumns(
       cell: ({ row }) => {
         const name = String(row.getValue("name"));
         const member = { id: row.original.member_id, name };
-        if (name.length > 25) {
-          return (
+        const isRecommendedByMe = isRecommendedByMember(
+          row.original.recommendations,
+          recommendationActions?.currentMemberId,
+        );
+        const nameTrigger =
+          name.length > 25 ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="font-medium" dir="auto">
-                  <MemberDetailsTrigger member={member} />
+                <span className="font-medium">
+                  <bdi>
+                    <MemberDetailsTrigger member={member} />
+                  </bdi>
                 </span>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{name}</p>
+                <p>
+                  <bdi>{name}</bdi>
+                </p>
               </TooltipContent>
             </Tooltip>
+          ) : (
+            <span className="font-medium">
+              <bdi>
+                <MemberDetailsTrigger member={member} />
+              </bdi>
+            </span>
           );
-        }
+
         return (
-          <span className="font-medium" dir="auto">
-            <MemberDetailsTrigger member={member} />
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {nameTrigger}
+            {row.original.is_admin && (
+              <AdminApplicantBadge departments={row.original.admin_departments} />
+            )}
+            <RecommendationBadge recommendations={row.original.recommendations} />
+            {recommendationActions?.canRecommend && (
+              <RecommendStarButton
+                isRecommendedByMe={isRecommendedByMe}
+                isPending={recommendationActions.pendingMemberId === member.id}
+                applicantName={name}
+                onClick={() =>
+                  isRecommendedByMe
+                    ? recommendationActions.onRemoveRecommendation(member)
+                    : recommendationActions.onRequestRecommend(member)
+                }
+              />
+            )}
+          </div>
         );
       },
     },
@@ -564,10 +619,17 @@ export function generateTSV(
 // Status Filter Utilities
 // =============================================================================
 
-export type StatusFilter = "all" | "accepted" | "not_accepted" | "accepted_invited" | "accepted_not_invited";
+export type StatusFilter =
+  | "all"
+  | "accepted"
+  | "not_accepted"
+  | "accepted_invited"
+  | "accepted_not_invited"
+  | "recommended"
+  | "admin";
 
 /**
- * Filter table data by acceptance/invited status
+ * Filter table data by acceptance/invited/recommendation/admin status
  */
 export function filterTableDataByStatus(
   data: TableRowData[],
@@ -578,6 +640,8 @@ export function filterTableDataByStatus(
   if (filter === "not_accepted") return data.filter((row) => !row.is_accepted);
   if (filter === "accepted_invited") return data.filter((row) => row.is_accepted && row.is_invited);
   if (filter === "accepted_not_invited") return data.filter((row) => row.is_accepted && !row.is_invited);
+  if (filter === "recommended") return data.filter((row) => row.recommendations.length > 0);
+  if (filter === "admin") return data.filter((row) => row.is_admin);
   return data;
 }
 

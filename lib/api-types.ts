@@ -239,6 +239,11 @@ export type Submission = Omit<
   google_form_id: string;
 };
 
+export type ApplicantDepartment = Schema<"ApplicantDepartment_model">;
+export type SubmissionRecommendation = Schema<"SubmissionRecommendation_model">;
+export type EventRecommendation = Schema<"EventRecommendationResponse">;
+export type CreateEventRecommendationPayload = Schema<"CreateRecommendationRequest">;
+
 export type AcceptSubmissionPayload = Schema<"submission_accept_model">;
 
 // =============================================================================
@@ -250,7 +255,9 @@ export type Action = Schema<"Action_model"> & {
   action_description?: string;
 };
 export type ActionWithUsage = Schema<"ActionWithUsage_model">;
-export type CreateActionPayload = Schema<"CreateAction_model">;
+export type CreateActionPayload = Omit<Schema<"CreateAction_model">, "is_attendable"> & {
+  is_attendable?: boolean;
+};
 export type UpdateActionPayload = Schema<"UpdateAction_model">;
 export type ReorderActionsPayload = Schema<"ReorderActions_model">;
 export type ActionsResponse = Omit<

@@ -670,6 +670,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/points/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Monthly Best Points
+         * @description Best members and departments per calendar month inside a semester (GDG-42).
+         */
+        get: operations["get_monthly_best_points_points_monthly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/points/members/total": {
         parameters: {
             query?: never;
@@ -969,108 +989,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/emails/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Email Stats */
-        get: operations["get_email_stats_emails_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Email Logs */
-        get: operations["get_email_logs_emails_logs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/logs/event/{event_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Email Logs By Event Id */
-        get: operations["get_email_logs_by_event_id_emails_logs_event__event_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/logs/member/{member_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Email Logs By Member Id */
-        get: operations["get_email_logs_by_member_id_emails_logs_member__member_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/logs/enriched": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Enriched Email Logs */
-        get: operations["get_enriched_email_logs_emails_logs_enriched_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/logs/enriched/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream Enriched Email Logs */
-        get: operations["stream_enriched_email_logs_emails_logs_enriched_stream_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/emails/stats/dashboard": {
         parameters: {
             query?: never;
@@ -1195,82 +1113,6 @@ export interface paths {
         };
         /** Get Blast Eligible Count */
         get: operations["get_blast_eligible_count_emails_blast_eligible_count_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/blast/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Email Templates */
-        get: operations["list_email_templates_emails_blast_templates_get"];
-        put?: never;
-        /** Create Email Template */
-        post: operations["create_email_template_emails_blast_templates_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/blast/templates/{template_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update Email Template */
-        put: operations["update_email_template_emails_blast_templates__template_id__put"];
-        post?: never;
-        /** Delete Email Template */
-        delete: operations["delete_email_template_emails_blast_templates__template_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Email Jobs
-         * @description Recent background email sends and how they ended.
-         */
-        get: operations["list_email_jobs_emails_jobs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/emails/jobs/unfinished": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Unfinished Email Jobs
-         * @description Jobs still queued or running. A worker restart strands these, since nothing resumes a BackgroundTask.
-         */
-        get: operations["list_unfinished_email_jobs_emails_jobs_unfinished_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1856,26 +1698,6 @@ export interface paths {
          * @description Make selected responses eligible for another acceptance email without rejecting them.
          */
         put: operations["reset_email_sent_submissions_reset_email_sent__event_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/submissions/test-google-forms/{google_form_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Test Fetch Form Responses
-         * @description Debug endpoint: what Google currently holds for this form.
-         */
-        get: operations["test_fetch_form_responses_submissions_test_google_forms__google_form_id__get"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3533,6 +3355,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Event Recommendations */
+        get: operations["list_event_recommendations_events__event_id__recommendations_get"];
+        put?: never;
+        /** Recommend Applicant */
+        post: operations["recommend_applicant_events__event_id__recommendations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/recommendations/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unrecommend Applicant */
+        delete: operations["unrecommend_applicant_events__event_id__recommendations__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/soob-draw/entry": {
         parameters: {
             query?: never;
@@ -3669,6 +3526,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** Action_model */
         Action_model: {
@@ -3695,6 +3557,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -3777,6 +3644,20 @@ export interface components {
             } | null;
             /** Reason */
             reason?: string | null;
+        };
+        /** ApplicantDepartment_model */
+        ApplicantDepartment_model: {
+            /** Department Id */
+            department_id: number;
+            /** Department Name */
+            department_name: string;
+            /** Ar Department Name */
+            ar_department_name: string;
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
         };
         /** AssignmentsResponse */
         AssignmentsResponse: {
@@ -4521,6 +4402,11 @@ export interface components {
             action_type: "composite" | "department" | "member" | "bonus";
             /** Points */
             points: number;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** CreateBonusRequest */
         CreateBonusRequest: {
@@ -4557,6 +4443,13 @@ export interface components {
             published: boolean;
             /** Drive File Id */
             drive_file_id?: string | null;
+        };
+        /** CreateRecommendationRequest */
+        CreateRecommendationRequest: {
+            /** Member Id */
+            member_id: number;
+            /** Note */
+            note?: string | null;
         };
         /** CreatedMemberModel */
         CreatedMemberModel: {
@@ -5100,82 +4993,11 @@ export interface components {
          * @enum {string}
          */
         EmailJobsType: "event-certificate" | "manual-certificate" | "custom-email" | "direct-email" | "blast" | "acceptance" | "team-notification";
-        /** EmailLogs */
-        EmailLogs: {
-            /** Id */
-            id: number;
-            /** Member Id */
-            member_id: number | null;
-            /** Event Id */
-            event_id: number | null;
-            /** From Address */
-            from_address: string;
-            /** Sent At */
-            sent_at: string;
-            /** Recipient Count */
-            recipient_count: number;
-            email_type: components["schemas"]["EmailLogsEmailType"];
-        };
-        /**
-         * EmailLogsEmailType
-         * @enum {string}
-         */
-        EmailLogsEmailType: "event-certificate" | "manual-certificate" | "event_announcement" | "acceptance" | "blast" | "direct" | "team-notification";
-        /**
-         * EmailLogsFromAddress
-         * @enum {string}
-         */
-        EmailLogsFromAddress: "info@kerneltics.com" | "gdg.qu1@gmail.com";
         /**
          * EmailProvider
          * @enum {string}
          */
         EmailProvider: "google" | "ses";
-        /** EmailStatsResponse */
-        EmailStatsResponse: {
-            /** Usage */
-            usage: {
-                [key: string]: number;
-            };
-            /** Club Threshold */
-            club_threshold: number;
-        };
-        /** EmailTemplateIn */
-        EmailTemplateIn: {
-            /** Name */
-            name: string;
-            /** Subject */
-            subject: string;
-            /** Html Content */
-            html_content: string;
-            /** Preview Text */
-            preview_text?: string | null;
-        };
-        /** EmailTemplateOut */
-        EmailTemplateOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Subject */
-            subject: string;
-            /** Html Content */
-            html_content: string;
-            /** Preview Text */
-            preview_text: string | null;
-            /** Created By */
-            created_by: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
         /**
          * EmailTestResponse
          * @description Result of a test send - the addresses it actually went to.
@@ -5185,41 +5007,6 @@ export interface components {
             sent_count: number;
             /** Emails */
             emails: string[];
-        };
-        /** EnrichedEmailLog */
-        EnrichedEmailLog: {
-            /** Id */
-            id: number;
-            email_type: components["schemas"]["EmailLogsEmailType"];
-            /** From Address */
-            from_address: string;
-            /**
-             * Sent At
-             * Format: date-time
-             */
-            sent_at: string;
-            /** Sent By */
-            sent_by: number;
-            /** Recipient Count */
-            recipient_count: number;
-            /** Data */
-            data?: {
-                [key: string]: unknown;
-            } | null;
-            /** Member Id */
-            member_id?: number | null;
-            /** Event Id */
-            event_id?: number | null;
-            /** Member Name */
-            member_name?: string | null;
-            /** Member Email */
-            member_email?: string | null;
-            /** Event Name */
-            event_name?: string | null;
-            /** Event Is Official */
-            event_is_official?: number | null;
-            /** Sender Name */
-            sender_name?: string | null;
         };
         /** EventAttendanceResponse */
         EventAttendanceResponse: {
@@ -5461,6 +5248,28 @@ export interface components {
             department: components["schemas"]["EventRolePoints"];
             /** Department Id */
             department_id: number;
+        };
+        /** EventRecommendationResponse */
+        EventRecommendationResponse: {
+            /** Id */
+            id: string;
+            /** Event Id */
+            event_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Recommended By Id */
+            recommended_by_id: number;
+            /** Recommended By Name */
+            recommended_by_name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** EventRegistrants */
         EventRegistrants: {
@@ -5998,6 +5807,21 @@ export interface components {
             form_id: number;
             /** Google Form Id */
             google_form_id?: string | null;
+            /**
+             * Is Admin
+             * @default false
+             */
+            is_admin: boolean;
+            /**
+             * Admin Departments
+             * @default []
+             */
+            admin_departments: components["schemas"]["ApplicantDepartment_model"][];
+            /**
+             * Recommendations
+             * @default []
+             */
+            recommendations: components["schemas"]["SubmissionRecommendation_model"][];
         };
         /**
          * GoogleFormsAuthStartResponse
@@ -6605,6 +6429,23 @@ export interface components {
         MessageResponse: {
             /** Message */
             message: string;
+        };
+        /** MonthlyBestEntry_model */
+        MonthlyBestEntry_model: {
+            /** Month */
+            month: string;
+            /** Top Members */
+            top_members: components["schemas"]["Member_points_model"][];
+            top_departments: components["schemas"]["Response_department_points_model"];
+        };
+        /** MonthlyBestResponse_model */
+        MonthlyBestResponse_model: {
+            /** Semester */
+            semester: number;
+            /** Months */
+            months: string[];
+            /** Breakdown */
+            breakdown: components["schemas"]["MonthlyBestEntry_model"][];
         };
         /** MonthlyTargetsResponse */
         MonthlyTargetsResponse: {
@@ -7719,6 +7560,22 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SubmissionRecommendation_model */
+        SubmissionRecommendation_model: {
+            /** Id */
+            id: string;
+            /** Recommended By Id */
+            recommended_by_id: number;
+            /** Recommended By Name */
+            recommended_by_name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * SubmissionResponse
          * @description One row of `submissions`, mirroring the ORM column for column.
@@ -7926,6 +7783,8 @@ export interface components {
             points?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
+            /** Is Attendable */
+            is_attendable?: boolean | null;
         };
         /** UpdateBonusRequest */
         UpdateBonusRequest: {
@@ -9884,10 +9743,44 @@ export interface operations {
             };
         };
     };
+    get_monthly_best_points_points_monthly_get: {
+        parameters: {
+            query?: {
+                semester?: number | null;
+                month?: string | null;
+                top?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyBestResponse_model"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_all_members_points_points_members_total_get: {
         parameters: {
             query?: {
                 semester?: number | null;
+                month?: string | null;
             };
             header?: never;
             path?: never;
@@ -9952,6 +9845,7 @@ export interface operations {
         parameters: {
             query?: {
                 semester?: number | null;
+                month?: string | null;
             };
             header?: never;
             path?: never;
@@ -10599,222 +10493,6 @@ export interface operations {
             };
         };
     };
-    get_email_stats_emails_stats_get: {
-        parameters: {
-            query?: {
-                /** @description Email address to check usage for */
-                address?: components["schemas"]["EmailLogsFromAddress"];
-                /** @description Time period in days to check usage for */
-                period?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailStatsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_email_logs_emails_logs_get: {
-        parameters: {
-            query?: {
-                /** @description Number of logs to skip for pagination */
-                offset?: number;
-                /** @description Maximum number of logs to return */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailLogs"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_email_logs_by_event_id_emails_logs_event__event_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                event_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailLogs"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_email_logs_by_member_id_emails_logs_member__member_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                member_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailLogs"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_enriched_email_logs_emails_logs_enriched_get: {
-        parameters: {
-            query?: {
-                /** @description Filter by email type */
-                email_type?: components["schemas"]["EmailLogsEmailType"] | null;
-                /** @description Filter by event ID */
-                event_id?: number | null;
-                /** @description Filter by member ID */
-                member_id?: number | null;
-                /** @description Filter from date */
-                start_date?: string | null;
-                /** @description Filter to date */
-                end_date?: string | null;
-                /** @description Number of logs to skip */
-                offset?: number;
-                /** @description Maximum number of logs to return */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnrichedEmailLog"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_enriched_email_logs_emails_logs_enriched_stream_get: {
-        parameters: {
-            query?: {
-                /** @description Filter by email type */
-                email_type?: components["schemas"]["EmailLogsEmailType"] | null;
-                /** @description Filter by event ID */
-                event_id?: number | null;
-                /** @description Filter by member ID */
-                member_id?: number | null;
-                /** @description Filter from date */
-                start_date?: string | null;
-                /** @description Filter to date */
-                end_date?: string | null;
-            };
-            header?: {
-                "last-event-id"?: number | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_dashboard_stats_emails_stats_dashboard_get: {
         parameters: {
             query?: {
@@ -11043,178 +10721,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_email_templates_emails_blast_templates_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplateOut"][];
-                };
-            };
-        };
-    };
-    create_email_template_emails_blast_templates_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailTemplateIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplateOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_email_template_emails_blast_templates__template_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                template_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailTemplateIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplateOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_email_template_emails_blast_templates__template_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                template_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_email_jobs_emails_jobs_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                status?: components["schemas"]["EmailJobsStatus"] | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailJobModel"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_unfinished_email_jobs_emails_jobs_unfinished_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailJobModel"][];
                 };
             };
         };
@@ -12581,39 +12087,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatusResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_fetch_form_responses_submissions_test_google_forms__google_form_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                google_form_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
             /** @description Validation Error */
@@ -15607,6 +15080,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BroadcastResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_event_recommendations_events__event_id__recommendations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRecommendationResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recommend_applicant_events__event_id__recommendations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecommendationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRecommendationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unrecommend_applicant_events__event_id__recommendations__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
