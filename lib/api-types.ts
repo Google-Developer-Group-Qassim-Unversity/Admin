@@ -239,6 +239,11 @@ export type Submission = Omit<
   google_form_id: string;
 };
 
+export type ApplicantDepartment = Schema<"ApplicantDepartment_model">;
+export type SubmissionRecommendation = Schema<"SubmissionRecommendation_model">;
+export type EventRecommendation = Schema<"EventRecommendationResponse">;
+export type CreateEventRecommendationPayload = Schema<"CreateRecommendationRequest">;
+
 export type AcceptSubmissionPayload = Schema<"submission_accept_model">;
 
 // =============================================================================

@@ -6,13 +6,20 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { SOFT } from "@/components/najdi";
-import type { TableRowData } from "@/lib/responses-utils";
+import {
+  AdminApplicantBadge,
+  RecommendationBadge,
+  RecommendStarButton,
+} from "@/components/responses-tab-components/applicant-badges";
+import { isRecommendedByMember } from "@/lib/recommendations";
+import type { RecommendationColumnActions, TableRowData } from "@/lib/responses-utils";
 import { cn } from "@/lib/utils";
 
 interface ResponseCardListProps {
   table: TanStackTable<TableRowData>;
   questionKeys: string[];
   emptyLabel: string;
+  recommendationActions?: RecommendationColumnActions;
 }
 
 /**
@@ -20,10 +27,16 @@ interface ResponseCardListProps {
  * instance with the desktop view, so selection, filtering, sorting and paging
  * are the same state - tapping a card's header toggles its row selection.
  */
-export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCardListProps) {
+export function ResponseCardList({
+  table,
+  questionKeys,
+  emptyLabel,
+  recommendationActions,
+}: ResponseCardListProps) {
   const t = useTranslations("responses");
   const tt = useTranslations("responsesTable");
   const tp = useTranslations("responsesPage.filters");
+  const tr = useTranslations("recommendations");
   const format = useFormatter();
   const rows = table.getRowModel().rows;
 
@@ -75,14 +88,39 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
                   aria-label={tt("selectRow")}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-bold">
-                    <bdi>
-                      <MemberDetailsTrigger member={{ id: data.member_id, name: String(data.name) }} />
-                    </bdi>
-                  </p>
-                  <p className="truncate text-[13px] text-ink-2">
-                    <span dir="ltr">{data.email}</span>
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-bold">
+                        <bdi>
+                          <MemberDetailsTrigger member={{ id: data.member_id, name: String(data.name) }} />
+                        </bdi>
+                      </p>
+                      <p className="truncate text-[13px] text-ink-2">
+                        <span dir="ltr">{data.email}</span>
+                      </p>
+                    </div>
+                    {recommendationActions?.canRecommend && (
+                      <RecommendStarButton
+                        isRecommendedByMe={isRecommendedByMember(
+                          data.recommendations,
+                          recommendationActions.currentMemberId,
+                        )}
+                        applicantName={String(data.name)}
+                        onClick={() => {
+                          const member = { id: data.member_id, name: String(data.name) };
+                          if (
+                            isRecommendedByMember(
+                              data.recommendations,
+                              recommendationActions.currentMemberId,
+                            )
+                          ) {
+                            return recommendationActions.onRemoveRecommendation(member);
+                          }
+                          recommendationActions.onRequestRecommend(member);
+                        }}
+                      />
+                    )}
+                  </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span
                       className={cn(
@@ -102,6 +140,10 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
                         {tt("emailed")}
                       </span>
                     ) : null}
+                    {data.is_admin && (
+                      <AdminApplicantBadge departments={data.admin_departments} />
+                    )}
+                    <RecommendationBadge recommendations={data.recommendations} />
                     {!Number.isNaN(submitted.getTime()) && (
                       <time
                         dateTime={submitted.toISOString()}
@@ -116,6 +158,23 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
                       </time>
                     )}
                   </div>
+                  {data.recommendations.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-xs text-ink-2">
+                      {data.recommendations.map((rec) => (
+                        <li key={rec.id} className="break-words">
+                          <span className="font-bold text-foreground">
+                            {tr("recommendedByShort", { name: rec.recommended_by_name })}
+                          </span>
+                          {rec.note ? (
+                            <>
+                              {" · "}
+                              <bdi>{rec.note}</bdi>
+                            </>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </label>
 

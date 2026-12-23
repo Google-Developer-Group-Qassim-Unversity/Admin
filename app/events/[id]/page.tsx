@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { parseLocalDateTime, isOvernightEvent, getEventDayCount, getEffectiveEndDate } from "@/lib/utils";
 import { EventHistory } from "@/components/events/event-history";
+import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
 import { InPipelineNotice } from "@/components/publish-item";
 import { useEventContext } from "@/contexts/event-context";
 import { useEventAttendance, useEventDetails } from "@/hooks/use-event";
@@ -208,6 +209,8 @@ export default function EventInfoPage() {
               <p className="text-ink-2 text-sm">{t("noDescription")}</p>
             )}
           </section>
+
+          <EventRecommendationsSection event={event} />
 
           <EventHistory eventId={event.id} />
         </div>
