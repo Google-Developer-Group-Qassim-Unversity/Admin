@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useTranslations } from "next-intl";
 import {
+  buildAcceptanceMeetingRow,
   clearAcceptanceDraft,
   defaultAcceptanceSubject,
   loadAcceptanceDraft,
@@ -53,6 +54,7 @@ interface EventData {
   start_datetime: string;
   end_datetime: string;
   location: string;
+  meeting_url?: string | null;
 }
 
 interface SendAcceptanceDialogProps {
@@ -168,6 +170,7 @@ function replacePlaceholders(html: string, event: EventData): string {
     date: formatArabicDate(start, end),
     time: formatArabicTime(start, end),
     location: event.location,
+    meetingRow: buildAcceptanceMeetingRow(event.meeting_url),
   };
   
   let result = html;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 // @ts-expect-error Node's strip-types runner requires the source extension.
-import { acceptanceDraftKey, clearAcceptanceDraft, defaultAcceptanceSubject, eventSnapshotsEqual, loadAcceptanceDraft, resolveAcceptanceDraft, saveAcceptanceDraft } from "../lib/acceptance-draft-storage.ts";
+import { acceptanceDraftKey, buildAcceptanceMeetingRow, clearAcceptanceDraft, defaultAcceptanceSubject, eventSnapshotsEqual, loadAcceptanceDraft, resolveAcceptanceDraft, saveAcceptanceDraft } from "../lib/acceptance-draft-storage.ts";
 import type { AcceptanceEventSnapshot, StorageLike } from "../lib/acceptance-draft-storage";
 
 function makeMemoryStorage(): StorageLike {
@@ -130,6 +130,7 @@ test("resolveAcceptanceDraft drops stale body when event location, time, or name
     { ...BASE_EVENT, start_datetime: "2026-12-26 18:00:00" },
     { ...BASE_EVENT, end_datetime: "2026-12-25 21:00:00" },
     { ...BASE_EVENT, name: "ورشة Dart" },
+    { ...BASE_EVENT, meeting_url: "https://meet.google.com/abc-defg-hij" },
   ]) {
     const resolved = resolveAcceptanceDraft(saved, changed);
     assert.equal(resolved.bodyHtml, undefined);
@@ -192,4 +193,15 @@ test("live event change while open with edited body drops stale body and persist
   assert.equal(afterReopen.bodyHtml, undefined);
   assert.equal(afterReopen.bodyRefreshed, false);
   assert.equal(afterReopen.whatsappUrl, "https://chat.whatsapp.com/abc");
+});
+
+test("buildAcceptanceMeetingRow renders a safe link for valid HTTP(S) meeting URLs and omits blank or unsafe values", () => {
+  assert.equal(buildAcceptanceMeetingRow(null), "");
+  assert.equal(buildAcceptanceMeetingRow("   "), "");
+  assert.equal(buildAcceptanceMeetingRow("javascript:alert(1)"), "");
+
+  const row = buildAcceptanceMeetingRow("  https://meet.google.com/abc-defg-hij?authuser=0&hs=1  ");
+  assert.match(row, /رابط اللقاء:/);
+  assert.match(row, /href="https:\/\/meet\.google\.com\/abc-defg-hij\?authuser=0&amp;hs=1"/);
+  assert.match(row, /dir="ltr"/);
 });
