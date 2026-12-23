@@ -33,6 +33,7 @@ import { EVENT_LEVELS, type Action, type Department, type LocationType } from "@
 import { EventLevelSelect } from "@/components/event-level-select";
 import { formatLocalDateTime } from "@/lib/utils";
 import { isolate } from "@/lib/format";
+import { isEventFormOfficialAllowed } from "@/lib/official-event";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useTranslations } from "next-intl";
 
@@ -57,7 +58,13 @@ export const buildEventFormSchema = (t: (key: string) => string) =>
     image_url: z.string().nullable(),
     department_id: z.number({ required_error: t("departmentRequired") }),
     composite_action: z.array(z.any()).length(2, t("compositeActionRequired")),
-  });
+  }).refine(
+    (data) => !(data.is_official && !isEventFormOfficialAllowed(data.location_type)),
+    {
+      path: ["is_official"],
+      message: t("officialOnSiteOnly"),
+    },
+  );
 
 export const eventFormSchema = buildEventFormSchema((key) => key);
 
@@ -125,6 +132,7 @@ export function EventForm({
   const watchName = watch("name");
   const watchLocationType = watch("location_type");
   const watchEndDate = watch("endDate");
+  const officialBlockedByOnline = !isEventFormOfficialAllowed(watchLocationType);
 
   const { isLoadingData, locationOptions } = useEventForm({
     watchName,
@@ -258,7 +266,13 @@ export function EventForm({
               render={({ field }) => (
                 <LocationToggle
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(next) => {
+                    field.onChange(next);
+                    if (!isEventFormOfficialAllowed(next)) {
+                      setValue("is_official", false, { shouldDirty: true });
+                      clearErrors("is_official");
+                    }
+                  }}
                   className="w-full *:flex-1 *:pointer-coarse:h-11 md:w-fit md:*:flex-none"
                 />
               )}
@@ -350,21 +364,39 @@ export function EventForm({
         )}
 
         {/* Is Official - the whole row is the label, so it is a full-width tap target. */}
-        <div className="flex min-h-10 items-center gap-3">
-          <Controller
-            name="is_official"
-            control={control}
-            render={({ field }) => (
-              <Switch
-                id="is_official"
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-          <Label htmlFor="is_official" className="flex-1 cursor-pointer py-2">
-            {t("fields.official")}
-          </Label>
+        <div className="space-y-1.5">
+          <div className="flex min-h-10 items-center gap-3">
+            <Controller
+              name="is_official"
+              control={control}
+              render={({ field }) => (
+                <Switch
+                  id="is_official"
+                  checked={field.value}
+                  disabled={officialBlockedByOnline && !field.value}
+                  onCheckedChange={(checked) => {
+                    if (checked && officialBlockedByOnline) return;
+                    field.onChange(checked);
+                    clearErrors("is_official");
+                  }}
+                />
+              )}
+            />
+            <Label
+              htmlFor="is_official"
+              className={`flex-1 py-2 ${officialBlockedByOnline ? "text-ink-2" : "cursor-pointer"}`}
+            >
+              {t("fields.official")}
+            </Label>
+          </div>
+          {officialBlockedByOnline && (
+            <p className="text-ink-2 text-xs">{t("fields.officialOnlineBlocked")}</p>
+          )}
+          {errors.is_official && (
+            <p role="alert" className="text-sm text-destructive">
+              {errors.is_official.message}
+            </p>
+          )}
         </div>
 
         {/* Department and Composite Action Selection - Side by Side */}

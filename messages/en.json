@@ -487,7 +487,8 @@
       "startDateRequired": "Start date is required",
       "endDateRequired": "End date is required",
       "departmentRequired": "Department is required",
-      "compositeActionRequired": "Composite action is required"
+      "compositeActionRequired": "Composite action is required",
+      "officialOnSiteOnly": "Official events must be on-site at the university."
     },
     "submit": {
       "create": "Create Event",
@@ -514,6 +515,7 @@
       "attendancePointsHint": "Points per check-in for this event. Saving applies this amount to existing and future check-ins.",
       "attendancePoints": "Attendance points",
       "official": "Official Event",
+      "officialOnlineBlocked": "Online events cannot be official. Official events must be on-site at the university.",
       "department": "Department *",
       "departmentPlaceholder": "Select a department...",
       "departmentArchived": "{name} (archived)",
@@ -2260,6 +2262,10 @@
       },
       "isOfficial": "Official event",
       "isOfficialLabel": "This is an official event",
+      "isOfficialHint": "Available for on-site university events (including hybrid).",
+      "officialBlockedOutside": "Events outside the university cannot be official.",
+      "officialBlockedOnline": "Online-only events cannot be official. Add at least one on-site day to make it official.",
+      "officialNeedsOnSiteDay": "This event is official, so at least one day must stay on-site at the university.",
       "expectedAccepted": "How many will be accepted",
       "partners": "Partner departments",
       "helpNeeded": "Help needed from other departments",
