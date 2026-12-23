@@ -70,6 +70,7 @@ jobs:
           cache-dependency-path: Admin/pnpm-lock.yaml
       - name: Install dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
           (cd Backend && uv sync --locked)
           (cd Admin && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
       - name: Run the browser check (Backend@${{ steps.backend.outputs.ref }})
