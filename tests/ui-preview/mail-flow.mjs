@@ -301,7 +301,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await button(sheet(), actions.close).click();
     await page.getByRole("alertdialog").waitFor();
     await button(page.getByRole("alertdialog"), m.composer.keepWriting).click();
-    const green = sheet().locator('button[data-variant="green"]');
+    const green = sheet().locator('button[data-variant="default"]');
     await green.click();
     const confirm = page.getByRole("alertdialog");
     await confirm.waitFor();
@@ -321,7 +321,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await sheet().locator("#composer-people").press("Control+Enter");
     await sheet().locator("#composer-subject").fill("Direct regression check");
     await sheet().locator("#composer-html").fill("<p>Direct check</p>");
-    await sheet().locator('button[data-variant="green"]').click();
+    await sheet().locator('button[data-variant="default"]').click();
     await button(page.getByRole("alertdialog"), m.composer.confirmSend).click();
     await sheet().waitFor({ state: "hidden" });
     const direct = requests.find((r) => r.url().endsWith("/emails/direct"));
@@ -381,7 +381,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       await sheet().locator("#composer-always").press("Control+Enter");
       await sheet().locator("#composer-subject").fill("Guaranteed overflow");
       await sheet().locator("#composer-html").fill("<p>Guaranteed overflow</p>");
-      const sendButton = sheet().locator('button[data-variant="green"]');
+      const sendButton = sheet().locator('button[data-variant="default"]');
       assert.ok(await sendButton.isEnabled(), "guaranteed recipients can exceed remaining capacity");
       await page.route("**/email-attachment", (route) => route.fulfill({ status: 400, json: { detail: "Upload failed" } }));
       const upload = sheet().locator('input[type="file"]');

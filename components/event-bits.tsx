@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { CalendarDays } from "lucide-react";
 
-import type { DoorTone } from "@/components/najdi";
+import type { StateTone } from "@/components/gdg";
 import { EVENT_LIFECYCLE_TONE, type Urgency } from "@/components/status-badge";
 import type { Event } from "@/lib/api-types";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
@@ -22,23 +22,23 @@ import { intlLocale } from "@/lib/format";
 export function eventTone(
   event: Pick<Event, "status" | "phase" | "start_datetime" | "end_datetime">,
   now = Date.now(),
-): DoorTone {
+): StateTone {
   return EVENT_LIFECYCLE_TONE[resolveLifecycleState(event, now)];
 }
 
 /** The tone an urgency reads as; a step with no urgency is grey. */
-export function urgencyTone(urgency: Urgency | null): DoorTone {
+export function urgencyTone(urgency: Urgency | null): StateTone {
   switch (urgency) {
     case "waiting":
-      return "ochre";
+      return "yellow";
     case "overdue":
-      return "madder";
+      return "red";
     case "info":
-      return "indigo";
+      return "blue";
     case "done":
       return "green";
     default:
-      return "umber";
+      return "gray";
   }
 }
 

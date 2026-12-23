@@ -16,7 +16,7 @@ import { toast } from "sonner";
 
 import { posterUrl, useEventDates } from "@/components/event-bits";
 import { FieldHelp } from "@/components/field-help";
-import { Plate, SectionHead } from "@/components/najdi";
+import { IconTile, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useUpdateRequestEvent } from "@/hooks/use-pipeline";
@@ -110,9 +110,9 @@ export function EventSettings({
         <p className="text-ink-2 px-1 pt-2.5 text-[13.5px]">{t("readOnly")}</p>
       ) : null}
 
-      <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-line flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Plate tone="neutral" size="sm" icon={Gauge} />
+          <IconTile tone="neutral" size="sm" icon={Gauge} />
           <span className="ms-1 text-[14.5px] font-bold">{t("level")}</span>
           <FieldHelp label={t("levelHelpLabel")}>{t("levelHelp")}</FieldHelp>
         </div>
@@ -137,9 +137,9 @@ export function EventSettings({
       </div>
 
       {hasOnlineDay(request, event) ? (
-        <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-line flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <Plate tone="neutral" size="sm" icon={Video} />
+            <IconTile tone="neutral" size="sm" icon={Video} />
             <div className="ms-1 flex flex-col">
               <span className="text-[14.5px] font-bold">
                 {tm("visibilityLabel")}
@@ -218,8 +218,8 @@ export function EventPreview({
         </StatePill>
       </div>
 
-      <article className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
-        <div className="bg-sunk relative aspect-[16/9] max-lg:aspect-[16/7]">
+      <article className="bg-card ring-line overflow-hidden rounded-xl ring-1">
+        <div className="bg-surface-2 relative aspect-[16/9] max-lg:aspect-[16/7]">
           {url ? (
             <Image
               src={url}

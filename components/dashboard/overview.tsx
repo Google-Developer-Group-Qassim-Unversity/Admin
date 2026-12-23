@@ -9,7 +9,7 @@ import { EventThumb } from "@/components/event-bits";
 import { NextStepLink } from "@/components/event-card";
 import { RelativeDay } from "@/components/events-table";
 import { LIST_ROW, ListCard, ListEmpty, RowChevron, SectionLink } from "@/components/list-card";
-import { Count, Plate, SectionHead } from "@/components/najdi";
+import { Count, IconTile, SectionHead } from "@/components/gdg";
 import { TeamsLine } from "@/components/pipeline/roles";
 import { TEAM_ICON, useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { STAGE_STEP, StageBadge, StatusBadge, URGENCY_TONE } from "@/components/status-badge";
@@ -107,7 +107,7 @@ export function TeamInbox({ items, title }: { items: InboxItem[]; title: string 
         id="team-inbox"
         title={title}
         count={items.length}
-        countTone="ochre"
+        countTone="yellow"
         action={<SectionLink href={`/pipeline?view=${items[0].team}`}>{td("openInbox")}</SectionLink>}
       />
       <ListCard>
@@ -115,7 +115,7 @@ export function TeamInbox({ items, title }: { items: InboxItem[]; title: string 
           {items.map(({ request, team, opened_at }) => (
             <li key={`${request.id}-${team}`} className="last:*:border-b-0">
               <Link href={`/pipeline/requests/${request.id}`} className={LIST_ROW}>
-                <Plate tone="ochre" icon={TEAM_ICON[team]} />
+                <IconTile tone="yellow" icon={TEAM_ICON[team]} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
                   <span className="text-ink-2 truncate text-[13px]">
@@ -232,7 +232,7 @@ export function AttentionList({
           <ul>
             {!items.length ? (
               <li className="border-line flex min-h-16 items-center gap-3 border-b px-4 py-3 last:border-b-0">
-                <Plate tone="green" icon={CheckCircle2} />
+                <IconTile tone="green" icon={CheckCircle2} />
                 <b className="text-[15px] font-bold">{t("allClearTitle")}</b>
               </li>
             ) : null}
@@ -245,7 +245,7 @@ export function AttentionList({
               return (
                 <li key={item.id} className="last:*:border-b-0">
                   <Link href={item.href} className={LIST_ROW}>
-                    <Plate tone={URGENCY_TONE[item.urgency]} icon={ATTENTION_ICON[item.kind]} />
+                    <IconTile tone={URGENCY_TONE[item.urgency]} icon={ATTENTION_ICON[item.kind]} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <b className="line-clamp-2 text-[15px] leading-snug font-bold">
                         {tq(`${item.kind}.title`, { count: item.count ?? 0, days: item.days })}

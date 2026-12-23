@@ -18,7 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListCard, ListEmpty } from "@/components/list-card";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -113,7 +113,7 @@ export default function ManageSemestersPage() {
       <Button
         variant="ghost"
         size="icon-sm"
-        className="text-door-madder-ink hover:bg-door-madder-soft"
+        className="text-red-ink hover:bg-red-soft"
         onClick={() => { setPendingDelete(semester); setDeleteOpen(true); }}
         title={t("delete")}
       >
@@ -153,7 +153,7 @@ export default function ManageSemestersPage() {
               <ul className="flex flex-col md:hidden">
                 {rows.map((semester) => (
                   <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
-                    <Plate tone={semester.is_current ? "green" : "umber"} icon={CalendarRange} size="sm" />
+                    <IconTile tone={semester.is_current ? "green" : "gray"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <bdi className="font-bold">{semester.name}</bdi>
                       <span className="text-ink-2 tabular text-[13px]">
@@ -226,7 +226,7 @@ export default function ManageSemestersPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteSemester.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <AlertDialogAction variant="madder" onClick={handleDelete} disabled={deleteSemester.isPending}>
+            <AlertDialogAction variant="danger" onClick={handleDelete} disabled={deleteSemester.isPending}>
               {deleteSemester.isPending ? t("deleting") : t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -9,7 +9,7 @@ import { FieldHelp } from "@/components/field-help";
 import { FormsCopyItem } from "@/components/forms-copy-item";
 import { MeetingUrlItem } from "@/components/meeting-url-item";
 import { PublishItem } from "@/components/publish-item";
-import { Plate, SectionHead } from "@/components/najdi";
+import { IconTile, SectionHead } from "@/components/gdg";
 import { RegistrationBadge } from "@/components/status-badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useFormData, useUpdateFormType } from "@/hooks/use-form-data";
@@ -70,7 +70,7 @@ export default function EventManagePage() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-4xl flex-col gap-6">
-      {/* Region 1: 4-step lifecycle track + single status/action Door */}
+      {/* Region 1: 4-step lifecycle track + single status/action card */}
       <PublishItem event={event} formData={formData} onEventChange={handleFormChange} />
 
       {/* Region 2: Registration setup  */}
@@ -94,7 +94,7 @@ export default function EventManagePage() {
           {/* Attendance mode row */}
           <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <Plate tone="neutral" size="sm" icon={requiresRegistration ? UserCheck : Users} />
+              <IconTile tone="neutral" size="sm" icon={requiresRegistration ? UserCheck : Users} />
               <span className="ms-1 text-[14.5px] font-bold">{t("modeLabel")}</span>
               <FieldHelp label={t("helpLabel", { field: t("modeLabel") })}>{t("modeHelp")}</FieldHelp>
               {updateFormType.isPending ? (

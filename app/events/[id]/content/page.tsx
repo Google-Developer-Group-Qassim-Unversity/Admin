@@ -11,7 +11,7 @@ import { ContentLinkItem } from '@/components/content-link-item';
 import { DriveStorageBadge } from '@/components/drive-storage-badge';
 import { RecordingPickerDialog } from '@/components/recording-picker-dialog';
 import { SlidesDropzone } from '@/components/slides-dropzone';
-import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/najdi';
+import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/gdg';
 import { useEventContext } from '@/contexts/event-context';
 import { useDriveStorageQuota, useEventDetails } from '@/hooks/use-event';
 import { ApiRequestError } from '@/lib/api/errors';
@@ -19,7 +19,7 @@ import type { EventContentLink } from '@/lib/api-types';
 
 /**
  * The Content tab: the links members open from the event page, as rows on
- * the wall under two section heads (slides & files, recordings). The tab's
+ * the page under two section heads (slides & files, recordings). The tab's
  * own head carries the one action, adding a link.
  */
 export default function EventContentPage() {
@@ -102,7 +102,7 @@ export default function EventContentPage() {
 
             {!driveConfigured && (
               <Alert className="bg-yellow-soft text-yellow-ink border-transparent">
-                <AlertCircle className="size-4 text-door-ochre-ink" />
+                <AlertCircle className="size-4 text-yellow-ink" />
                 <AlertDescription className="text-yellow-ink text-[13.5px]">
                   {t('driveUnconfiguredNotice')}
                 </AlertDescription>

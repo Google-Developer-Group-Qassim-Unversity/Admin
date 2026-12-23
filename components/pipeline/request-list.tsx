@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Hourglass } from "lucide-react";
 
 import { LIST_ROW, ListCard, ListEmpty, RowChevron } from "@/components/list-card";
-import { Plate, Tarma, INK } from "@/components/najdi";
+import { IconTile, StepDots, INK } from "@/components/gdg";
 import { TeamsLine, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import {
   STAGE_ICON,
@@ -65,7 +65,7 @@ export function RequestRow({
   const tone = role ? stageToneFor(request.stage, mine) : STAGE_TONE[request.stage];
   const note =
     request.stage === "draft" && request.hold_expires_at ? (
-      <span className={cn("inline-flex items-center gap-1 font-bold whitespace-nowrap", mine ? INK.ochre : "text-ink-2")}>
+      <span className={cn("inline-flex items-center gap-1 font-bold whitespace-nowrap", mine ? INK.yellow : "text-ink-2")}>
         <Hourglass className="size-3.5" aria-hidden="true" />
         <span className="tabular">{holdLeft(request.hold_expires_at)}</span>
       </span>
@@ -75,7 +75,7 @@ export function RequestRow({
 
   return (
     <Link href={`/pipeline/requests/${request.id}`} className={cn(LIST_ROW, className)}>
-      <Plate tone={tone} icon={STAGE_ICON[request.stage]} className="max-@xl:self-start max-@xl:mt-0.5" />
+      <IconTile tone={tone} icon={STAGE_ICON[request.stage]} className="max-@xl:self-start max-@xl:mt-0.5" />
       <span className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
@@ -90,7 +90,7 @@ export function RequestRow({
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[240px] @xl:shrink-0">
-          <Tarma {...tarmaFor(request.stage)} tone={tone === "neutral" ? "umber" : tone} label={stageWords(request.stage)} />
+          <StepDots {...tarmaFor(request.stage)} tone={tone === "neutral" ? "gray" : tone} label={stageWords(request.stage)} />
           {withTeams ? <TeamsLine request={request} /> : <StageBadge stage={request.stage} tone={tone} />}
           {note ? <span className="text-ink-2 basis-full @xl:hidden">{note}</span> : null}
         </span>

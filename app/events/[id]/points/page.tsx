@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Plus } from "lucide-react";
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { GivePointsSheet } from "@/components/points/give-points-sheet";
 import { LogRow, useLogRows } from "@/components/points/points-log";
 import { useBonuses, useGiveOptions } from "@/hooks/use-points";
@@ -164,7 +164,7 @@ function RolePoints({ role, points, value, onChange, disabled }: {
         </div>
         <Button type="button" variant="ghost" onClick={() => onChange(draft(0))}>{t("clear")}</Button>
       </fieldset>
-      <div className="space-y-3 border-t border-rule pt-4" aria-live="polite" aria-atomic="true">
+      <div className="space-y-3 border-t border-line pt-4" aria-live="polite" aria-atomic="true">
         <dl className="flex items-center justify-between gap-4"><dt className="text-sm text-ink-2">{t("calculation")}</dt><dd className="tabular" dir="ltr" data-testid={`${role}-calculation`}>{fmt.number(points.default_points)} {isValid ? `${adjustment < 0 ? "−" : "+"} ${fmt.number(Math.abs(adjustment))} = ${fmt.number(total)}` : "—"}</dd></dl>
         <dl className="flex items-center justify-between gap-4"><dt className="text-sm">{t(role === "student" ? "perCheckIn" : "perDepartmentDay")}</dt><dd className="tabular font-bold" data-testid={`${role}-total`}>{isValid ? fmt.number(total) : "—"}</dd></dl>
       </div>

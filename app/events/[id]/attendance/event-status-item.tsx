@@ -5,7 +5,7 @@ import { Award, Ban, CalendarClock, CheckCircle2, FileEdit, Radio } from "lucide
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { parseLocalDateTime } from "@/lib/utils";
@@ -29,12 +29,12 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "draft") {
     return (
       <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <Plate tone="umber" icon={FileEdit} />
+        <IconTile tone="gray" icon={FileEdit} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-base font-bold">{t("draftTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("draftDescription")}</p>
         </div>
-        <Button asChild variant="green" className="w-full shrink-0 sm:w-auto">
+        <Button asChild variant="default" className="w-full shrink-0 sm:w-auto">
           <Link href={`/events/${event.id}/manage`}>{t("goToPublish")}</Link>
         </Button>
       </section>
@@ -44,7 +44,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "cancelled") {
     return (
       <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <Plate tone="umber" icon={Ban} />
+        <IconTile tone="gray" icon={Ban} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-base font-bold">{t("cancelledTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("cancelledDescription")}</p>
@@ -60,7 +60,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
     const startFormatted = fmt.dateTime(parseLocalDateTime(event.start_datetime));
     return (
       <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <Plate tone="indigo" icon={CalendarClock} />
+        <IconTile tone="blue" icon={CalendarClock} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-base font-bold">{t("upcomingTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("upcomingDescription", { time: startFormatted })}</p>
@@ -72,7 +72,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "live") {
     return (
       <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <Plate tone="madder" icon={Radio} />
+        <IconTile tone="red" icon={Radio} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-base font-bold">{t("liveTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("liveDescription")}</p>
@@ -84,7 +84,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   // Ended (published + ended)
   return (
     <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-      <Plate tone="neutral" icon={CheckCircle2} />
+      <IconTile tone="neutral" icon={CheckCircle2} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="text-base font-bold">{t("endedTitle")}</h2>
         <p className="text-ink-2 text-[13.5px]">{t("endedDescription")}</p>

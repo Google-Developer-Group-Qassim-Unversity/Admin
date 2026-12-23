@@ -17,7 +17,7 @@ import type { Event } from "@/lib/api-types";
 import { useFormatters } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Count, RowsSkeleton } from "@/components/najdi";
+import { Count, RowsSkeleton } from "@/components/gdg";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -65,14 +65,14 @@ function ResourceRow({
   const label = t.has(key) ? t(key) : resource.replaceAll("_", " ");
   const destination = DESTINATIONS[resource];
   return (
-    <li className="border-rule border-b">
+    <li className="border-line border-b">
       <div
         data-deletion-row
         className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 py-1"
       >
         <button
           type="button"
-          className="hover:bg-sunk focus-visible:ring-ring grid min-h-12 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-lg px-2 text-start focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
+          className="hover:bg-surface-2 focus-visible:ring-ring grid min-h-12 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-lg px-2 text-start focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
           aria-expanded={expanded}
           aria-controls={`resource-${resource}`}
           disabled={count === 0}
@@ -117,7 +117,7 @@ function ResourceRow({
             </Alert>
           ) : (
             <>
-              <ul className="divide-rule divide-y">
+              <ul className="divide-line divide-y">
                 {query.data.items.map((item) => (
                   <li key={item.id} className="py-3 text-sm">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -268,7 +268,7 @@ export function DeleteEventDialog({ event }: { event: Event }) {
         closeLabel={t("close")}
         className="data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-xl flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0"
       >
-        <AlertDialogHeader className="border-rule shrink-0 gap-2 border-b p-5 pe-14 text-start max-sm:place-items-start sm:p-6 sm:pe-14">
+        <AlertDialogHeader className="border-line shrink-0 gap-2 border-b p-5 pe-14 text-start max-sm:place-items-start sm:p-6 sm:pe-14">
           <AlertDialogTitle>{t("title")}</AlertDialogTitle>
           <AlertDialogDescription>{t("intro")}</AlertDialogDescription>
           <p className="break-words text-sm font-bold">
@@ -304,7 +304,7 @@ export function DeleteEventDialog({ event }: { event: Event }) {
                 {hasActivity ? t("activityHint") : t("quietHint")}
               </p>
               <ul>
-                <li className="border-rule border-b">
+                <li className="border-line border-b">
                   <div
                     data-deletion-row
                     className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 py-1"
@@ -331,7 +331,7 @@ export function DeleteEventDialog({ event }: { event: Event }) {
                 ))}
               </ul>
               <p className="text-ink-3 mt-3 text-xs">{t("inspectHint")}</p>
-              <div className="border-rule mt-4 border-t pt-4 text-xs leading-relaxed text-ink-2">
+              <div className="border-line mt-4 border-t pt-4 text-xs leading-relaxed text-ink-2">
                 <p>{t("effects")}</p>
                 <p className="mt-2">{t("kept")}</p>
                 {impact.data.retained_notifications > 0 && (
@@ -351,12 +351,12 @@ export function DeleteEventDialog({ event }: { event: Event }) {
             </Alert>
           )}
         </div>
-        <AlertDialogFooter className="border-rule shrink-0 border-t p-4 sm:p-5">
+        <AlertDialogFooter className="border-line shrink-0 border-t p-4 sm:p-5">
           <AlertDialogCancel disabled={deletion.isPending}>
             {t("cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
-            variant="madder"
+            variant="danger"
             disabled={
               !impact.data ||
               impact.isError ||

@@ -226,8 +226,8 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
       <div className="flex flex-col items-center justify-center">
         <div
           className={cn(
-            "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-sunk md:size-64 md:max-w-none md:rounded-xl",
-            isCameraOn ? "ring-2 ring-door-green" : "border border-dashed border-adobe"
+            "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 md:size-64 md:max-w-none md:rounded-xl",
+            isCameraOn ? "ring-2 ring-green" : "border border-dashed border-line-strong"
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
@@ -243,9 +243,9 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
             className={cn(
               "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-4 text-center transition-opacity duration-100",
               flash ? "opacity-100" : "opacity-0 pointer-events-none",
-              flash?.status === "marked" && "bg-door-green text-on-door",
-              flash?.status === "already_marked" && "bg-door-ochre text-on-door-ochre",
-              flash?.status === "error" && "bg-door-madder text-on-door"
+              flash?.status === "marked" && "bg-green text-primary-foreground",
+              flash?.status === "already_marked" && "bg-yellow text-on-yellow",
+              flash?.status === "error" && "bg-red text-primary-foreground"
             )}
           >
             {flash?.status === "error" ? (
@@ -282,7 +282,7 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
         <Button
           onClick={toggleCamera}
           disabled={disabled || isStarting}
-          variant={isCameraOn ? "outline" : "ochre"}
+          variant={isCameraOn ? "outline" : "default"}
           size="lg"
           className="h-12 w-full text-base"
         >
@@ -308,12 +308,12 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
           ) : (
             <div className="flex flex-col">
               {entries.map((entry) => (
-                <div key={entry.id} className="border-rule flex min-h-11 items-center gap-2.5 border-b px-1 py-2 text-sm font-medium">
-                  {entry.status === "marked" && <CheckCircle2 className="h-4 w-4 shrink-0 text-door-green-ink" />}
+                <div key={entry.id} className="border-line flex min-h-11 items-center gap-2.5 border-b px-1 py-2 text-sm font-medium">
+                  {entry.status === "marked" && <CheckCircle2 className="h-4 w-4 shrink-0 text-green-ink" />}
                   {entry.status === "already_marked" && (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-door-ochre-ink" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-yellow-ink" />
                   )}
-                  {entry.status === "error" && <XCircle className="h-4 w-4 shrink-0 text-door-madder-ink" />}
+                  {entry.status === "error" && <XCircle className="h-4 w-4 shrink-0 text-red-ink" />}
                   <span className="truncate" dir="auto">{entry.label}</span>
                 </div>
               ))}

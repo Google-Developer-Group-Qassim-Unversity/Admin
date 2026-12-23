@@ -44,7 +44,7 @@ import type { Event, ManualCertificateRequest, Submission } from "@/lib/api-type
 import type { CsvRow } from "./types";
 import { AttendanceVerifyDialog } from "./attendance-verify-dialog";
 import { FormActions } from "@/components/form-actions";
-import { SOFT } from "@/components/najdi";
+import { SOFT } from "@/components/gdg";
 import { useTranslations } from "next-intl";
 import { isolate, useFormatters } from "@/lib/format";
 
@@ -389,7 +389,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
     <Button
       onClick={handleSubmit}
       disabled={isSubmitting || csvRows.length === 0}
-      variant="ochre"
+      variant="default"
     >
       {isSubmitting ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Send />}
       {t("dispatchAll")}
@@ -440,7 +440,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
           className={cn(
             " transition-colors",
             !hasEventColumn && csvRows.length > 0
-              ? "ring-door-ochre/60"
+              ? "ring-yellow/60"
               : "opacity-70",
           )}
         >
@@ -448,7 +448,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
             <CardTitle
               className={cn(
                 "text-base flex items-center gap-2",
-                !hasEventColumn && csvRows.length > 0 ? "text-door-ochre-ink" : "",
+                !hasEventColumn && csvRows.length > 0 ? "text-yellow-ink" : "",
               )}
             >
               {!hasEventColumn && csvRows.length > 0 ? (
@@ -462,7 +462,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
               className={cn(
                 "text-xs",
                 !hasEventColumn && csvRows.length > 0
-                  ? "text-door-ochre-ink/80"
+                  ? "text-yellow-ink/80"
                   : "text-muted-foreground",
               )}
             >
@@ -627,7 +627,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-sunk">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-surface-2">
                   <Upload className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <h3 className="text-lg font-semibold">{t("uploadCsvFile")}</h3>
@@ -654,7 +654,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   </Label>
                 </li>
                 {csvRows.map((row, i) => (
-                  <li key={i} className={cn("space-y-2 px-4 py-3", !row.included && "bg-sunk")}>
+                  <li key={i} className={cn("space-y-2 px-4 py-3", !row.included && "bg-surface-2")}>
                     <div className="flex items-center gap-3">
                       <Checkbox
                         className="size-5"
@@ -679,7 +679,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                                 {t("matched")}
                               </span>
                             ) : row.eventName ? (
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.ochre}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.yellow}`}>
                                 {t("unmatched")}
                               </span>
                             ) : null}
@@ -693,7 +693,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                         size="icon"
                         aria-label={tc("remove")}
                         onClick={() => setCsvRows((rows) => rows.filter((_, idx) => idx !== i))}
-                        className="text-muted-foreground hover:text-door-madder-ink shrink-0"
+                        className="text-muted-foreground hover:text-red-ink shrink-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -736,7 +736,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
               </ul>
               <div className="hidden h-[500px] overflow-auto md:block">
                 <Table>
-                  <TableHeader className="bg-sunk sticky top-0 z-10">
+                  <TableHeader className="bg-surface-2 sticky top-0 z-10">
                     <TableRow className="h-10 hover:bg-transparent">
                       <TableHead className="w-12 text-center py-0">
                         <Checkbox
@@ -757,7 +757,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   </TableHeader>
                   <TableBody>
                     {csvRows.map((row, i) => (
-                      <TableRow key={i} className={cn("h-12", !row.included && "opacity-50 bg-sunk")}>
+                      <TableRow key={i} className={cn("h-12", !row.included && "opacity-50 bg-surface-2")}>
                         <TableCell className="w-12 text-center py-2">
                           <Checkbox
                             checked={row.included}
@@ -806,7 +806,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                                   "text-xs font-medium truncate max-w-[150px]",
                                   row.matchedEvent
                                     ? "text-foreground"
-                                    : "text-door-ochre-ink flex items-center gap-1",
+                                    : "text-yellow-ink flex items-center gap-1",
                                 )}
                               >
                                 {!row.matchedEvent && <AlertCircle className="h-3 w-3" />}
@@ -817,7 +817,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                                   {t("matched")}
                                 </span>
                               ) : row.eventName ? (
-                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.ochre}`}>
+                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.yellow}`}>
                                   {t("unmatched")}
                                 </span>
                               ) : null}
@@ -829,7 +829,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                             variant="ghost"
                             size="icon"
                             onClick={() => setCsvRows((rows) => rows.filter((_, idx) => idx !== i))}
-                            className="h-6 w-6 text-muted-foreground hover:text-door-madder-ink"
+                            className="h-6 w-6 text-muted-foreground hover:text-red-ink"
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -847,9 +847,9 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
         {fileName && <FormActions className="bottom-0 md:hidden">{dispatchButton}</FormActions>}
 
         {failedCount > 0 && !isSubmitting && (
-          <Card className="gap-0 py-0 sm:gap-0 sm:py-0 ring-door-madder/30">
+          <Card className="gap-0 py-0 sm:gap-0 sm:py-0 ring-red/30">
             <CardHeader className="p-4 sm:p-4">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-door-madder-ink">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-red-ink">
                 <AlertCircle className="h-4 w-4" />
                 {t("failedToQueue", { count: failedCount })}
               </CardTitle>

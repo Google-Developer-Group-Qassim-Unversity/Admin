@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 
 import { YourTurn, waitingOnYou } from "@/components/dashboard/your-turn";
 import { ListCard, ListEmpty } from "@/components/list-card";
-import { INK, Mortar, SectionHead } from "@/components/najdi";
+import { INK, CellGrid, SectionHead } from "@/components/gdg";
 import { RequestList, RequestRowsSkeleton } from "@/components/pipeline/request-list";
 import { BehalfNote, TEAMS, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export function DepartmentView({ role }: { role: PipelineRole }) {
 
       {more.length ? (
         <section aria-labelledby="dept-waiting">
-          <SectionHead id="dept-waiting" title={t("department.waitingMore")} count={more.length} countTone="ochre" />
+          <SectionHead id="dept-waiting" title={t("department.waitingMore")} count={more.length} countTone="yellow" />
           <RequestList
             items={more}
             isPending={false}
@@ -122,7 +122,7 @@ export function DepartmentView({ role }: { role: PipelineRole }) {
             role={role}
             showDepartment={several}
             // Its chip only says draft.
-            extra={(r) => (lost.has(r.id) ? <span className={cn("font-bold", INK.madder)}>{t("department.datesLost")}</span> : null)}
+            extra={(r) => (lost.has(r.id) ? <span className={cn("font-bold", INK.red)}>{t("department.datesLost")}</span> : null)}
           />
         </section>
       ) : null}
@@ -178,7 +178,7 @@ export function DeskView({ team, role }: { team: PipelineTeam; role: PipelineRol
           id={`${team}-waiting`}
           title={own ? t("desk.waitingYours") : t("desk.waiting", { team: name })}
           count={waiting.length || undefined}
-          countTone={own ? "ochre" : undefined}
+          countTone={own ? "yellow" : undefined}
         />
         <RequestList
           items={waiting}
@@ -248,7 +248,7 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
         {active.isPending ? (
           <RequestRowsSkeleton rows={1} />
         ) : (
-          <Mortar className="grid-cols-2 sm:grid-cols-4">
+          <CellGrid className="grid-cols-2 sm:grid-cols-4">
             {[
               ...TEAMS.map((team) => ({ key: team, label: tt(team), count: byTeam[team].length })),
               { key: "departments" as const, label: t("club.departments"), count: onDepartments.length },
@@ -262,7 +262,7 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
                 <span className="text-ink-2 text-[13px]">{t("club.waitingOn", { name: cell.label })}</span>
               </a>
             ))}
-          </Mortar>
+          </CellGrid>
         )}
         {yours ? <p className="text-ink-2 text-[14px]">{t("club.yoursToo", { count: yours })}</p> : null}
       </div>

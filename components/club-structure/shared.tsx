@@ -59,8 +59,8 @@ export function useRoleName(roles: ClubRole[]) {
 }
 
 /**
- * The department's own door: its colour is its identity, so it paints the
- * plate (state colours stay on marks and pills around it).
+ * The department's own tile: its colour is its identity, so it paints the
+ * tile (state colours stay on marks and pills around it).
  */
 export function DepartmentIcon({
   icon,
@@ -104,9 +104,9 @@ export function MemberAvatar({ name, small = false }: { name: string; small?: bo
 
 export function DepartmentTypeBadge({ type }: Pick<ClubDepartment, "type">) {
   const t = useTranslations("clubStructure");
-  // Type is information, not state: specialised is informational indigo,
-  // administrative stays on the wall.
-  return <Badge variant={type === "administrative" ? "secondary" : "indigo"}>{t(`types.${type}`)}</Badge>;
+  // Type is information, not state: specialised is informational blue,
+  // administrative stays neutral.
+  return <Badge variant={type === "administrative" ? "secondary" : "blue"}>{t(`types.${type}`)}</Badge>;
 }
 
 /** Officer seats are ranks, not states: ink for the leader, an outline for a VP. */
@@ -140,7 +140,7 @@ export function ClubLoading({ overview = false }: { overview?: boolean }) {
       {overview && <Skeleton aria-hidden="true" className="h-[74px] rounded-xl" />}
       <div aria-hidden="true" className="flex flex-col gap-2">
         {Array.from({ length: overview ? 4 : 3 }, (_, index) => (
-          <div key={index} className="border-rule flex items-center gap-3 border-b py-3">
+          <div key={index} className="border-line flex items-center gap-3 border-b py-3">
             <Skeleton className="h-11 w-10 rounded-full" />
             <div className="flex flex-1 flex-col gap-1.5">
               <Skeleton className="h-4 w-1/3" />

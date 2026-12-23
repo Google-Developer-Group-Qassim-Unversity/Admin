@@ -6,7 +6,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ListCard, ListEmpty } from "@/components/list-card";
-import { Plate, RowsSkeleton } from "@/components/najdi";
+import { IconTile, RowsSkeleton } from "@/components/gdg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { isSending, useSends } from "@/hooks/use-email-sends";
@@ -96,7 +96,7 @@ export function SendsFeed({
           </ListCard>
         </section>
       ))}
-      {query.nextPageError && <p role="alert" className="text-door-madder-ink mt-3 text-sm">{t("loadFailed")}</p>}
+      {query.nextPageError && <p role="alert" className="text-red-ink mt-3 text-sm">{t("loadFailed")}</p>}
       {query.hasNextPage && (
         <Button
           variant="outline"
@@ -141,7 +141,7 @@ function SendRow({ send, showKind, onOpen }: { send: Send; showKind: boolean; on
 
   return (
     <li data-send-id={send.id} className="border-line hover:bg-surface-2 relative flex min-h-16 items-center gap-3 border-b px-4 py-3 last:border-b-0 transition-colors">
-      <Plate tone="neutral" icon={KIND_ICON[send.kind]} />
+      <IconTile tone="neutral" icon={KIND_ICON[send.kind]} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* The button stretches over the whole row; the event link sits above it. */}
         <button

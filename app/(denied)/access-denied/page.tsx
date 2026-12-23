@@ -8,7 +8,7 @@ import { CloudOff, LogIn, LogOut, RotateCcw, ShieldX, type LucideIcon } from "lu
 
 import { Button } from "@/components/ui/button";
 import { EntryShell } from "@/components/entry-shell";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 
 /**
  * Where the middleware sends anyone it will not let in.
@@ -64,7 +64,7 @@ function Message({ icon, title, description, children }: { icon: LucideIcon; tit
     <EntryShell>
       <div className="flex flex-col gap-7 px-6 py-8 sm:px-10">
         <div className="flex flex-col gap-4">
-          <Plate tone="neutral" icon={icon} size="lg" />
+          <IconTile tone="neutral" icon={icon} size="lg" />
           <div className="flex flex-col gap-1.5">
             <h1 className="text-2xl leading-tight font-extrabold text-balance">{title}</h1>
             <p className="text-ink-2">{description}</p>

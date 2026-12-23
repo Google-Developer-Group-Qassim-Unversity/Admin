@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, INK, Mark, SectionHead, type Tone } from "@/components/najdi";
+import { StateCard, INK, StateDot, SectionHead, type Tone } from "@/components/gdg";
 import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { MAX_BOOKING_DAYS, useRangePicker } from "@/components/pipeline/book-panel";
@@ -87,7 +87,7 @@ import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format"
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 
-const FORM_PANEL = "bg-card ring-rule rounded-xl p-4 ring-1 sm:p-6";
+const FORM_PANEL = "bg-card ring-line rounded-xl p-4 ring-1 sm:p-6";
 
 /**
  * One request: what it is and whose turn it is, then its five stations
@@ -115,13 +115,13 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
   }
   if (error || !request) {
     return (
-      <Empty className="bg-card ring-rule rounded-xl border-0 ring-1">
+      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FileQuestion />
           </EmptyMedia>
           <EmptyTitle>{t("notFound")}</EmptyTitle>
-          {error ? <EmptyDescription className="text-door-madder-ink">{error.message}</EmptyDescription> : null}
+          {error ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
         </EmptyHeader>
         <Button asChild variant="outline">
           <Link href="/pipeline">
@@ -167,7 +167,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   const holdRanOut = isDraft && !!request.hold_expires_at && request.hold_expires_at <= request.now;
   const lostDates = (!request.start_date || holdRanOut) && canAct && !["published", "cancelled"].includes(request.stage);
   const showBar = request.can_edit && ((isDraft && canAct) || (isReturned && request.actions.can_resubmit));
-  // The dates door already says when dates are what's missing.
+  // The dates card already says when dates are what's missing.
   const missing = lostDates ? request.missing.filter((f) => f !== "dates") : request.missing;
   const showMissing = request.can_edit && canAct && (isDraft || (isReturned && missing.length > 0));
   const holding = isDraft && canAct && !!request.hold_expires_at && !holdRanOut;
@@ -265,10 +265,10 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   );
 }
 
-/** The plate colour of a station's head: its own tone while it is active or finished, the wall while it waits. */
+/** The icon colour of a station's head: its own tone while it is active or finished, neutral while it waits. */
 function headTone(station: Station): Tone {
   if (station.state === "later") return "neutral";
-  if (station.state === "active" && !station.mine && station.tone === "ochre") return "neutral";
+  if (station.state === "active" && !station.mine && station.tone === "yellow") return "neutral";
   return station.tone;
 }
 
@@ -279,7 +279,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
   if (!missing.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className={cn("me-1 text-[13px] font-bold", shown ? INK.madder : INK.ochre)}>{t("missingHere")}</span>
+      <span className={cn("me-1 text-[13px] font-bold", shown ? INK.red : INK.yellow)}>{t("missingHere")}</span>
       {missing.map((field) => (
         <button
           key={field}
@@ -287,7 +287,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
           onClick={() => onJump(field)}
           className={cn(
             "focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
-            shown ? "bg-door-madder-soft text-door-madder-ink" : "bg-door-ochre-soft text-door-ochre-ink",
+            shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
           )}
         >
           <CircleDashed className="size-3.5" aria-hidden="true" />
@@ -371,7 +371,7 @@ function AskedFor({ request, brief }: { request: EventRequestDetail; brief: Reac
     <div className="flex flex-col gap-6 pt-2">
       {brief}
       <section className="flex flex-col gap-2">
-        <h4 className="border-rule border-b pb-1.5 text-[14px] font-bold">{t("event")}</h4>
+        <h4 className="border-line border-b pb-1.5 text-[14px] font-bold">{t("event")}</h4>
         <EventFacts request={request} />
       </section>
     </div>
@@ -425,7 +425,7 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
               <DesignPoster request={request} extra={<DesignTemplate request={request} />} />
             ) : (
               <>
-                <StationNote tone="indigo" icon={TEAM_ICON.design}>
+                <StationNote tone="blue" icon={TEAM_ICON.design}>
                   <p className="font-bold">{tp("title")}</p>
                   <p className="text-ink-2">{tp("viewHint")}</p>
                 </StationNote>
@@ -487,7 +487,7 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
             {shows ? (
               <LogisticsConfirmation request={request} />
             ) : (
-              <StationNote tone="indigo" icon={TEAM_ICON.logistics}>
+              <StationNote tone="blue" icon={TEAM_ICON.logistics}>
                 <p className="font-bold">{t("receives.confirmed")}</p>
                 <p className="text-ink-2">{line}</p>
               </StationNote>
@@ -558,7 +558,7 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
     <>
       <StationHead station="publish" request={request} line={line} tone={headTone(station)} mine={station.mine} />
       {holding && event ? (
-        // Phone: settings, the member preview, the door, then the checklist. Wide: the preview stays beside them.
+        // Phone: settings, the member preview, the card, then the checklist. Wide: the preview stays beside them.
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
           <div className="min-w-0 lg:col-start-1">
             <EventSettings request={request} event={event} />
@@ -609,11 +609,11 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
         {rows.map((row) => {
           const done = task(row.team);
           return (
-            <li key={row.team} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2.5">
+            <li key={row.team} className="border-line flex min-h-14 items-center gap-3 border-b px-1 py-2.5">
               {row.ready ? (
                 <Check className={cn("size-[18px] shrink-0", INK.green)} strokeWidth={2.25} aria-hidden="true" />
               ) : (
-                <Mark tone="neutral" className="mx-1 size-2.5" />
+                <StateDot tone="neutral" className="mx-1 size-2.5" />
               )}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[14.5px] font-medium">{row.label}</span>
@@ -644,7 +644,7 @@ function HoldLine({ request }: { request: EventRequestDetail }) {
     <p
       className={cn(
         "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3.5 py-2.5 text-[14px] font-medium",
-        behalf ? "bg-sunk text-ink-2" : "bg-door-ochre-soft text-door-ochre-ink",
+        behalf ? "bg-surface-2 text-ink-2" : "bg-yellow-soft text-yellow-ink",
       )}
     >
       <Hourglass className="size-4 shrink-0" aria-hidden="true" />
@@ -662,7 +662,7 @@ function HoldLine({ request }: { request: EventRequestDetail }) {
 
 /**
  * A super admin on a request that is not theirs: one line saying whose it is,
- * who it waits on, and that they have been told. Every door below then shows
+ * who it waits on, and that they have been told. Every card below then shows
  * as that party's, with the super admin's controls set apart.
  */
 function OversightNote({ request, role }: { request: EventRequestDetail; role: PipelineRole }) {
@@ -729,8 +729,8 @@ function RequestHeader({
       <PageTitle title={<bdi>{request.title || t("untitled")}</bdi>} back={{ href: "/pipeline", label: t("back") }} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="bg-sunk inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold">
-            <Mark tone="umber" />
+          <span className="bg-surface-2 inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold">
+            <StateDot tone="gray" />
             {departmentName(request.department)}
           </span>
           <StageBadge stage={request.stage} />
@@ -747,7 +747,7 @@ function RequestHeader({
           {request.actions.can_cancel ? (
             <Button
               variant="ghost"
-              className="text-door-madder-ink hover:text-door-madder-ink min-h-11"
+              className="text-red-ink hover:text-red-ink min-h-11"
               onClick={() => setConfirming(true)}
             >
               <Ban />
@@ -767,7 +767,7 @@ function RequestHeader({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("keep")}</AlertDialogCancel>
             <AlertDialogAction
-              variant="madder"
+              variant="danger"
               onClick={(e) => {
                 e.preventDefault();
                 onCancel();
@@ -805,7 +805,7 @@ function CancelledDoor({ request }: { request: EventRequestDetail }) {
   };
 
   return (
-    <Door tone="umber" aria-labelledby="cancelled-title">
+    <StateCard tone="gray" aria-labelledby="cancelled-title">
       <h2 id="cancelled-title" className="text-xl leading-snug font-extrabold">
         {t("cancelledTitle")}
       </h2>
@@ -832,7 +832,7 @@ function CancelledDoor({ request }: { request: EventRequestDetail }) {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("keep")}</AlertDialogCancel>
             <AlertDialogAction
-              variant="madder"
+              variant="danger"
               onClick={(e) => {
                 e.preventDefault();
                 onDelete();
@@ -844,7 +844,7 @@ function CancelledDoor({ request }: { request: EventRequestDetail }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Door>
+    </StateCard>
   );
 }
 
@@ -914,7 +914,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
           }
         />
       ) : (
-        <Door tone="madder" aria-labelledby="lost-dates">
+        <StateCard tone="red" aria-labelledby="lost-dates">
           <h2 id="lost-dates" className="text-xl leading-snug font-extrabold">
             {t(LOST_DATES[request.undated_reason ?? "hold_expired"])}
           </h2>
@@ -927,10 +927,10 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
               </Button>
             </div>
           ) : null}
-        </Door>
+        </StateCard>
       )}
       {open ? (
-        <section className="bg-card ring-door-ochre flex flex-col gap-4 rounded-xl p-4 ring-2 sm:p-5">
+        <section className="bg-card ring-yellow flex flex-col gap-4 rounded-xl p-4 ring-2 sm:p-5">
           <BookingCalendar
             selected={range.selected}
             range={{ start: range.start, end: range.end }}
@@ -948,7 +948,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>
                 {t("redateCancel")}
               </Button>
-              <Button variant="ochre" size="lg" onClick={onSave} disabled={!range.start || redate.isPending}>
+              <Button variant="default" size="lg" onClick={onSave} disabled={!range.start || redate.isPending}>
                 <CalendarCheck />
                 {t("redateSave")}
               </Button>

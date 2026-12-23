@@ -80,7 +80,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
       {existingImageUrl && !uploadedFile && displayImageUrl && (
         <div className="relative rounded-lg border p-3 sm:p-4">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-sunk">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2">
               <Image
                 src={displayImageUrl}
                 alt={t("currentAlt")}

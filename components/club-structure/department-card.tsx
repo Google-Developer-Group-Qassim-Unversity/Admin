@@ -15,7 +15,7 @@ import type { ClubDepartmentCard, ClubRoleKey } from "@/lib/club-structure-types
 import { cn } from "@/lib/utils";
 
 /**
- * One department as a row on the wall: its own coloured door, its name and
+ * One department as a row: its own coloured tile, its name and
  * type, who holds its seats, how many members it has, and the way in. On a
  * phone the seats drop under the name.
  */
@@ -35,7 +35,7 @@ export function DepartmentCard({
   return (
     <article
       className={cn(
-        "border-rule grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 border-b px-1 py-4 lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.4fr)_auto] lg:items-center",
+        "border-line grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 border-b px-1 py-4 lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.4fr)_auto] lg:items-center",
         !department.active && "opacity-75",
       )}
     >
@@ -85,7 +85,7 @@ export function DepartmentCard({
           ) : (
             <li key={seats.key} className="contents">
               <span className="text-ink-2 text-[13px]">{roleName(seats.key)}</span>
-              <span className="text-door-ochre-ink text-[13px] font-bold">{t("vacant")}</span>
+              <span className="text-yellow-ink text-[13px] font-bold">{t("vacant")}</span>
             </li>
           ),
         )}

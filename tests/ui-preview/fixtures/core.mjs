@@ -151,7 +151,7 @@ for (const r of REQUESTS) {
   }));
 }
 
-// A stand-in poster: a mud-coloured square with the title area, as a data URI.
+// A stand-in poster: a flat-coloured square with the title area, as a data URI.
 const POSTER =
   "data:image/svg+xml;utf8," +
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#2b4a7e"/><rect x="60" y="60" width="480" height="300" fill="#f8f3ea"/><rect x="60" y="400" width="300" height="40" fill="#d39a1c"/><rect x="60" y="460" width="220" height="24" fill="#f8f3ea"/></svg>');

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Crown, ShieldPlus, UserMinus } from "lucide-react";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { toast } from "sonner";
 
 import { ClubMemberPicker } from "@/components/club-structure/member-picker";
@@ -64,8 +64,8 @@ export function SuperAdminsPanel() {
       </div>
       <ul className="-mt-4 flex flex-col">
         {data.map((row) => (
-          <li key={row.member_id} className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-2.5">
-            <Plate tone="indigo" icon={Crown} />
+          <li key={row.member_id} className="border-line flex min-h-16 items-center gap-3 border-b px-1 py-2.5">
+            <IconTile tone="blue" icon={Crown} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[15px] font-bold">
                 <MemberDetailsTrigger member={{ id: row.member_id, name: row.name }} />

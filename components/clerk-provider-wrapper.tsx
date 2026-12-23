@@ -61,7 +61,7 @@ export function ClerkProviderWrapper({
   const t = useTranslations("signIn");
 
   // The Clerk application is shared with the member app, so its name would
-  // read "GDG-Authentication" here. Say what this door is instead.
+  // read "GDG-Authentication" here. Say what this page is instead.
   const base = locale === "ar" ? arSA : undefined;
   const localization = {
     ...base,

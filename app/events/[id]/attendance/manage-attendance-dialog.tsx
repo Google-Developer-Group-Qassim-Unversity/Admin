@@ -367,7 +367,7 @@ export function ManageAttendanceDialog({
           </div>
 
           {activeTab !== "backfill" && activeTab !== "emails" && (
-            <DialogFooter className="border-rule shrink-0 border-t pt-4">
+            <DialogFooter className="border-line shrink-0 border-t pt-4">
               {/* The sheet already has a close button and swipes away; on a phone
                   the footer keeps only the action, full width and in thumb reach. */}
               <Button
@@ -380,7 +380,7 @@ export function ManageAttendanceDialog({
               </Button>
               {activeTab === "mark" && (
                 <Button
-                  variant="green"
+                  variant="default"
                   onClick={() => (isMultiDay ? setDaySelectDialogOpen(true) : handleMark())}
                   disabled={selectedMemberIds.size === 0 || isSubmitting}
                 >

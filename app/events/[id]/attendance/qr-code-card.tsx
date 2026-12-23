@@ -25,7 +25,7 @@ import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { SectionHead } from '@/components/najdi';
+import { SectionHead } from '@/components/gdg';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -115,7 +115,7 @@ interface GuardToggleRowProps {
 function GuardToggleRow({ id, icon: Icon, label, helpText, checked, onCheckedChange }: GuardToggleRowProps) {
   const t = useTranslations("attendance.qrCode");
   return (
-    <div className="border-rule flex min-h-12 items-center justify-between gap-4 border-b py-2.5 last:border-b-0">
+    <div className="border-line flex min-h-12 items-center justify-between gap-4 border-b py-2.5 last:border-b-0">
       <div className="flex min-w-0 items-start gap-2 pointer-fine:items-center">
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-2 pointer-fine:mt-0" />
         <div className="min-w-0">
@@ -302,7 +302,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
           <div className="flex flex-col items-center justify-center">
             {tokenData && !isExpired ? (
               // The QR sits on white in both themes: scanners need the contrast.
-              <div className="w-full max-w-[20rem] rounded-xl bg-white p-3 ring-1 ring-rule sm:p-4 md:max-w-[17rem]">
+              <div className="w-full max-w-[20rem] rounded-xl bg-white p-3 ring-1 ring-line sm:p-4 md:max-w-[17rem]">
                 <QRCodeSVG
                   value={tokenData.attendanceUrl}
                   size={240}
@@ -318,7 +318,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
                 />
               </div>
             ) : (
-              <div className="flex aspect-square w-full max-w-[20rem] flex-col items-center justify-center rounded-xl border border-dashed border-adobe bg-sunk/50 text-ink-2 md:max-w-56">
+              <div className="flex aspect-square w-full max-w-[20rem] flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-2/50 text-ink-2 md:max-w-56">
                 <QrCode className="mb-3 size-14" strokeWidth={1.25} />
                 <p className="text-sm text-center px-4">
                   {isExpired
@@ -332,12 +332,12 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
               <div className="mt-4 flex items-center gap-2 text-sm">
                 <Timer className="h-4 w-4 text-ink-2" />
                 <span className="text-ink-2">{t('expiresIn')}</span>
-                <span className="tabular font-bold text-door-ochre-ink">{timeRemaining}</span>
+                <span className="tabular font-bold text-yellow-ink">{timeRemaining}</span>
               </div>
             )}
 
             {isExpired && (
-              <div className="mt-4 flex items-center gap-2 text-sm font-bold text-door-madder-ink">
+              <div className="mt-4 flex items-center gap-2 text-sm font-bold text-red-ink">
                 <Clock className="h-4 w-4" />
                 <span>{t('expiredNotice')}</span>
               </div>
@@ -402,7 +402,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
               </CollapsibleContent>
             </Collapsible>
 
-            <Button variant="ochre" size="lg" onClick={handleGenerateToken} disabled={disabled || isGenerating} className="h-12 w-full text-base">
+            <Button variant="default" size="lg" onClick={handleGenerateToken} disabled={disabled || isGenerating} className="h-12 w-full text-base">
               {isGenerating ? (
                 <>
                   <RefreshCw className="h-4 w-4 animate-spin" />
@@ -453,7 +453,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
                   type="button"
                   onClick={handleCopyLink}
                   aria-label={t('copyLink')}
-                  className="block w-full select-none rounded-lg bg-sunk p-3 text-start font-mono text-xs break-all text-ink-2 transition-colors hover:bg-rule/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="block w-full select-none rounded-lg bg-surface-2 p-3 text-start font-mono text-xs break-all text-ink-2 transition-colors hover:bg-line/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {tokenData.attendanceUrl}
                   <span className="mt-2 flex items-center gap-1.5 font-sans text-xs text-ink-2">
@@ -477,7 +477,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
           )}
         </div>
 
-        {children && <div className="border-rule mt-6 border-t pt-6 md:mt-8 md:pt-8">{children}</div>}
+        {children && <div className="border-line mt-6 border-t pt-6 md:mt-8 md:pt-8">{children}</div>}
       </div>
     </section>
   );

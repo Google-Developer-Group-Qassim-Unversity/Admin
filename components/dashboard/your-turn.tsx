@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CalendarPlus, CheckCircle2, Hourglass, Timer } from "lucide-react";
 
 import { FeatureCard } from "@/components/feature-card";
-import { Plate, Tarma } from "@/components/najdi";
+import { IconTile, StepDots } from "@/components/gdg";
 import { Countdown } from "@/components/pipeline/countdown";
 import { useTimeAgo } from "@/lib/format";
 import { STAGE_ICON, TEAM_ICON, tarmaFor, useDepartmentName, useFormatDateRange, useStageWords } from "@/components/pipeline/shared";
@@ -71,7 +71,7 @@ function CardRequest({ request, note }: { request: EventRequestSummary; note?: R
       </p>
       {note ? <p className="text-[14px] font-medium text-pretty">{note}</p> : null}
       <div className="text-ink-2 mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
-        <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
+        <StepDots {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
         <span aria-hidden="true">{stageWords(request.stage)}</span>
       </div>
     </>
@@ -107,7 +107,7 @@ export function YourTurn({
   if (!first) {
     return (
       <section className="bg-card border-line flex items-center gap-3 rounded-xl border px-4 py-4">
-        <Plate tone="green" icon={CheckCircle2} />
+        <IconTile tone="green" icon={CheckCircle2} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="text-[16px] font-bold">{t("noneTitle")}</h2>
           <p className="text-ink-2 text-[14px]">{t("noneBody")}</p>
@@ -174,7 +174,7 @@ function TurnCard({
   return (
     <FeatureCard
       aria-labelledby="your-turn"
-      lead={<Plate tone={stageToneFor(request.stage, true)} icon={STAGE_ICON[request.stage]} size="lg" className="@max-md:hidden" />}
+      lead={<IconTile tone={stageToneFor(request.stage, true)} icon={STAGE_ICON[request.stage]} size="lg" className="@max-md:hidden" />}
       actions={
         <>
           <Button asChild size="lg">
@@ -209,7 +209,7 @@ function TeamTaskCard({ item, more }: { item: InboxItem; more: number }) {
   return (
     <FeatureCard
       aria-labelledby="team-task"
-      lead={<Plate tone="ochre" icon={TEAM_ICON[item.team]} size="lg" className="@max-md:hidden" />}
+      lead={<IconTile tone="yellow" icon={TEAM_ICON[item.team]} size="lg" className="@max-md:hidden" />}
       actions={
         <>
           {media ? detail ? <TeamActionButtons request={detail} /> : <Skeleton className="h-11 rounded-full" /> : null}

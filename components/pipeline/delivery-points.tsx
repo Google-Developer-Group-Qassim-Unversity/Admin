@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, Clock, EyeOff, FileText, Link2, Loader2, Lock, Minus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { FormSection } from "@/components/pipeline/form-kit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,7 +36,7 @@ export function PointsTag({ request, team, item }: { request: EventRequestDetail
   return (
     <span
       dir="ltr"
-      className="bg-sunk text-ink-2 tabular inline-flex h-[22px] items-center rounded-full px-2 text-[12px] font-bold whitespace-nowrap"
+      className="bg-surface-2 text-ink-2 tabular inline-flex h-[22px] items-center rounded-full px-2 text-[12px] font-bold whitespace-nowrap"
     >
       +{found.points}
     </span>
@@ -60,12 +60,12 @@ const STATE_ICON: Record<KpiState, React.ComponentType<{ className?: string }> |
 };
 
 const STATE_BOX: Record<KpiState, string> = {
-  on: "text-door-green-ink",
+  on: "text-green-ink",
   open: "border-[1.5px] border-dashed border-input",
-  waiting: "bg-sunk text-ink-2",
-  later: "bg-sunk text-ink-2",
-  missed: "bg-door-madder-soft text-door-madder-ink",
-  na: "bg-sunk text-ink-3",
+  waiting: "bg-surface-2 text-ink-2",
+  later: "bg-surface-2 text-ink-2",
+  missed: "bg-red-soft text-red-ink",
+  na: "bg-surface-2 text-ink-3",
 };
 
 /** The team's points on this event, item by item. First in the station's side column. */
@@ -82,7 +82,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
   return (
     <section
       aria-labelledby={`kpi-${team}`}
-      className="bg-card ring-rule flex min-w-0 flex-col gap-3 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5"
+      className="bg-card ring-line flex min-w-0 flex-col gap-3 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5"
     >
       <div className="border-line flex items-start justify-between gap-2.5 border-b pb-2">
         <h3 id={`kpi-${team}`} className="text-base font-bold">
@@ -103,16 +103,16 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
         aria-valuemax={points.max}
         aria-valuenow={points.earned}
         aria-label={t("meter")}
-        className="bg-sunk flex h-2 overflow-hidden rounded-full"
+        className="bg-surface-2 flex h-2 overflow-hidden rounded-full"
       >
-        <i className="bg-door-green block h-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
+        <i className="bg-green block h-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
       <ul className="flex flex-col">
         {points.items.map((item) => (
           <PointsRow key={item.item} request={request} team={team} item={item} />
         ))}
       </ul>
-      <p className="bg-sunk text-ink-2 rounded-lg px-[11px] py-[9px] text-[12.5px] leading-relaxed">
+      <p className="bg-surface-2 text-ink-2 rounded-lg px-[11px] py-[9px] text-[12.5px] leading-relaxed">
         {request.stage === "cancelled"
           ? t("note.cancelled")
           : kpi.counted
@@ -147,7 +147,7 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
     <li
       data-state={item.state}
       className={cn(
-        "border-rule grid grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-2.5 border-b py-[9px] last:border-b-0",
+        "border-line grid grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-2.5 border-b py-[9px] last:border-b-0",
         item.state === "na" && "opacity-55",
       )}
     >
@@ -157,7 +157,7 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
       <span className="flex min-w-0 flex-col">
         <span className="text-[14px] leading-snug font-bold">
           {t(`items.${team}.${item.item}`)}
-          {item.kind === "required" ? <Tag tone="ochre">{t("required")}</Tag> : null}
+          {item.kind === "required" ? <Tag tone="yellow">{t("required")}</Tag> : null}
           {item.kind === "on_time" ? <Tag>{t("auto")}</Tag> : null}
         </span>
         {sub ? <span className="text-ink-2 text-[12.5px] leading-snug">{sub}</span> : null}
@@ -167,7 +167,7 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
         dir="ltr"
         className={cn(
           "tabular text-[14px] font-bold whitespace-nowrap",
-          item.state === "on" ? "text-door-green-ink" : "text-ink-3",
+          item.state === "on" ? "text-green-ink" : "text-ink-3",
           (item.state === "missed" || item.state === "na") && "line-through",
         )}
       >
@@ -178,12 +178,12 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
   );
 }
 
-function Tag({ tone, children }: { tone?: "ochre"; children: React.ReactNode }) {
+function Tag({ tone, children }: { tone?: "yellow"; children: React.ReactNode }) {
   return (
     <span
       className={cn(
         "ms-1.5 inline-flex h-5 items-center rounded-full px-2 align-[2px] text-[11.5px] font-bold whitespace-nowrap",
-        tone === "ochre" ? "bg-door-ochre-soft text-door-ochre-ink" : "bg-sunk text-ink-2",
+        tone === "yellow" ? "bg-yellow-soft text-yellow-ink" : "bg-surface-2 text-ink-2",
       )}
     >
       {children}
@@ -227,7 +227,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
   };
 
   return (
-    <div className="bg-card ring-rule flex flex-col gap-4 rounded-xl p-4 ring-1 sm:p-6">
+    <div className="bg-card ring-line flex flex-col gap-4 rounded-xl p-4 ring-1 sm:p-6">
       <FormSection
         title={t(`${team}.title`)}
         description={canTick ? t(`${team}.hint`) : locked ? t("locked") : t(`${team}.read`)}
@@ -246,12 +246,12 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
                     : null;
             if (!onTeam) {
               return (
-                <li key={extra.item} className="border-rule flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0">
+                <li key={extra.item} className="border-line flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0">
                   <span
                     aria-hidden="true"
                     className={cn(
                       "grid size-[18px] shrink-0 place-items-center",
-                      extra.done ? "text-door-green-ink" : "border-input border-[1.5px] border-dashed",
+                      extra.done ? "text-green-ink" : "border-input border-[1.5px] border-dashed",
                     )}
                   >
                     {extra.done ? <Check className="size-4 stroke-[3]" /> : null}
@@ -267,7 +267,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
               );
             }
             return (
-              <li key={extra.item} className={cn("border-rule flex flex-col border-b last:border-b-0", early && "opacity-60")}>
+              <li key={extra.item} className={cn("border-line flex flex-col border-b last:border-b-0", early && "opacity-60")}>
                 <label className={cn("flex min-h-12 items-center gap-3 py-1", disabled ? "cursor-default" : "cursor-pointer")}>
                   <Checkbox checked={extra.done} disabled={disabled} onCheckedChange={(v) => onChange(extra, v === true)} />
                   <span className="text-[15px] font-bold">{tk(`items.${team}.${extra.item}`)}</span>
@@ -341,7 +341,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
         title={
           <span className="inline-flex flex-wrap items-center gap-2">
             {t("title")}
-            <span className="bg-sunk text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
+            <span className="bg-surface-2 text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
               {t("optional")}
             </span>
             <PointsTag request={request} team="design" item="template" />
@@ -351,8 +351,8 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
       {canEdit ? <p className="text-ink-2 text-[13px]">{t("hint")}</p> : null}
 
       {url ? (
-        <div className="bg-card flex items-center gap-3 rounded-lg px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)]">
-          <span className="bg-sunk text-ink-2 grid size-10 shrink-0 place-items-center rounded-[14px]">
+        <div className="bg-card flex items-center gap-3 rounded-lg px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
+          <span className="bg-surface-2 text-ink-2 grid size-10 shrink-0 place-items-center rounded-[14px]">
             {name ? <FileText className="size-5" /> : <Link2 className="size-5" />}
           </span>
           <a

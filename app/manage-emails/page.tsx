@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Award, SquarePen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { EmptyLine } from "@/components/najdi";
+import { EmptyLine } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -180,7 +180,7 @@ function CertificateSheet({ open, onClose, onCloseAutoFocus }: { open: boolean; 
         className="w-full! gap-0 sm:max-w-[min(960px,100vw)]!"
         closeLabel={tc("close")}
       >
-        <SheetHeader className="border-rule border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
           <SheetTitle className="text-xl">{t("issueCertificate")}</SheetTitle>
           <SheetDescription>{t("issueCertificateHint")}</SheetDescription>
         </SheetHeader>

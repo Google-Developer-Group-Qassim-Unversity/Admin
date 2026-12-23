@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { FieldHelp } from "@/components/field-help";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
 import { useUpdateEventMeetingUrl } from "@/hooks/use-event";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
@@ -125,7 +125,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
     return (
       <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex shrink-0 items-center gap-3">
-          <Plate tone="neutral" size="sm" icon={Video} />
+          <IconTile tone="neutral" size="sm" icon={Video} />
           <span className="text-[14.5px] font-bold">{t("title")}</span>
         </div>
 
@@ -166,7 +166,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
       {/* Row 1: Meeting URL */}
       <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex shrink-0 items-center gap-3">
-          <Plate tone="neutral" size="sm" icon={Video} />
+          <IconTile tone="neutral" size="sm" icon={Video} />
           <span className="text-[14.5px] font-bold">{t("title")}</span>
         </div>
 
@@ -246,7 +246,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
       {hasUrlInput ? (
         <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex shrink-0 items-center gap-2">
-            <Plate tone="neutral" size="sm" icon={Eye} />
+            <IconTile tone="neutral" size="sm" icon={Eye} />
             <span className="ms-1 text-[14.5px] font-bold">{t("visibilityLabel")}</span>
             <FieldHelp label={t("visibilityHelpLabel")}>{t("visibilityHelp")}</FieldHelp>
             {updateMeetingUrl.isPending ? (

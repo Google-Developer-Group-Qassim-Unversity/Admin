@@ -198,7 +198,7 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
       )}
 
       {subTab === "sent" && (
-        <div className="rounded-lg border bg-sunk/60">
+        <div className="rounded-lg border bg-surface-2/60">
           <div className="flex items-center justify-between px-3 py-2 border-b">
             <div className="flex items-center gap-2">
               <span className="text-xs text-ink-2">
@@ -207,7 +207,7 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
                   : t("noneSentYet")}
               </span>
               {isStreaming && (
-                <Badge variant="outline" className="gap-1 border-transparent bg-door-green-soft text-door-green-ink">
+                <Badge variant="outline" className="gap-1 border-transparent bg-green-soft text-green-ink">
                   <Activity className="h-3 w-3 animate-pulse" />
                   {t("live")}
                 </Badge>
@@ -233,7 +233,7 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
                     key={log.id}
                     className="flex items-start gap-3 px-3 py-2.5"
                   >
-                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-door-green-ink" />
+                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" />
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-sm font-medium"><bdi>{log.member_name}</bdi></p>
                       <p className="truncate text-[13px] text-ink-2 sm:text-xs">{log.member_email}</p>
@@ -287,7 +287,7 @@ export function CertificateTab({ eventId }: CertificateTabProps) {
             </div>
           </div>
 
-          <div className="rounded-lg border bg-sunk/60">
+          <div className="rounded-lg border bg-surface-2/60">
             <ScrollArea className="h-[40dvh] sm:h-[310px]">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">

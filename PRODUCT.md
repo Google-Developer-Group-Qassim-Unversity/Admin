@@ -72,8 +72,8 @@ with a penalty clock) rather than a generic event tool.
 
 - The GDG logo (`public/gdg.png`, the four-colour chevrons) is the
   app's main logo.
-- The visual identity is the **GDG look** shared with the iOS app and the Website (it replaced
-  "Mud & Doors" in December 2026). It is recorded in `DESIGN.md`; new work extends it.
+- The visual identity is the **GDG look** shared with the iOS app and the Website.
+  It is recorded in `DESIGN.md`; new work extends it.
 - Comfortable over loud: the user asked for "good, perfect, comfortable colors".
 - Fonts: Tajawal for Arabic, Google Sans for Latin and digits.
 

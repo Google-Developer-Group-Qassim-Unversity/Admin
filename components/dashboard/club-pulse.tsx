@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Building2, type LucideIcon } from "lucide-react";
 
 import { LIST_ROW, ListCard, RowChevron, SectionLink } from "@/components/list-card";
-import { Plate, SectionHead } from "@/components/najdi";
+import { IconTile, SectionHead } from "@/components/gdg";
 import { TEAMS, whoseTurn } from "@/components/pipeline/roles";
 import { TEAM_ICON } from "@/components/pipeline/shared";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,7 +60,7 @@ export function ClubPulse({
               return (
                 <li key={row.key} className="last:*:border-b-0 @xl:[&:nth-last-child(2)>a]:border-b-0 @xl:odd:*:border-e">
                   <Link href={href} className={LIST_ROW}>
-                    <Plate tone={row.count ? "indigo" : "neutral"} icon={row.icon} />
+                    <IconTile tone={row.count ? "blue" : "neutral"} icon={row.icon} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <b className="truncate text-[15px] font-bold">{t("waitingOn", { name })}</b>
                       <span className="text-ink-2 truncate text-[13px]">

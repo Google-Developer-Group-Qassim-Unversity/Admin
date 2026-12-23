@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { AttentionList, EventsNow, StageBoard, Stats, TeamInbox, type Stat } from "@/components/dashboard/overview";
 import { YourTurn, waitingOnYou } from "@/components/dashboard/your-turn";
 import { SectionLink } from "@/components/list-card";
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { RequestList } from "@/components/pipeline/request-list";
 import { ClubPulse } from "@/components/dashboard/club-pulse";

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Count } from "@/components/najdi";
+import { Count } from "@/components/gdg";
 import { cn } from "@/lib/utils";
 
 export interface Pill<T extends string> {
@@ -71,7 +71,7 @@ export function Pills<T extends string>({
             {item.label}
             {item.count ? (
               item.mine ? (
-                <Count tone="ochre" className="-me-1.5">{item.count}</Count>
+                <Count tone="yellow" className="-me-1.5">{item.count}</Count>
               ) : (
                 <span className="tabular text-[13px] font-medium">{item.count}</span>
               )

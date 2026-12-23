@@ -56,7 +56,7 @@ import { PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
 import { ListCard } from "@/components/list-card";
-import { Mark } from "@/components/najdi";
+import { StateDot } from "@/components/gdg";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import { BatchImportDialog } from "@/components/manage-members/batch-import-dialog";
@@ -340,7 +340,7 @@ export function ManageMembersContent() {
             className="bg-card flex min-w-0 flex-col-reverse gap-0.5 px-4 py-3"
           >
             <dt className="text-ink-2 flex items-center gap-1.5 text-[13px]">
-              {key === "authenticated" ? <Mark tone="green" /> : <Icon className="size-3.5" aria-hidden="true" />}
+              {key === "authenticated" ? <StateDot tone="green" /> : <Icon className="size-3.5" aria-hidden="true" />}
               {label}
             </dt>
             <dd className="text-[21px] leading-tight font-bold tabular-nums">
@@ -522,7 +522,7 @@ function MemberRow({ member }: { member: Member }) {
     <li className="border-line flex items-start gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
         aria-hidden="true"
-        className="bg-sunk mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
+        className="bg-surface-2 mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
       >
         {memberInitials(member.name)}
       </span>

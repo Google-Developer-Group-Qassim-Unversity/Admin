@@ -50,13 +50,13 @@ const SOURCE_ICONS: Record<PermissionSource | "staff", LucideIcon> = {
 
 /**
  * Full class strings for the member's standing - Tailwind cannot see built-up
- * names. A super admin wears the same madder seal as on the top bar
- * (`ROLE_TONE`); someone outside the roster is inactive, so umber.
+ * names. A super admin wears the same red seal as on the top bar
+ * (`ROLE_TONE`); someone outside the roster is inactive, so gray.
  */
 const STATUS = {
-  superAdmin: { icon: Crown, pill: "bg-door-madder-soft text-door-madder-ink", meter: "bg-door-madder" },
-  staff: { icon: ShieldCheck, pill: "bg-door-green-soft text-door-green-ink", meter: "bg-door-green" },
-  regular: { icon: Ban, pill: "bg-door-umber-soft text-door-umber-ink", meter: "bg-door-umber" },
+  superAdmin: { icon: Crown, pill: "bg-red-soft text-red-ink", meter: "bg-red" },
+  staff: { icon: ShieldCheck, pill: "bg-green-soft text-green-ink", meter: "bg-green" },
+  regular: { icon: Ban, pill: "bg-surface-2 text-ink-2", meter: "bg-ink-3" },
 } as const;
 
 /**
@@ -89,7 +89,7 @@ export function MemberAccessPanel({
 
   if (memberId === null) {
     return (
-      <section className="border-adobe overflow-hidden rounded-xl border border-dashed">
+      <section className="border-line-strong overflow-hidden rounded-xl border border-dashed">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -145,7 +145,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
   const held = data.is_super_admin ? total : data.permissions.length;
 
   return (
-    <section className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
+    <section className="bg-card ring-line overflow-hidden rounded-xl ring-1">
       <div className="flex flex-col gap-5 p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
           <span
@@ -178,7 +178,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
             <span className="tabular font-bold">{t("heldValue", { held, total })}</span>
           </div>
           <div
-            className="bg-sunk h-2 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_var(--rule)]"
+            className="bg-surface-2 h-2 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_var(--line)]"
             role="meter"
             aria-label={t("heldLabel")}
             aria-valuemin={0}
@@ -363,7 +363,7 @@ function PermissionTile({
     <li
       className={cn(
         "flex flex-col gap-2 rounded-lg px-3 py-2.5",
-        held ? "bg-card ring-rule ring-1" : "border-adobe/70 border border-dashed",
+        held ? "bg-card ring-line ring-1" : "border-line-strong/70 border border-dashed",
       )}
     >
       <span className={cn("text-sm font-bold", !held && "text-ink-2 font-medium")}>{label}</span>
@@ -374,7 +374,7 @@ function PermissionTile({
             {t("notHeld")}
           </span>
         ) : superAdmin ? (
-          <span className="bg-door-indigo-soft text-door-indigo-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
+          <span className="bg-blue-soft text-blue-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
             <Crown className="h-3.5 w-3.5" />
             {t("why.superAdmin")}
           </span>
@@ -393,7 +393,7 @@ function ReasonChips({ reason }: { reason: Reason }) {
 
   if (!reason) {
     return (
-      <span className="bg-sunk text-ink-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+      <span className="bg-surface-2 text-ink-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
         <BadgeCheck className="h-3.5 w-3.5" />
         {t("why.staff")}
       </span>

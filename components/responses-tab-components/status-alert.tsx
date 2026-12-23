@@ -26,10 +26,10 @@ export function StatusAlert({ event, formData }: StatusAlertProps) {
         icon: Info,
         title: t("draftTitle"),
         description: t("draftDescription"),
-        className: "bg-door-indigo-soft border-door-indigo/30",
-        iconClassName: "text-door-indigo-ink",
-        titleClassName: "text-door-indigo-ink",
-        descClassName: "text-door-indigo-ink/90",
+        className: "bg-blue-soft border-blue/30",
+        iconClassName: "text-blue-ink",
+        titleClassName: "text-blue-ink",
+        descClassName: "text-blue-ink/90",
       };
     }
 
@@ -38,10 +38,10 @@ export function StatusAlert({ event, formData }: StatusAlertProps) {
         icon: Ban,
         title: t("cancelledTitle"),
         description: t("cancelledDescription"),
-        className: "bg-door-madder-soft border-door-madder/30",
-        iconClassName: "text-door-madder-ink",
-        titleClassName: "text-door-madder-ink",
-        descClassName: "text-door-madder-ink/90",
+        className: "bg-red-soft border-red/30",
+        iconClassName: "text-red-ink",
+        titleClassName: "text-red-ink",
+        descClassName: "text-red-ink/90",
       };
     }
 
@@ -53,10 +53,10 @@ export function StatusAlert({ event, formData }: StatusAlertProps) {
         icon: Clock,
         title: t("notOpenTitle"),
         description: t("notOpenDescription"),
-        className: "bg-door-ochre-soft border-door-ochre/40",
-        iconClassName: "text-door-ochre-ink",
-        titleClassName: "text-door-ochre-ink",
-        descClassName: "text-door-ochre-ink/90",
+        className: "bg-yellow-soft border-yellow/40",
+        iconClassName: "text-yellow-ink",
+        titleClassName: "text-yellow-ink",
+        descClassName: "text-yellow-ink/90",
       };
     }
 
@@ -69,7 +69,7 @@ export function StatusAlert({ event, formData }: StatusAlertProps) {
         icon: Info,
         title: t("endedTitle"),
         description: t("endedDescription"),
-        className: "bg-sunk/60 border-rule",
+        className: "bg-surface-2/60 border-line",
         iconClassName: "text-ink-2",
         titleClassName: "",
         descClassName: "text-ink-2",
@@ -80,7 +80,7 @@ export function StatusAlert({ event, formData }: StatusAlertProps) {
       icon: Lock,
       title: t("closedTitle"),
       description: t("closedDescription"),
-      className: "bg-sunk/60 border-rule",
+      className: "bg-surface-2/60 border-line",
       iconClassName: "text-ink-2",
       titleClassName: "",
       descClassName: "text-ink-2",

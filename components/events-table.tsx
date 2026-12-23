@@ -20,7 +20,7 @@ export function RelativeDay({ date, now }: { date: Date; now: number }) {
   const midnight = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime();
   const days = Math.round((midnight(date) - midnight(new Date(now))) / DAY_MS);
 
-  if (days === 0) return <span className="text-door-green-ink font-bold">{t("today")}</span>;
+  if (days === 0) return <span className="text-green-ink font-bold">{t("today")}</span>;
   if (days > 0) return <span>{t("inDays", { days })}</span>;
   return <span>{t("agoDays", { days: Math.abs(days) })}</span>;
 }

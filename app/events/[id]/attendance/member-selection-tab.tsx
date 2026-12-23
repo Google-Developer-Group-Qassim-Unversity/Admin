@@ -60,7 +60,7 @@ export function MemberSelectionTab({
           the rest of the sheet. sm+: the two lists side by side. */}
       <div className="flex min-h-0 flex-1 flex-col gap-3 sm:min-h-[400px] sm:flex-row sm:gap-4">
         <div className="flex min-h-0 flex-1 flex-col rounded-lg border">
-          <div className="flex min-h-11 items-center justify-between gap-2 border-b bg-sunk/60 px-3 py-1.5">
+          <div className="flex min-h-11 items-center justify-between gap-2 border-b bg-surface-2/60 px-3 py-1.5">
             <span className="tabular text-sm font-medium">
               {isRemoveMode ? t("attended") : t("available")} ({totalAvailable})
             </span>
@@ -117,7 +117,7 @@ export function MemberSelectionTab({
                   <button
                     key={member.id}
                     type="button"
-                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-sunk/60 focus-visible:bg-sunk/60 focus-visible:outline-none active:bg-sunk"
+                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none active:bg-surface-2"
                     onClick={() => onAdd(member.id)}
                   >
                     <div className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ export function MemberSelectionTab({
         </div>
 
         <div className="order-first flex max-h-[30%] shrink-0 flex-col rounded-lg border sm:order-none sm:max-h-none sm:min-h-0 sm:flex-1 sm:shrink">
-          <div className="flex min-h-11 items-center justify-between gap-2 border-b bg-sunk/60 px-3 py-1.5">
+          <div className="flex min-h-11 items-center justify-between gap-2 border-b bg-surface-2/60 px-3 py-1.5">
             <span className="tabular text-sm font-medium">{t("selected", { count: selectedMembers.length })}</span>
             {selectedMembers.length > 0 && (
               <Button
@@ -157,8 +157,8 @@ export function MemberSelectionTab({
             ) : (
               <div className="divide-y">
                 {selectedMembers.map((member) => (
-                  <div key={member.id} className="flex min-h-12 items-center gap-2 px-3 py-1.5 hover:bg-sunk/60">
-                    <Check className="text-door-green-ink h-4 w-4 shrink-0" />
+                  <div key={member.id} className="flex min-h-12 items-center gap-2 px-3 py-1.5 hover:bg-surface-2/60">
+                    <Check className="text-green-ink h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm"><bdi>{member.name}</bdi></p>
                       <p className="truncate text-[13px] text-ink-2 sm:text-xs">

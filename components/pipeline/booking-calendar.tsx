@@ -72,7 +72,7 @@ export function BookingCalendar({
     if (!flash || !grid.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A painted layer, not background-color: picked days hold their fill with !important.
-    const red = { backgroundImage: "linear-gradient(var(--door-madder), var(--door-madder))", color: "var(--on-door)" };
+    const red = { backgroundImage: "linear-gradient(var(--red), var(--red))", color: "var(--on-inverse)" };
     const frames = still
       ? [red, red, {}]
       : [
@@ -120,7 +120,7 @@ export function BookingCalendar({
         {toolbar ? <div className="ms-auto flex flex-wrap items-center gap-2">{toolbar}</div> : null}
       </div>
 
-      {error ? <p className="text-door-madder-ink text-sm">{error.message}</p> : null}
+      {error ? <p className="text-red-ink text-sm">{error.message}</p> : null}
 
       <div ref={grid}>
         <div className="grid grid-cols-7 gap-1 px-1 pb-1" aria-hidden="true">
@@ -275,7 +275,7 @@ function ClosedBlockLine({ block, actions }: { block: ClosedBlock; actions?: Rea
   const formatRange = useFormatDateRange();
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="text-door-madder-ink tabular font-bold">
+      <span className="text-red-ink tabular font-bold">
         {runs(block.days)
           .map(([start, end]) => formatRange(start, end))
           .join(locale === "ar" ? "، " : ", ")}

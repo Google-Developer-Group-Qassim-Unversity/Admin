@@ -9,7 +9,7 @@ import { useEventContext } from "@/contexts/event-context";
 import { useEventAttendance, useEventDetails } from "@/hooks/use-event";
 import { ArrowRight, MapPin, Globe, Calendar, Clock, Trophy, Users, UserCheck, UserRound, SignalLow, SignalMedium, SignalHigh, ClipboardList, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { RegistrationBadge } from "@/components/status-badge";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
 import { isolate, useFormatters } from "@/lib/format";

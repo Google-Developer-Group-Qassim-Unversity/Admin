@@ -208,7 +208,7 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
         {official === null ? null : (
           <p
             className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-              official ? "bg-door-green-soft text-door-green-ink" : "bg-door-ochre-soft text-door-ochre-ink"
+              official ? "bg-green-soft text-green-ink" : "bg-yellow-soft text-yellow-ink"
             }`}
           >
             {official ? <CircleCheck className="h-3.5 w-3.5" /> : <TriangleAlert className="h-3.5 w-3.5" />}

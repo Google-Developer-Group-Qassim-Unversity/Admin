@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronRight, Users } from "lucide-react";
 
 import { EventPoster, EventThumb, eventTone, useDepartmentName, useEventDates } from "@/components/event-bits";
-import { INK, Mark } from "@/components/najdi";
+import { INK, StateDot } from "@/components/gdg";
 import { RegistrationBadge } from "@/components/status-badge";
 import type { Event } from "@/lib/api-types";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
@@ -68,7 +68,7 @@ export function EventRow({ event, now }: { event: Event; now: number }) {
         </h3>
         <p className="text-ink-2 flex min-w-0 items-center gap-x-2 text-[14px]">
           <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-bold", INK[eventTone(event, now)])}>
-            <Mark tone={eventTone(event, now)} className="size-[7px]" />
+            <StateDot tone={eventTone(event, now)} className="size-[7px]" />
             {t(`lifecycle.${lifecycle}`)}
           </span>
           <span className="tabular shrink-0">{dates.day(event.start_datetime)}</span>
@@ -130,7 +130,7 @@ export function EventPosterTile({ event, now }: { event: Event; now: number }) {
       />
       <div className="flex flex-col gap-1 px-0.5">
         <div className="flex items-center gap-2">
-          <Mark tone={eventTone(event, now)} />
+          <StateDot tone={eventTone(event, now)} />
           <span className="text-ink-2 text-[12.5px] font-bold">{t(`lifecycle.${lifecycle}`)}</span>
           <span className="text-ink-2 tabular ms-auto text-[12.5px]">{dates.day(event.start_datetime)}</span>
         </div>

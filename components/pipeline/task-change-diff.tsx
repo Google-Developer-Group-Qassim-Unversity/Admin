@@ -83,9 +83,9 @@ export function useAmendFieldLabel() {
 /**
  * Displays what changed in an amendment and why.
  *
- * Inside a reopened team's `<Door>`, render inside `<DoorPanel>` so there is
- * still one painted door per region (`DESIGN.md` §1 & §4). Outside a door
- * (e.g. a notified team that stays done), pass `quiet` for a neutral wall card.
+ * Inside a reopened team's `<StateCard>`, render inside `<CardPanel>` so there is
+ * still one dark card per region (`DESIGN.md` §1 & §4). Outside a card
+ * (e.g. a notified team that stays done), pass `quiet` for a neutral card.
  */
 export function TaskChangeDiff({
   change,
@@ -117,7 +117,7 @@ export function TaskChangeDiff({
       </div>
 
       {change.changes.length > 0 ? (
-        <ul className="border-rule divide-rule flex flex-col divide-y rounded-lg border">
+        <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
           {change.changes.map((diff: FieldDiff) => (
             <li
               key={diff.field}
@@ -148,7 +148,7 @@ export function TaskChangeDiff({
   );
 
   if (quiet) {
-    return <div className="bg-sunk ring-rule rounded-xl p-4 ring-1">{content}</div>;
+    return <div className="bg-surface-2 ring-line rounded-xl p-4 ring-1">{content}</div>;
   }
   return content;
 }
@@ -171,7 +171,7 @@ export function FieldChangedTag({
   if (!hit) return null;
 
   return (
-    <span className="bg-door-ochre-soft text-door-ochre-ink tabular inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold">
+    <span className="bg-yellow-soft text-yellow-ink tabular inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold">
       {t("changedFrom", { before: isolate(formatValue(hit.field, hit.from)) })}
     </span>
   );

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ArrowUpDown, ArrowUp, ArrowDown, Eye, EyeOff, Check, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { SOFT } from "@/components/najdi";
+import { SOFT } from "@/components/gdg";
 import { MemberDetailsTrigger } from "@/components/member-details";
 
 // Type for transformed table row data
@@ -333,7 +333,7 @@ export function createColumns(
       cell: ({ row }) => {
         const isInvited = row.original.is_invited;
         return isInvited ? (
-          <span className={`inline-flex size-6 items-center justify-center rounded-full ${SOFT.indigo}`}>
+          <span className={`inline-flex size-6 items-center justify-center rounded-full ${SOFT.blue}`}>
             <Check className="h-3.5 w-3.5" />
           </span>
         ) : (

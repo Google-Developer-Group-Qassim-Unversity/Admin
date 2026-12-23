@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleCheck, ExternalLink, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, DoorPanel, Fact, Mark, SectionHead } from "@/components/najdi";
+import { StateCard, CardPanel, Fact, StateDot, SectionHead } from "@/components/gdg";
 import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/pipeline/draft-autosave";
 import { Choice, ChoiceSelect, Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { MeetMark } from "@/components/pipeline/meet-mark";
@@ -161,7 +161,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
   return (
     <MissingProvider missing={task.deliverable_missing} shown={shown}>
       <section aria-labelledby="confirm-title" className="flex flex-col gap-3">
-        {/* The door says whose turn it is; the form sits on the wall under it. A super
+        {/* The card says whose turn it is; the form sits on the page under it. A super
             admin not on Logistics sees Logistics' turn instead, and confirms for them. */}
         {behalf ? (
           <BehalfFrame
@@ -172,20 +172,20 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
             {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
           </BehalfFrame>
         ) : (
-          <Door tone="ochre" innerClassName="gap-2.5">
+          <StateCard tone="yellow" innerClassName="gap-2.5">
             <h2 id="confirm-title" className="text-xl leading-snug font-extrabold">
               {isReopened ? t("reopenedTitle") : t("title")}
             </h2>
             <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
             {lastChange ? (
-              <DoorPanel>
+              <CardPanel>
                 <TaskChangeDiff change={lastChange} />
-              </DoorPanel>
+              </CardPanel>
             ) : null}
-          </Door>
+          </StateCard>
         )}
 
-        <div className="bg-card ring-rule flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
+        <div className="bg-card ring-line flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
           <FormSection title={t("sections.when")}>
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={t("startDate")} name="confirm.start_date">
@@ -198,7 +198,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               </Field>
             </div>
             {datesMoved && request.start_date ? (
-              <p className="bg-door-ochre-soft text-door-ochre-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
+              <p className="bg-yellow-soft text-yellow-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
                 <Info className="mt-0.5 size-4 shrink-0" />
                 <span className="tabular">{t("datesMoved", { requested: formatRange(request.start_date, request.end_date) })}</span>
               </p>
@@ -212,7 +212,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                     return (
                       <li
                         key={day}
-                        className="border-rule flex flex-col gap-2 border-b py-2.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-4"
+                        className="border-line flex flex-col gap-2 border-b py-2.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-4"
                       >
                         <span className="tabular text-sm font-bold sm:w-44">{label}</span>
                         <div className="sm:w-72">
@@ -302,7 +302,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                 {request.actions.can_generate_meet ? (
                   <p className="text-ink-2 text-[13px]">
                     {form.meet_event_id ? (
-                      <span className="text-door-green-ink inline-flex items-center gap-1 font-medium">
+                      <span className="text-green-ink inline-flex items-center gap-1 font-medium">
                         <CalendarCheck className="size-3.5" />
                         {t("meetOnCalendar")}
                       </span>
@@ -335,7 +335,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 
           {changed.size ? (
             <FormSection title={t("reasonTitle")}>
-              <p className="bg-door-ochre-soft text-door-ochre-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
+              <p className="bg-yellow-soft text-yellow-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
                 <Info className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {t("reasonHint")}{" "}
@@ -358,10 +358,10 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               while the form is in view, so Confirm is always one tap away. */}
           <div data-action-bar="" className="bg-card border-line sticky bottom-0 z-20 -mx-4 -mb-4 flex items-center gap-3 border-t px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:max-lg:bottom-24 md:rounded-b-xl">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              {behalf ? <span className="text-door-madder-ink text-[12.5px] font-bold">{t("asSuperAdmin")}</span> : null}
+              {behalf ? <span className="text-red-ink text-[12.5px] font-bold">{t("asSuperAdmin")}</span> : null}
               <DraftSaveStatus />
             </div>
-            <Button variant="green" size="lg" onClick={onConfirm} disabled={busy}>
+            <Button variant="default" size="lg" onClick={onConfirm} disabled={busy}>
               <CircleCheck />
               {behalf ? t("buttonFor") : t("button")}
             </Button>
@@ -421,7 +421,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
         id="confirmed-title"
         title={
           <>
-            <Mark tone="green" />
+            <StateDot tone="green" />
             {t("summary.title")}
           </>
         }
@@ -436,7 +436,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
         ))}
       </dl>
       {confirmed.description ? (
-        <p className="bg-sunk mt-2 rounded-lg px-4 py-3 text-sm whitespace-pre-wrap" dir="auto">
+        <p className="bg-surface-2 mt-2 rounded-lg px-4 py-3 text-sm whitespace-pre-wrap" dir="auto">
           {confirmed.description}
         </p>
       ) : null}

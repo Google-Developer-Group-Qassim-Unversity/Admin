@@ -2801,7 +2801,7 @@
       "media": {
         "title": "Media's part",
         "doneLine": "Media finished {ago}.",
-        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
+        "intro": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
       },
       "context": {
         "asked": "What {department} asked for",

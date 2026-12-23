@@ -47,7 +47,7 @@ export function PipelineGate({ children }: { children: (me: PipelineMe) => React
   }
   if (error || !me?.has_access) {
     return (
-      <Empty className="bg-card ring-rule rounded-xl border-0 ring-1">
+      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Lock />
@@ -114,7 +114,7 @@ export function hasTeam(me: PipelineMe | undefined) {
   return Boolean(me && (me.is_super_admin || me.departments.some((d) => d.teams.length > 0)));
 }
 
-/** The icon on a request's plate, by stage. */
+/** The icon on a request's tile, by stage. */
 export const STAGE_ICON: Record<EventRequestStage, LucideIcon> = {
   draft: PencilLine,
   in_review: DoorOpen,
@@ -131,7 +131,7 @@ export const TEAM_ICON: Record<PipelineTeam, LucideIcon> = {
   media: Megaphone,
 };
 
-/** Props for `<Tarma>` that show where a request at `stage` stands. */
+/** Props for `<StepDots>` that show where a request at `stage` stands. */
 export function tarmaFor(stage: EventRequestStage) {
   return {
     current: Math.max(0, STAGE_STEP[stage]),
@@ -141,7 +141,7 @@ export function tarmaFor(stage: EventRequestStage) {
   };
 }
 
-/** "Draft · Step 1 of 5", for screen readers and the door. */
+/** "Draft · Step 1 of 5", for screen readers and the card. */
 export function useStageWords() {
   const t = useTranslations("pipeline");
   return (stage: EventRequestStage) =>

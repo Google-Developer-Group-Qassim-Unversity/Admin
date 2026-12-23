@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Loader2, AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { FormActions } from "@/components/form-actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

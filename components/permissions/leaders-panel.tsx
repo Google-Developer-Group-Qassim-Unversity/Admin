@@ -61,7 +61,7 @@ export function LeadersPanel() {
         ))}
       </div>
 
-      <p className="bg-door-indigo-soft text-door-indigo-ink rounded-lg px-3.5 py-3 text-sm font-medium">
+      <p className="bg-blue-soft text-blue-ink rounded-lg px-3.5 py-3 text-sm font-medium">
         {department
           ? t("departmentSummary", {
               department: name(department),
@@ -185,7 +185,7 @@ function PermissionChecklist({
                     key={p.key}
                     className={cn(
                       "flex min-h-12 items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm",
-                      locked ? "bg-sunk" : "bg-card ring-rule hover:ring-adobe cursor-pointer ring-1 has-[[data-state=checked]]:ring-foreground",
+                      locked ? "bg-surface-2" : "bg-card ring-line hover:ring-line-strong cursor-pointer ring-1 has-[[data-state=checked]]:ring-foreground",
                     )}
                   >
                     <Checkbox

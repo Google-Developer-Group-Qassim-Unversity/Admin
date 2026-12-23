@@ -52,7 +52,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ListCard } from "@/components/list-card";
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { PointsListSkeleton } from "@/components/points-list-states";
 import {
   DropdownMenu,
@@ -147,7 +147,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
-      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-door-ochre-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
+      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
     >
       <TableCell>
         <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           )}
         </div>
       </TableCell>
-      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-door-madder-ink" : ""}`}>
+      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-red-ink" : ""}`}>
         <span dir="ltr">{formatPoints(action.points)}</span>
       </TableCell>
       <TableCell><TypeBadge type={action.action_type} /></TableCell>
@@ -209,7 +209,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             variant="ghost"
             size="icon-sm"
             onClick={() => onDelete(action)}
-            className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft"
+            className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
             aria-label={t("delete")}
           >
             <Trash2 />
@@ -231,8 +231,8 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
   return (
     <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
-        className={`bg-sunk tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
-          action.points < 0 ? "text-door-madder-ink" : action.is_hidden ? "text-ink-2" : ""
+        className={`bg-surface-2 tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
+          action.points < 0 ? "text-red-ink" : action.is_hidden ? "text-ink-2" : ""
         }`}
         aria-label={`${t("points")}: ${action.points}`}
         dir="ltr"
@@ -903,7 +903,7 @@ export default function ManagePointsPage() {
                     </p>
                     {deletingAction.usage_count > 0 ? (
                       <div className="space-y-3">
-                        <p className="text-door-madder-ink font-bold">
+                        <p className="text-red-ink font-bold">
                           {t("usedTimesWarning", { count: deletingAction.usage_count })}
                         </p>
                         <div>
@@ -973,7 +973,7 @@ export default function ManagePointsPage() {
             <AlertDialogAction
               onClick={handleDeleteAction}
               disabled={isDeleting || (deletingAction !== null && deletingAction.usage_count > 0 && !replacementActionId)}
-              variant="madder"
+              variant="danger"
             >
               {isDeleting ? (
                 <>

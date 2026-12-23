@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
-import type { Tone } from "@/components/najdi";
+import type { Tone } from "@/components/gdg";
 import { useFormatDateRange } from "@/components/pipeline/shared";
 import { useListFormat } from "@/lib/format";
 import type { EventRequestDetail, EventRequestStage, HistoryItem, PipelineTeam } from "@/lib/pipeline-types";
@@ -38,14 +38,14 @@ export function RequestHistory({ request }: { request: EventRequestDetail }) {
 
 /** The steps that changed the request's state get its colour; the rest are neutral. */
 const TONE: Partial<Record<HistoryItem["action"], Tone>> = {
-  returned: "madder",
-  dates_banned: "madder",
-  hold_expired: "madder",
-  penalty_grown: "madder",
-  event_deleted: "madder",
-  overridden: "madder",
-  cancelled: "madder",
-  task_reopened: "ochre",
+  returned: "red",
+  dates_banned: "red",
+  hold_expired: "red",
+  penalty_grown: "red",
+  event_deleted: "red",
+  overridden: "red",
+  cancelled: "red",
+  task_reopened: "yellow",
   task_done: "green",
   published: "green",
 };
