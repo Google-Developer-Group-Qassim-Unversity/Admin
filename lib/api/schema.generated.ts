@@ -3669,6 +3669,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** Action_model */
         Action_model: {
@@ -3695,6 +3700,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -4521,6 +4531,11 @@ export interface components {
             action_type: "composite" | "department" | "member" | "bonus";
             /** Points */
             points: number;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** CreateBonusRequest */
         CreateBonusRequest: {
@@ -7926,6 +7941,8 @@ export interface components {
             points?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
+            /** Is Attendable */
+            is_attendable?: boolean | null;
         };
         /** UpdateBonusRequest */
         UpdateBonusRequest: {

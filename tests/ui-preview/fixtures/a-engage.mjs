@@ -38,7 +38,7 @@ const MEMBERS = [
   is_authenticated: 1,
 }));
 
-const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false) => ({
+const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false, is_attendable = false) => ({
   id,
   action_name,
   ar_action_name,
@@ -47,17 +47,18 @@ const action = (id, action_name, ar_action_name, action_type, points, usage_coun
   usage_count,
   order,
   is_hidden,
+  is_attendable,
   action_description: "",
 });
 const ACTIONS = [
   action(1, "Hosting a workshop", "تقديم ورشة عمل", "department", 20, 42, 1),
   action(2, "Organizing an event", "تنظيم فعالية", "department", 15, 31, 2),
-  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3),
+  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3, false, true),
   action(4, "Presenting a session", "تقديم جلسة", "member", 10, 64, 4),
   action(5, "Volunteering", "التطوع", "member", 5, 120, 5),
   action(6, "Best department of the month", "أفضل قسم في الشهر", "bonus", 25, 6, 6, true),
   action(7, "Late design delivery", "تأخير تسليم التصميم", "bonus", -5, 3, 7, true),
-  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8),
+  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8, false, true),
   // The values list's most used reasons, as production has them.
   action(9, "Publishing educational content", "نشر محتوى تعليمي", "department", 10, 51, 9),
   action(10, "Organising an internal competition", "تنظيم مسابقة داخلية", "department", 15, 49, 10),
