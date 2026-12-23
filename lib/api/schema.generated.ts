@@ -3355,6 +3355,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/magazines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Magazines */
+        get: operations["list_magazines_magazines_get"];
+        put?: never;
+        /** Create Magazine */
+        post: operations["create_magazine_magazines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magazines/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Magazine */
+        get: operations["get_magazine_magazines__identifier__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magazines/{magazine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Magazine */
+        delete: operations["delete_magazine_magazines__magazine_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Magazine */
+        patch: operations["update_magazine_magazines__magazine_id__patch"];
+        trace?: never;
+    };
     "/events/{event_id}/recommendations": {
         parameters: {
             query?: never;
@@ -4443,6 +4496,34 @@ export interface components {
             published: boolean;
             /** Drive File Id */
             drive_file_id?: string | null;
+        };
+        /** CreateMagazineRequest */
+        CreateMagazineRequest: {
+            /** Slug */
+            slug?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Pdf Url */
+            pdf_url: string;
+            /** Cover Image */
+            cover_image: string;
+            /**
+             * Publish Date
+             * Format: date
+             */
+            publish_date: string;
+            /** Pages */
+            pages: number;
+            /**
+             * Is Hidden
+             * @default false
+             */
+            is_hidden: boolean;
         };
         /** CreateRecommendationRequest */
         CreateRecommendationRequest: {
@@ -6066,6 +6147,42 @@ export interface components {
              * @constant
              */
             location_type: "none";
+        };
+        /** MagazineResponse */
+        MagazineResponse: {
+            /** Id */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Pdf Url */
+            pdf_url: string;
+            /** Cover Image */
+            cover_image: string;
+            /**
+             * Publish Date
+             * Format: date
+             */
+            publish_date: string;
+            /** Pages */
+            pages: number;
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Created By */
+            created_by?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** ManualAttendanceRequest */
         ManualAttendanceRequest: {
@@ -7918,6 +8035,25 @@ export interface components {
             status: "draft" | "published" | "cancelled";
             /** Open Registration */
             open_registration?: boolean | null;
+        };
+        /** UpdateMagazineRequest */
+        UpdateMagazineRequest: {
+            /** Slug */
+            slug?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Pdf Url */
+            pdf_url?: string | null;
+            /** Cover Image */
+            cover_image?: string | null;
+            /** Publish Date */
+            publish_date?: string | null;
+            /** Pages */
+            pages?: number | null;
+            /** Is Hidden */
+            is_hidden?: boolean | null;
         };
         /** UpdateWalletMePayload */
         UpdateWalletMePayload: {
@@ -15080,6 +15216,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BroadcastResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_magazines_magazines_get: {
+        parameters: {
+            query?: {
+                include_hidden?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_magazine_magazines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMagazineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_magazine_magazines__identifier__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_magazine_magazines__magazine_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                magazine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_magazine_magazines__magazine_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                magazine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMagazineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineResponse"];
                 };
             };
             /** @description Validation Error */
