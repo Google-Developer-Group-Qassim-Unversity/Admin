@@ -1017,7 +1017,7 @@
         "emails": "Emails"
       },
       "title": "Manage Attendance",
-      "description": "Mark, remove, or copy attendance for this event",
+      "description": "Mark, remove, or import attendance for this event",
       "markButton": "{count, plural, =0 {Mark Members} one {Mark # Member} other {Mark # Members}}",
       "removeButton": "{count, plural, =0 {Remove Members} one {Remove # Member} other {Remove # Members}}",
       "forDay": " for Day {day}"
