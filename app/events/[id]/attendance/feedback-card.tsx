@@ -67,11 +67,11 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
       ) : (
         <div className="flex flex-col gap-5">
           {/* Summary + 5->1 rating distribution */}
-          <div className="border-line bg-muted/40 grid grid-cols-1 gap-4 rounded-xl border p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6">
+          <div className="bg-surface-2 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6">
             <div className="flex flex-col items-start gap-1.5 sm:min-w-36">
               <div dir="ltr" className="flex items-baseline gap-1.5">
                 <span className="tabular text-3xl font-bold leading-none">
-                  {data.average_rating != null ? data.average_rating.toFixed(1) : "—"}
+                  {data.average_rating != null ? data.average_rating.toFixed(1) : "-"}
                 </span>
                 <span className="text-ink-2 tabular text-sm">/ 5</span>
               </div>
@@ -81,8 +81,8 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                     key={star}
                     className={`size-4 ${
                       data.average_rating != null && star <= Math.round(data.average_rating)
-                        ? "fill-primary text-primary"
-                        : "text-ink-2/35"
+                        ? "fill-yellow text-yellow"
+                        : "text-line-strong"
                     }`}
                   />
                 ))}
@@ -97,11 +97,11 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                 <div key={bucket.rating} className="flex items-center gap-2.5 text-xs">
                   <span className="tabular text-ink-2 inline-flex w-8 shrink-0 items-center justify-end gap-0.5">
                     {bucket.rating}
-                    <Star className="fill-primary text-primary size-3" aria-hidden="true" />
+                    <Star className="fill-yellow text-yellow size-3" aria-hidden="true" />
                   </span>
-                  <div className="bg-muted h-2 min-w-0 flex-1 overflow-hidden rounded-full">
+                  <div className="bg-line-strong/50 h-2 min-w-0 flex-1 overflow-hidden rounded-full">
                     <div
-                      className="bg-primary h-full rounded-full transition-[width]"
+                      className="bg-yellow h-full rounded-full transition-[width]"
                       style={{ width: `${bucket.percent}%` }}
                     />
                   </div>
@@ -114,9 +114,9 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
           </div>
 
           {/* Individual member feedback items */}
-          <ul className="border-line divide-line divide-y overflow-hidden rounded-xl border">
+          <ul className="divide-line divide-y">
             {data.items.map((item) => (
-              <li key={item.id} className="flex flex-col gap-2 px-4 py-3.5 text-start">
+              <li key={item.id} className="flex flex-col gap-2 py-3.5 text-start first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <MemberDetailsTrigger member={{ id: item.member_id, name: item.member_name }}>
@@ -134,12 +134,12 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                           aria-hidden="true"
                           className={`size-3.5 ${
                             star <= item.rating
-                              ? "fill-primary text-primary"
-                              : "text-ink-2/35"
+                              ? "fill-yellow text-yellow"
+                              : "text-line-strong"
                           }`}
                         />
                       ))}
-                      <bdi dir="ltr" className="text-ink-2 tabular ms-1 text-xs">
+                      <bdi dir="ltr" className="text-ink-2 tabular ms-1.5 text-xs">
                         {item.rating} / 5
                       </bdi>
                     </span>
