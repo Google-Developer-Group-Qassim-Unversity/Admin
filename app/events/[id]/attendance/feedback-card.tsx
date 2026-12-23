@@ -99,7 +99,7 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                     {bucket.rating}
                     <Star className="fill-yellow text-yellow size-3" aria-hidden="true" />
                   </span>
-                  <div className="bg-surface-3 h-2 min-w-0 flex-1 overflow-hidden rounded-full">
+                  <div className="bg-line-strong/50 h-2 min-w-0 flex-1 overflow-hidden rounded-full">
                     <div
                       className="bg-yellow h-full rounded-full transition-[width]"
                       style={{ width: `${bucket.percent}%` }}
@@ -139,7 +139,7 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                           }`}
                         />
                       ))}
-                      <bdi dir="ltr" className="text-ink-2 tabular ms-1 text-xs">
+                      <bdi dir="ltr" className="text-ink-2 tabular ms-1.5 text-xs">
                         {item.rating} / 5
                       </bdi>
                     </span>
