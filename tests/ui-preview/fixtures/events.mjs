@@ -153,6 +153,44 @@ export default [
       ];
     },
   },
+  {
+    path: /^\/attendance\/\d+\/feedback$/,
+    body: ({ pathname }) => ({
+      event_id: Number(pathname.split("/")[2]),
+      count: 3,
+      average_rating: 4.33,
+      rating_distribution: { "1": 0, "2": 0, "3": 1, "4": 0, "5": 2 },
+      items: [
+        {
+          id: "fb-1",
+          member_id: MEMBERS[0].id,
+          member_name: MEMBERS[0].name,
+          rating: 5,
+          comment: "الورشة كانت عملية وواضحة جداً، يعطيكم العافية.",
+          created_at: `${iso(-1)}T19:20:00`,
+          updated_at: `${iso(-1)}T19:20:00`,
+        },
+        {
+          id: "fb-2",
+          member_id: MEMBERS[1].id,
+          member_name: MEMBERS[1].name,
+          rating: 5,
+          comment: "Great pacing and helpful hands-on examples.",
+          created_at: `${iso(-1)}T19:35:00`,
+          updated_at: `${iso(-1)}T19:35:00`,
+        },
+        {
+          id: "fb-3",
+          member_id: MEMBERS[2].id,
+          member_name: MEMBERS[2].name,
+          rating: 3,
+          comment: null,
+          created_at: `${iso(-1)}T20:00:00`,
+          updated_at: `${iso(-1)}T20:00:00`,
+        },
+      ],
+    }),
+  },
   { path: /^\/attendance\/\d+$/, body: ({ pathname, query }) => attendance(Number(pathname.split("/").pop()), query.type) },
   { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible: 48, total: 52 } },
   {

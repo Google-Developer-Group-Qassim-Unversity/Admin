@@ -870,6 +870,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance/{event_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Event Attendance Feedback
+         * @description Summary metrics and member feedback entries for an event.
+         */
+        get: operations["list_event_attendance_feedback_attendance__event_id__feedback_get"];
+        /**
+         * Submit Attendance Feedback
+         * @description Create or update the signed-in member's feedback for an event they attended.
+         */
+        put: operations["submit_attendance_feedback_attendance__event_id__feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/{event_id}/feedback/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Attendance Feedback
+         * @description Return the signed-in member's feedback for ``event_id``, or 404 if not submitted yet.
+         */
+        get: operations["get_my_attendance_feedback_attendance__event_id__feedback_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/emails/{event_id}": {
         parameters: {
             query?: never;
@@ -3748,6 +3792,29 @@ export interface components {
             /** Attended */
             attended: boolean;
         };
+        /** AttendanceFeedbackResponse */
+        AttendanceFeedbackResponse: {
+            /** Id */
+            id: string;
+            /** Event Id */
+            event_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** AttendanceRecord_model */
         AttendanceRecord_model: {
             Member: components["schemas"]["Member_model"];
@@ -5199,6 +5266,44 @@ export interface components {
              * @default []
              */
             content_links: components["schemas"]["EventContentLink_model"][];
+        };
+        /** EventFeedbackItemResponse */
+        EventFeedbackItemResponse: {
+            /** Id */
+            id: string;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EventFeedbackSummaryResponse */
+        EventFeedbackSummaryResponse: {
+            /** Event Id */
+            event_id: number;
+            /** Count */
+            count: number;
+            /** Average Rating */
+            average_rating?: number | null;
+            /** Rating Distribution */
+            rating_distribution: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["EventFeedbackItemResponse"][];
         };
         /**
          * EventHistoryAction
@@ -7729,6 +7834,13 @@ export interface components {
             google_submission_value?: components["schemas"]["JsonValue"] | null;
             /** Cancelled At */
             cancelled_at?: string | null;
+        };
+        /** SubmitAttendanceFeedbackRequest */
+        SubmitAttendanceFeedbackRequest: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
         };
         /** SuperAdminEntry */
         SuperAdminEntry: {
@@ -10385,6 +10497,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodedErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_event_attendance_feedback_attendance__event_id__feedback_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventFeedbackSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_attendance_feedback_attendance__event_id__feedback_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitAttendanceFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceFeedbackResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_attendance_feedback_attendance__event_id__feedback_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceFeedbackResponse"];
                 };
             };
             /** @description Validation Error */

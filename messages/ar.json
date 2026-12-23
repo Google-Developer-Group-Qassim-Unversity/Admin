@@ -1109,6 +1109,15 @@
       "date": "التاريخ",
       "done": "تم",
       "dayLabel": "اليوم"
+    },
+    "feedback": {
+      "title": "تقييمات الحضور",
+      "refresh": "تحديث التقييمات",
+      "loadFailed": "تعذر تحميل التقييمات.",
+      "loadFailedDescription": "تأكد من اتصالك وجرب مرة ثانية.",
+      "empty": "ما فيه تقييمات لهذي الفعالية للحين.",
+      "responsesCount": "{count, plural, one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييم} other {# تقييم}}",
+      "ratingAria": "التقييم {rating} من 5"
     }
   },
   "eventManage": {
@@ -3656,6 +3665,7 @@
     "resources": {
       "submissions": "التسجيلات، بما فيها الملغاة",
       "members_logs": "سجلات الحضور",
+      "attendance_feedback": "تقييمات الحضور",
       "departments_logs": "سجلات نقاط الأقسام",
       "forms": "نماذج التسجيل",
       "form_access_grants": "سجلات صلاحيات النماذج",
