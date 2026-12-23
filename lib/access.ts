@@ -70,7 +70,6 @@ export const DEPARTMENT_SCOPED: ReadonlySet<Perm> = new Set<Perm>([
   "attendance.backfill",
   "forms.manage",
   "submissions.review",
-  "submissions.recommend",
   "emails.event",
   "club_structure.manage_roster",
   "permissions.grant",

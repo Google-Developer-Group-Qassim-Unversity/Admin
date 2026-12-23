@@ -105,7 +105,6 @@ export function ResponseCardList({
                           data.recommendations,
                           recommendationActions.currentMemberId,
                         )}
-                        isPending={recommendationActions.pendingMemberId === data.member_id}
                         applicantName={String(data.name)}
                         onClick={() => {
                           const member = { id: data.member_id, name: String(data.name) };
@@ -115,10 +114,9 @@ export function ResponseCardList({
                               recommendationActions.currentMemberId,
                             )
                           ) {
-                            recommendationActions.onRemoveRecommendation(member);
-                          } else {
-                            recommendationActions.onRequestRecommend(member);
+                            return recommendationActions.onRemoveRecommendation(member);
                           }
+                          recommendationActions.onRequestRecommend(member);
                         }}
                       />
                     )}

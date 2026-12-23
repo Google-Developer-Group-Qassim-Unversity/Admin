@@ -33,9 +33,8 @@ import { isRecommendedByMember } from "@/lib/recommendations";
 export interface RecommendationColumnActions {
   canRecommend: boolean;
   currentMemberId: number | null;
-  pendingMemberId: number | null;
   onRequestRecommend: (member: { id: number; name: string }) => void;
-  onRemoveRecommendation: (member: { id: number; name: string }) => void;
+  onRemoveRecommendation: (member: { id: number; name: string }) => Promise<void>;
 }
 
 // Type for transformed table row data
@@ -415,7 +414,6 @@ export function createColumns(
             {recommendationActions?.canRecommend && (
               <RecommendStarButton
                 isRecommendedByMe={isRecommendedByMe}
-                isPending={recommendationActions.pendingMemberId === member.id}
                 applicantName={name}
                 onClick={() =>
                   isRecommendedByMe

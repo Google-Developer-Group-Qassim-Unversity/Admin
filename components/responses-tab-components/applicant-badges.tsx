@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Loader2, ShieldCheck, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -18,8 +19,11 @@ export function AdminApplicantBadge({
   departments: readonly ApplicantDepartment[];
 }) {
   const t = useTranslations("recommendations");
+  const tm = useTranslations("permissions.member");
   const locale = useLocale();
-  const lines = formatAdminDepartments(departments, locale);
+  const lines = formatAdminDepartments(departments, locale, (r) =>
+    r === "leader" || r === "vp" || r === "member" ? tm(`roles.${r}`) : r,
+  );
 
   return (
     <Tooltip>
@@ -92,22 +96,37 @@ export function RecommendationBadge({
   );
 }
 
-/** Quick star button for staff with `submissions.recommend` to add or remove their own recommendation. */
+/**
+ * Quick star button for staff with `submissions.recommend` to add or remove
+ * their own recommendation. Tracks pending state locally so toggling a row
+ * never forces the parent table to rebuild column definitions.
+ */
 export function RecommendStarButton({
   isRecommendedByMe,
-  isPending,
   applicantName,
   onClick,
 }: {
   isRecommendedByMe: boolean;
-  isPending: boolean;
   applicantName: string;
-  onClick: () => void;
+  onClick: () => void | Promise<void>;
 }) {
   const t = useTranslations("recommendations");
+  const [isPending, setIsPending] = React.useState(false);
   const label = isRecommendedByMe
     ? t("removeMyRecommendationAria", { name: applicantName })
     : t("recommendApplicantAria", { name: applicantName });
+
+  const handleClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isPending) return;
+    setIsPending(true);
+    try {
+      await onClick();
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Button
@@ -118,11 +137,7 @@ export function RecommendStarButton({
       aria-label={label}
       aria-pressed={isRecommendedByMe}
       title={label}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-      }}
+      onClick={(e) => void handleClick(e)}
       className={cn(
         "size-7 shrink-0",
         isRecommendedByMe ? "text-door-ochre-ink" : "text-ink-3 hover:text-foreground",

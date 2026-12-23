@@ -3865,6 +3865,7 @@
     "removedSuccess": "Removed your recommendation for {name}.",
     "removeFailed": "Could not remove recommendation.",
     "recommendApplicantAria": "Recommend {name}",
-    "removeMyRecommendationAria": "Remove your recommendation for {name}"
+    "removeMyRecommendationAria": "Remove your recommendation for {name}",
+    "removeMyRecommendation": "Remove my recommendation"
   }
 }

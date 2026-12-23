@@ -100,7 +100,7 @@ export default function EventResponsesPage() {
   const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id);
   const acceptSubmissionsMutation = useAcceptSubmissions();
   const resetEmailSentMutation = useResetEmailSent(event?.id ?? 0);
-  const removeRecommendationMutation = useRemoveRecommendation(event?.id ?? 0);
+  const { mutateAsync: removeRecommendation } = useRemoveRecommendation(event?.id ?? 0);
   const updateRegistrationMutation = useUpdateEventRegistration();
   const sendAcceptanceMutation = useSendAcceptance();
   const sendAcceptanceTestMutation = useSendAcceptanceTest();
@@ -111,7 +111,6 @@ export default function EventResponsesPage() {
   const [toggleResponsesDialogOpen, setToggleResponsesDialogOpen] = useState(false);
   const [sendAcceptanceDialogOpen, setSendAcceptanceDialogOpen] = useState(false);
   const [recommendTarget, setRecommendTarget] = useState<{ id: number; name: string } | null>(null);
-  const [removingRecommendationMemberId, setRemovingRecommendationMemberId] = useState<number | null>(null);
 
   const [sorting, setSorting] = useState<SortingState>([
     { id: "submitted_at", desc: true },
@@ -217,21 +216,17 @@ export default function EventResponsesPage() {
     () => ({
       canRecommend,
       currentMemberId,
-      pendingMemberId: removingRecommendationMemberId,
       onRequestRecommend: (member: { id: number; name: string }) => setRecommendTarget(member),
       onRemoveRecommendation: async (member: { id: number; name: string }) => {
-        setRemovingRecommendationMemberId(member.id);
         try {
-          await removeRecommendationMutation.mutateAsync(member.id);
+          await removeRecommendation(member.id);
           toast.success(tr("removedSuccess", { name: member.name }));
         } catch (err) {
           toast.error(errorMessage(err, tr("removeFailed")));
-        } finally {
-          setRemovingRecommendationMemberId(null);
         }
       },
     }),
-    [canRecommend, currentMemberId, removingRecommendationMemberId, removeRecommendationMutation, tr],
+    [canRecommend, currentMemberId, removeRecommendation, tr],
   );
 
   const columns = useMemo(

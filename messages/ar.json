@@ -3865,6 +3865,7 @@
     "removedSuccess": "تم حذف توصيتك لـ {name}.",
     "removeFailed": "تعذر حذف التوصية.",
     "recommendApplicantAria": "توصية {name}",
-    "removeMyRecommendationAria": "حذف توصيتك لـ {name}"
+    "removeMyRecommendationAria": "حذف توصيتك لـ {name}",
+    "removeMyRecommendation": "حذف توصيتي"
   }
 }

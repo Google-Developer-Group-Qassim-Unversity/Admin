@@ -171,6 +171,11 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
               setSessionRecs((prev) => [created, ...prev.filter((item) => item.id !== created.id)]);
             }
           }}
+          onRemoved={(memberId) => {
+            if (!canReview) {
+              setSessionRecs((prev) => prev.filter((item) => item.member_id !== memberId));
+            }
+          }}
         />
       )}
     </section>

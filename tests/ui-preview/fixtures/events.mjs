@@ -47,9 +47,9 @@ const submissions = (eventId) =>
     is_admin: i === 0 || i === 2,
     admin_departments:
       i === 0
-        ? [{ department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", roles: ["Lead"] }]
+        ? [{ department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", roles: ["leader", "member"] }]
         : i === 2
-          ? [{ department_id: 21, department_name: "Design", ar_department_name: "التصميم", roles: ["Member"] }]
+          ? [{ department_id: 21, department_name: "Design", ar_department_name: "التصميم", roles: ["vp"] }]
           : [],
     recommendations:
       i === 1

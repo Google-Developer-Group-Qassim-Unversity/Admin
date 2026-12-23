@@ -10,11 +10,13 @@ export function isRecommendedByMember(
 
 /**
  * Formats an applicant's admin department assignments for tooltips and badges.
- * Returns localized department names (with roles when present).
+ * Uses officer roles (`leader` / `vp`) when present, matching `member-access-panel`,
+ * and translates role keys through `formatRole`.
  */
 export function formatAdminDepartments(
   departments: readonly ApplicantDepartment[] | undefined,
   locale: string,
+  formatRole: (role: string) => string = (role) => role,
 ): string[] {
   if (!departments?.length) return [];
   return departments.map((dept) => {
@@ -22,8 +24,10 @@ export function formatAdminDepartments(
       locale === "ar"
         ? dept.ar_department_name || dept.department_name
         : dept.department_name || dept.ar_department_name;
-    const roles = dept.roles?.filter(Boolean) ?? [];
-    return roles.length > 0 ? `${name} (${roles.join(", ")})` : name;
+    const rawRoles = dept.roles?.filter(Boolean) ?? [];
+    const officer = rawRoles.filter((r) => r === "leader" || r === "vp");
+    const visible = (officer.length > 0 ? officer : rawRoles).map(formatRole);
+    return visible.length > 0 ? `${name} (${visible.join(", ")})` : name;
   });
 }
 

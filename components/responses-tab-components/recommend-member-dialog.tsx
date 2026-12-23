@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Star, UserRound } from "lucide-react";
+import { Loader2, Star, Trash2, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -18,11 +18,13 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useRecommendMember } from "@/hooks/use-recommendations";
+import { useRecommendMember, useRemoveRecommendation } from "@/hooks/use-recommendations";
 import { useApi } from "@/lib/api/client";
 import { ApiRequestError, errorMessage } from "@/lib/api/errors";
 import type { EventRecommendation } from "@/lib/api-types";
 import { normalizeRecommendationNote } from "@/lib/recommendations";
+
+const MAX_NOTE_LENGTH = 300;
 
 interface RecommendMemberDialogProps {
   open: boolean;
@@ -31,6 +33,7 @@ interface RecommendMemberDialogProps {
   /** When set, skips member picking (used from an applicant row on `/responses`). */
   fixedMember?: { id: number; name: string } | null;
   onRecommended?: (recommendation: EventRecommendation) => void;
+  onRemoved?: (memberId: number) => void;
 }
 
 export function RecommendMemberDialog({
@@ -39,15 +42,18 @@ export function RecommendMemberDialog({
   eventId,
   fixedMember = null,
   onRecommended,
+  onRemoved,
 }: RecommendMemberDialogProps) {
   const t = useTranslations("recommendations");
   const tc = useTranslations("common.actions");
   const api = useApi();
   const recommendMutation = useRecommendMember(eventId);
+  const removeMutation = useRemoveRecommendation(eventId);
 
   const [selectedId, setSelectedId] = React.useState<number | null>(null);
   const [note, setNote] = React.useState("");
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [duplicateMember, setDuplicateMember] = React.useState<{ id: number; name: string } | null>(null);
 
   const needsDirectory = open && !fixedMember;
   const membersQuery = useQuery({
@@ -72,6 +78,7 @@ export function RecommendMemberDialog({
       setSelectedId(fixedMember?.id ?? null);
       setNote("");
       setPickerOpen(false);
+      setDuplicateMember(null);
     }
   }, [open, fixedMember]);
 
@@ -81,6 +88,8 @@ export function RecommendMemberDialog({
     const found = memberOptions.find((m) => m.id === selectedId);
     return found ? { id: found.id, name: found.label } : null;
   }, [fixedMember, selectedId, memberOptions]);
+
+  const isBusy = recommendMutation.isPending || removeMutation.isPending;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,10 +105,24 @@ export function RecommendMemberDialog({
       onOpenChange(false);
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 409) {
+        setDuplicateMember(activeMember);
         toast.warning(t("alreadyRecommended"));
         return;
       }
       toast.error(errorMessage(err, t("recommendFailed")));
+    }
+  };
+
+  const handleRemoveDuplicate = async () => {
+    if (!duplicateMember) return;
+    try {
+      await removeMutation.mutateAsync(duplicateMember.id);
+      toast.success(t("removedSuccess", { name: duplicateMember.name }));
+      onRemoved?.(duplicateMember.id);
+      setDuplicateMember(null);
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(errorMessage(err, t("removeFailed")));
     }
   };
 
@@ -126,7 +149,7 @@ export function RecommendMemberDialog({
                   variant="outline"
                   className="w-full justify-start font-normal"
                   onClick={() => setPickerOpen(true)}
-                  disabled={recommendMutation.isPending}
+                  disabled={isBusy}
                 >
                   <UserRound className="text-ink-2 size-4 shrink-0" aria-hidden="true" />
                   {activeMember ? (
@@ -138,6 +161,29 @@ export function RecommendMemberDialog({
               )}
             </div>
 
+            {duplicateMember && duplicateMember.id === activeMember?.id && (
+              <div
+                role="status"
+                className="border-rule bg-sunk flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-xs"
+              >
+                <span className="text-ink-2">{t("alreadyRecommended")}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleRemoveDuplicate()}
+                  disabled={isBusy}
+                >
+                  {removeMutation.isPending ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Trash2 />
+                  )}
+                  {t("removeMyRecommendation")}
+                </Button>
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor="recommendation-note">{t("noteLabel")}</Label>
               <Textarea
@@ -145,9 +191,9 @@ export function RecommendMemberDialog({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t("notePlaceholder")}
-                maxLength={500}
+                maxLength={MAX_NOTE_LENGTH}
                 rows={3}
-                disabled={recommendMutation.isPending}
+                disabled={isBusy}
                 className="resize-none"
               />
             </div>
@@ -157,11 +203,11 @@ export function RecommendMemberDialog({
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                disabled={recommendMutation.isPending}
+                disabled={isBusy}
               >
                 {tc("cancel")}
               </Button>
-              <Button type="submit" disabled={!activeMember || recommendMutation.isPending}>
+              <Button type="submit" disabled={!activeMember || isBusy}>
                 {recommendMutation.isPending ? (
                   <>
                     <Loader2 className="animate-spin" />
@@ -185,7 +231,10 @@ export function RecommendMemberDialog({
           onOpenChange={setPickerOpen}
           memberOptions={memberOptions}
           selectedIds={selectedId != null ? [selectedId] : []}
-          onSelectionChange={(ids) => setSelectedId(ids[0] ?? null)}
+          onSelectionChange={(ids) => {
+            setSelectedId(ids[0] ?? null);
+            setDuplicateMember(null);
+          }}
           maxSelections={1}
           allowCreate={false}
           title={t("pickMemberTitle")}
