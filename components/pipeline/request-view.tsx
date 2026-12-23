@@ -41,7 +41,6 @@ import {
   BehalfFrame,
   BehalfNote,
   RoleProvider,
-  TurnLine,
   useBehalfOf,
   usePipelineRole,
   whoseTurn,
@@ -757,12 +756,6 @@ function RequestHeader({
           ) : null}
         </div>
       </div>
-      {whoseTurn(request) ? (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
-          <span className="text-ink-2 font-medium">{t("nowWith")}</span>
-          <TurnLine request={request} role={role} />
-        </p>
-      ) : null}
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>

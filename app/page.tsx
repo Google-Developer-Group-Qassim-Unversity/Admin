@@ -1,22 +1,20 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CalendarPlus } from "lucide-react";
 
-import { AttentionList, EventsNow, StageBoard, StageStrip, Stats, TeamInbox, type Stat } from "@/components/dashboard/overview";
+import { AttentionList, EventsNow, StageBoard, Stats, TeamInbox, type Stat } from "@/components/dashboard/overview";
 import { YourTurn, waitingOnYou } from "@/components/dashboard/your-turn";
+import { SectionLink } from "@/components/list-card";
 import { SectionHead } from "@/components/najdi";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { RequestList } from "@/components/pipeline/request-list";
 import { ClubPulse } from "@/components/dashboard/club-pulse";
-import { isMyTurn, usePipelineRole } from "@/components/pipeline/roles";
+import { usePipelineRole } from "@/components/pipeline/roles";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/use-access";
 import { useAttention } from "@/hooks/use-attention";
 import { useEvents } from "@/hooks/use-event";
@@ -28,7 +26,7 @@ import { isEventLive, isEventRegistrationOpen } from "@/lib/event-lifecycle";
 
 /**
  * Home. The event pipeline is the club's main way to make an event, so it is
- * the heart of this page: whose turn it is (one painted door), the caller's own
+ * the heart of this page: whose turn it is (one feature card), the caller's own
  * requests, what waits on their teams and where everything stands. Events,
  * attention and the real numbers follow. Someone without pipeline access gets
  * the events half.
@@ -45,7 +43,7 @@ export default function DashboardPage() {
   const role = usePipelineRole(me.data);
   const ownIds = role.ownDepartmentIds;
   const overview = usePipelineOverview(pipeline);
-  // Only the caller's own teams: a super admin's door and inbox are theirs, not every team's.
+  // Only the caller's own teams: a super admin's card and inbox are theirs, not every team's.
   const withTeam = pipeline && role.ownTeams.length > 0;
   const inbox = useInbox(withTeam);
   const ownInbox = React.useMemo(
@@ -66,7 +64,7 @@ export default function DashboardPage() {
   const all = React.useMemo(() => (overview.data?.items ?? []).filter((r) => r.stage !== "cancelled"), [overview.data]);
   const mine = React.useMemo(() => all.filter((r) => ownIds.has(r.department.id)), [all, ownIds]);
   const waiting = React.useMemo(() => waitingOnYou(mine), [mine]);
-  // Oldest first, one entry per request: the door takes the task that has waited longest.
+  // Oldest first, one entry per request: the card takes the task that has waited longest.
   const teamTasks = React.useMemo(
     () =>
       [...new Map(ownInbox.map((item) => [item.request.id, item])).values()].sort((a, b) =>
@@ -89,6 +87,7 @@ export default function DashboardPage() {
     };
   }, [events, now]);
 
+  const pending = members.data ? members.data.total - members.data.authenticated : 0;
   const stats: Stat[] = [
     { label: t("tiles.open"), value: counts.open },
     { label: t("tiles.live"), value: counts.live },
@@ -97,112 +96,95 @@ export default function DashboardPage() {
           {
             label: t("tiles.members"),
             value: fmt.number(members.data.total),
-            note: t("tiles.membersHint", { verified: members.data.authenticated, pending: members.data.total - members.data.authenticated }),
+            note: pending > 0 ? t("tiles.membersHint", { pending }) : undefined,
           },
         ]
       : []),
     { label: t("tiles.emails"), value: emailStats?.total_24h ?? 0 },
   ];
 
-  const greeting = (
-    <header className="flex flex-col gap-1">
-      <PageTitle title={user?.firstName ? t("greeting", { name: user.firstName }) : t("title")} />
-      <p className="text-ink-2 max-w-[70ch] text-[15px] text-pretty">
-        {eventsPending ? t("summaryLoading") : t("summary", { live: counts.live, open: counts.open })}
-      </p>
-    </header>
-  );
-
-  const yourRequests = (
-    <section aria-labelledby="your-requests" className="flex flex-col gap-1">
-      <SectionHead
-        id="your-requests"
-        title={t("yourRequests")}
-        action={
-          <Link href="/pipeline" className="text-door-indigo-ink inline-flex min-h-8 items-center underline-offset-3 hover:underline">
-            {t("all")}
-          </Link>
-        }
-      />
-      <RequestList
-        items={mineSorted}
-        isPending={overview.isPending}
-        empty={ownIds.size ? t("noRequests") : t("noOwnDepartment")}
-        role={role}
-        showDepartment={ownIds.size > 1}
-      />
-    </section>
+  const title = <PageTitle title={user?.firstName ? t("greeting", { name: user.firstName }) : t("title")} />;
+  const eventsNow = <EventsNow events={events} isPending={eventsPending} />;
+  const attentionList = (
+    <AttentionList
+      items={attention.items}
+      oldDraftsCount={attention.oldDraftsCount}
+      isPending={attention.isPending}
+      club={access?.is_super_admin === true}
+    />
   );
 
   if (!pipeline) {
     return (
-      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
-        {greeting}
-        <div className="grid gap-7 lg:grid-cols-2">
-          <EventsNow events={events} isPending={eventsPending} panel />
-          <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 lg:mx-0">
+        {title}
+        <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="flex min-w-0 flex-col gap-7">
+            {eventsNow}
+            <Stats stats={stats} />
+          </div>
+          {attentionList}
         </div>
-        <Stats stats={stats} />
       </div>
     );
   }
 
+  // The feature card already shows the first team task when the reader's own requests ask for nothing.
+  const otherTasks = waiting.length ? teamTasks : teamTasks.slice(1);
+
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
-      {greeting}
-
-      {/* Phone: one column, in the order the job happens. */}
-      <div className="flex flex-col gap-7 lg:hidden">
-        <YourTurn waiting={waiting} teamTasks={teamTasks} isPending={overview.isPending || (withTeam && inbox.isPending)} />
-        {withTeam ? <TeamInbox items={ownInbox} isPending={inbox.isPending} /> : null}
-        {oversees ? <ClubPulse requests={all} isPending={overview.isPending} /> : null}
-        {yourRequests}
-        <StageStrip requests={all} title={stagesTitle} isPending={overview.isPending} quiet={role.isSuperAdmin} />
-        <EventsNow events={events} isPending={eventsPending} />
-        <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} />
-        <Stats stats={stats} />
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 lg:mx-0">
+      {title}
+      {/* One column on a phone, in the order the job happens: the two columns dissolve and `order` places the
+          side column's parts. */}
+      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_372px]">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+          <YourTurn waiting={waiting} teamTasks={teamTasks} isPending={overview.isPending || (withTeam && inbox.isPending)} />
+          {otherTasks.length ? (
+            <TeamInbox items={otherTasks} title={t(waiting.length ? "inboxTitle" : "inboxMore")} />
+          ) : null}
+          {oversees ? <ClubPulse requests={all} isPending={overview.isPending} /> : null}
+          {ownIds.size ? (
+            <section aria-labelledby="your-requests" className="max-lg:order-2">
+              <SectionHead
+                id="your-requests"
+                title={t("yourRequests")}
+                action={<SectionLink href="/pipeline?view=department">{t("all")}</SectionLink>}
+              />
+              <RequestList
+                items={mineSorted}
+                isPending={overview.isPending}
+                empty={t("noRequests")}
+                role={role}
+                showDepartment={ownIds.size > 1}
+              />
+            </section>
+          ) : null}
+          <div className="max-lg:order-2">{eventsNow}</div>
+          <div className="max-lg:order-3">
+            <Stats stats={stats} />
+          </div>
+        </div>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+          <DashboardCalendar />
+          <div className="max-lg:order-1">{attentionList}</div>
+        </div>
       </div>
-
-      {/* Wide: the door and what waits beside the booking calendar, then the board. */}
-      <div className="hidden gap-6 lg:grid lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6">
-          <YourTurn waiting={waiting} teamTasks={teamTasks} isPending={overview.isPending || (withTeam && inbox.isPending)} big />
-          {withTeam ? <TeamInbox items={ownInbox} isPending={inbox.isPending} panel /> : null}
-          <div className="bg-card ring-rule rounded-xl px-5 pt-4 pb-2 ring-1">{yourRequests}</div>
-          {oversees ? <ClubPulse requests={all} isPending={overview.isPending} panel /> : null}
+      {all.length ? (
+        <div className="mt-2 max-lg:hidden">
+          <StageBoard requests={all} title={stagesTitle} />
         </div>
-        <DashboardCalendar />
-        <div className="col-span-2">
-          <StageBoard requests={all} title={stagesTitle} isPending={overview.isPending} isMine={(r) => isMyTurn(role, r)} />
-        </div>
-        <EventsNow events={events} isPending={eventsPending} panel />
-        <AttentionList items={attention.items} oldDraftsCount={attention.oldDraftsCount} isPending={attention.isPending} club={access?.is_super_admin === true} panel />
-        <div className="col-span-2">
-          <Stats stats={stats} />
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }
 
-/** The booking calendar, read-only: a booked day opens its request, Book opens booking mode. */
+/** The booking calendar, read-only, beside the page's lists: a booked day opens its request. */
 function DashboardCalendar() {
   const t = useTranslations("pipeline");
   const router = useRouter();
   return (
-    <section aria-labelledby="dashboard-calendar" className="bg-card ring-rule flex flex-col gap-3 self-start rounded-xl p-5 ring-1">
-      <SectionHead
-        id="dashboard-calendar"
-        title={t("calendar.title")}
-        action={
-          <Button asChild variant="ochre" size="sm">
-            <Link href="/pipeline?book=1">
-              <CalendarPlus />
-              {t("book.start")}
-            </Link>
-          </Button>
-        }
-      />
+    <section aria-label={t("calendar.title")} className="bg-card border-line rounded-xl border p-4 max-lg:hidden">
       <BookingCalendar
         showNotes={false}
         onDayClick={(day) => {

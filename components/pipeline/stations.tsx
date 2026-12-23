@@ -301,8 +301,8 @@ const STATUS_INK: Record<StationState, (tone: DoorTone, mine: boolean) => string
  * The five stations as one course of bricks. Each brick is a tab: its tarma
  * says how far that station has got (filled green done, outlined in the
  * colour of whoever has it, madder sent back), its name, a word on where it
- * stands, and a count of what is still missing there. The one showing is
- * underlined in ink. Design and Logistics share a joint: they run together.
+ * stands, which counts what is still missing there. The one showing is
+ * raised. Design and Logistics share a joint: they run together.
  */
 export function StationRail({
   stations,
@@ -354,7 +354,7 @@ export function StationRail({
               onClick={() => onSelect(s.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "group relative flex min-h-[78px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 pt-2 pb-2.5 text-center transition-colors duration-150 outline-none",
+                "group relative flex min-h-[78px] min-w-0 flex-col items-center gap-1 rounded-lg px-0 pt-2 pb-2.5 sm:px-1 text-center transition-colors duration-150 outline-none",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
                 selected ? "bg-card dark:bg-surface-3 shadow-[var(--e1)]" : "hover:bg-card/60",
                 // Design and Logistics run side by side: a wider joint before Design and after Logistics groups them.
@@ -374,18 +374,10 @@ export function StationRail({
                 >
                   {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : s.state === "returned" ? <CornerUpLeft className="size-3.5" strokeWidth={2.5} /> : null}
                 </span>
-                {s.missing ? (
-                  <Count
-                    tone={s.state === "returned" ? "madder" : "ochre"}
-                    className="absolute -end-3.5 -top-1.5 h-4 min-w-4 px-1 text-[10.5px]"
-                  >
-                    {s.missing}
-                  </Count>
-                ) : null}
               </span>
               <span
                 className={cn(
-                  "w-full truncate text-[12.5px] leading-tight sm:text-sm",
+                  "w-full truncate text-[11px] leading-tight min-[380px]:text-[11.5px] sm:text-sm",
                   selected ? "text-foreground font-bold" : "text-ink-2 font-bold group-hover:text-foreground",
                 )}
               >
@@ -461,7 +453,7 @@ export function StationHead({
     : t("owner.theirs", { name: isolate(partyName(party)) });
 
   return (
-    <header className="border-line flex items-start gap-3 border-b pb-3">
+    <header className="flex items-start gap-3 pt-1">
       <Plate tone={tone} icon={STATION_ICON[station]} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">

@@ -249,9 +249,17 @@ export const STAGE_STEP: Record<RequestStage, number> = {
   cancelled: -1,
 };
 
-export function StageBadge({ stage, className }: { stage: RequestStage; className?: string }) {
+export function StageBadge({
+  stage,
+  tone = STAGE_TONE[stage],
+  className,
+}: {
+  stage: RequestStage;
+  /** From `stageToneFor`, when the stage may be someone else's move. */
+  tone?: Tone;
+  className?: string;
+}) {
   const t = useTranslations("pipeline.stage");
-  const tone = STAGE_TONE[stage];
   return (
     <span className={`${PILL} ${stage === "cancelled" ? "bg-sunk text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
       {stage === "returned" ? (

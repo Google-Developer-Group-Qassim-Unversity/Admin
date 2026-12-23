@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { RelativeDay } from "@/components/events-table";
-import { Door } from "@/components/najdi";
+import { FeatureCard } from "@/components/feature-card";
 import { Button } from "@/components/ui/button";
 import type { Event } from "@/lib/api-types";
 import { nextStepFor } from "@/lib/event-next-step";
@@ -20,20 +20,23 @@ export function NextStepCard({ event, className }: { event: Event; className?: s
   if (step.key === "done" || step.key === "cancelled") return null;
 
   return (
-    <Door tone="ochre" className={className} aria-labelledby="next-step">
-      <div className="flex flex-col gap-0.5">
-        <h2 id="next-step" className="text-xl leading-snug font-extrabold">
-          {t(`nextCard.${step.key}`)}
-        </h2>
-        {start.getTime() > now ? (
-          <p className="text-ink-2 text-[14px]">
-            {t("nextCard.starts")} <RelativeDay date={start} now={now} />
-          </p>
-        ) : null}
-      </div>
-      <Button asChild className="self-start">
-        <Link href={step.href}>{t(`nextStep.${step.key}`)}</Link>
-      </Button>
-    </Door>
+    <FeatureCard
+      className={className}
+      aria-labelledby="next-step"
+      actions={
+        <Button asChild size="lg">
+          <Link href={step.href}>{t(`nextStep.${step.key}`)}</Link>
+        </Button>
+      }
+    >
+      <h2 id="next-step" className="text-xl leading-snug font-extrabold">
+        {t(`nextCard.${step.key}`)}
+      </h2>
+      {start.getTime() > now ? (
+        <p className="text-ink-2 text-[14px]">
+          {t("nextCard.starts")} <RelativeDay date={start} now={now} />
+        </p>
+      ) : null}
+    </FeatureCard>
   );
 }

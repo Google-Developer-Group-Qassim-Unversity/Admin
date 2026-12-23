@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Hourglass } from "lucide-react";
+import { Hourglass } from "lucide-react";
 
+import { LIST_ROW, ListCard, ListEmpty, RowChevron } from "@/components/list-card";
 import { Plate, Tarma, INK } from "@/components/najdi";
-import { TurnLine, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
+import { TeamsLine, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import {
   STAGE_ICON,
   tarmaFor,
@@ -13,12 +14,12 @@ import {
   useFormatDateRange,
   useStageWords,
 } from "@/components/pipeline/shared";
-import { STAGE_TONE, stageToneFor } from "@/components/status-badge";
+import { StageBadge, STAGE_TONE, stageToneFor } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { EventRequestSummary } from "@/lib/pipeline-types";
 
-/** "14h 32m" until an ISO time, from the browser's clock. Rows only; a door uses the server's clock. */
+/** "14h 32m" until an ISO time, from the browser's clock. Rows only; a feature card uses the server's clock. */
 function useHoldLeft() {
   const t = useTranslations("pipeline.countdown");
   return (until: string) => {
@@ -30,13 +31,15 @@ function useHoldLeft() {
 }
 
 /**
- * One request on the wall: a plate in its stage's colour, the title, who and
- * when, and the five tarma openings with the stage in words. A held draft also
- * shows how long its hold has left.
+ * One request: its stage's icon, the title, who and when, then how far it has
+ * come and one note on where it stands. While teams have it, the note names
+ * each team and how far it has got; otherwise it's the stage. A held draft
+ * also shows how long its hold has left. In a narrow list the progress goes
+ * under the title.
  *
- * Given the reader's `role`, the row also says whose turn it is, and a stage
- * that is someone else's move loses its "your move" ochre: a super admin's
- * list of every department must not read as a list of chores.
+ * Given the reader's `role`, a stage that is someone else's move loses its
+ * "your move" yellow: a super admin's list of every department must not read
+ * as a list of chores.
  */
 export function RequestRow({
   request,
@@ -48,7 +51,7 @@ export function RequestRow({
   request: EventRequestSummary;
   role?: PipelineRole;
   showDepartment?: boolean;
-  /** A trailing note on the progress line, e.g. how long it has waited. */
+  /** A trailing note, e.g. how long it has waited. */
   extra?: React.ReactNode;
   className?: string;
 }) {
@@ -58,67 +61,58 @@ export function RequestRow({
   const stageWords = useStageWords();
   const holdLeft = useHoldLeft();
   const mine = role ? isMyTurn(role, request) : true;
-  // A team step's own line names each team and how far it has got, which says more than the stage's words.
-  const teamsSay = Boolean(role) && !mine && whoseTurn(request)?.kind === "teams";
+  const withTeams = Boolean(role) && whoseTurn(request)?.kind === "teams";
   const tone = role ? stageToneFor(request.stage, mine) : STAGE_TONE[request.stage];
-  const held = request.stage === "draft" && request.hold_expires_at;
+  const note =
+    request.stage === "draft" && request.hold_expires_at ? (
+      <span className={cn("inline-flex items-center gap-1 font-bold whitespace-nowrap", mine ? INK.ochre : "text-ink-2")}>
+        <Hourglass className="size-3.5" aria-hidden="true" />
+        <span className="tabular">{holdLeft(request.hold_expires_at)}</span>
+      </span>
+    ) : (
+      extra
+    );
 
   return (
-    <Link
-      href={`/pipeline/requests/${request.id}`}
-      className={cn(
-        "border-rule group hover:bg-card focus-visible:bg-card active:bg-sunk flex min-h-16 items-center gap-3 border-b px-1 py-3 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className,
-      )}
-    >
-      <Plate tone={tone} icon={STAGE_ICON[request.stage]} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <b className="truncate text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
-        <span className="text-ink-2 truncate text-[13px]">
-          {showDepartment ? <><bdi>{departmentName(request.department)}</bdi> · </> : null}
-          <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
+    <Link href={`/pipeline/requests/${request.id}`} className={cn(LIST_ROW, className)}>
+      <Plate tone={tone} icon={STAGE_ICON[request.stage]} className="max-@xl:self-start max-@xl:mt-0.5" />
+      <span className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
+          <span className="text-ink-2 truncate text-[13px]">
+            {showDepartment ? <><bdi>{departmentName(request.department)}</bdi> · </> : null}
+            <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
+          </span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[264px] @xl:shrink-0">
           <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
-          {teamsSay ? null : <span className={INK[tone]}>{t(`stage.${request.stage}`)}</span>}
-          {role ? (
-            <>
-              {teamsSay ? null : <span aria-hidden="true" className="text-ink-3">·</span>}
-              <TurnLine request={request} role={role} showDepartment={showDepartment} />
-            </>
-          ) : null}
-          {held ? (
-            <span className={cn("ms-auto inline-flex items-center gap-1", mine ? INK.ochre : "text-ink-2")}>
-              <Hourglass className="size-3.5" aria-hidden="true" />
-              <span className="tabular">{holdLeft(request.hold_expires_at!)}</span>
-            </span>
-          ) : null}
-          {extra ? <span className={cn("text-ink-2 font-medium", !held && "ms-auto")}>{extra}</span> : null}
+          {withTeams ? <TeamsLine request={request} /> : <StageBadge stage={request.stage} tone={tone} />}
+          {note ? <span className="text-ink-2 @xl:hidden">{note}</span> : null}
         </span>
+        <span className="text-ink-2 hidden w-26 shrink-0 text-[13px] @xl:block">{note}</span>
       </span>
-      <ChevronRight className="text-ink-3 group-hover:text-foreground size-[18px] shrink-0 transition-colors rtl:-scale-x-100" />
+      <RowChevron />
     </Link>
   );
 }
 
 export function RequestRowsSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="flex flex-col">
+    <ListCard>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="border-rule flex items-center gap-3 border-b px-1 py-3">
-          <Skeleton className="h-11 w-10" />
+        <div key={i} className="border-line flex min-h-16 items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
+          <Skeleton className="size-10 rounded-[14px]" />
           <div className="flex flex-1 flex-col gap-1.5">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-4 w-1/2" />
             <Skeleton className="h-3 w-1/3" />
           </div>
         </div>
       ))}
-    </div>
+    </ListCard>
   );
 }
 
-/** A list of requests as rows, with its loading and empty states. */
+/** A list of requests in a card, with its loading and empty states. */
 export function RequestList({
   items,
   isPending,
@@ -135,15 +129,19 @@ export function RequestList({
   extra?: (request: EventRequestSummary) => React.ReactNode;
 }) {
   if (isPending) return <RequestRowsSkeleton />;
-  if (!items?.length) return <p className="text-ink-2 py-5 text-sm text-pretty">{empty}</p>;
-
   return (
-    <ul className="flex flex-col">
-      {items.map((r) => (
-        <li key={r.id}>
-          <RequestRow request={r} role={role} showDepartment={showDepartment} extra={extra?.(r)} />
-        </li>
-      ))}
-    </ul>
+    <ListCard>
+      {items?.length ? (
+        <ul>
+          {items.map((r) => (
+            <li key={r.id} className="last:*:border-b-0">
+              <RequestRow request={r} role={role} showDepartment={showDepartment} extra={extra?.(r)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ListEmpty>{empty}</ListEmpty>
+      )}
+    </ListCard>
   );
 }

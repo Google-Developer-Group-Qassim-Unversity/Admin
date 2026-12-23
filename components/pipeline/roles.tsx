@@ -139,17 +139,16 @@ export function usePartyName() {
 }
 
 /**
- * The super admin's seal: a red chip with a crown. Red because it is a
- * caution, not a rank: these powers skip every rule, and what they do cannot
- * always be taken back. It appears on the top bar and wherever a super admin
- * is acting for someone else.
+ * The super admin's seal: a grey chip with a crown. Red stays for things that
+ * went wrong. It appears on the top bar and wherever a super admin is acting
+ * for someone else.
  */
 export function SuperAdminSeal({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useTranslations("roles");
   return (
     <span
       className={cn(
-        "bg-red-soft text-red-ink inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full text-[13px] leading-none font-bold",
+        "bg-surface-3 text-foreground inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full text-[13px] leading-none font-bold",
         compact ? "w-7 justify-center" : "px-2.5",
         className,
       )}
@@ -220,13 +219,14 @@ export function BehalfFrame({
 
 /**
  * One line that tells a super admin they are looking at someone else's work:
- * the crown in madder, then the sentence. Sits under a view's heading.
+ * a crown, then the sentence, on a quiet ground: nothing is wrong. Sits at the
+ * top of a view.
  */
 export function BehalfNote({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p
       className={cn(
-        "bg-door-madder-soft text-door-madder-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-[13.5px] font-medium text-pretty",
+        "bg-surface-2 text-ink-2 flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-[14px] text-pretty",
         className,
       )}
     >
@@ -244,49 +244,15 @@ const TASK_MARK: Record<TaskState["status"], "indigo" | "green" | "madder" | "um
 };
 
 /**
- * Who has a request now, for a list row. "Waiting on you" in ochre only when
- * it is the reader's own turn; a team's part is named with its state (a check
- * once done); a department's turn names the department. Nothing for a request
- * that is over.
+ * The teams a request is with now, each with how far it has got (a check once
+ * done). Nothing when it is not with a team.
  */
-export function TurnLine({
-  request,
-  role,
-  showDepartment = true,
-  className,
-}: {
-  request: EventRequestSummary;
-  role: PipelineRole;
-  /** Name the department when it is the department's turn (off when every row is the reader's own department). */
-  showDepartment?: boolean;
-  className?: string;
-}) {
+export function TeamsLine({ request, className }: { request: EventRequestSummary; className?: string }) {
   const t = useTranslations("pipeline");
-  const tr = useTranslations("roles.turn");
-  const departmentName = useDepartmentName();
   const turn = whoseTurn(request);
-  if (!turn) return null;
+  if (turn?.kind !== "teams") return null;
 
-  if (isMyTurn(role, request)) {
-    return (
-      <span className={cn("inline-flex items-center gap-1.5 font-bold", INK.ochre, className)}>
-        <Mark tone="ochre" className="size-2" />
-        {turn.kind === "teams" ? tr("yourTeam") : tr("you")}
-      </span>
-    );
-  }
-  if (turn.kind === "department") {
-    return (
-      <span className={cn("text-ink-2 inline-flex items-center gap-1.5 font-bold", className)}>
-        <Mark tone="neutral" className="size-2" />
-        {showDepartment ? tr("withDepartment", { name: isolate(departmentName(request.department)) }) : tr("withYourDepartment")}
-      </span>
-    );
-  }
-  // A team step: name each team on it, and how far each has got.
-  const states = request.stage === "in_review"
-    ? (request.task_states ?? []).filter((s) => s.team !== "media")
-    : (request.task_states ?? []).filter((s) => s.team === "media");
+  const states = (request.task_states ?? []).filter((s) => (s.team === "media") === (request.stage !== "in_review"));
   const shown: TaskState[] = states.length
     ? states
     : turn.teams.map((team) => ({ team, status: "open", opened_at: null, done_at: null }));

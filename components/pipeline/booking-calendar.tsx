@@ -3,13 +3,14 @@
 import * as React from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { Ban, ChevronLeft, ChevronRight, Hourglass, Info } from "lucide-react";
 
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { PIPELINE_DAY_STYLES, type PipelineDayStatus } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineCalendar } from "@/hooks/use-pipeline";
+import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { cn } from "@/lib/utils";
 import type { CalendarDay } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
@@ -18,18 +19,17 @@ const ISO = "yyyy-MM-dd";
 const LEGEND: PipelineDayStatus[] = ["open", "locked", "held", "booked", "published", "banned"];
 
 /**
- * A month of the booking calendar, as a grid of days. Each
- * brick wears its day's state (DESIGN.md §1): sunk when it is too soon, madder
- * when Logistics closed it, ochre while a draft holds it, an indigo plate when
- * booked, a green one when its event is published. Today is ringed in ink and
- * picked days turn solid ochre.
+ * A month of the booking calendar, as a grid of days, each in its state's
+ * colour: grey when it is too soon, red when Logistics closed it, yellow while
+ * a draft holds it, blue when booked, green when its event is published. Today
+ * is ringed in ink and picked days turn solid.
  *
  * What a tap means (picking days to close, a range to book, opening the
  * request on a day) is the parent's business: `onDayClick`, `isSelectable`.
- * `flash` briefly paints those days madder, to refuse a tap (each new `n`
+ * `flash` briefly paints those days red, to refuse a tap (each new `n`
  * flashes again). `range` marks the two ends of a picked range; `toolbar` sits at the trailing
- * end of the month header. On wide screens bricks are tall enough to name the
- * department or the closing reason.
+ * end of the month header. A wide calendar names the department or the closing
+ * reason on the day; a narrow one shows an icon in its place.
  */
 export function BookingCalendar({
   selected,
@@ -103,13 +103,13 @@ export function BookingCalendar({
   const closed = groupBlocks((data?.days ?? []).filter((d) => d.status === "banned" && isSameMonth(parseISO(d.date), month)));
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("@container flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t("previous")}>
+        <div className="flex flex-1 items-center gap-1">
+          <Button variant="ghost" size="icon" className="ms-auto" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t("previous")}>
             <ChevronLeft className="size-5 rtl:-scale-x-100" />
           </Button>
-          <h3 className="min-w-36 text-center text-[17px] leading-relaxed font-extrabold" aria-live="polite">
+          <h3 className="order-first min-w-36 text-start text-[17px] leading-relaxed font-extrabold" aria-live="polite">
             {monthLabel}
           </h3>
           <Button variant="ghost" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={t("next")}>
@@ -125,8 +125,8 @@ export function BookingCalendar({
         <div className="grid grid-cols-7 gap-1 px-1 pb-1" aria-hidden="true">
           {weekdays.map((w) => (
             <span key={w.short} className="text-ink-2 text-center text-xs font-bold">
-              <span className="sm:hidden">{w.narrow}</span>
-              <span className="max-sm:hidden">{w.short}</span>
+              <span className="@xl:hidden">{w.narrow}</span>
+              <span className="hidden @xl:inline">{w.short}</span>
             </span>
           ))}
         </div>
@@ -134,8 +134,8 @@ export function BookingCalendar({
           {cells.map((cell) => {
             const iso = format(cell, ISO);
             const day = byDate.get(iso);
-            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="h-12 sm:h-[72px]" />;
-            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-lg sm:h-[72px]" />;
+            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="h-12 @xl:h-[72px]" />;
+            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-lg @xl:h-[72px]" />;
             const clickable = !!onDayClick && (isSelectable ? isSelectable(day) : true);
             const isSelected = selected?.has(iso) ?? false;
             const isEnd = isSelected && !!range && (range.start === iso || range.end === iso);
@@ -148,6 +148,8 @@ export function BookingCalendar({
                   : isSelected
                     ? t("yourPick")
                     : null;
+            const Icon =
+              day.status === "banned" ? Ban : day.status === "held" ? Hourglass : first ? DEPARTMENT_ICON_COMPONENTS[first.department.icon] : null;
             const previous = byDate.get(format(addDays(cell, -1), ISO));
             // Name a closure once per week or when a new block starts.
             // Every day keeps the full reason in its accessible label.
@@ -173,7 +175,7 @@ export function BookingCalendar({
                 title={words}
                 onClick={() => onDayClick?.(day, byDate)}
                 className={cn(
-                  "relative flex h-12 flex-col items-center justify-center rounded-lg text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:h-[72px] sm:items-start sm:justify-between sm:px-2 sm:pt-1.5 sm:pb-1.5",
+                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[72px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
                   PIPELINE_DAY_STYLES[day.status].cell,
                   clickable ? "cursor-pointer active:scale-[.97]" : "cursor-default",
                   clickable && day.status === "open" && !isSelected && "hover:bg-surface-2",
@@ -186,13 +188,11 @@ export function BookingCalendar({
                   {dayNumber.format(cell.getDate())}
                 </b>
                 {label && showLabel ? (
-                  <small className="max-w-full line-clamp-2 text-start text-[12.5px] leading-snug font-medium max-sm:hidden"><bdi>{label}</bdi></small>
+                  <small className="max-w-full line-clamp-2 text-start text-[12.5px] leading-snug font-medium @max-xl:hidden"><bdi>{label}</bdi></small>
                 ) : null}
-                {day.status === "banned" ? (
-                  <i aria-hidden="true" className="bg-door-madder absolute top-1 end-1 size-1.5 rounded-full sm:hidden" />
-                ) : null}
+                {Icon ? <Icon className="size-3.5 @xl:hidden" strokeWidth={2.2} aria-hidden="true" /> : null}
                 {isEnd ? (
-                  <i aria-hidden="true" className="bg-primary-foreground absolute bottom-1.5 h-0.5 w-3.5 rounded-full sm:end-2" />
+                  <i aria-hidden="true" className="bg-primary-foreground absolute bottom-1.5 h-0.5 w-3.5 rounded-full @xl:end-2" />
                 ) : null}
               </button>
             );
@@ -280,7 +280,7 @@ function ClosedBlockLine({ block, actions }: { block: ClosedBlock; actions?: Rea
           .join(locale === "ar" ? "، " : ", ")}
       </span>
       <span>
-        · {block.reason ? <bdi>{block.reason}</bdi> : t("status.banned")}
+        {block.reason ? <bdi>{block.reason}</bdi> : t("status.banned")}
         {block.blockedBy ? (
           <>
             {" · "}

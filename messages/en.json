@@ -1956,8 +1956,6 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "summaryLoading": "Checking what needs you…",
-    "summary": "{live, plural, =0 {Nothing is running right now.} one {One event is running right now.} other {# events are running right now.}} {open, plural, =0 {No registrations are open.} one {One more is open for registration.} other {# more are open for registration.}}",
     "newEvent": "New event",
     "allEvents": "All events",
     "attention": "Needs your attention",
@@ -1967,16 +1965,15 @@
     "allClearBody": "No live events, stale drafts, or unsent certificates. Enjoy it.",
     "greeting": "Welcome, {name}",
     "yourRequests": "Your department's requests",
-    "all": "All",
+    "all": "All requests",
     "noRequests": "No requests yet. Book dates to start one.",
-    "openInbox": "Open",
-    "events": "Events",
+    "openInbox": "All tasks",
+    "events": "Coming up",
     "noEvents": "No live or upcoming events right now.",
     "stages": {
       "club": "Across the club",
       "yours": "Your departments' pipeline",
-      "open": "Pipeline",
-      "returned": "{count, plural, one {# request is back with its department for fixes} other {# requests are back with their departments for fixes}}",
+      "open": "Open the pipeline",
       "moreInStep": "+{count} more"
     },
     "yourTurn": {
@@ -2006,31 +2003,31 @@
     "tiles": {
       "open": "Open for registration",
       "openHint": "Members can still sign up",
-      "live": "Running now",
+      "live": "Live now",
       "liveNone": "Nothing is live",
       "members": "Members",
-      "membersHint": "{verified} verified · {pending} pending",
+      "membersHint": "{pending} not verified yet",
       "emails": "Emails sent (24h)",
       "emailsHint": "Across every provider"
     },
     "queue": {
       "liveNow": {
-        "title": "Live right now",
-        "detail": "event is running — open attendance at the door",
+        "title": "An event is running now",
+        "detail": "Take attendance at the door",
         "action": "Attendance"
       },
       "draftSoon": {
-        "title": "Starts soon — still a draft",
+        "title": "A draft starts soon",
         "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
         "action": "Publish"
       },
       "draft": {
-        "title": "Draft has not been published",
+        "title": "A draft was never published",
         "detail": "created {days, plural, one {# day} other {# days}} ago",
         "action": "Finish setup"
       },
       "registrationSoon": {
-        "title": "Registration open — starts soon",
+        "title": "Starts soon with registration open",
         "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
         "action": "Review"
       },
@@ -2041,17 +2038,18 @@
       },
       "oldDrafts": "{count, plural, one {# old draft to clean up} other {# old drafts to clean up}}"
     },
-    "noOwnDepartment": "You are not on a department's roster this semester, so no requests are yours.",
     "attentionClub": "Needs attention across the club",
     "club": {
       "title": "Who has what",
-      "hint": "Each of these is waiting on that team or department, not on you.",
       "departments": "departments",
       "waitingOn": "Waiting on {name}",
       "oldest": "Oldest arrived {ago}",
       "count": "{count, plural, one {# request} other {# requests}}",
-      "clear": "Nothing waiting"
-    }
+      "clear": "Nothing waiting",
+      "open": "Whole club"
+    },
+    "inboxTitle": "With your team",
+    "inboxMore": "More for your team"
   },
   "pipeline": {
     "title": "Event pipeline",
@@ -2074,7 +2072,6 @@
     },
     "calendar": {
       "title": "Booking calendar",
-      "subtitle": "Every day is open unless it is in the next four days or Logistics closed it.",
       "previous": "Previous month",
       "next": "Next month",
       "firstBookable": "The first day you can book is {date}.",
@@ -2664,32 +2661,15 @@
       "past": "Past",
       "arrived": "Arrived {ago}",
       "doneAgo": "Done {ago}",
-      "why": {
-        "returned": "Returned: fix it",
-        "lost": "Lost its dates",
-        "ready": "Ready: publish it",
-        "hold": "Being filled in"
-      },
       "department": {
-        "title": "Your department's requests",
-        "description": "What waits on you comes first: drafts to finish, returned requests to fix, lost dates and events ready to publish. Then what is with the teams, and what is over.",
         "noneSuperAdmin": "You are not on a department's roster this semester, so no requests are yours. The whole club is under Whole club.",
-        "waiting": "Waiting on you",
-        "waitingNone": "Nothing is waiting on you.",
-        "book": "Book dates",
         "withTeams": "With the teams",
         "withTeamsNone": "None of your requests is with Design, Logistics or Media right now.",
-        "pastNone": "Nothing published or cancelled yet."
+        "pastNone": "Nothing published or cancelled yet.",
+        "waitingMore": "Also waiting on you"
       },
       "desk": {
-        "title": "{team} desk",
-        "about": {
-          "design": "Design makes the poster for every request, and may send a request back once, within two days of getting it.",
-          "logistics": "Logistics confirms the venue, days and times of every request, and closes calendar days.",
-          "media": "Media takes a request once Design is done, and announces the event."
-        },
-        "yours": "Your team",
-        "overseen": "You are looking at {team}'s desk as a super admin. These requests are waiting on {team}, not on you, and {team} has been notified of each one. Step in only when they need you to.",
+        "overseen": "These are {team}’s tasks, and they were told about each one. You can step in if they need you.",
         "waitingYours": "Waiting on your team",
         "waiting": "Waiting on {team}",
         "waitingNoneYours": "Nothing is waiting on your team.",
@@ -2701,8 +2681,6 @@
         "doneNone": "Nothing finished yet."
       },
       "club": {
-        "title": "The whole club",
-        "description": "Every department's requests, by who has them. Each one waits on the team or department named on it, and they have been notified; you only oversee.",
         "departments": "Departments",
         "waitingOn": "Waiting on {name}",
         "yoursToo": "{count, plural, one {# of these is yours: it is in My department or your team's desk.} other {# of these are yours: they are in My department or your team's desk.}}",

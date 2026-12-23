@@ -93,7 +93,7 @@ export function Mark({ tone, className }: { tone: Tone; className?: string }) {
 }
 
 /** Google's ribbon, in a strip of its own so it never runs behind text. */
-function RibbonBand() {
+export function RibbonBand() {
   const id = React.useId();
   return (
     <svg
