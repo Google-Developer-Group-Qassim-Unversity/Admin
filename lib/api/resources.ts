@@ -71,6 +71,7 @@ import type {
   UpdateEventPoints,
   EventHistory,
   EventDeletionImpact,
+  EventFeedbackSummary,
   DeletionResourcePage,
   EventStatus,
   EventsPageParams,
@@ -305,6 +306,9 @@ export function createApi(request: Requester) {
   const attendance = {
     forEvent: (eventId: number, day: string, type: AttendanceType = "detailed") =>
       request.json<AttendanceResponse>(`/attendance/${eventId}`, { query: { type, day } }),
+
+    feedback: (eventId: number) =>
+      request.json<EventFeedbackSummary>(`/attendance/${eventId}/feedback`),
 
     markManual: (eventId: number, memberIds: number[], days?: number[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {
@@ -597,6 +601,8 @@ export function createApi(request: Requester) {
         },
       }),
     get: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}`),
+    qr: (id: string, format: "png" | "svg" = "png") =>
+      request.blob(`/pipeline/requests/${id}/qr`, { query: { format } }),
     book: (departmentId: number, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>("/pipeline/requests", {
         method: "POST", body: { department_id: departmentId, start_date: startDate, end_date: endDate, bumps },

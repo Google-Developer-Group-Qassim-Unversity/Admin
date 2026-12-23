@@ -24,10 +24,10 @@ export const DEPARTMENTS = {
 
 export const ALL_PERMS = [
   "admin.access", "events.view", "members.view", "club_structure.view", "events.create", "events.edit", "events.delete",
-  "attendance.take", "attendance.backfill", "attendance.copy", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
+  "attendance.take", "attendance.backfill", "attendance.copy", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "points.catalogue", "points.custom", "points.request", "points.request_review",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
-  "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media",
+  "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
   "kpi.view", "kpi.targets",
 ];
 
@@ -191,8 +191,9 @@ function requestEvent(s, tasks) {
   const design = tasks.find((t) => t.team === "design");
   const c = confirmation(s);
   const online = s.end_date && s.end_date !== s.start_date;
+  const eventId = s.stage === "published" ? 214 : s.id === "r5" ? 220 : 300 + Number(s.id.slice(1));
   return {
-    id: s.stage === "published" ? 214 : s.id === "r5" ? 220 : 300 + Number(s.id.slice(1)),
+    id: eventId,
     status: s.stage === "published" ? "published" : "draft",
     name: s.title,
     description: "وصف الفعالية.",
@@ -202,6 +203,7 @@ function requestEvent(s, tasks) {
     end_datetime: `${s.end_date ?? s.start_date}T20:00:00`,
     image_url: design?.status === "done" ? POSTER : null,
     meeting_url: online ? c.meet_link : null,
+    public_url: `https://gdg-q.com/events/${eventId}`,
     is_official: true,
     level: s.id === "r5" ? "intermediate" : "beginner",
     meeting_url_visibility: "accepted",
@@ -212,6 +214,7 @@ function requestEvent(s, tasks) {
 export function detail(id) {
   const s = byId[id] ?? REQUESTS[0];
   const draft = s.stage === "draft";
+  const ev = requestEvent(s, TASKS[id] ?? []);
   return {
     ...s,
     requested_by: { member_id: 1, name: "Ibrahim" },
@@ -242,8 +245,9 @@ export function detail(id) {
     within_official_hours: false,
     submitted_at: draft ? null : at(-2 * DAY),
     updated_at: at(-H),
-    event_id: requestEvent(s, TASKS[id] ?? [])?.id ?? null,
-    event: requestEvent(s, TASKS[id] ?? []),
+    event_id: ev?.id ?? null,
+    event_url: ev?.public_url ?? null,
+    event: ev,
     can_edit: draft || s.stage === "returned",
     tasks: (TASKS[id] ?? []).map((t) => ({
       brief: t.team === "design" ? { design_type: "poster", size: "square", file_type: "png", content_status: draft ? undefined : "final", idea: "ألوان التطبيق، ونفس روح شعار GDG." } : t.team === "logistics" ? { venue: draft ? null : "التيك فالي (60)", services: ["organizing", "volunteers"], venue_needs: ["devices", "internet"], buses_needed: false } : null,

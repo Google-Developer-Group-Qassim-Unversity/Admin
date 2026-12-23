@@ -38,6 +38,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAmendRequest, useReopenTask } from "@/hooks/use-pipeline";
 import { useApi } from "@/lib/api/client";
 import { intlLocale } from "@/lib/format";
+import { isOfficialAllOnlineConflict } from "@/lib/official-event";
 import {
   amendConfirmationMissing,
   computeSmartImpact,
@@ -327,12 +328,14 @@ export function AmendSheet({
   );
 
   const hasChanges = diffs.length > 0 || manualReopens.length > 0;
+  const officialAllOnline = isOfficialAllOnlineConflict(request.details.is_official, form.day_modes, days);
   const busy = amend.isPending || reopenTask.isPending;
   const canSubmit =
     hasChanges &&
     reason.trim().length > 0 &&
     !missingConfirmation.venue &&
     !missingConfirmation.meet_link &&
+    !officialAllOnline &&
     !busy;
 
   const submitAmend = async (bumps: Record<string, BumpOutcome>) => {
@@ -655,6 +658,11 @@ export function AmendSheet({
                         );
                       })}
                     </ul>
+                    {officialAllOnline ? (
+                      <p role="alert" className="bg-red-soft text-red-ink mt-2 rounded-lg px-3 py-2 text-sm font-medium">
+                        {td("officialNeedsOnSiteDay")}
+                      </p>
+                    ) : null}
                   </Field>
                 ) : null}
               </FormSection>

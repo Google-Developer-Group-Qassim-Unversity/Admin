@@ -60,6 +60,11 @@ import type { Magazine } from "@/lib/api-types";
 import { config } from "@/lib/config";
 import { useFormatters } from "@/lib/format";
 import {
+  MAX_MAGAZINE_DESCRIPTION,
+  MAX_MAGAZINE_PAGES,
+  MAX_MAGAZINE_SLUG,
+  MAX_MAGAZINE_TITLE,
+  MAX_MAGAZINE_URL,
   resolveCoverPreviewUrl,
   toCreateMagazinePayload,
   toUpdateMagazinePayload,
@@ -80,6 +85,7 @@ function emptyForm(): MagazineFormValues {
     slug: "",
     description: "",
     pdf_url: "",
+    download_url: "",
     cover_image: "",
     publish_date: todayRiyadh(),
     pages: "8",
@@ -93,6 +99,7 @@ function fromMagazine(m: Magazine): MagazineFormValues {
     slug: m.slug,
     description: m.description ?? "",
     pdf_url: m.pdf_url,
+    download_url: m.download_url ?? "",
     cover_image: m.cover_image,
     publish_date: m.publish_date,
     pages: String(m.pages),
@@ -207,7 +214,10 @@ export default function MagazinesPage() {
 
   const isSaving = createMutation.isPending || updateMutation.isPending || isUploadingCover;
 
+  const dialogSessionRef = React.useRef(0);
+
   const openCreate = () => {
+    dialogSessionRef.current += 1;
     setEditing(null);
     setForm(emptyForm());
     setFieldErrors(new Set());
@@ -215,6 +225,7 @@ export default function MagazinesPage() {
   };
 
   const openEdit = (mag: Magazine) => {
+    dialogSessionRef.current += 1;
     setEditing(mag);
     setForm(fromMagazine(mag));
     setFieldErrors(new Set());
@@ -232,12 +243,15 @@ export default function MagazinesPage() {
   };
 
   const handleCoverUpload = async (file: File) => {
+    const session = dialogSessionRef.current;
     setIsUploadingCover(true);
     try {
       const { url } = await api.uploads.file(file);
+      if (dialogSessionRef.current !== session) return;
       updateField("cover_image", url);
       toast.success(t("coverUploaded"));
     } catch (err) {
+      if (dialogSessionRef.current !== session) return;
       toast.error(errorMessage(err, t("coverUploadFailed")));
     } finally {
       setIsUploadingCover(false);
@@ -308,9 +322,7 @@ export default function MagazinesPage() {
               return (
                 <li
                   key={mag.id}
-                  className={`flex items-start gap-3.5 px-4 py-3.5 sm:items-center ${
-                    mag.is_hidden ? "opacity-75" : ""
-                  }`}
+                  className="flex items-start gap-3.5 px-4 py-3.5 sm:items-center"
                 >
                   <CoverThumb src={mag.cover_image} alt={mag.title} />
 
@@ -350,17 +362,19 @@ export default function MagazinesPage() {
 
                   {/* Desktop inline row actions */}
                   <div className="hidden shrink-0 items-center gap-1 sm:flex">
-                    <Button
-                      asChild
-                      variant="ghost"
-                      size="icon-sm"
-                      title={t("openPublic")}
-                      aria-label={t("openPublicAria", { title: mag.title })}
-                    >
-                      <a href={publicHref} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="size-4" />
-                      </a>
-                    </Button>
+                    {!mag.is_hidden ? (
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="icon-sm"
+                        title={t("openPublic")}
+                        aria-label={t("openPublicAria", { title: mag.title })}
+                      >
+                        <a href={publicHref} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="size-4" />
+                        </a>
+                      </Button>
+                    ) : null}
                     <Button
                       type="button"
                       variant="ghost"
@@ -402,12 +416,14 @@ export default function MagazinesPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-44">
-                        <DropdownMenuItem asChild>
-                          <a href={publicHref} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink />
-                            {t("openPublic")}
-                          </a>
-                        </DropdownMenuItem>
+                        {!mag.is_hidden ? (
+                          <DropdownMenuItem asChild>
+                            <a href={publicHref} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink />
+                              {t("openPublic")}
+                            </a>
+                          </DropdownMenuItem>
+                        ) : null}
                         <DropdownMenuItem onSelect={() => openEdit(mag)}>
                           <Pencil />
                           {tc("edit")}
@@ -431,7 +447,14 @@ export default function MagazinesPage() {
         )}
       </section>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(next) => {
+          if (!next && isSaving) return;
+          if (!next) dialogSessionRef.current += 1;
+          setDialogOpen(next);
+        }}
+      >
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? t("editTitle") : t("addTitle")}</DialogTitle>
@@ -447,6 +470,7 @@ export default function MagazinesPage() {
                 id="mag-title"
                 value={form.title}
                 onChange={(e) => updateField("title", e.target.value)}
+                maxLength={MAX_MAGAZINE_TITLE}
                 placeholder={t("fields.titlePlaceholder")}
                 disabled={isSaving}
                 aria-invalid={fieldErrors.has("title")}
@@ -478,6 +502,7 @@ export default function MagazinesPage() {
                   id="mag-pages"
                   type="number"
                   min={1}
+                  max={MAX_MAGAZINE_PAGES}
                   className="tabular"
                   value={form.pages}
                   onChange={(e) => updateField("pages", e.target.value)}
@@ -497,12 +522,31 @@ export default function MagazinesPage() {
                 dir="ltr"
                 value={form.pdf_url}
                 onChange={(e) => updateField("pdf_url", e.target.value)}
+                maxLength={MAX_MAGAZINE_URL}
                 placeholder="https://heyzine.com/flip-book/..."
                 disabled={isSaving}
                 aria-invalid={fieldErrors.has("pdf_url")}
               />
               {fieldErrors.has("pdf_url") && (
                 <p className="text-destructive text-xs">{t("errors.pdfUrl")}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="mag-download-url">{t("fields.downloadUrl")}</Label>
+              <Input
+                id="mag-download-url"
+                dir="ltr"
+                value={form.download_url}
+                onChange={(e) => updateField("download_url", e.target.value)}
+                maxLength={MAX_MAGAZINE_URL}
+                placeholder="https://cdnm.heyzine.com/files/uploaded/..."
+                disabled={isSaving}
+                aria-invalid={fieldErrors.has("download_url")}
+              />
+              <p className="text-ink-2 text-xs">{t("fields.downloadUrlHint")}</p>
+              {fieldErrors.has("download_url") && (
+                <p className="text-destructive text-xs">{t("errors.downloadUrl")}</p>
               )}
             </div>
 
@@ -545,6 +589,7 @@ export default function MagazinesPage() {
                 dir="ltr"
                 value={form.cover_image}
                 onChange={(e) => updateField("cover_image", e.target.value)}
+                maxLength={MAX_MAGAZINE_URL}
                 placeholder="https://... or /magazine/cover.jpg"
                 disabled={isSaving}
                 aria-invalid={fieldErrors.has("cover_image")}
@@ -561,11 +606,14 @@ export default function MagazinesPage() {
                 dir="ltr"
                 value={form.slug}
                 onChange={(e) => updateField("slug", e.target.value)}
+                maxLength={MAX_MAGAZINE_SLUG}
                 placeholder="gdg-volume-7"
                 disabled={isSaving}
                 aria-invalid={fieldErrors.has("slug")}
               />
-              <p className="text-ink-2 text-xs">{t("fields.slugHint")}</p>
+              <p className="text-ink-2 text-xs">
+                {editing ? t("fields.slugEditHint") : t("fields.slugHint")}
+              </p>
               {fieldErrors.has("slug") && (
                 <p className="text-destructive text-xs">{t("errors.slug")}</p>
               )}
@@ -577,11 +625,16 @@ export default function MagazinesPage() {
                 id="mag-description"
                 value={form.description}
                 onChange={(e) => updateField("description", e.target.value)}
+                maxLength={MAX_MAGAZINE_DESCRIPTION}
                 placeholder={t("fields.descriptionPlaceholder")}
                 rows={3}
                 disabled={isSaving}
                 className="resize-none"
+                aria-invalid={fieldErrors.has("description")}
               />
+              {fieldErrors.has("description") && (
+                <p className="text-destructive text-xs">{t("errors.description")}</p>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

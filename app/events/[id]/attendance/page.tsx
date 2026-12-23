@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useAccess } from "@/hooks/use-access";
 import { useEventAttendance } from "@/hooks/use-event";
 import { useEventContext } from "@/contexts/event-context";
 import { parseLocalDateTime, getEventDayCount } from "@/lib/utils";
@@ -9,11 +10,13 @@ import { parseLocalDateTime, getEventDayCount } from "@/lib/utils";
 import { QRCodeCard } from "./qr-code-card";
 import { EventStatusItem } from "./event-status-item";
 import { AttendanceListCard } from "./attendance-list-card";
+import { EventFeedbackCard } from "./feedback-card";
 import { ManageAttendanceDialog } from "./manage-attendance-dialog";
 import type { Tab } from "./types";
 
 export default function EventAttendancePage() {
   const { event } = useEventContext();
+  const { can } = useAccess();
   const [selectedDay, setSelectedDay] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isMarkAttendanceOpen, setIsMarkAttendanceOpen] = useState(false);
@@ -31,6 +34,7 @@ export default function EventAttendancePage() {
   }
 
   const canRecordAttendance = event.status === "published";
+  const canViewFeedback = can("attendance.feedback_view", event.department_id);
   const eventStart = parseLocalDateTime(event.start_datetime);
   const eventEnd = parseLocalDateTime(event.end_datetime);
   const dayCount = getEventDayCount(eventStart, eventEnd);
@@ -73,6 +77,12 @@ export default function EventAttendancePage() {
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
       />
+
+      {canViewFeedback ? (
+        <div className="lg:col-span-2">
+          <EventFeedbackCard eventId={event.id} />
+        </div>
+      ) : null}
 
       <ManageAttendanceDialog
         open={isMarkAttendanceOpen}

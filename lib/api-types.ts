@@ -378,6 +378,8 @@ export interface BackfillMember {
 }
 
 export type BackfillResponse = Schema<"BackfillAttendanceResponse">;
+export type EventFeedbackItem = Schema<"EventFeedbackItemResponse">;
+export type EventFeedbackSummary = Schema<"EventFeedbackSummaryResponse">;
 
 // =============================================================================
 // Acceptance, Custom, Blast & Direct Emails

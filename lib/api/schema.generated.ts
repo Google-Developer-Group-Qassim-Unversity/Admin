@@ -557,8 +557,8 @@ export interface paths {
         put?: never;
         /**
          * Create Event Content Link
-         * @description Manually paste a link to event content (Drive/YouTube) with the display
-         *     label shown to members; published immediately.
+         * @description Manually paste a link to event content (Drive/YouTube/report/photo) with the display
+         *     label shown to members; published immediately unless ``published=false``.
          */
         post: operations["create_event_content_link_events__event_id__content_links_post"];
         delete?: never;
@@ -1946,6 +1946,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/upload/event-media/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Event Media
+         * @description Upload a post-event report or photo to R2 and attach it as an EventContentLinks row.
+         */
+        post: operations["upload_event_media_upload_event_media__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/upload/drive-storage-quota": {
         parameters: {
             query?: never;
@@ -3326,6 +3346,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pipeline/requests/{request_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Event Request Qr
+         * @description Download a scannable QR code pointing to the request's public event page.
+         */
+        get: operations["get_event_request_qr_pipeline_requests__request_id__qr_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/kpi/targets": {
         parameters: {
             query?: never;
@@ -4081,6 +4121,11 @@ export interface components {
         };
         /** Body_upload_email_attachment_upload_email_attachment_post */
         Body_upload_email_attachment_upload_email_attachment_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_event_media_upload_event_media__post */
+        Body_upload_event_media_upload_event_media__post: {
             /** File */
             file: string;
         };
@@ -5629,6 +5674,8 @@ export interface components {
             updated_at: string;
             /** Event Id */
             event_id: number | null;
+            /** Event Url */
+            event_url?: string | null;
             event?: components["schemas"]["RequestEvent"] | null;
             /** Can Edit */
             can_edit: boolean;
@@ -5826,7 +5873,7 @@ export interface components {
          * EventsContentLinkKind
          * @enum {string}
          */
-        EventsContentLinkKind: "slides" | "recording" | "other";
+        EventsContentLinkKind: "slides" | "recording" | "other" | "report" | "photo";
         /**
          * EventsLocationType
          * @enum {string}
@@ -7505,6 +7552,8 @@ export interface components {
             meeting_url_visibility: "public" | "accepted" | "hidden";
             /** Takes Registrations */
             takes_registrations: boolean;
+            /** Public Url */
+            public_url?: string | null;
         };
         /**
          * RequestKpi
@@ -13071,6 +13120,67 @@ export interface operations {
             };
         };
     };
+    upload_event_media_upload_event_media__post: {
+        parameters: {
+            query: {
+                event_id: number;
+                kind: "report" | "photo";
+                label?: string | null;
+                published?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_event_media_upload_event_media__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContentLink_model"];
+                };
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundResponse"];
+                };
+            };
+            /** @description A link with this label already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictResponse"];
+                };
+            };
+            /** @description File exceeds the size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unsupported file type or invalid label */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_drive_storage_quota_upload_drive_storage_quota_get: {
         parameters: {
             query?: never;
@@ -15558,6 +15668,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventRequestDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_request_qr_pipeline_requests__request_id__qr_get: {
+        parameters: {
+            query?: {
+                format?: "png" | "svg";
+            };
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

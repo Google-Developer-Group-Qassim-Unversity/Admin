@@ -4,13 +4,17 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, ExternalLink, Info } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Info, Loader2 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { toast } from "sonner";
 
 import { Fact } from "@/components/gdg";
 import { useDepartmentName, useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import { intlLocale } from "@/lib/format";
+import { buildEventQrFilename, getRequestEventUrl, type EventQrFormat } from "@/lib/pipeline-design-qr";
 import { cn } from "@/lib/utils";
 import type { DesignBrief, EventRequestDetail, LogisticsBrief } from "@/lib/pipeline-types";
 
@@ -219,6 +223,103 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
   );
 }
 
+function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
+  const t = useTranslations("pipeline.briefs.design");
+  const ts = useTranslations("pipeline.stations");
+  const api = useApi();
+  const [copied, setCopied] = React.useState(false);
+  const [downloading, setDownloading] = React.useState<EventQrFormat | null>(null);
+
+  const eventUrl = getRequestEventUrl(request);
+  if (!eventUrl) return null;
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(eventUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Clipboard blocked: the link stays selectable.
+    }
+  };
+
+  const onDownload = async (format: EventQrFormat) => {
+    setDownloading(format);
+    try {
+      const blob = await api.pipelineRequests.qr(request.id, format);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = buildEventQrFilename(request, format);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (err) {
+      toast.error(errorMessage(err, t("downloadFailed")));
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  return (
+    <section className="bg-surface-2 border-line flex flex-col gap-3 rounded-xl border p-3.5">
+      <div className="flex items-center gap-3">
+        <div
+          role="img"
+          className="border-line w-fit shrink-0 rounded-lg border bg-white p-1.5"
+          aria-label={t("qrAlt")}
+        >
+          <QRCodeSVG value={eventUrl} size={84} level="M" />
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col gap-1 text-start">
+          <h4 className="text-sm font-bold">{t("eventLinkQrTitle")}</h4>
+          <p className="text-ink-2 text-xs leading-relaxed">{t("eventLinkQrHint")}</p>
+        </div>
+      </div>
+
+      <a
+        href={eventUrl}
+        target="_blank"
+        rel="noreferrer"
+        dir="ltr"
+        className="text-blue-ink inline-flex items-center gap-1.5 text-[13px] font-medium break-all underline-offset-3 hover:underline"
+      >
+        <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+        {eventUrl}
+      </a>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button type="button" variant="outline" size="sm" onClick={onCopy}>
+          {copied ? <Check className="text-green-ink" /> : <Copy />}
+          {copied ? ts("copied") : ts("copy")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void onDownload("png")}
+          disabled={downloading !== null}
+        >
+          {downloading === "png" ? <Loader2 className="animate-spin" /> : <Download />}
+          {t("downloadPng")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void onDownload("svg")}
+          disabled={downloading !== null}
+        >
+          {downloading === "svg" ? <Loader2 className="animate-spin" /> : <Download />}
+          {t("downloadSvg")}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 /** Design's brief: what to make, and the words that go on it (copyable: they are what the designer types). */
 export function DesignBriefSummary({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.briefs.design");
@@ -232,6 +333,7 @@ export function DesignBriefSummary({ request }: { request: EventRequestDetail })
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {t("rule")}
       </p>
+      <EventLinkAndQrBlock request={request} />
       <Facts>
         <Row term={t("designType")} value={other(brief.design_type, brief.design_type_other, (v) => t(`designTypes.${v}`))} />
         <Row term={t("size")} value={other(brief.size, brief.size_other, (v) => t(`sizes.${v}`))} />
