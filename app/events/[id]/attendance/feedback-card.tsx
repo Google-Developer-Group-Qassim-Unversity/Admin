@@ -3,7 +3,7 @@
 import { AlertCircle, RefreshCw, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
