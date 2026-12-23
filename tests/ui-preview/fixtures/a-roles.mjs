@@ -17,7 +17,7 @@ const SEMESTER = { id: "0192f0aa-0000-7000-8000-000000000001", name: "الفصل
 
 const LEADER_PERMS = [
   "admin.access", "events.view", "club_structure.view", "uploads", "members.view", "events.create", "events.edit",
-  "attendance.take", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event", "pipeline.request",
+  "attendance.take", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event", "points.request", "pipeline.request",
 ];
 
 const PERSONAS = {

@@ -55,6 +55,7 @@ import type {
   CreateEventPayload,
   CreateEventRecommendationPayload,
   CreateMagazinePayload,
+  CreatePointRequestPayload,
   Department,
   DirectEmailRequest,
   EmailAttachmentInfo,
@@ -85,6 +86,9 @@ import type {
   MembersPageParams,
   MonthlyBestResponse,
   Paginated,
+  PointRequest,
+  PointRequestStatus,
+  ReviewPointRequestPayload,
   ScanAttendanceResponse,
   Semester,
   SemesterInput,
@@ -776,8 +780,34 @@ export function createApi(request: Requester) {
       request.json<{ message: string }>(`/magazines/${id}`, { method: "DELETE" }),
   };
 
+  const pointRequests = {
+    list: (params?: { status?: PointRequestStatus; semester?: number; mine?: boolean }) =>
+      request.json<PointRequest[]>("/point-requests", {
+        query: {
+          ...(params?.status ? { status: params.status } : {}),
+          ...(params?.semester != null ? { semester: params.semester } : {}),
+          ...(params?.mine ? { mine: true } : {}),
+        },
+      }),
+    get: (id: string) => request.json<PointRequest>(`/point-requests/${id}`),
+    create: (payload: CreatePointRequestPayload) =>
+      request.json<PointRequest>("/point-requests", { method: "POST", body: payload }),
+    approve: (id: string, payload?: ReviewPointRequestPayload) =>
+      request.json<PointRequest>(`/point-requests/${id}/approve`, {
+        method: "POST",
+        body: payload ?? {},
+      }),
+    reject: (id: string, payload?: ReviewPointRequestPayload) =>
+      request.json<PointRequest>(`/point-requests/${id}/reject`, {
+        method: "POST",
+        body: payload ?? {},
+      }),
+    withdraw: (id: string) =>
+      request.json<{ message: string }>(`/point-requests/${id}`, { method: "DELETE" }),
+  };
+
   return {
-    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, pointRequests, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
   };
 }

@@ -266,6 +266,11 @@ export type MonthlyBestResponse = Schema<"MonthlyBestResponse_model">;
 export type Magazine = Schema<"MagazineResponse">;
 export type CreateMagazinePayload = Schema<"CreateMagazineRequest">;
 export type UpdateMagazinePayload = Schema<"UpdateMagazineRequest">;
+
+export type PointRequest = Schema<"PointRequestResponse">;
+export type PointRequestStatus = PointRequest["status"];
+export type CreatePointRequestPayload = Schema<"CreatePointRequestBody">;
+export type ReviewPointRequestPayload = Schema<"ReviewPointRequestBody">;
 export type ReorderActionsPayload = Schema<"ReorderActions_model">;
 export type ActionsResponse = Omit<
   Schema<"Categorized_action">,

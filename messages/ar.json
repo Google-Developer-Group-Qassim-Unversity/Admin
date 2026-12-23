@@ -1251,13 +1251,93 @@
     "title": "النقاط",
     "subtitle": "كل نقطة انعطت لقسم أو عضو، مع فعالية أو بدونها.",
     "give": "منح نقاط",
+    "request": "طلب نقاط",
     "tabs": {
       "log": "السجل",
+      "requests": "الطلبات",
       "monthly": "الأفضل شهريًا",
       "manage": "قيم النقاط",
       "targets": "الهدف الشهري"
     },
     "sectionsLabel": "أقسام النقاط"
+  },
+  "pointRequests": {
+    "filterLabel": "تصفية طلبات النقاط حسب الحالة",
+    "mineOnly": "طلباتي فقط",
+    "newRequest": "طلب نقاط",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "withdraw": "سحب الطلب",
+    "cancel": "إلغاء",
+    "retry": "حاول مرة ثانية",
+    "private": "خاص",
+    "requestedBy": "بواسطة {name}",
+    "approvedBy": "اعتمده {name}",
+    "rejectedBy": "رفضه {name}",
+    "loadFailed": "تعذر تحميل طلبات النقاط.",
+    "loadFailedDescription": "تأكد من اتصالك وجرب مرة ثانية.",
+    "createdSuccess": "تم إرسال طلب النقاط.",
+    "createFailed": "تعذر إرسال طلب النقاط.",
+    "approvedSuccess": "تم اعتماد الطلب وإضافة النقاط.",
+    "approveFailed": "تعذر اعتماد الطلب.",
+    "rejectedSuccess": "تم رفض طلب النقاط.",
+    "rejectFailed": "تعذر رفض الطلب.",
+    "withdrawnSuccess": "تم سحب طلب النقاط.",
+    "withdrawFailed": "تعذر سحب الطلب.",
+    "status": {
+      "pending": "قيد المراجعة",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "all": "الكل"
+    },
+    "recipientTypes": {
+      "member": "أعضاء",
+      "department": "أقسام"
+    },
+    "empty": {
+      "pending": "ما فيه طلبات نقاط قيد المراجعة.",
+      "approved": "ما فيه طلبات نقاط معتمدة للحين.",
+      "rejected": "ما فيه طلبات نقاط مرفوضة.",
+      "all": "ما فيه طلبات نقاط للحين."
+    },
+    "dialog": {
+      "title": "طلب نقاط",
+      "description": "أرسل طلب إضافة أو خصم نقاط عشان يراجعه المسؤول ويعتمده.",
+      "recipientType": "نوع المستفيد",
+      "membersPermissionHint": "اختيار الأعضاء يحتاج صلاحية عرض الأعضاء. تقدر تطلب نقاط للأقسام.",
+      "recipients": "المستفيدون",
+      "memberPlaceholder": "ابحث عن عضو بالاسم أو الرقم الجامعي...",
+      "departmentPlaceholder": "ابحث عن قسم...",
+      "actionOptional": "من قيم النقاط (اختياري)",
+      "titleField": "العنوان",
+      "titlePlaceholder": "مكافأة إرشاد في الهاكاثون",
+      "pointsField": "النقاط",
+      "reasonField": "السبب (اختياري)",
+      "reasonPlaceholder": "اكتب نبذة تساعد المراجع في اعتماد الطلب.",
+      "isPublic": "إظهار النقاط في لوحة المتصدرين العامة",
+      "submit": "إرسال الطلب",
+      "submitting": "جاري الإرسال..."
+    },
+    "errors": {
+      "title": "اكتب عنوان للطلب.",
+      "points": "أدخل رقم صحيح غير صفر بين -10,000 و 10,000.",
+      "recipients": "اختر مستفيد واحد على الأقل.",
+      "reason": "السبب لازم ما يتعدى 1,000 حرف."
+    },
+    "reviewDialog": {
+      "approveTitle": "اعتماد طلب النقاط؟",
+      "approveDescription": "اعتماد «{title}» راح يضيف {points} نقطة مباشرة للمستفيدين.",
+      "rejectTitle": "رفض طلب النقاط؟",
+      "rejectDescription": "رفض «{title}» ({points} نقطة) راح يغلق الطلب بدون إضافة نقاط.",
+      "noteLabel": "ملاحظة المراجعة (اختياري)",
+      "notePlaceholder": "اكتب ملاحظة قصيرة لمقدّم الطلب...",
+      "saving": "جاري الحفظ..."
+    },
+    "withdrawDialog": {
+      "title": "سحب طلب النقاط؟",
+      "description": "راح ينحذف الطلب «{title}» من قائمة الطلبات المعلقة.",
+      "withdrawing": "جاري السحب..."
+    }
   },
   "monthlyBest": {
     "hint": "أعلى الأعضاء والأقسام نقاطًا في كل شهر من الفصل.",

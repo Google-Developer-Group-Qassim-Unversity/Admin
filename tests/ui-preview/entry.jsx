@@ -31,6 +31,7 @@ import CreateDepartmentPage from "@/app/club-structure/create/page";
 import PermissionsPage from "@/app/permissions/page";
 import PointsLayout from "@/app/points/layout";
 import PointsPage from "@/app/points/page";
+import PointRequestsPage from "@/app/points/requests/page";
 import MonthlyBestPage from "@/app/points/monthly/page";
 import PointsManagePage from "@/app/points/manage/page";
 import MonthlyTargetsPage from "@/app/points/targets/page";
@@ -88,6 +89,7 @@ const ROUTES = [
   ["/club-structure/create", CreateDepartmentPage],
   ["/permissions", PermissionsPage],
   ["/points", points(PointsPage)],
+  ["/points/requests", points(PointRequestsPage)],
   ["/points/monthly", points(MonthlyBestPage)],
   ["/points/manage", points(PointsManagePage)],
   ["/points/targets", points(MonthlyTargetsPage)],
