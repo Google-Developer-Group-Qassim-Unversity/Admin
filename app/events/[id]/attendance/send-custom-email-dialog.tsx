@@ -52,6 +52,7 @@ import type { Member, ManualCertificateMember, EmailAttachmentInfo } from "@/lib
 import { useSendCustomEmail, useSendCustomEmailTest } from "@/hooks/use-custom-email";
 import { MemberSearchDialog } from "@/app/manage-emails/member-search-dialog";
 import type { RecipientRow } from "@/app/manage-emails/types";
+import { editorDocument, emailDocument, splitTemplate } from "@/lib/event-email-template";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -60,42 +61,6 @@ const MAX_TOTAL_ATTACHMENT_SIZE = 15 * 1024 * 1024;
 const MAX_ATTACHMENT_FILES = 5;
 
 const BLANK_ROW: RecipientRow = { name: "", email: "", gender: "Male" };
-
-function extractTemplateParts(html: string): { styleContent: string; bodyContent: string } {
-  const styleMatch = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-  const styleContent = styleMatch ? styleMatch[1] : "";
-  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  const bodyContent = bodyMatch ? bodyMatch[1] : html;
-  return { styleContent, bodyContent };
-}
-
-function buildEmailHtml(styleContent: string, bodyContent: string): string {
-  return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>${styleContent}</style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: Roboto, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, 'Noto Sans Arabic', sans-serif; color: #111827;" dir="rtl">
-${bodyContent}
-</body>
-</html>`;
-}
-
-function sanitizeHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  doc.querySelectorAll("script").forEach((el) => el.remove());
-  doc
-    .querySelectorAll("[onclick], [onerror], [onload], [onmouseover]")
-    .forEach((el) => {
-      el.removeAttribute("onclick");
-      el.removeAttribute("onerror");
-      el.removeAttribute("onload");
-      el.removeAttribute("onmouseover");
-    });
-  return doc.documentElement.outerHTML;
-}
 
 function isValidRow(row: RecipientRow): boolean {
   return Boolean(row.member_id) || Boolean(row.name.trim() && row.email.trim());
@@ -303,9 +268,9 @@ export function SendCustomEmailDialog({
         const res = await fetch("/custom-email-template.html");
         if (!res.ok) throw new Error(t("loadTemplateFailed"));
         const html = await res.text();
-        const { styleContent, bodyContent } = extractTemplateParts(html);
-        setTemplateStyles(styleContent);
-        setTemplateBody(bodyContent);
+        const parts = splitTemplate(html);
+        setTemplateStyles(parts.styles);
+        setTemplateBody(parts.body);
         setTemplateLoaded(true);
         setTemplateError(null);
       } catch (err) {
@@ -380,8 +345,7 @@ export function SendCustomEmailDialog({
 
   const handleSubmit = async () => {
     if (!iframeRef.current?.contentDocument?.body) return;
-    const bodyContent = iframeRef.current.contentDocument.body.innerHTML;
-    const htmlContent = sanitizeHtml(buildEmailHtml(templateStyles, bodyContent));
+    const htmlContent = emailDocument({ styles: templateStyles, body: iframeRef.current.contentDocument.body.innerHTML });
 
     try {
       const data = await sendMutation.mutateAsync({
@@ -404,8 +368,7 @@ export function SendCustomEmailDialog({
 
   const handleTestSubmit = async () => {
     if (!iframeRef.current?.contentDocument?.body) return;
-    const bodyContent = iframeRef.current.contentDocument.body.innerHTML;
-    const htmlContent = sanitizeHtml(buildEmailHtml(templateStyles, bodyContent));
+    const htmlContent = emailDocument({ styles: templateStyles, body: iframeRef.current.contentDocument.body.innerHTML });
 
     try {
       const data = await testMutation.mutateAsync({
@@ -456,20 +419,7 @@ export function SendCustomEmailDialog({
               ) : (
                 <iframe
                   ref={iframeRef}
-                  srcDoc={`
-                    <!DOCTYPE html>
-                    <html dir="rtl" lang="ar">
-                    <head>
-                      <meta charset="UTF-8">
-                      <link rel="preload" as="image" href="https://gdg-q.com/gdg.png" />
-                      <style>${templateStyles}</style>
-                      <style>
-                        body { padding: 10px; min-height: 100%; direction: rtl; margin: 0; background-color: #f1f5f9; }
-                      </style>
-                    </head>
-                    <body contenteditable="true" dir="rtl" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
-                    </html>`
-                  }
+                  srcDoc={editorDocument({ styles: templateStyles, body: templateBody })}
                   className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
               )}

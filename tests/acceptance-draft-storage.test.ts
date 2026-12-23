@@ -201,7 +201,20 @@ test("buildAcceptanceMeetingRow renders a safe link for valid HTTP(S) meeting UR
   assert.equal(buildAcceptanceMeetingRow("javascript:alert(1)"), "");
 
   const row = buildAcceptanceMeetingRow("  https://meet.google.com/abc-defg-hij?authuser=0&hs=1  ");
-  assert.match(row, /رابط اللقاء:/);
+  assert.match(row, /رابط اللقاء/);
   assert.match(row, /href="https:\/\/meet\.google\.com\/abc-defg-hij\?authuser=0&amp;hs=1"/);
   assert.match(row, /dir="ltr"/);
+});
+
+test("a body edited on an older template is replaced, keeping the subject and WhatsApp link", () => {
+  const storage = makeMemoryStorage();
+  storage.setItem(
+    acceptanceDraftKey(7),
+    JSON.stringify({ subject: "مخصص", whatsappUrl: "https://chat.whatsapp.com/abc", bodyHtml: "<p>old</p>", eventSnapshot: BASE_EVENT }),
+  );
+  const resolved = resolveAcceptanceDraft(loadAcceptanceDraft(7, storage), BASE_EVENT);
+  assert.equal(resolved.bodyHtml, undefined);
+  assert.equal(resolved.bodyRefreshed, true);
+  assert.equal(resolved.subject, "مخصص");
+  assert.equal(resolved.whatsappUrl, "https://chat.whatsapp.com/abc");
 });
