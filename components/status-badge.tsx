@@ -194,7 +194,7 @@ export const PIPELINE_DAY_STYLES: Record<PipelineDayStatus, { dot: string; cell:
   banned: { dot: "bg-red-soft", cell: "bg-red-soft text-red-ink" },
   open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]", cell: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]" },
   held: { dot: "bg-yellow-soft shadow-[inset_0_0_0_1.5px_var(--yellow)]", cell: "bg-yellow-soft text-yellow-ink shadow-[inset_0_0_0_1.5px_var(--yellow)]" },
-  booked: { dot: "bg-blue-soft", cell: "bg-blue-soft text-blue-ink" },
+  booked: { dot: "bg-blue-soft shadow-[inset_0_0_0_1.5px_var(--blue)]", cell: "bg-blue-soft text-blue-ink shadow-[inset_0_0_0_1.5px_var(--blue)]" },
   published: { dot: "bg-green-soft", cell: "bg-green-soft text-green-ink" },
 };
 
