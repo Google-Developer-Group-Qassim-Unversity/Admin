@@ -180,15 +180,15 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
         <div className="text-ink-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           {who.length ? <bdi>{who.join(" · ")}</bdi> : null}
           {reasons.map((reason) => (
-            <Badge key={reason} variant="secondary">
-              <bdi>{reason}</bdi>
+            <Badge key={reason} variant="secondary" className="max-w-full">
+              <bdi className="truncate">{reason}</bdi>
             </Badge>
           ))}
           {event && bonus.event_id !== null && !hideEvent ? (
-            <Badge asChild variant="indigo">
+            <Badge asChild variant="indigo" className="max-w-full">
               <Link href={`/events/${bonus.event_id}/points`}>
                 <CalendarDays />
-                <bdi>{event}</bdi>
+                <bdi className="truncate">{event}</bdi>
               </Link>
             </Badge>
           ) : null}

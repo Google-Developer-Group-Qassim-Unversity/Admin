@@ -307,7 +307,7 @@ export default function SettingsPage() {
             title={t("semestersTitle")}
             hint={`${t("semestersDescription")} ${t("manageSemestersHint")}`}
           >
-            <Button asChild>
+            <Button asChild variant="outline">
               <Link href="/settings/semesters">
                 {t("manageSemesters")}
                 <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />

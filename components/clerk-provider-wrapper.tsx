@@ -65,6 +65,11 @@ export function ClerkProviderWrapper({
   const base = locale === "ar" ? arSA : undefined;
   const localization = {
     ...base,
+    formFieldLabel__emailAddress: t("email"),
+    formFieldInputPlaceholder__emailAddress: "name@example.com",
+    socialButtonsBlockButton: t("google"),
+    // Clerk drops to the bare name when the instance has more than one provider.
+    socialButtonsBlockButtonManyInView: t("google"),
     signIn: {
       ...base?.signIn,
       start: {
@@ -101,6 +106,7 @@ export function ClerkProviderWrapper({
           socialButtonsBlockButton: "border-line-strong! text-foreground! h-11! rounded-full! border! bg-transparent! shadow-none!",
           socialButtonsBlockButtonText: "text-foreground! text-sm! font-bold!",
           formFieldInput: "border-input! min-h-11! rounded-lg! border! shadow-none!",
+          formFieldInput__identifier: "[direction:ltr]!",
           formFieldLabel: "text-foreground! text-sm! font-bold!",
           dividerLine: "bg-line!",
           avatarBox: "rounded-full!",

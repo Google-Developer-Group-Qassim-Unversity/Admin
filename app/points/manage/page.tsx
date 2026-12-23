@@ -166,8 +166,8 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
       <TableCell className="whitespace-normal">
         <div className="flex items-center gap-2">
           <span className="flex min-w-0 flex-col">
-            <bdi className="font-bold">{name}</bdi>
-            {otherName ? <bdi className="text-ink-2 text-[13px]">{otherName}</bdi> : null}
+            <span className="font-bold"><bdi>{name}</bdi></span>
+            {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
           </span>
           {action.is_hidden && (
             <Badge variant="secondary">

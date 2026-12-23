@@ -1,7 +1,7 @@
 {
   "clubStructure": {
     "title": "Club Structure",
-    "subtitle": "Departments, their members and their leaders, per semester",
+    "subtitle": "Departments, their members and their leaders, per semester.",
     "newDepartment": "New Department",
     "createDepartment": "Create Department",
     "createDescription": "Set up a department for {semester}, then add its members and leaders.",
@@ -123,7 +123,7 @@
     "copyAction": "Copy structure",
     "copyConfirm": "Copy the structure of {source} into {target}?",
     "structureCopied": "Copied {count, plural, one {# role} other {# roles}} from {source}",
-    "addDepartmentToSemester": "Add a department to this semester…",
+    "addDepartmentToSemester": "Add a department",
     "add": "Add",
     "addedToSemester": "Department added to {semester}",
     "noSemesterDepartments": "No departments in {semester} yet.",
@@ -250,7 +250,7 @@
     "settings": "Settings",
     "menu": "Menu",
     "toggleMenu": "Toggle menu",
-    "emails": "Emails",
+    "emails": "Mail",
     "consoleLabel": "Admin console",
     "searchPlaceholder": "Search events, members, pages…",
     "groups": {
@@ -280,7 +280,9 @@
   "signIn": {
     "title": "Sign in",
     "subtitle": "Use the same account as the GDG Qassim app.",
-    "staffOnly": "For club staff only."
+    "staffOnly": "For club staff only.",
+    "email": "Email address",
+    "google": "Continue with Google"
   },
   "home": {
     "clubStructure": {
@@ -1336,7 +1338,7 @@
     "universityId": "University ID",
     "uniIdPlaceholder": "9-digit university ID (optional)",
     "creating": "Creating...",
-    "createMember": "Create Member"
+    "createMember": "Add member"
   },
   "batchImport": {
     "title": "Batch Import Members",
@@ -1352,9 +1354,9 @@
   },
   "manageMembersPage": {
     "loadFailed": "Failed to Load Members",
-    "title": "Manage Members",
-    "subtitle": "View, search, and manage all members. Create members manually or batch import from Sheet Processor.",
-    "batchImport": "Batch Import",
+    "title": "Members",
+    "subtitle": "Search every member, or add new ones.",
+    "batchImport": "Import",
     "columns": {
       "name": "Name",
       "email": "Email",
@@ -1397,34 +1399,34 @@
   },
   "settingsPage": {
     "title": "Settings",
-    "subtitle": "Manage application settings and maintenance tasks",
-    "cacheTitle": "Cache Management",
-    "cacheDescription": "Reset the leaderboard app's data cache to force it to fetch fresh data from the backend",
+    "subtitle": "Manage application settings and maintenance tasks.",
+    "cacheTitle": "Leaderboard cache",
+    "cacheDescription": "Reset the leaderboard app's data cache to force it to fetch fresh data from the backend.",
     "resetCache": "Reset leaderboard cache",
-    "resetCacheHint": "Clears all cached data on the leaderboard app, causing it to re-fetch from the backend",
+    "resetCacheHint": "Clears all cached data on the leaderboard app, causing it to re-fetch from the backend.",
     "resetting": "Resetting...",
-    "resetCacheButton": "Reset Cache",
+    "resetCacheButton": "Reset cache",
     "resetSuccess": "Leaderboard cache reset successfully",
     "resetFailed": "Failed to reset leaderboard cache",
     "semestersTitle": "Semesters",
-    "semestersDescription": "Set the start and end dates of each semester, add new ones, and pick the default",
+    "semestersDescription": "Set the start and end dates of each semester, add new ones, and pick the default.",
     "manageSemesters": "Manage semesters",
-    "manageSemestersHint": "Changes apply immediately to the leaderboard and the events filter",
+    "manageSemestersHint": "Changes apply immediately to the leaderboard and the events filter.",
     "open": "Open",
     "templateFormTitle": "Template Google Form",
-    "templateFormDescription": "The original form every event's registration form is copied from",
+    "templateFormDescription": "The original form every event's registration form is copied from.",
     "templateForm": "Template form",
-    "templateFormHint": "Opens the template in Google Forms",
+    "templateFormHint": "Opens the template in Google Forms.",
     "templateFormLoadFailed": "Failed to load the template form link",
     "openTemplateForm": "Open template",
     "driveStorageTitle": "Google Drive Storage",
-    "driveStorageDescription": "Storage quota for event slides, materials, and Meet recordings in Google Drive",
-    "driveStorageHint": "Recordings and uploads will fail if storage quota is exceeded",
+    "driveStorageDescription": "Storage quota for event slides, materials, and Meet recordings in Google Drive.",
+    "driveStorageHint": "Recordings and uploads fail once it is full.",
     "driveStorageUnconfigured": "Integration not configured",
     "driveStorageUnlimited": "{used} used (unlimited quota)",
     "driveStorageUsage": "{used} of {limit} used ({percentage}%)",
     "googleFormsAuthTitle": "Google Forms Account",
-    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses",
+    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses.",
     "googleFormsAuthConnected": "Connected",
     "googleFormsAuthExpired": "Disconnected",
     "googleFormsAuthUnreachable": "Google unreachable",
@@ -1459,7 +1461,7 @@
   "semestersPage": {
     "title": "Semesters",
     "subtitle": "Each event belongs to one semester. The current semester is the most recent one that has started.",
-    "addSemester": "Add Semester",
+    "addSemester": "Add",
     "loadFailed": "Failed to load semesters",
     "semesterUpdated": "{name} updated",
     "semesterAdded": "{name} added",
@@ -3346,7 +3348,7 @@
   },
   "permissions": {
     "title": "Permissions",
-    "subtitle": "Who can do what in the admin app",
+    "subtitle": "Who can do what in the admin console.",
     "tabs": {
       "grants": "Member grants",
       "leaders": "Leaders & VPs",

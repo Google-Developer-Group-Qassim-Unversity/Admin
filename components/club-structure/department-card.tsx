@@ -53,7 +53,7 @@ export function DepartmentCard({
               {t("hiddenFromLeaderboard")}
             </Badge>
           )}
-          <span className="text-ink-2 text-[13px] tabular">· {t("memberCount", { count: department.member_count })}</span>
+          <span className="text-ink-2 text-[13px] tabular">{t("memberCount", { count: department.member_count })}</span>
         </div>
       </div>
       <Button

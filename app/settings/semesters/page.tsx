@@ -155,9 +155,7 @@ export default function ManageSemestersPage() {
                   <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
                     <Plate tone={semester.is_current ? "green" : "umber"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="font-bold" dir="auto">
-                        {semester.name}
-                      </span>
+                      <bdi className="font-bold">{semester.name}</bdi>
                       <span className="text-ink-2 tabular text-[13px]">
                         {semester.hijri_code} · {semester.gregorian_code}
                       </span>
@@ -186,7 +184,7 @@ export default function ManageSemestersPage() {
                   <TableBody>
                     {rows.map((semester) => (
                       <TableRow key={semester.id}>
-                        <TableCell className="font-bold" dir="auto">{semester.name}</TableCell>
+                        <TableCell className="font-bold"><bdi>{semester.name}</bdi></TableCell>
                         <TableCell className="tabular">{semester.hijri_code}</TableCell>
                         <TableCell className="tabular">{semester.gregorian_code}</TableCell>
                         <TableCell className="tabular">{formatDate(semester.start_date)}</TableCell>

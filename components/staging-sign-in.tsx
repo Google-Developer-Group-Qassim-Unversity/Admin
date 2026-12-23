@@ -36,10 +36,7 @@ function useClerkCopy() {
   const ar = useLocale() === "ar";
   const l = ar ? arSA : enUS;
   return {
-    google: text(l.socialButtonsBlockButton, "Continue with {{provider|titleize}}").replace("{{provider|titleize}}", "Google"),
     or: text(l.dividerText, "or"),
-    emailLabel: text(l.formFieldLabel__emailAddress, "Email address"),
-    emailPlaceholder: text(enUS.formFieldInputPlaceholder__emailAddress, "Enter your email address"),
     continue: text(l.formButtonPrimary, "Continue"),
     codeTitle: text(l.signIn?.emailCode?.title, "Check your email"),
     codeSubtitle: text(l.signIn?.emailCode?.subtitle, "to continue to {{applicationName}}").replace(
@@ -299,7 +296,7 @@ function StagingSignInFlow() {
       <div className="flex flex-col gap-6">
         <Button type="button" variant="outline" size="lg" className="w-full gap-3" onClick={() => void continueWithGoogle()}>
           <GoogleIcon />
-          {copy.google}
+          {t("google")}
         </Button>
 
         <div className="flex items-center gap-4">
@@ -310,7 +307,7 @@ function StagingSignInFlow() {
 
         <form onSubmit={submitEmail} className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="staging-email">{copy.emailLabel}</Label>
+            <Label htmlFor="staging-email">{t("email")}</Label>
             <Input
               id="staging-email"
               type="email"
@@ -320,7 +317,7 @@ function StagingSignInFlow() {
               dir="ltr"
               required
               value={email}
-              placeholder={copy.emailPlaceholder}
+              placeholder="name@example.com"
               aria-invalid={error ? true : undefined}
               onChange={(event) => {
                 setEmail(event.target.value);

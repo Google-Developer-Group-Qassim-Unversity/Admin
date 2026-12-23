@@ -255,7 +255,7 @@ function ClubStructureOverview() {
       {overview.data && semester && (
         <>
           {/* One quiet strip of numbers, not a row of tiles; on a phone, one line of text. */}
-          <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px] sm:bg-card sm:ring-rule sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
+          <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[13px] sm:bg-card sm:ring-rule sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
             {[
               { label: t("semesterDepartments", { semester: semester.name }), value: departments.length },
               { label: t("active"), value: departments.filter((department) => department.active).length },
@@ -263,7 +263,7 @@ function ClubStructureOverview() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="border-rule flex min-w-0 items-baseline gap-1 after:ps-0.5 after:content-['·'] last:after:content-none sm:flex-col-reverse sm:items-stretch sm:gap-0.5 sm:border-e sm:px-5 sm:py-3 sm:after:content-none sm:last:border-e-0"
+                className="border-rule flex min-w-0 items-baseline gap-1 sm:flex-col-reverse sm:items-stretch sm:gap-0.5 sm:border-e sm:px-5 sm:py-3 sm:last:border-e-0"
               >
                 <dt className="leading-snug sm:text-[13px]">{stat.label}</dt>
                 <dd className="text-foreground font-bold tabular-nums max-sm:order-first sm:text-[21px] sm:leading-tight">

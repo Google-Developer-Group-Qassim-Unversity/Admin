@@ -123,7 +123,7 @@
     "copyAction": "نسخ الهيكلة",
     "copyConfirm": "نسخ هيكلة {source} إلى {target}؟",
     "structureCopied": "تم نسخ {count, plural, one {دور واحد} two {دورين} few {# أدوار} many {# دورًا} other {# دور}} من {source}",
-    "addDepartmentToSemester": "أضف قسم لهذا الفصل…",
+    "addDepartmentToSemester": "أضف قسم",
     "add": "إضافة",
     "addedToSemester": "تمت إضافة القسم إلى {semester}",
     "noSemesterDepartments": "ما فيه أقسام في {semester} للحين.",
@@ -280,7 +280,9 @@
   "signIn": {
     "title": "تسجيل الدخول",
     "subtitle": "ادخل بنفس حسابك في تطبيق GDG القصيم.",
-    "staffOnly": "للفريق المنظم فقط."
+    "staffOnly": "للفريق المنظم فقط.",
+    "email": "البريد الإلكتروني",
+    "google": "المتابعة مع Google"
   },
   "home": {
     "clubStructure": {
@@ -589,8 +591,8 @@
     "status": {
       "sent": "أُرسلت",
       "sending": "جاري الإرسال {done} من {total}",
-      "failedFor": "لم تُرسل لـ {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} other {# شخص}}",
-      "failed": "لم تُرسل"
+      "failedFor": "ما وصلت {count, plural, one {لشخص واحد} two {لشخصين} few {لـ # أشخاص} other {لـ # شخص}}",
+      "failed": "ما انرسلت"
     },
     "feed": {
       "today": "اليوم",
@@ -627,7 +629,7 @@
       "recipients": "المستلمون",
       "searchRecipients": "ابحث في المستلمين",
       "noRecipients": "قائمة المستلمين ما انحفظت لهذا الإرسال.",
-      "failedOne": "لم تُرسل",
+      "failedOne": "ما انرسلت",
       "noMatch": "ما فيه نتائج مطابقة.",
       "showAll": "اعرض الكل ({count})",
       "message": "الرسالة",
@@ -1336,7 +1338,7 @@
     "universityId": "الرقم الجامعي",
     "uniIdPlaceholder": "الرقم الجامعي، 9 أرقام (اختياري)",
     "creating": "جاري الإنشاء...",
-    "createMember": "إنشاء العضو"
+    "createMember": "إضافة عضو"
   },
   "batchImport": {
     "title": "استيراد أعضاء دفعة",
@@ -1352,9 +1354,9 @@
   },
   "manageMembersPage": {
     "loadFailed": "تعذر تحميل الأعضاء",
-    "title": "إدارة الأعضاء",
-    "subtitle": "اعرض الأعضاء وابحث فيهم وأدرهم. أضف أعضاء يدويًا أو استوردهم دفعة من Sheet Processor.",
-    "batchImport": "استيراد دفعة",
+    "title": "الأعضاء",
+    "subtitle": "ابحث عن أي عضو، أو أضف أعضاء جدد.",
+    "batchImport": "استيراد",
     "columns": {
       "name": "الاسم",
       "email": "البريد",
@@ -1397,15 +1399,15 @@
   },
   "settingsPage": {
     "title": "الإعدادات",
-    "subtitle": "أدر إعدادات التطبيق ومهام الصيانة",
-    "cacheTitle": "إدارة الذاكرة المؤقتة",
-    "cacheDescription": "أعد تعيين ذاكرة تطبيق لوحة الصدارة عشان يجيب بيانات جديدة من الخادم.",
+    "subtitle": "إعدادات التطبيق وصيانته.",
+    "cacheTitle": "بيانات لوحة الصدارة المخزنة",
+    "cacheDescription": "تطبيق لوحة الصدارة يحتفظ بنسخة من البيانات عشان يفتح أسرع.",
     "resetCache": "إعادة تعيين ذاكرة لوحة الصدارة",
-    "resetCacheHint": "يمسح كل البيانات المخزنة في تطبيق لوحة الصدارة، ويخليه يجيب البيانات من جديد من الخادم.",
-    "resetting": "جاري إعادة التعيين...",
-    "resetCacheButton": "إعادة تعيين الذاكرة",
-    "resetSuccess": "تم إعادة تعيين ذاكرة لوحة الصدارة.",
-    "resetFailed": "تعذر إعادة تعيين ذاكرة لوحة الصدارة.",
+    "resetCacheHint": "امسحها إذا كانت الأرقام قديمة، ويجيب بيانات جديدة.",
+    "resetting": "جاري المسح...",
+    "resetCacheButton": "مسح البيانات المخزنة",
+    "resetSuccess": "تم مسح البيانات المخزنة.",
+    "resetFailed": "ما قدرنا نمسح البيانات المخزنة. حاول مرة ثانية.",
     "semestersTitle": "الفصول الدراسية",
     "semestersDescription": "حدد تاريخ بداية ونهاية كل فصل، أضف فصول جديدة، واختر الافتراضي.",
     "manageSemesters": "إدارة الفصول الدراسية",
@@ -1418,8 +1420,8 @@
     "templateFormLoadFailed": "تعذر تحميل رابط النموذج الأساسي.",
     "openTemplateForm": "فتح النموذج",
     "driveStorageTitle": "مساحة Google Drive",
-    "driveStorageDescription": "سعة التخزين لعروض الفعاليات والمستندات وتسجيلات Meet في Google Drive",
-    "driveStorageHint": "ستفشل التسجيلات والملفات المرفوعة في حال امتلاء مساحة التخزين",
+    "driveStorageDescription": "سعة التخزين لعروض الفعاليات والمستندات وتسجيلات Meet في Google Drive.",
+    "driveStorageHint": "إذا امتلت، التسجيلات والملفات ما تنرفع.",
     "driveStorageUnconfigured": "الربط غير مهيأ",
     "driveStorageUnlimited": "{used} مستخدم (سعة غير محدودة)",
     "driveStorageUsage": "{used} من {limit} مستخدم ({percentage}٪)",
@@ -1434,7 +1436,7 @@
     "googleFormsAuthConnectedMeta": "آخر ربط {date} بواسطة {name}",
     "googleFormsAuthConnectedAt": "آخر ربط {date}",
     "googleFormsAuthUsingEnv": "يستخدم الرمز المخزن في بيئة الخادم. أعد الربط من هنا لإدارته من الإعدادات.",
-    "googleFormsAuthExpiredHint": "سيفشل ربط النماذج ومزامنة الردود حتى تُعيد ربط حساب النادي.",
+    "googleFormsAuthExpiredHint": "ربط النماذج ومزامنة الردود ما راح تشتغل لين تربط حساب النادي من جديد.",
     "googleFormsAuthMissingEncryptionKey": "أضف GOOGLE_TOKEN_ENCRYPTION_KEY في الخادم لتفعيل إعادة الربط من الإعدادات.",
     "googleFormsAuthMissingClient": "بيانات عميل Google OAuth غير مهيأة في الخادم.",
     "googleFormsAuthConnectButton": "ربط الحساب",
@@ -1457,9 +1459,9 @@
     "googleFormsCallbackTryAgain": "إعادة المحاولة"
   },
   "semestersPage": {
-    "title": "الفصول الدراسية",
+    "title": "الفصول",
     "subtitle": "كل فعالية تتبع فصل واحد. الفصل الحالي هو آخر فصل بدأ.",
-    "addSemester": "إضافة فصل",
+    "addSemester": "إضافة",
     "loadFailed": "تعذر تحميل الفصول الدراسية",
     "semesterUpdated": "تم تحديث {name}.",
     "semesterAdded": "تمت إضافة {name}.",
