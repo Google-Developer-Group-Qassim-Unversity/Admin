@@ -264,6 +264,7 @@ export type MonthlyBestDepartment = Schema<"Department_points_model">;
 export type MonthlyBestEntry = Schema<"MonthlyBestEntry_model">;
 export type MonthlyBestResponse = Schema<"MonthlyBestResponse_model">;
 export type Magazine = Schema<"MagazineResponse">;
+export type MagazineFile = Schema<"MagazineFileResponse">;
 export type CreateMagazinePayload = Schema<"CreateMagazineRequest">;
 export type UpdateMagazinePayload = Schema<"UpdateMagazineRequest">;
 
