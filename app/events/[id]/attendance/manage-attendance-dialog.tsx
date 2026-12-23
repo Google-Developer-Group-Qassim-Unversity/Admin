@@ -290,7 +290,7 @@ export function ManageAttendanceDialog({
                   setSelectedMemberIds(new Set());
                   setSearchQuery("");
                 }}
-                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
+                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
                   activeTab === tab.id ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                 }`}
               >

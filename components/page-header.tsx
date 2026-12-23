@@ -1,36 +1,34 @@
-import type { LucideIcon } from "lucide-react";
-
-import { Plate } from "@/components/najdi";
+import { PageTitle } from "@/components/page-title";
 
 /**
- * The head of every top-level page: the title in the kufic display face on the
- * wall itself, no banner card, closed by a one-pixel ink rule. Actions sit on
- * the trailing side; on a phone they take a full-width row of equal buttons.
- * `icon` is the page's nav icon on a neutral plate (a page has no state).
+ * The head of every top-level page: its title, one line saying what the page is
+ * for, and its main action at the end. On wide screens the title moves to the
+ * top bar (`PageTitle`) and the rest is one row under it.
  */
 export function PageHeader({
   title,
   description,
-  icon,
+  back,
   children,
 }: {
   title: string;
   description?: string;
-  icon?: LucideIcon;
+  back?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
   return (
-    <header className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b pb-5">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        {icon ? <Plate tone="neutral" icon={icon} className="max-sm:hidden" /> : null}
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-[26px] leading-relaxed font-extrabold text-balance sm:text-[30px]">{title}</h1>
-          {description ? <p className="text-ink-2 max-w-[70ch] text-[15px] leading-relaxed text-pretty">{description}</p> : null}
-        </div>
-      </div>
-
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:gap-x-6">
+      <PageTitle title={title} back={back} className="flex-1" />
+      {description ? (
+        <p className="text-ink-2 max-w-[80ch] text-[15px] leading-relaxed text-pretty max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
+          {description}
+        </p>
+      ) : null}
       {children ? (
-        <div className="flex w-full flex-wrap items-center gap-2 *:flex-1 sm:w-auto sm:*:flex-none">{children}</div>
+        // One action sits beside the title; several take a row of their own on a phone.
+        <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:has-[>:nth-child(2)]:order-2 max-sm:has-[>:nth-child(2)]:w-full max-sm:has-[>:nth-child(2)]:*:flex-1">
+          {children}
+        </div>
       ) : null}
     </header>
   );

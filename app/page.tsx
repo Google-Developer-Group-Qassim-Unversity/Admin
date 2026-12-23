@@ -15,6 +15,7 @@ import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { RequestList } from "@/components/pipeline/request-list";
 import { ClubPulse } from "@/components/dashboard/club-pulse";
 import { isMyTurn, usePipelineRole } from "@/components/pipeline/roles";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/use-access";
 import { useAttention } from "@/hooks/use-attention";
@@ -105,9 +106,7 @@ export default function DashboardPage() {
 
   const greeting = (
     <header className="flex flex-col gap-1">
-      <h1 className="text-[26px] leading-relaxed font-extrabold sm:text-[30px]">
-        {user?.firstName ? t("greeting", { name: user.firstName }) : t("title")}
-      </h1>
+      <PageTitle title={user?.firstName ? t("greeting", { name: user.firstName }) : t("title")} />
       <p className="text-ink-2 max-w-[70ch] text-[15px] text-pretty">
         {eventsPending ? t("summaryLoading") : t("summary", { live: counts.live, open: counts.open })}
       </p>
@@ -137,7 +136,7 @@ export default function DashboardPage() {
 
   if (!pipeline) {
     return (
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-7">
+      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
         {greeting}
         <div className="grid gap-7 lg:grid-cols-2">
           <EventsNow events={events} isPending={eventsPending} panel />
@@ -149,7 +148,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-7">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-7">
       {greeting}
 
       {/* Phone: one column, in the order the job happens. */}

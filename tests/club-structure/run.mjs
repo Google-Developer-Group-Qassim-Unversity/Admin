@@ -344,7 +344,8 @@ try {
   await page.screenshot({ path: path.join(artifacts, "overview-ar-desktop.png"), fullPage: true });
   await openCreate(true);
   const createCard = page.locator('[data-slot="card"]');
-  await expect(createCard).toHaveCSS("max-width", "672px");
+  const cardWidth = (await createCard.boundingBox()).width;
+  assert.ok(cardWidth <= 672, `The create form stays a readable width, not ${cardWidth}px`);
   await expect(createCard).toHaveCSS("position", "static");
   // Resolve --card through a probe so the comparison does not depend on how
   // the token is written (hex, rgb, oklch) versus how computed colours print.

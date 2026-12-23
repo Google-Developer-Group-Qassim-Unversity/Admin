@@ -81,7 +81,7 @@ export function RecipientPicker({
         {value.map((recipient) => {
           const label = byId.get(recipient)?.label ?? `#${recipient}`;
           return (
-            <span key={recipient} className="bg-sunk flex min-h-8 items-center gap-1 rounded-md ps-2.5 text-sm font-bold">
+            <span key={recipient} className="bg-sunk flex min-h-8 items-center gap-1 rounded-full ps-2.5 text-sm font-bold">
               <bdi>{label}</bdi>
               <button
                 type="button"
@@ -90,7 +90,7 @@ export function RecipientPicker({
                   e.stopPropagation();
                   onChange(value.filter((v) => v !== recipient));
                 }}
-                className="text-ink-2 hover:text-foreground grid size-8 place-items-center rounded-md"
+                className="text-ink-2 hover:text-foreground grid size-8 place-items-center rounded-full"
                 aria-label={t("remove", { name: label })}
               >
                 <XIcon className="size-3.5" />

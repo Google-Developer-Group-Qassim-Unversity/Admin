@@ -218,8 +218,8 @@ function ClubStructureOverview() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Network}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
+      <PageHeader title={t("title")} description={t("subtitle")}>
         {/* Phones: the semester picker takes its own full-width row above the
             two actions; from sm everything sits on the header's trailing side. */}
         <div className="flex w-full flex-wrap items-center gap-2 *:flex-1 sm:w-auto sm:*:flex-none">

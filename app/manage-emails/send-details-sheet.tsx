@@ -469,7 +469,7 @@ function CertificateSample({ send }: { send: SendDetail }) {
           className="ring-rule bg-sunk w-full max-w-full rounded-lg ring-1"
         />
         <a href={data.image_url} target="_blank" rel="noreferrer" className={`${ATTACHMENT} self-start`}>
-          <ExternalLink className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+          <ExternalLink className="size-4" aria-hidden="true" />
           {t("openCertificate")}
         </a>
       </figure>

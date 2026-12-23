@@ -213,7 +213,7 @@ function StagingSignInFlow() {
                 setStep("email");
                 setError(null);
               }}
-              className="text-foreground hover:bg-sunk inline-flex size-8 items-center justify-center rounded-sm"
+              className="text-foreground hover:bg-sunk inline-flex size-8 items-center justify-center rounded-full"
             >
               <Pencil className="size-3.5" aria-hidden />
             </button>

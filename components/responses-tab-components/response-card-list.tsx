@@ -86,7 +86,7 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-sm px-2 py-1 text-xs leading-none font-bold",
+                        "inline-flex items-center rounded-full px-2 py-1 text-xs leading-none font-bold",
                         data.is_accepted ? SOFT.green : SOFT.ochre
                       )}
                     >
@@ -95,7 +95,7 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
                     {data.is_invited ? (
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-sm px-2 py-1 text-xs leading-none font-bold",
+                          "inline-flex items-center rounded-full px-2 py-1 text-xs leading-none font-bold",
                           SOFT.indigo
                         )}
                       >

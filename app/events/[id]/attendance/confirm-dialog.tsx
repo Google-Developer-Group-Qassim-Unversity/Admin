@@ -36,7 +36,7 @@ export function ConfirmDialog({ dialog, onOpenChange, isSubmitting }: ConfirmDia
           <AlertDialogDescription>{dialog.description}</AlertDialogDescription>
         </AlertDialogHeader>
         {dialog.items.length > 0 && (
-          <div className="max-h-[150px] overflow-y-auto border rounded-md p-2 text-sm space-y-1">
+          <div className="max-h-[150px] overflow-y-auto border rounded-lg p-2 text-sm space-y-1">
             {dialog.items.slice(0, 10).map((item, i) => (
               <div key={i} className="text-ink-2 flex items-center gap-2">
                 <span className="text-xs">•</span>

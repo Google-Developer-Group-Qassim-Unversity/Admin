@@ -94,7 +94,7 @@ function SetLine({ data }: { data: MonthlyTargets }) {
   const ago = useTimeAgo();
   if (!data.set_by || !data.set_at) {
     return (
-      <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-6 items-center rounded-sm px-2 text-xs font-bold">
+      <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-6 items-center rounded-full px-2 text-xs font-bold">
         {t("notSet")}
       </span>
     );

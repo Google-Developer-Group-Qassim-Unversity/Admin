@@ -66,23 +66,20 @@ export function IdentityBadge() {
           )}
         >
           {superAdmin ? (
-            <>
-              <SuperAdminSeal compact className="sm:hidden" />
-              <SuperAdminSeal className="max-sm:hidden" />
-            </>
+            <SuperAdminSeal compact className="bg-surface-2 text-ink-2 sm:max-lg:hidden xl:hidden" />
           ) : (
-            <Plate tone="neutral" icon={Building2} size="sm" className="h-7 w-7" />
+            <Plate tone="neutral" icon={Building2} size="sm" className="size-8 sm:max-lg:hidden xl:hidden" />
           )}
           {departmentName ? (
-            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden">
-              <bdi className="max-w-44 truncate text-[13px] font-bold">{departmentName}</bdi>
-              <span className="text-ink-2 truncate text-[11.5px] font-medium">
-                {tr(topRole(primary!.roles))}
+            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden lg:max-xl:hidden">
+              <bdi className="max-w-44 truncate text-sm font-bold">{departmentName}</bdi>
+              <span className="text-ink-3 truncate text-[13px] font-medium">
+                {superAdmin ? t("superAdmin") : tr(topRole(primary!.roles))}
                 {more > 0 ? ` · ${t("badge.more", { count: more })}` : ""}
               </span>
             </span>
           ) : null}
-          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
+          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden lg:max-xl:hidden" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -152,7 +149,7 @@ function AccessCard({
                     <bdi className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{name(d)}</bdi>
                     <span className="flex shrink-0 gap-1">
                       {[...d.roles].sort((a, b) => (ROLE_RANK[a] ?? 9) - (ROLE_RANK[b] ?? 9)).map((role) => (
-                        <span key={role} className="bg-sunk rounded-sm px-2 py-1 text-[12px] leading-none font-bold">
+                        <span key={role} className="bg-sunk rounded-full px-2 py-1 text-[12px] leading-none font-bold">
                           {tr(role)}
                         </span>
                       ))}

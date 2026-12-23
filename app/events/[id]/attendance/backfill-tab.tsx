@@ -501,7 +501,7 @@ export function BackfillTab({
                 </div>
               </CardContent>
             </Card>
-            <div className="flex justify-between items-center p-3 bg-sunk rounded-md">
+            <div className="flex justify-between items-center p-3 bg-sunk rounded-lg">
               <span className="text-sm text-ink-2">{t("date")}</span>
               <span className="font-medium text-sm">
                 {summaryDialog

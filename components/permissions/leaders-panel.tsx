@@ -103,7 +103,7 @@ function TargetChip({
       aria-checked={active}
       onClick={onClick}
       className={cn(
-        "flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         active ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground",
       )}
     >
@@ -216,7 +216,14 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      <div className="bg-card border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:bottom-0">
+      {/* Takes the tab bar's place on a phone only while there is something to save. */}
+      <div
+        data-action-bar={dirty ? "" : undefined}
+        className={cn(
+          "bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24",
+          !dirty && "max-md:static",
+        )}
+      >
         <Button onClick={onSave} disabled={!dirty || pending}>
           {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
         </Button>

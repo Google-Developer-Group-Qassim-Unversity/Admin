@@ -609,7 +609,7 @@ return (
                 )}
               </div>
               {templateError ? (
-                <div className="p-4 border rounded-md bg-destructive/10 text-destructive">
+                <div className="p-4 border rounded-lg bg-destructive/10 text-destructive">
                   {templateError}
                 </div>
               ) : (
@@ -631,7 +631,7 @@ return (
                     <body contenteditable="true" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
                     </html>`
                   }
-                  className="h-[28rem] w-full rounded-md border lg:h-[667px] lg:w-[375px]"
+                  className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
               )}
               {bodyRefreshedNotice && (

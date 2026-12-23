@@ -19,7 +19,7 @@ export function TableSkeleton() {
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className={`bg-card rounded-sm px-3.5 py-3 ${i === 0 ? "col-span-2 sm:col-span-1" : ""}`}
+            className={`bg-card rounded-lg px-3.5 py-3 ${i === 0 ? "col-span-2 sm:col-span-1" : ""}`}
           >
             <Skeleton className="h-3.5 w-16" />
             <Skeleton className="mt-2 h-6 w-10" />

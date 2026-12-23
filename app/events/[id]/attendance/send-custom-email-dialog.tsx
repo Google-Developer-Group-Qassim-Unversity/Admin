@@ -195,7 +195,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
                 size="icon"
                 onClick={() => removeRow(index)}
                 disabled={disabled}
-                className="absolute -end-2 -top-2 z-10 h-5 w-5 rounded-sm border bg-card hover:text-destructive pointer-coarse:size-7"
+                className="absolute -end-2 -top-2 z-10 h-5 w-5 rounded-full border bg-card hover:text-destructive pointer-coarse:size-7"
               >
                 <X className="h-3 w-3" />
               </Button>
@@ -452,7 +452,7 @@ export function SendCustomEmailDialog({
             <div className="space-y-2">
               <Label>{t("emailBody")}</Label>
               {templateError ? (
-                <div className="p-4 border rounded-md bg-destructive/10 text-destructive">{templateError}</div>
+                <div className="p-4 border rounded-lg bg-destructive/10 text-destructive">{templateError}</div>
               ) : (
                 <iframe
                   ref={iframeRef}
@@ -470,7 +470,7 @@ export function SendCustomEmailDialog({
                     <body contenteditable="true" dir="rtl" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
                     </html>`
                   }
-                  className="h-[28rem] w-full rounded-md border lg:h-[667px] lg:w-[375px]"
+                  className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
               )}
             </div>

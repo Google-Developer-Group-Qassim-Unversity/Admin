@@ -111,7 +111,7 @@ export function FormsCopyItem({
               rel="noopener noreferrer"
             >
               {t("openForm")}
-              <ExternalLink className="rtl:-scale-x-100" />
+              <ExternalLink />
             </a>
           </Button>
         </div>
@@ -238,7 +238,7 @@ export function FormsCopyItem({
                   rel="noopener noreferrer"
                 >
                   {t("openForm")}
-                  <ExternalLink className="rtl:-scale-x-100" />
+                  <ExternalLink />
                 </a>
               </Button>
               {moreMenu}

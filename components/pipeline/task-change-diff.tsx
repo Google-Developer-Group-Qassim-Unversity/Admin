@@ -171,7 +171,7 @@ export function FieldChangedTag({
   if (!hit) return null;
 
   return (
-    <span className="bg-door-ochre-soft text-door-ochre-ink tabular inline-flex w-fit items-center gap-1 rounded-sm px-2 py-0.5 text-[12px] font-semibold">
+    <span className="bg-door-ochre-soft text-door-ochre-ink tabular inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold">
       {t("changedFrom", { before: isolate(formatValue(hit.field, hit.from)) })}
     </span>
   );

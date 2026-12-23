@@ -24,7 +24,7 @@ export function NextStepChip({ event, now, className }: { event: Event; now: num
     <Link
       href={step.href}
       className={cn(
-        "relative z-10 inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-[12.5px] font-bold whitespace-nowrap transition-[filter] hover:brightness-95 pointer-coarse:h-9",
+        "relative z-10 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-bold whitespace-nowrap transition-[filter] hover:brightness-95 pointer-coarse:h-9",
         SOFT[urgencyTone(step.urgency)],
         className,
       )}
@@ -88,7 +88,7 @@ export function EventRow({ event, now }: { event: Event; now: number }) {
           {showAttendance ? (
             <Link
               href={`/events/${event.id}/attendance`}
-              className="text-ink-2 hover:text-foreground relative z-10 inline-flex h-8 items-center gap-1 rounded-sm px-1 text-[12.5px] font-bold"
+              className="text-ink-2 hover:text-foreground relative z-10 inline-flex h-8 items-center gap-1 rounded-full px-1 text-[12.5px] font-bold"
             >
               <Users className="size-3.5" aria-hidden="true" />
               <span className="sr-only">{t("card.attendance")}</span>

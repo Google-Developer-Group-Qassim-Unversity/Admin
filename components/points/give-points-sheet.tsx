@@ -566,7 +566,7 @@ function GroupPanel({
 
 function StepNumber({ n }: { n: number }) {
   return (
-    <span aria-hidden="true" className="bg-foreground text-background tabular grid size-6 place-items-center rounded-md text-xs">
+    <span aria-hidden="true" className="bg-foreground text-background tabular grid size-6 place-items-center rounded-full text-xs">
       {n}
     </span>
   );
