@@ -194,7 +194,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
   if (event.status === "cancelled") {
     currentStep = -1;
-    doorTone = "madder";
+    doorTone = "umber";
     doorTitle = t("cancelledTitle");
     doorSubtitle = t("cancelledDescription");
     doorStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
@@ -400,7 +400,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
         {event.status === "cancelled" ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Plate tone="madder" size="sm" icon={Ban} />
+              <Plate tone="umber" size="sm" icon={Ban} />
               <span className="text-sm font-bold">{tm("steps.cancelledTitle")}</span>
             </div>
             <StatusBadge event={event} />
