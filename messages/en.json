@@ -1717,7 +1717,7 @@
       "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}",
       "resetDraft": "Reset template",
       "draftSaved": "Draft saved for this event.",
-      "bodyRefreshedNotice": "Event details changed, so the email template was refreshed with the latest details."
+      "bodyRefreshedNotice": "The event's details or the email template changed, so the body went back to the template. Check it before you send."
     },
     "answers": "Answers",
     "clearSelection": "Clear selection",

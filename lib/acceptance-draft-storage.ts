@@ -39,6 +39,9 @@ export interface StorageLike {
 
 const KEY_PREFIX = "acceptance_email_draft:";
 
+/** Raise this when the template's markup or styles change: an edited body from before no longer fits them. */
+const TEMPLATE_VERSION = 2;
+
 export function acceptanceDraftKey(eventId: number): string {
   return `${KEY_PREFIX}${eventId}`;
 }
@@ -64,7 +67,7 @@ export function buildAcceptanceMeetingRow(meetingUrl?: string | null): string {
   const trimmed = meetingUrl?.trim();
   if (!trimmed || !/^https?:\/\/\S+$/i.test(trimmed)) return "";
   const safe = escapeHtml(trimmed);
-  return `<p class="detail-row" dir="rtl"><strong>&#8207;رابط اللقاء:</strong> <a href="${safe}" class="link" dir="ltr">${safe}</a></p>`;
+  return `<tr><td class="pad" style="padding:14px 32px 0"><div class="ink3" style="color:#5F6878;font-size:14px;line-height:1.6">رابط اللقاء</div><div style="font-size:16px;line-height:1.7;word-break:break-all"><a href="${safe}" class="link" style="color:#1967D2;text-decoration:underline" dir="ltr">${safe}</a></div></td></tr>`;
 }
 
 export function toEventSnapshot(
@@ -100,8 +103,8 @@ export function eventSnapshotsEqual(
  * - Keeps `whatsappUrl` even if event details changed.
  * - Keeps a custom `subject` if the admin edited it; otherwise uses the current
  *   event's default subject so event renames flow through.
- * - Drops a saved `bodyHtml` when the event's name, time, or location changed
- *   since the draft was written, flagging `bodyRefreshed` so the dialog can
+ * - Drops a saved `bodyHtml` when the event's name, time, or location, or the
+ *   template itself, changed since the draft was written, flagging `bodyRefreshed` so the dialog can
  *   tell the admin it reloaded the template with the latest details.
  */
 export function resolveAcceptanceDraft(
@@ -192,7 +195,10 @@ export function loadAcceptanceDraft(
       ...(record.subject !== undefined ? { subject: record.subject } : {}),
       whatsappUrl: record.whatsappUrl,
       ...(record.bodyHtml !== undefined ? { bodyHtml: record.bodyHtml } : {}),
-      ...(record.eventSnapshot !== undefined ? { eventSnapshot: record.eventSnapshot } : {}),
+      // A body from an older template loses its snapshot, so it is replaced and the admin is told.
+      ...(record.eventSnapshot !== undefined && record.template === TEMPLATE_VERSION
+        ? { eventSnapshot: record.eventSnapshot }
+        : {}),
     };
   } catch {
     return null;
@@ -206,7 +212,7 @@ export function saveAcceptanceDraft(
 ): void {
   if (eventId == null || !storage) return;
   try {
-    storage.setItem(acceptanceDraftKey(eventId), JSON.stringify(draft));
+    storage.setItem(acceptanceDraftKey(eventId), JSON.stringify({ ...draft, template: TEMPLATE_VERSION }));
   } catch {
     // Ignore quota or private-browsing storage errors.
   }
