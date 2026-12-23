@@ -2,6 +2,7 @@ import { format } from "date-fns";
 
 import type { AccessMe, Perm } from "@/lib/access";
 import type { Requester } from "@/lib/api/request";
+import { buildEventMediaUploadQuery, type EventMediaKind } from "@/lib/event-media";
 import type {
   Assignments,
   CataloguePermission,
@@ -264,6 +265,19 @@ export function createApi(request: Requester) {
     /** Streamed multipart upload of slides into Google Drive under GDG Website/{event name} (event #{id})/. */
     uploadDriveSlides: (id: number, file: File, onProgress?: (progress: number) => void) =>
       request.file<EventContentLink>(`/upload/drive-slides/?event_id=${id}`, file, onProgress),
+
+    /** Multipart upload of an event report or photo (R2-backed, authorized for events.media_upload or events.edit). */
+    uploadEventMedia: (
+      id: number,
+      file: File,
+      options: { kind: EventMediaKind; label?: string; published?: boolean },
+      onProgress?: (progress: number) => void,
+    ) =>
+      request.file<EventContentLink>(
+        `/upload/event-media/?${buildEventMediaUploadQuery({ eventId: id, ...options })}`,
+        file,
+        onProgress,
+      ),
 
     updateContentLink: (id: number, linkId: string, payload: UpdateContentLinkPayload) =>
       request.json<EventContentLink>(`/events/${id}/content-links/${linkId}`, { method: "PUT", body: payload }),

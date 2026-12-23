@@ -14,6 +14,7 @@ export const PERMS = [
   "club_structure.view",
   "events.create",
   "events.edit",
+  "events.media_upload",
   "events.delete",
   "attendance.take",
   "attendance.backfill",
@@ -98,6 +99,7 @@ export const PERM_GROUPS = {
   events: [
     "events.create",
     "events.edit",
+    "events.media_upload",
     "events.delete",
     "attendance.take",
     "attendance.backfill",

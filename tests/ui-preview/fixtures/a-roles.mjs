@@ -28,7 +28,7 @@ const PERSONAS = {
   dept: { name: "Noura", dept: "ai", super: false, teams: [] },
 };
 
-const TEAM_PERMS = { design: ["pipeline.design"], logistics: ["pipeline.logistics", "pipeline.bans", "pipeline.delete_any"], media: ["pipeline.media"] };
+const TEAM_PERMS = { design: ["pipeline.design"], logistics: ["pipeline.logistics", "pipeline.bans", "pipeline.delete_any"], media: ["pipeline.media", "events.media_upload"] };
 
 function who(as) {
   return PERSONAS[as] ?? PERSONAS.super;
