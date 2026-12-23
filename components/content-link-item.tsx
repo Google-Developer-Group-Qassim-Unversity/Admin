@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ClipboardList, Copy, Loader2, Presentation, Save, Trash2, Video } from 'lucide-react';
+import { ClipboardList, Copy, FileText, Image as ImageIcon, Loader2, Presentation, Save, Trash2, Video } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -27,6 +27,8 @@ import type { ContentLinkKind, EventContentLink } from '@/lib/api-types';
 const KIND_ICON: Record<ContentLinkKind, typeof Presentation> = {
   slides: Presentation,
   recording: Video,
+  report: FileText,
+  photo: ImageIcon,
   other: ClipboardList,
 };
 

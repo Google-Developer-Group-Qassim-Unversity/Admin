@@ -557,8 +557,8 @@ export interface paths {
         put?: never;
         /**
          * Create Event Content Link
-         * @description Manually paste a link to event content (Drive/YouTube) with the display
-         *     label shown to members; published immediately.
+         * @description Manually paste a link to event content (Drive/YouTube/report/photo) with the display
+         *     label shown to members; published immediately unless ``published=false``.
          */
         post: operations["create_event_content_link_events__event_id__content_links_post"];
         delete?: never;
@@ -758,6 +758,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/point-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Point Requests */
+        get: operations["list_point_requests_point_requests_get"];
+        put?: never;
+        /** Create Point Request */
+        post: operations["create_point_request_point_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/point-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Point Request */
+        get: operations["get_point_request_point_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Point Request */
+        delete: operations["delete_point_request_point_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/point-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Point Request */
+        post: operations["approve_point_request_point_requests__request_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/point-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Point Request */
+        post: operations["reject_point_request_point_requests__request_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/semesters": {
         parameters: {
             query?: never;
@@ -864,6 +934,50 @@ export interface paths {
          *     without one passes until ATTENDANCE_REQUIRE_CARD_SIGNATURE is turned on.
          */
         post: operations["scan_attendance_attendance__event_id__scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/{event_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Event Attendance Feedback
+         * @description Summary metrics and member feedback entries for an event.
+         */
+        get: operations["list_event_attendance_feedback_attendance__event_id__feedback_get"];
+        /**
+         * Submit Attendance Feedback
+         * @description Create or update the signed-in member's feedback for an event they attended.
+         */
+        put: operations["submit_attendance_feedback_attendance__event_id__feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance/{event_id}/feedback/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Attendance Feedback
+         * @description Return the signed-in member's feedback for ``event_id``, or 404 if not submitted yet.
+         */
+        get: operations["get_my_attendance_feedback_attendance__event_id__feedback_me_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1826,6 +1940,26 @@ export interface paths {
          * @description Stream multipart upload into My-Drive 'GDG Website/{event name} (event #{id})/'.
          */
         post: operations["upload_drive_slides_upload_drive_slides__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/upload/event-media/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Event Media
+         * @description Upload a post-event report or photo to R2 and attach it as an EventContentLinks row.
+         */
+        post: operations["upload_event_media_upload_event_media__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3212,6 +3346,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pipeline/requests/{request_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Event Request Qr
+         * @description Download a scannable QR code pointing to the request's public event page.
+         */
+        get: operations["get_event_request_qr_pipeline_requests__request_id__qr_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/kpi/targets": {
         parameters: {
             query?: never;
@@ -3748,6 +3902,29 @@ export interface components {
             /** Attended */
             attended: boolean;
         };
+        /** AttendanceFeedbackResponse */
+        AttendanceFeedbackResponse: {
+            /** Id */
+            id: string;
+            /** Event Id */
+            event_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** AttendanceRecord_model */
         AttendanceRecord_model: {
             Member: components["schemas"]["Member_model"];
@@ -3944,6 +4121,11 @@ export interface components {
         };
         /** Body_upload_email_attachment_upload_email_attachment_post */
         Body_upload_email_attachment_upload_email_attachment_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_event_media_upload_event_media__post */
+        Body_upload_event_media_upload_event_media__post: {
             /** File */
             file: string;
         };
@@ -4510,6 +4692,8 @@ export interface components {
             description: string;
             /** Pdf Url */
             pdf_url: string;
+            /** Download Url */
+            download_url?: string | null;
             /** Cover Image */
             cover_image: string;
             /**
@@ -4524,6 +4708,46 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+        };
+        /** CreatePointRequestBody */
+        CreatePointRequestBody: {
+            /** Title */
+            title: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Recipient Type
+             * @enum {string}
+             */
+            recipient_type: "member" | "department";
+            /** Points */
+            points: number;
+            /** Source Action Id */
+            source_action_id?: number | null;
+            /**
+             * Points Override
+             * @default false
+             */
+            points_override: boolean;
+            /** Label En */
+            label_en?: string | null;
+            /** Label Ar */
+            label_ar?: string | null;
+            /** Event Id */
+            event_id?: number | null;
+            /** Semester Id */
+            semester_id?: string | null;
+            /** Given At */
+            given_at?: string | null;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public: boolean;
+            /** Member Ids */
+            member_ids?: number[];
+            /** Department Ids */
+            department_ids?: number[];
         };
         /** CreateRecommendationRequest */
         CreateRecommendationRequest: {
@@ -5200,6 +5424,44 @@ export interface components {
              */
             content_links: components["schemas"]["EventContentLink_model"][];
         };
+        /** EventFeedbackItemResponse */
+        EventFeedbackItemResponse: {
+            /** Id */
+            id: string;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EventFeedbackSummaryResponse */
+        EventFeedbackSummaryResponse: {
+            /** Event Id */
+            event_id: number;
+            /** Count */
+            count: number;
+            /** Average Rating */
+            average_rating?: number | null;
+            /** Rating Distribution */
+            rating_distribution: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["EventFeedbackItemResponse"][];
+        };
         /**
          * EventHistoryAction
          * @description What an admin did to an event from /events, as ``event_history`` records it.
@@ -5412,6 +5674,8 @@ export interface components {
             updated_at: string;
             /** Event Id */
             event_id: number | null;
+            /** Event Url */
+            event_url?: string | null;
             event?: components["schemas"]["RequestEvent"] | null;
             /** Can Edit */
             can_edit: boolean;
@@ -5609,7 +5873,7 @@ export interface components {
          * EventsContentLinkKind
          * @enum {string}
          */
-        EventsContentLinkKind: "slides" | "recording" | "other";
+        EventsContentLinkKind: "slides" | "recording" | "other" | "report" | "photo";
         /**
          * EventsLocationType
          * @enum {string}
@@ -6160,6 +6424,8 @@ export interface components {
             description: string;
             /** Pdf Url */
             pdf_url: string;
+            /** Download Url */
+            download_url?: string | null;
             /** Cover Image */
             cover_image: string;
             /**
@@ -6880,6 +7146,67 @@ export interface components {
             team: components["schemas"]["PipelineTeam"];
             department: components["schemas"]["PipelineDepartment"];
         };
+        /** PointRequestResponse */
+        PointRequestResponse: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Recipient Type
+             * @enum {string}
+             */
+            recipient_type: "member" | "department";
+            /** Points */
+            points: number;
+            /** Source Action Id */
+            source_action_id?: number | null;
+            /** Label En */
+            label_en?: string | null;
+            /** Label Ar */
+            label_ar?: string | null;
+            /** Event Id */
+            event_id?: number | null;
+            /** Semester Id */
+            semester_id: string;
+            /**
+             * Given At
+             * Format: date-time
+             */
+            given_at: string;
+            /** Is Public */
+            is_public: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** Requested By Id */
+            requested_by_id: number;
+            /** Requested By Name */
+            requested_by_name: string;
+            /** Reviewed By Id */
+            reviewed_by_id?: number | null;
+            /** Reviewed By Name */
+            reviewed_by_name?: string | null;
+            /** Review Note */
+            review_note?: string | null;
+            /** Bonus Id */
+            bonus_id?: string | null;
+            /** Member Ids */
+            member_ids: number[];
+            /** Department Ids */
+            department_ids: number[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+        };
         /**
          * PointsHistoryItem_model
          * @description One chronological row in a member's or department's points history.
@@ -7225,6 +7552,8 @@ export interface components {
             meeting_url_visibility: "public" | "accepted" | "hidden";
             /** Takes Registrations */
             takes_registrations: boolean;
+            /** Public Url */
+            public_url?: string | null;
         };
         /**
          * RequestKpi
@@ -7249,6 +7578,11 @@ export interface components {
         ReturnRequest: {
             /** Notes */
             notes: string;
+        };
+        /** ReviewPointRequestBody */
+        ReviewPointRequestBody: {
+            /** Review Note */
+            review_note?: string | null;
         };
         /**
          * RoleSeatsResponse
@@ -7730,6 +8064,13 @@ export interface components {
             /** Cancelled At */
             cancelled_at?: string | null;
         };
+        /** SubmitAttendanceFeedbackRequest */
+        SubmitAttendanceFeedbackRequest: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+        };
         /** SuperAdminEntry */
         SuperAdminEntry: {
             /** Member Id */
@@ -8046,6 +8387,8 @@ export interface components {
             description?: string | null;
             /** Pdf Url */
             pdf_url?: string | null;
+            /** Download Url */
+            download_url?: string | null;
             /** Cover Image */
             cover_image?: string | null;
             /** Publish Date */
@@ -10042,6 +10385,204 @@ export interface operations {
             };
         };
     };
+    list_point_requests_point_requests_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "approved" | "rejected") | null;
+                semester?: number | null;
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRequestResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_point_request_point_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePointRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_point_request_point_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_point_request_point_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_point_request_point_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewPointRequestBody"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_point_request_point_requests__request_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewPointRequestBody"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_all_semesters_semesters_get: {
         parameters: {
             query?: never;
@@ -10385,6 +10926,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodedErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_event_attendance_feedback_attendance__event_id__feedback_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventFeedbackSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_attendance_feedback_attendance__event_id__feedback_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitAttendanceFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceFeedbackResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_attendance_feedback_attendance__event_id__feedback_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceFeedbackResponse"];
                 };
             };
             /** @description Validation Error */
@@ -12474,6 +13112,67 @@ export interface operations {
                 content?: never;
             };
             /** @description Only presentation files are supported or invalid parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upload_event_media_upload_event_media__post: {
+        parameters: {
+            query: {
+                event_id: number;
+                kind: "report" | "photo";
+                label?: string | null;
+                published?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_event_media_upload_event_media__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContentLink_model"];
+                };
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundResponse"];
+                };
+            };
+            /** @description A link with this label already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictResponse"];
+                };
+            };
+            /** @description File exceeds the size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unsupported file type or invalid label */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14969,6 +15668,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventRequestDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_request_qr_pipeline_requests__request_id__qr_get: {
+        parameters: {
+            query?: {
+                format?: "png" | "svg";
+            };
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -2357,6 +2357,12 @@
         "instructions": "Special instructions",
         "imageLinks": "Images / logo (links)",
         "referenceLinks": "Similar designs for reference (links)",
+        "eventLinkQrTitle": "Event link & QR",
+        "eventLinkQrHint": "Use this link and QR code on the poster.",
+        "qrAlt": "Event page QR code",
+        "downloadPng": "Download PNG",
+        "downloadSvg": "Download SVG",
+        "downloadFailed": "Could not download QR code.",
         "designTypes": {
           "poster": "Promotional image",
           "slides": "Slides",

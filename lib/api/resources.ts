@@ -593,6 +593,8 @@ export function createApi(request: Requester) {
         },
       }),
     get: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}`),
+    qr: (id: string, format: "png" | "svg" = "png") =>
+      request.blob(`/pipeline/requests/${id}/qr`, { query: { format } }),
     book: (departmentId: number, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>("/pipeline/requests", {
         method: "POST", body: { department_id: departmentId, start_date: startDate, end_date: endDate, bumps },
