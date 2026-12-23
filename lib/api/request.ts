@@ -32,6 +32,8 @@ export interface Requester {
   json<T>(path: string, options?: RequestOptions): Promise<T>;
   /** Raw HTML body to a backend route (e.g. acceptance email blasts). */
   html<T>(path: string, html: string, options?: Pick<RequestOptions, "method" | "query">): Promise<T>;
+  /** Binary response from an authenticated backend route (e.g. event QR PNG/SVG). */
+  blob(path: string, options?: Pick<RequestOptions, "query">): Promise<Blob>;
   /** The upload service, which takes multipart rather than JSON. */
   upload<T>(path: string, file: File): Promise<T>;
   /** A file to a backend route, as the `file` field of a multipart form, with optional progress callback. */
@@ -158,6 +160,29 @@ export function createRequester(getToken: GetToken): Requester {
           body: html,
         });
         return await toResult<T>(response);
+      } catch (error) {
+        throw asNetworkError(error, "Network error occurred");
+      }
+    },
+
+    async blob(path: string, options: Pick<RequestOptions, "query"> = {}) {
+      try {
+        const response = await fetch(`${config.backendApiUrl}${path}${buildQuery(options.query)}`, {
+          method: "GET",
+          headers: await authHeaders(),
+        });
+        if (!response.ok) {
+          const { message, code } = await failureDetails(response);
+          throw new ApiRequestError({
+            message,
+            code,
+            status: response.status,
+            isValidationError: response.status === 422,
+            isServerError: response.status >= 500,
+            isNotFound: response.status === 404,
+          });
+        }
+        return await response.blob();
       } catch (error) {
         throw asNetworkError(error, "Network error occurred");
       }

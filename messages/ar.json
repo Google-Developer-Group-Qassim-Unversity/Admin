@@ -2366,6 +2366,12 @@
         "instructions": "معلومات أو تعليمات خاصة",
         "imageLinks": "إرفاق صور / شعار (روابط)",
         "referenceLinks": "صورة لتصميم مشابه (روابط)",
+        "eventLinkQrTitle": "رابط الفعالية ورمز QR",
+        "eventLinkQrHint": "استخدموا هذا الرابط ورمز QR على البوستر.",
+        "qrAlt": "رمز QR لصفحة الفعالية",
+        "downloadPng": "تحميل PNG",
+        "downloadSvg": "تحميل SVG",
+        "downloadFailed": "ما قدرنا نحمل رمز QR.",
         "designTypes": {
           "poster": "صورة إعلانية",
           "slides": "سلايدات",
