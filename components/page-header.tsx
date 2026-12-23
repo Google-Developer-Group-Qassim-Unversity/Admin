@@ -12,17 +12,18 @@ export function PageHeader({
   children,
 }: {
   title: string;
-  description?: string;
+  /** One line under the title, or a control that narrows the page (the events stages). */
+  description?: React.ReactNode;
   back?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:gap-x-6">
-      <PageTitle title={title} back={back} className="flex-1" />
+      <PageTitle title={title} back={back} className="min-w-min flex-1" />
       {description ? (
-        <p className="text-ink-2 max-w-[80ch] text-[15px] leading-relaxed text-pretty max-lg:order-1 max-lg:w-full lg:min-w-0 lg:flex-1">
+        <div className="text-ink-2 max-w-[80ch] min-w-0 text-[15px] leading-relaxed text-pretty max-lg:order-1 max-lg:w-full lg:flex-1">
           {description}
-        </p>
+        </div>
       ) : null}
       {children ? (
         // One action sits beside the title; several take a row of their own on a phone.

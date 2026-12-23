@@ -139,7 +139,7 @@ export function RecommendMemberDialog({
             <div className="space-y-1.5">
               <Label>{t("memberLabel")}</Label>
               {fixedMember ? (
-                <div className="bg-sunk border-rule flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium">
+                <div className="bg-surface-2 border-line flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium">
                   <UserRound className="text-ink-2 size-4 shrink-0" aria-hidden="true" />
                   <bdi>{fixedMember.name}</bdi>
                 </div>
@@ -164,7 +164,7 @@ export function RecommendMemberDialog({
             {duplicateMember && duplicateMember.id === activeMember?.id && (
               <div
                 role="status"
-                className="border-rule bg-sunk flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-xs"
+                className="border-line bg-surface-2 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-xs"
               >
                 <span className="text-ink-2">{t("alreadyRecommended")}</span>
                 <Button

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CalendarCheck, CalendarX2, Mail, RotateCcw, Trash2 } from "lucide-react";
 
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { StageBadge } from "@/components/status-badge";
 import {
@@ -92,7 +92,7 @@ function OverrideDialog({ overlaps, run, onClose }: { overlaps: PipelineOverlaps
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t("keep")}</AlertDialogCancel>
-          <Button variant="ochre" onClick={onConfirm} disabled={!decided || busy}>
+          <Button variant="default" onClick={onConfirm} disabled={!decided || busy}>
             <CalendarCheck />
             {t("confirm")}
           </Button>
@@ -123,9 +123,9 @@ function Bumped({
   const published = request.stage === "published";
 
   return (
-    <li className="ring-rule flex flex-col gap-3 rounded-lg p-3 ring-1">
+    <li className="ring-line flex flex-col gap-3 rounded-lg p-3 ring-1">
       <div className="flex items-start gap-3">
-        <Plate tone="madder" icon={CalendarX2} size="sm" />
+        <IconTile tone="red" icon={CalendarX2} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <b className="truncate text-sm font-bold">
             <bdi>{request.title || t("untitled")}</bdi>
@@ -167,7 +167,7 @@ function Bumped({
       </p>
 
       {choice && choice !== "keep" ? (
-        <div className="bg-sunk flex flex-col gap-1.5 rounded-lg p-2.5 text-[13px]">
+        <div className="bg-surface-2 flex flex-col gap-1.5 rounded-lg p-2.5 text-[13px]">
           <span className="flex items-start gap-2">
             <Mail className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>{t("email", { count: recipients.length, department })}</span>

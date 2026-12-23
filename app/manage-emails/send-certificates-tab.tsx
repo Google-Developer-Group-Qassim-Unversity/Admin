@@ -222,7 +222,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       type="button"
       onClick={handleSend}
       disabled={isSubmitting || validRecipientCount === 0 || !isEventValid}
-      variant="ochre"
+      variant="default"
       size="lg"
     >
       {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}
@@ -432,7 +432,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                   {recipients.map((recipient, index) => (
                     <div
                       key={index}
-                      className="relative grid grid-cols-1 md:grid-cols-12 gap-3 p-3 rounded-lg bg-sunk ring-1 ring-rule"
+                      className="relative grid grid-cols-1 md:grid-cols-12 gap-3 p-3 rounded-lg bg-surface-2 ring-1 ring-line"
                     >
                       {recipients.length > 1 && (
                         <Button
@@ -441,7 +441,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                           size="icon"
                           onClick={() => removeRecipient(index)}
                           aria-label={tc("remove")}
-                          className="absolute -end-2 -top-2 size-8 rounded-full bg-card ring-1 ring-rule hover:text-door-madder-ink md:size-6"
+                          className="absolute -end-2 -top-2 size-8 rounded-full bg-card ring-1 ring-line hover:text-red-ink md:size-6"
                         >
                           <X className="h-3 w-3" />
                         </Button>

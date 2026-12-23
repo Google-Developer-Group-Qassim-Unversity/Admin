@@ -26,7 +26,7 @@ const shift = (iso: string, by: number) => format(addDays(parseISO(iso), by), IS
  * Picks a run of days on the calendar, one tap per day. A tap on a free day
  * adds it (and any days between it and the pick, since a booking is one run);
  * a tap on a picked day drops it and every day after it. A tap that would run
- * past `maxDays` adds nothing: `flash` names the days to flash madder and a
+ * past `maxDays` adds nothing: `flash` names the days to flash red and a
  * toast says why. A tap across a day that cannot be picked starts a new run.
  */
 export function useRangePicker(maxDays: number | null, isSelectable?: (day: CalendarDay) => boolean) {
@@ -97,7 +97,7 @@ function useDayCount() {
 /**
  * Booking mode: tap each day, say which department, book.
  * The days are held for 24 hours while the request is filled in. On a phone the
- * summary and the ochre Book button ride in a bar above the bottom navigation.
+ * summary and the yellow Book button ride in a bar above the bottom navigation.
  */
 export function BookPanel({ me, onDone, ownIds }: { me: PipelineMe; onDone: () => void; ownIds?: ReadonlySet<number> }) {
   const t = useTranslations("pipeline.book");
@@ -188,7 +188,7 @@ export function BookPanel({ me, onDone, ownIds }: { me: PipelineMe; onDone: () =
         </fieldset>
       ) : null}
 
-      <div data-action-bar="" className="bg-card border-line flex items-center gap-3 border-t px-4 pt-3 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-30 md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
+      <div data-action-bar="" className="bg-card border-line flex items-center gap-3 border-t px-4 pt-3 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-30 md:rounded-xl md:border-0 md:ring-1 md:ring-line">
         <div className="flex min-w-0 flex-1 flex-col leading-snug">
           {range.start && range.end ? (
             <>
@@ -202,7 +202,7 @@ export function BookPanel({ me, onDone, ownIds }: { me: PipelineMe; onDone: () =
             <span className="text-ink-2 text-sm">{t("pickDays")}</span>
           )}
         </div>
-        <Button variant="ochre" size="lg" className="min-w-32" onClick={onBook} disabled={!range.start || !departmentId || book.isPending}>
+        <Button variant="default" size="lg" className="min-w-32" onClick={onBook} disabled={!range.start || !departmentId || book.isPending}>
           <CalendarCheck />
           {t("book")}
         </Button>
@@ -237,7 +237,7 @@ function DepartmentChoices({
               aria-checked={on}
               onClick={() => onChange(String(d.id))}
               className={`inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-bold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                on ? "bg-foreground text-background" : "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--adobe)]"
+                on ? "bg-foreground text-background" : "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"
               }`}
             >
               <bdi>{departmentName(d)}</bdi>

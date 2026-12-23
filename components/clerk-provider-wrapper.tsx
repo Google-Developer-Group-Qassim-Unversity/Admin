@@ -61,10 +61,15 @@ export function ClerkProviderWrapper({
   const t = useTranslations("signIn");
 
   // The Clerk application is shared with the member app, so its name would
-  // read "GDG-Authentication" here. Say what this door is instead.
+  // read "GDG-Authentication" here. Say what this page is instead.
   const base = locale === "ar" ? arSA : undefined;
   const localization = {
     ...base,
+    formFieldLabel__emailAddress: t("email"),
+    formFieldInputPlaceholder__emailAddress: "name@example.com",
+    socialButtonsBlockButton: t("google"),
+    // Clerk drops to the bare name when the instance has more than one provider.
+    socialButtonsBlockButtonManyInView: t("google"),
     signIn: {
       ...base?.signIn,
       start: {
@@ -96,7 +101,14 @@ export function ClerkProviderWrapper({
         },
         elements: {
           headerTitle: "font-display! text-2xl! font-extrabold!",
-          formButtonPrimary: "font-bold! shadow-none!",
+          // Clerk draws edges as faint shadows, which vanish on our white card.
+          formButtonPrimary: "h-11! rounded-full! bg-primary! bg-none! text-primary-foreground! text-sm! font-bold! shadow-none! after:hidden!",
+          socialButtonsBlockButton: "border-line-strong! text-foreground! h-11! rounded-full! border! bg-transparent! shadow-none!",
+          socialButtonsBlockButtonText: "text-foreground! text-sm! font-bold!",
+          formFieldInput: "border-input! min-h-11! rounded-lg! border! shadow-none!",
+          formFieldInput__identifier: "[direction:ltr]!",
+          formFieldLabel: "text-foreground! text-sm! font-bold!",
+          dividerLine: "bg-line!",
           avatarBox: "rounded-full!",
           userButtonAvatarBox: "rounded-full!",
         },

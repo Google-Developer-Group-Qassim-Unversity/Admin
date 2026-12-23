@@ -4,7 +4,7 @@ import * as React from "react";
 import { Loader2, ShieldCheck, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { SOFT } from "@/components/najdi";
+import { SOFT } from "@/components/gdg";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -65,7 +65,7 @@ export function RecommendationBadge({
         <span
           className={cn(
             "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-bold",
-            SOFT.ochre,
+            SOFT.yellow,
           )}
         >
           <Star className="size-3 fill-current" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function RecommendStarButton({
       onClick={(e) => void handleClick(e)}
       className={cn(
         "size-7 shrink-0",
-        isRecommendedByMe ? "text-door-ochre-ink" : "text-ink-3 hover:text-foreground",
+        isRecommendedByMe ? "text-yellow-ink" : "text-ink-3 hover:text-foreground",
       )}
     >
       {isPending ? (

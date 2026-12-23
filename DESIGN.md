@@ -8,13 +8,9 @@ heavy Arabic headings, near-black pill buttons, one yellow pill for where you ar
 Admin is the quiet member of the family. It's a work tool, so it is denser and has almost no decoration.
 
 **The code is the source of truth.** Tokens are in `app/globals.css` and come from the iOS app
-(`gdg-app/src/theme/tokens.ts`). Shared pieces are in `components/najdi.tsx`,
+(`gdg-app/src/theme/tokens.ts`). Shared pieces are in `components/gdg.tsx`, `components/ribbon.tsx`,
 `components/status-badge.tsx`, `components/page-header.tsx`, `components/app-shell.tsx` and
 `components/ui/`. If this file and the code disagree, fix the one that is wrong.
-
-> **Rolling out.** This look replaced "Mud & Doors" in December 2026, page by page. Until the last page
-> is done you'll meet old names (`door-ochre`, `sunk`, `Tarma`, `Plate`). They point at the new colours.
-> Don't use them in new code; §8 says what to use instead.
 
 ---
 
@@ -124,15 +120,16 @@ Admins run the club from their phones, so every page works at 360px with a thumb
    A new page needs a line in `tests/ui-preview/entry.jsx`.
 5. `pnpm run typecheck`, `pnpm run lint` and `pnpm test` pass.
 
-## 8. Old names
+## 8. Names that changed
+
+For a branch started before December 2026:
 
 | Old | New |
 | --- | --- |
-| `door-green`, `door-ochre`, `door-madder`, `door-indigo` | `green`, `yellow`, `red`, `blue`, same `-soft` and `-ink` endings |
-| `door-umber` | `ink-3` (text) or `surface-2` (ground) |
+| `door-green`, `door-ochre`, `door-madder`, `door-indigo` and the tones | `green`, `yellow`, `red`, `blue`, same `-soft` and `-ink` endings |
+| `door-umber`, tone `umber` | `ink-3`, tone `gray` |
 | `sunk`, `mortar`, `rule`, `adobe` | `surface-2`, `surface-3`, `line`, `line-strong` |
-| `Door`, `DoorPanel` | The dark "waiting on you" card. The names stay until every page is done; they already draw the new look |
-| `Tarma`, `Courses` | Step dots |
-| `Plate` | A poster, a department tile, or a plain round-cornered icon tile |
-| `Mark` (a square) | A round dot |
-| Reem Kufi, Thmanyah Sans | Nothing to do: every text already uses the new fonts |
+| `Door`, `DoorPanel` | `StateCard`, `CardPanel` |
+| `Plate`, `Mark`, `Tarma`, `Courses`, `Mortar` | `IconTile`, `StateDot`, `StepDots`, `PartsBar`, `CellGrid` |
+| Button variants `ochre`, `green`, `indigo` / `madder` | `default` / `danger` |
+| `components/najdi.tsx` | `components/gdg.tsx` |

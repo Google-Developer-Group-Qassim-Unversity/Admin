@@ -20,7 +20,7 @@ import {
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -106,7 +106,7 @@ function CoverThumb({ src, alt }: { src: string; alt: string }) {
 
   if (!resolved || failed) {
     return (
-      <div className="bg-sunk border-line text-ink-2 flex h-16 w-12 shrink-0 items-center justify-center rounded-md border">
+      <div className="bg-surface-2 border-line text-ink-2 flex h-16 w-12 shrink-0 items-center justify-center rounded-md border">
         <BookOpen className="size-5" aria-hidden="true" />
       </div>
     );
@@ -118,7 +118,7 @@ function CoverThumb({ src, alt }: { src: string; alt: string }) {
       src={resolved}
       alt={alt}
       onError={() => setFailed(true)}
-      className="bg-sunk border-line h-16 w-12 shrink-0 rounded-md border object-cover"
+      className="bg-surface-2 border-line h-16 w-12 shrink-0 rounded-md border object-cover"
     />
   );
 }

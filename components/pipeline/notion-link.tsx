@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Mark } from "@/components/najdi";
+import { StateDot } from "@/components/gdg";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
 
@@ -59,9 +59,9 @@ export function NotionLink({ request, isSuperAdmin }: { request: EventRequestDet
   return (
     <span
       title={task.notion_error ? t("error", { error: task.notion_error }) : t("pendingHint")}
-      className={cn("inline-flex h-9 items-center gap-1.5 px-1 text-[13px] font-bold", task.notion_error ? "text-door-madder-ink" : "text-ink-2")}
+      className={cn("inline-flex h-9 items-center gap-1.5 px-1 text-[13px] font-bold", task.notion_error ? "text-red-ink" : "text-ink-2")}
     >
-      {task.notion_error ? <Mark tone="madder" /> : <Loader2 className="size-3.5 animate-spin" />}
+      {task.notion_error ? <StateDot tone="red" /> : <Loader2 className="size-3.5 animate-spin" />}
       {t("pending")}
     </span>
   );

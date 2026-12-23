@@ -36,7 +36,7 @@ export function TableSkeleton() {
       {/* Card list skeleton (phones) */}
       <div className="flex flex-col md:hidden">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="border-rule flex items-center gap-3 border-b px-1 py-3">
+          <div key={i} className="border-line flex items-center gap-3 border-b px-1 py-3">
             <Skeleton className="h-5 w-5 rounded" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-2/3" />
@@ -47,7 +47,7 @@ export function TableSkeleton() {
       </div>
 
       {/* Table Skeleton */}
-      <div className="bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 md:block">
+      <div className="bg-card ring-line hidden overflow-hidden rounded-xl ring-1 md:block">
         <Table>
           <TableHeader>
             <TableRow>

@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FieldHelp } from "@/components/field-help";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { GoogleFormsIcon } from "@/lib/google-icons";
 import { getSavedGoogleEmail, saveGoogleEmail } from "@/lib/google-email-storage";
 import { useAttachForm, useUnattachForm } from "@/hooks/use-form-data";
@@ -90,11 +90,11 @@ export function FormsCopyItem({
   if (readOnly) {
     if (!hasExistingForm || !fileId) return null;
     return (
-      <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Plate tone="neutral" size="sm">
+          <IconTile tone="neutral" size="sm">
             <GoogleFormsIcon className="size-4" aria-hidden="true" />
-          </Plate>
+          </IconTile>
           <span className="text-[14.5px] font-bold">{t("label")}</span>
         </div>
 
@@ -155,14 +155,14 @@ export function FormsCopyItem({
   return (
     <>
       <div
-        className={`border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
+        className={`border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between ${
           disabled ? "pointer-events-none opacity-50" : ""
         }`}
       >
         <div className="flex shrink-0 items-center gap-2">
-          <Plate tone="neutral" size="sm">
+          <IconTile tone="neutral" size="sm">
             <GoogleFormsIcon className="size-4" aria-hidden="true" />
-          </Plate>
+          </IconTile>
           <span className="ms-1 text-[14.5px] font-bold">{t("label")}</span>
           <FieldHelp label={t("helpLabel")}>{t("help")}</FieldHelp>
         </div>

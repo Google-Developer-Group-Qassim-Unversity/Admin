@@ -19,6 +19,7 @@ import {
   Copy,
   QrCode,
   ExternalLink,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageTitle } from "@/components/page-title";
@@ -26,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
 import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
-import { useDepartmentName, useEventDates } from "@/components/event-bits";
+import { EventPoster, posterUrl, useDepartmentName, useEventDates } from "@/components/event-bits";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
 import { getEffectiveEndDate, parseLocalDateTime } from "@/lib/utils";
 import { config } from "@/lib/config";
@@ -47,9 +48,21 @@ const TAB_ITEMS = [
   { value: "edit", key: "edit", icon: Pencil, path: "/edit" },
 ] as const;
 
+function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-start gap-2">
+      <Icon className="mt-[3px] size-[17px] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+      <span className="min-w-0">{children}</span>
+    </span>
+  );
+}
+
 /** Brings the active tab into view when the strip is scrolled sideways. */
 function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  el?.scrollIntoView({ block: "nearest", inline: "center" });
+  const scroll = () => el?.scrollIntoView({ block: "nearest", inline: "center" });
+  scroll();
+  // Tabs change width when the web font arrives, which can push the last one off again.
+  void document.fonts?.ready.then(scroll);
 }
 
 function TabSkeleton({ w }: { w: string }) {
@@ -85,24 +98,22 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   if (isLoading) {
     return (
       <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-5" aria-busy="true">
-        <Skeleton className="h-9 w-32" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-2/3 max-w-lg" />
-          <Skeleton className="h-6 w-80 max-w-full" />
-        </div>
-        <div className="border-line flex gap-6 border-b pb-3">
-          {["w-24", "w-36", "w-28", "w-20", "w-24"].map((w, i) => (
-            <TabSkeleton key={i} w={w} />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <Skeleton className="aspect-square w-full rounded-xl" />
-          <div className="flex flex-col gap-3">
-            {["w-full", "w-5/6", "w-full", "w-3/4", "w-2/3"].map((w, i) => (
-              <Skeleton key={i} className={`h-10 ${w}`} />
+        <Skeleton className="h-9 w-2/3 max-w-lg lg:hidden" />
+        <div className="bg-card border-line rounded-xl border">
+          <div className="flex items-center gap-5 p-4">
+            <Skeleton className="aspect-[4/5] w-20 rounded-[16px] lg:w-[104px]" />
+            <div className="flex flex-1 flex-col gap-3">
+              <Skeleton className="h-6 w-40 rounded-full" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+            </div>
+          </div>
+          <div className="border-line flex gap-6 overflow-hidden border-t p-4">
+            {["w-24", "w-36", "w-28", "w-20", "w-24"].map((w, i) => (
+              <TabSkeleton key={i} w={w} />
             ))}
           </div>
         </div>
+        <Skeleton className="h-80 w-full rounded-xl" />
       </div>
     );
   }
@@ -136,8 +147,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   const start = parseLocalDateTime(event.start_datetime);
   const end = getEffectiveEndDate(start, parseLocalDateTime(event.end_datetime));
   const dept = departmentName(event);
-  const LocationIcon = event.location_type === "online" ? Globe : MapPin;
-  const showLocation = Boolean(event.location);
+  const poster = posterUrl(event);
   const lifecycle = resolveLifecycleState(event, now);
   const showRegistrationBadge = lifecycle === "upcoming" || lifecycle === "live";
   // A draft the events pipeline holds has no public page yet.
@@ -156,64 +166,83 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   return (
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
-      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-4 sm:gap-5">
-        <PageTitle title={<bdi>{event.name}</bdi>} back={{ href: backHref, label: backLabel }} />
+      <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col">
+        <PageTitle title={<bdi>{event.name}</bdi>} back={{ href: backHref, label: backLabel }} className="max-lg:mb-3" />
 
-        <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px]">
-              <StatusBadge event={event} now={now} />
-              {showRegistrationBadge ? <RegistrationBadge event={event} now={now} variant="pill" /> : null}
-              <span className="tabular text-foreground flex items-center gap-1.5 font-medium">
-                <CalendarDays className="size-4" aria-hidden="true" />
-                {dates.range(start, end)}
-              </span>
-              {showLocation ? (
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <LocationIcon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate" dir="auto">
-                    {event.location}
-                  </span>
-                </span>
-              ) : null}
-              {dept ? (
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Building2 className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate" dir="auto">
-                    {dept}
-                  </span>
-                </span>
-              ) : null}
+        {/* One card: what the event is, its public link, and its tabs at the foot.
+            The tabs are their own element so they can stick under the top bar on
+            phones, and switching never needs a scroll back up. */}
+        <header className="bg-card border-line flex flex-col gap-4 rounded-t-xl border border-b-0 p-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-[18px]">
+          <div className="flex min-w-0 flex-1 items-start gap-4 lg:items-center lg:gap-5">
+            {poster ? (
+              <a
+                href={poster}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("openPoster")}
+                title={t("openPoster")}
+                className="focus-visible:outline-ring shrink-0 rounded-[16px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <EventPoster event={event} sizes="112px" className="w-20 rounded-[16px] lg:w-[104px]" />
+              </a>
+            ) : (
+              <EventPoster event={event} sizes="112px" iconClassName="size-7" className="w-20 rounded-[16px] lg:w-[104px]" />
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge event={event} now={now} />
+                {showRegistrationBadge ? <RegistrationBadge event={event} now={now} variant="pill" /> : null}
+              </div>
+              <div className="text-ink-2 flex flex-col gap-x-5 gap-y-1.5 text-[14px] lg:flex-row lg:flex-wrap lg:items-center">
+                <HeadFact icon={CalendarDays}>
+                  <span className="tabular">{dates.range(start, end)}</span>
+                </HeadFact>
+                {event.location ? (
+                  <HeadFact icon={event.location_type === "online" ? Globe : MapPin}>
+                    <bdi>{event.location}</bdi>
+                  </HeadFact>
+                ) : null}
+                {dept ? (
+                  <HeadFact icon={Building2}>
+                    <bdi>{dept}</bdi>
+                  </HeadFact>
+                ) : null}
+              </div>
             </div>
           </div>
 
           {showPublicLink ? (
             <div
               aria-label={tp("eventLink")}
-              className="bg-card ring-rule flex w-full shrink-0 items-center gap-1.5 rounded-lg p-1.5 ring-1 lg:w-auto lg:max-w-md"
+              className="bg-surface-2 flex w-full shrink-0 items-center gap-0.5 rounded-lg p-1 lg:w-[350px]"
             >
               <span
                 dir="ltr"
-                className="text-ink-2 tabular flex min-w-0 flex-1 items-center gap-1.5 px-2 text-[13px] font-medium"
+                className="tabular min-w-0 flex-1 truncate ps-3 text-[14px] font-medium"
               >
-                <Link2 className="text-ink-3 size-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{displayUrl}</span>
+                {displayUrl}
               </span>
-              <Button variant="outline" size="sm" onClick={handleCopyLink} className="shrink-0">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="hover:bg-surface-3"
+                onClick={handleCopyLink}
+                title={tp("copyLink")}
+                aria-label={tp("copyLink")}
+              >
                 <Copy />
-                {tp("copyLink")}
               </Button>
               <EventQrCodeDialog
                 url={eventUrl}
                 eventName={event.name}
                 trigger={
-                  <Button variant="outline" size="icon-sm" title={tp("showQr")} aria-label={tp("showQr")}>
+                  <Button variant="ghost" size="icon-sm" className="hover:bg-surface-3" title={tp("showQr")} aria-label={tp("showQr")}>
                     <QrCode />
                   </Button>
                 }
               />
               {event.status === "published" ? (
-                <Button variant="outline" size="icon-sm" asChild>
+                <Button variant="ghost" size="icon-sm" className="hover:bg-surface-3" asChild>
                   <a
                     href={eventUrl}
                     target="_blank"
@@ -229,12 +258,9 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           ) : null}
         </header>
 
-        {/* Sticky under the top bar on phones so switching tab never needs a
-            scroll back up; the strip scrolls sideways and keeps the current
-            tab in view. */}
         <nav
           aria-label={t("tabsLabel")}
-          className="bg-background border-line sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-30 -mx-4 border-b px-2 sm:-mx-6 sm:px-4 md:static md:mx-0 md:px-0"
+          className="bg-card border-line sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-30 mb-4 overflow-hidden rounded-b-xl border px-1.5 sm:mb-[18px] md:static lg:px-2.5"
         >
           <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
             {TAB_ITEMS.filter(
@@ -260,7 +286,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full"
+                      className="bg-foreground absolute inset-x-2 bottom-0 h-[3px] rounded-t-full"
                     />
                   )}
                 </Link>

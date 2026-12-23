@@ -101,7 +101,7 @@ export function ContentLinkAddDialog({
 
         {/* The fixed guidance from the issue discussion: members hear the
             sharing rules here, so the manual-add dialog carries them. */}
-        <ul className="bg-sunk text-ink-2 flex flex-col gap-2 rounded-lg p-3 text-sm">
+        <ul className="bg-surface-2 text-ink-2 flex flex-col gap-2 rounded-lg p-3 text-sm">
           <li className="flex items-start gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span dir="auto">{t.rich('hints.setting', { em: (chunks) => <em>{chunks}</em> })}</span>
@@ -152,7 +152,7 @@ export function ContentLinkAddDialog({
                 if (e.key === 'Enter') create();
               }}
             />
-            {!isUrlValid && <p className="text-door-madder-ink text-[13px]">{t('urlInvalid')}</p>}
+            {!isUrlValid && <p className="text-red-ink text-[13px]">{t('urlInvalid')}</p>}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="content-link-kind">{t('kindField')}</Label>

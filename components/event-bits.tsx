@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { CalendarDays } from "lucide-react";
 
-import { Plate, type DoorTone } from "@/components/najdi";
+import type { StateTone } from "@/components/gdg";
 import { EVENT_LIFECYCLE_TONE, type Urgency } from "@/components/status-badge";
 import type { Event } from "@/lib/api-types";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
@@ -22,23 +22,23 @@ import { intlLocale } from "@/lib/format";
 export function eventTone(
   event: Pick<Event, "status" | "phase" | "start_datetime" | "end_datetime">,
   now = Date.now(),
-): DoorTone {
+): StateTone {
   return EVENT_LIFECYCLE_TONE[resolveLifecycleState(event, now)];
 }
 
 /** The tone an urgency reads as; a step with no urgency is grey. */
-export function urgencyTone(urgency: Urgency | null): DoorTone {
+export function urgencyTone(urgency: Urgency | null): StateTone {
   switch (urgency) {
     case "waiting":
-      return "ochre";
+      return "yellow";
     case "overdue":
-      return "madder";
+      return "red";
     case "info":
-      return "indigo";
+      return "blue";
     case "done":
       return "green";
     default:
-      return "umber";
+      return "gray";
   }
 }
 
@@ -69,6 +69,8 @@ export function useEventDates() {
     const time = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit" });
     const weekday = new Intl.DateTimeFormat(loc, { weekday: "short" });
     const span = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    const dayLongNoYear = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long" });
+    const spanNoYear = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "long" });
     return {
       /** "14 Oct" */
       day: (iso: string) => day.format(parseLocalDateTime(iso)),
@@ -76,8 +78,12 @@ export function useEventDates() {
       dayLong: (d: Date) => dayLong.format(d),
       /** "6:00 pm" */
       time: (iso: string) => time.format(parseLocalDateTime(iso)),
-      /** "Thu 8 – Fri 9 October 2026", or one day when both fall on it. */
-      range: (from: Date, to: Date) => (from.toDateString() === to.toDateString() ? dayLong.format(from) : span.formatRange(from, to)),
+      /** "Thu 8 – Fri 9 October", or one day when both fall on it. The year shows when it isn't this one. */
+      range: (from: Date, to: Date) => {
+        const thisYear = from.getFullYear() === to.getFullYear() && to.getFullYear() === new Date().getFullYear();
+        if (from.toDateString() === to.toDateString()) return (thisYear ? dayLongNoYear : dayLong).format(from);
+        return (thisYear ? spanNoYear : span).formatRange(from, to);
+      },
       /** "Tue" */
       weekday: (iso: string) => weekday.format(parseLocalDateTime(iso)),
     };
@@ -89,21 +95,57 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
   return event.image_url?.startsWith("http") ? event.image_url : null;
 }
 
+// Red is left out: beside an event it means "live".
+const NO_POSTER = ["bg-blue-soft text-blue-ink", "bg-green-soft text-green-ink", "bg-yellow-soft text-yellow-ink"];
+
 /**
- * The event's poster as a small square, or - with no poster - a tile in the
- * event's state colour, so a list row is always led by something.
+ * An event's picture, always in the 4:5 frame posters are made for. Another
+ * shape is shown whole over a blurred copy of itself; with no picture, a tile
+ * takes its place in a colour that stays the same for each department.
  */
-export function EventThumb({ event, size = 56, className }: { event: Event; size?: number; className?: string }) {
+export function EventPoster({
+  event,
+  sizes,
+  iconClassName = "size-6",
+  titled = false,
+  className,
+}: {
+  event: Pick<Event, "image_url" | "department_id" | "name">;
+  sizes: string;
+  iconClassName?: string;
+  /** At full size, the tile for a missing picture carries the event's name. */
+  titled?: boolean;
+  className?: string;
+}) {
   const url = posterUrl(event);
-  if (!url) {
-    return <Plate tone={eventTone(event)} icon={CalendarDays} size={size >= 56 ? "lg" : "md"} className={className} />;
-  }
   return (
     <span
-      className={cn("bg-sunk relative block shrink-0 overflow-hidden rounded-[12px]", className)}
-      style={{ width: size, height: size }}
+      className={cn(
+        "relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden",
+        url ? "bg-surface-2" : event.department_id == null ? "bg-surface-2 text-ink-3" : NO_POSTER[event.department_id % NO_POSTER.length],
+        className,
+      )}
     >
-      <Image src={url} alt="" fill sizes={`${size}px`} className="object-cover" />
+      {url ? (
+        <>
+          <Image src={url} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
+          <Image src={url} alt="" fill sizes={sizes} className="object-contain" />
+        </>
+      ) : titled ? (
+        <span className="flex h-full w-full flex-col justify-between p-4">
+          <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
+          <span className="line-clamp-4 text-[21px] leading-snug font-extrabold text-balance" dir="auto" aria-hidden="true">
+            {event.name}
+          </span>
+        </span>
+      ) : (
+        <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
+      )}
     </span>
   );
+}
+
+/** The poster at list size, leading a row. */
+export function EventThumb({ event, className }: { event: Event; className?: string }) {
+  return <EventPoster event={event} sizes="48px" iconClassName="size-[18px]" className={cn("w-9 rounded-[10px]", className)} />;
 }

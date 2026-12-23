@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CircleCheck, CornerUpLeft, ExternalLink, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, DoorPanel, Mark, SectionHead } from "@/components/najdi";
+import { StateCard, CardPanel, StateDot, SectionHead } from "@/components/gdg";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { TeamActionButtons } from "@/components/pipeline/team-actions";
@@ -73,7 +73,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         src={posterUrl}
         alt={t("alt", { title: request.title ?? "" })}
         className={cn(
-          "bg-sunk w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_var(--rule)]",
+          "bg-surface-2 w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_var(--line)]",
           canUpload ? "max-h-80" : "max-h-56",
         )}
       />
@@ -126,7 +126,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         actions={
           <>
             <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-              <Button variant="green" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
+              <Button variant="default" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
                 <CircleCheck />
                 {isReopened ? t("finishReopenedFor") : t("finishFor")}
               </Button>
@@ -151,22 +151,22 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
     );
   }
 
-  // Design's turn: the poster is the thing waiting on them, so it gets the door.
+  // Design's turn: the poster is the thing waiting on them, so it gets the dark card.
   if (canFinish) {
     return (
-      <Door tone="ochre" aria-labelledby="poster-title">
+      <StateCard tone="yellow" aria-labelledby="poster-title">
         <h2 id="poster-title" className="text-xl leading-snug font-extrabold">
           {isReopened ? t("reopenedTitle") : t("title")}
         </h2>
         <p className="text-sm font-medium">{isReopened ? t("reopenedHint") : t("hint")}</p>
-        <DoorPanel className="gap-4">
+        <CardPanel className="gap-4">
           {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
           {image}
-        </DoorPanel>
-        {extra ? <DoorPanel>{extra}</DoorPanel> : null}
+        </CardPanel>
+        {extra ? <CardPanel>{extra}</CardPanel> : null}
         {fileInput}
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <Button variant="green" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
+          <Button variant="default" size="lg" onClick={onFinish} disabled={!posterUrl || complete.isPending || upload.isPending}>
             <CircleCheck />
             {isReopened ? t("finishReopened") : t("finish")}
           </Button>
@@ -185,7 +185,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
           )}
         </div>
         {/* Design may still send the request back early on; the button lives here
-            so Design's turn is one door. */}
+            so Design's turn is one card. */}
         {request.actions.can_return ? (
           <div className="flex flex-col gap-2 border-t border-line-strong pt-3">
             {request.return_deadline ? (
@@ -197,18 +197,18 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
             <TeamActionButtons request={request} />
           </div>
         ) : null}
-      </Door>
+      </StateCard>
     );
   }
 
-  // Everyone else (and Design after finishing, until publish): the poster on the wall.
+  // Everyone else (and Design after finishing, until publish): the poster on the page.
   return (
     <section aria-labelledby="poster-title" className="flex flex-col gap-3">
       <SectionHead
         id="poster-title"
         title={
           <>
-            <Mark tone={task.status === "done" ? "green" : "indigo"} />
+            <StateDot tone={task.status === "done" ? "green" : "blue"} />
             {t("title")}
           </>
         }

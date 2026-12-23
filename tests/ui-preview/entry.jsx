@@ -38,6 +38,9 @@ import ManageEmailsPage from "@/app/manage-emails/page";
 import MagazinesPage from "@/app/magazines/page";
 import SettingsPage from "@/app/settings/page";
 import SemestersPage from "@/app/settings/semesters/page";
+import QRDisplayPage from "@/app/(minimal)/qr-display/page";
+import AccessDeniedPage from "@/app/(denied)/access-denied/page";
+import { SignInView } from "@/app/(auth)/sign-in/[[...sign-in]]/sign-in-view";
 
 function event(Page) {
   return function EventRoute({ id }) {
@@ -57,6 +60,13 @@ function points(Page) {
     );
   };
 }
+
+/** Pages outside the console's frame. */
+const BARE = {
+  "/qr-display": QRDisplayPage,
+  "/access-denied": AccessDeniedPage,
+  "/sign-in": () => <SignInView staging />,
+};
 
 /** Most specific first. `:id` segments become useParams(). */
 const ROUTES = [
@@ -106,6 +116,7 @@ const dir = locale === "ar" ? "rtl" : "ltr";
 document.documentElement.lang = locale;
 document.documentElement.dir = dir;
 
+const Bare = BARE[location.pathname];
 const { Page, params } = match(location.pathname);
 window.__PREVIEW_PARAMS__ = params;
 
@@ -114,9 +125,13 @@ createRoot(document.getElementById("root")).render(
     <ThemeProvider attribute="class" forcedTheme={theme} enableSystem={false} disableTransitionOnChange>
       <DirectionProvider dir={dir}>
         <QueryProvider>
-          <AppShell>
-            <Page {...params} />
-          </AppShell>
+          {Bare ? (
+            <Bare />
+          ) : (
+            <AppShell>
+              <Page {...params} />
+            </AppShell>
+          )}
           <Toaster />
         </QueryProvider>
       </DirectionProvider>

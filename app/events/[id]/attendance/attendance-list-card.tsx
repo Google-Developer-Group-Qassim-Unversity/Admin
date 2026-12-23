@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
-import { SectionHead } from '@/components/najdi';
+import { SectionHead } from '@/components/gdg';
 import { MemberDetailsTrigger } from '@/components/member-details';
 import {
   Select,
@@ -148,7 +148,7 @@ export function AttendanceListCard({
         {isLoading ? (
           <ul className="flex flex-col" aria-busy="true" aria-label={t('loading')}>
             {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="border-rule flex min-h-18 items-center gap-3 border-b px-1 py-3">
+              <li key={i} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">
                 <div className="flex flex-1 flex-col gap-1.5">
                   <Skeleton className="h-4 w-2/5" />
                   <Skeleton className="h-3 w-1/4" />
@@ -187,7 +187,7 @@ export function AttendanceListCard({
                   : null;
 
                 return (
-                  <li key={member.id} className="border-rule flex min-h-18 items-center gap-3 border-b px-1 py-3">
+                  <li key={member.id} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px] font-bold"><bdi><MemberDetailsTrigger member={member} /></bdi></p>
                       <p className="truncate text-[13px] text-ink-2">

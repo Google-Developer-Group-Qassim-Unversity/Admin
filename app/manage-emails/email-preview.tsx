@@ -55,7 +55,7 @@ export function EmailPreview({ html, title }: { html: string; title: string }) {
         srcDoc={html}
         title={title}
         {...SCREEN[screen]}
-        className="ring-rule mx-auto overflow-hidden rounded-lg ring-1"
+        className="ring-line mx-auto overflow-hidden rounded-lg ring-1"
       />
       <Dialog open={full} onOpenChange={setFull}>
         <DialogContent
@@ -75,7 +75,7 @@ export function EmailPreview({ html, title }: { html: string; title: string }) {
               title={title}
               width={SCREEN[screen].width}
               fillHeight
-              className="ring-rule mx-auto overflow-hidden rounded-lg ring-1"
+              className="ring-line mx-auto overflow-hidden rounded-lg ring-1"
             />
           </div>
         </DialogContent>

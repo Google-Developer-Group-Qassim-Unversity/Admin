@@ -458,7 +458,7 @@ export function AmendSheet({
 
           <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
             {isPublished ? (
-              <div className="bg-door-green-soft text-door-green-ink flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-[13.5px] font-medium">
+              <div className="bg-green-soft text-green-ink flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-[13.5px] font-medium">
                 <Globe className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>{t("publishedBanner")}</span>
               </div>
@@ -585,14 +585,14 @@ export function AmendSheet({
                     </div>
 
                     {pickedLockedDay ? (
-                      <p className="bg-sunk text-ink-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium">
+                      <p className="bg-surface-2 text-ink-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium">
                         <LockOpen className="size-4 shrink-0" aria-hidden="true" />
                         {t("lockoutOverrideNote")}
                       </p>
                     ) : null}
 
                     {calendarOpen ? (
-                      <div className="bg-background ring-rule rounded-xl p-3 ring-1">
+                      <div className="bg-background ring-line rounded-xl p-3 ring-1">
                         <BookingCalendar
                           selected={range.selected}
                           range={{ start: range.start, end: range.end }}
@@ -631,7 +631,7 @@ export function AmendSheet({
 
                 {days.length > 0 && (canEditTimes || (canEditDates && (baseline.start_date !== form.start_date || baseline.end_date !== form.end_date))) ? (
                   <Field label={td("dayModes")}>
-                    <ul className="border-rule divide-rule flex flex-col divide-y rounded-lg border">
+                    <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
                       {days.map((day) => {
                         const label = dayLabel.format(new Date(`${day}T00:00:00Z`));
                         return (
@@ -719,7 +719,7 @@ export function AmendSheet({
             {diffs.length > 0 || (canReopen && reachedTeams.length > 0) ? (
               <FormSection title={t("sections.impact")} description={t("impactHint")}>
                 {diffs.length > 0 ? (
-                  <ul className="border-rule divide-rule flex flex-col divide-y rounded-lg border">
+                  <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
                     {diffs.map((diff) => (
                       <li
                         key={diff.field}
@@ -756,7 +756,7 @@ export function AmendSheet({
                       return (
                         <li
                           key={team}
-                          className="bg-sunk ring-rule flex flex-col gap-2.5 rounded-lg p-3 ring-1 sm:flex-row sm:items-center sm:justify-between"
+                          className="bg-surface-2 ring-line flex flex-col gap-2.5 rounded-lg p-3 ring-1 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex items-center gap-2.5">
                             <Icon className="text-ink-2 size-4 shrink-0" aria-hidden="true" />
@@ -783,8 +783,8 @@ export function AmendSheet({
                               className={cn(
                                 "w-fit rounded-full px-2.5 py-1 text-[12.5px] font-bold",
                                 currentAction === "reopen"
-                                  ? "bg-door-ochre-soft text-door-ochre-ink"
-                                  : "bg-card text-ink-2 ring-rule ring-1",
+                                  ? "bg-yellow-soft text-yellow-ink"
+                                  : "bg-card text-ink-2 ring-line ring-1",
                               )}
                             >
                               {t(`actions.${currentAction}`)}
@@ -816,7 +816,7 @@ export function AmendSheet({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("cancel")}
             </Button>
-            <Button type="button" variant="ochre" onClick={onSave} disabled={!canSubmit}>
+            <Button type="button" variant="default" onClick={onSave} disabled={!canSubmit}>
               {busy ? <Loader2 className="animate-spin" /> : <Check />}
               {t("save")}
             </Button>

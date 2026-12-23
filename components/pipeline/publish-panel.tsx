@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Ellipsis, ExternalLink, Eye, Globe, Loader2, PartyPopper, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door } from "@/components/najdi";
+import { StateCard } from "@/components/gdg";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import {
@@ -33,12 +33,12 @@ import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { isolate } from "@/lib/format";
 
 /**
- * The publish door. The request's draft event goes live as it stands: what the
+ * The publish card. The request's draft event goes live as it stands: what the
  * teams handed over plus the department's settings, with no admin review after
  * it. Like the Events page, the primary action publishes and opens registration;
  * publishing without opening it sits in the overflow. The button asks first.
  *
- * Before the teams finish, the department sees a quiet door saying when it can
+ * Before the teams finish, the department sees a quiet card saying when it can
  * publish; a super admin may publish early, set apart in a BehalfFrame.
  */
 export function PublishPanel({ request }: { request: EventRequestDetail }) {
@@ -53,7 +53,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
 
   if (request.stage === "published" && request.event_id) {
     return (
-      <Door tone="green" aria-label={t("published")}>
+      <StateCard tone="green" aria-label={t("published")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2.5 text-[15px] font-bold">
             <PartyPopper className="text-green size-5 shrink-0" />
@@ -68,7 +68,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
             </Button>
           ) : null}
         </div>
-      </Door>
+      </StateCard>
     );
   }
   if (request.stage === "cancelled") return null;
@@ -78,7 +78,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
     // The department, before the teams finish: nothing to press yet.
     if (!behalf && can("pipeline.request", request.department.id) && early) {
       return (
-        <div className="bg-sunk ring-rule rounded-xl px-4 py-3.5 ring-1 sm:px-5">
+        <div className="bg-surface-2 ring-line rounded-xl px-4 py-3.5 ring-1 sm:px-5">
           <p className="text-[15px] font-bold">{t("waitingTitle")}</p>
         </div>
       );
@@ -110,7 +110,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
       <Button
-        variant="green"
+        variant="default"
         size="lg"
         className="max-sm:flex-1"
         onClick={() => setAsking({ openRegistration: true })}
@@ -151,14 +151,14 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="text-door-madder-ink size-5 shrink-0" />
+            <TriangleAlert className="text-red-ink size-5 shrink-0" />
             {early ? t("confirmEarlyTitle") : t("confirmTitle")}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-2">
               <p>{asking?.openRegistration && takesRegistrations ? t("confirmBodyOpen") : t("confirmBody")}</p>
               {early || behalf ? (
-                <p className="text-door-madder-ink font-medium">{t(early ? "confirmEarly" : "confirmFor", { name: department })}</p>
+                <p className="text-red-ink font-medium">{t(early ? "confirmEarly" : "confirmFor", { name: department })}</p>
               ) : null}
               <p className="text-foreground font-medium">{t("confirmFinal")}</p>
             </div>
@@ -172,7 +172,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
-          <Button variant="green" onClick={onPublish} disabled={!checked || publish.isPending}>
+          <Button variant="default" onClick={onPublish} disabled={!checked || publish.isPending}>
             {publish.isPending ? <Loader2 className="animate-spin" /> : <Globe />}
             {asking?.openRegistration && takesRegistrations ? t("confirmButtonOpen") : t("confirmButton")}
           </Button>
@@ -200,13 +200,13 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   }
 
   return (
-    <Door tone="ochre" aria-labelledby="publish-title">
+    <StateCard tone="yellow" aria-labelledby="publish-title">
       <h2 id="publish-title" className="text-xl leading-snug font-extrabold">
         {early ? t("titleEarly") : t("title")}
       </h2>
       <p className="text-sm font-medium">{early ? t("hintEarly") : t("hint")}</p>
       {actions}
       {dialog}
-    </Door>
+    </StateCard>
   );
 }

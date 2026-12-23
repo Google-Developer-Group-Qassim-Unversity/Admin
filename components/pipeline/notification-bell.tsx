@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Ban, Bell, CalendarClock, CalendarX2, CheckCheck, CornerUpLeft, Hourglass, Inbox, Megaphone, PencilLine, RotateCcw, Send, XCircle, type LucideIcon } from "lucide-react";
 
 import { useDepartmentName } from "@/components/pipeline/shared";
-import { Plate, type Tone } from "@/components/najdi";
+import { IconTile, type Tone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,23 +16,23 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { NotificationKind, NotificationScope } from "@/lib/pipeline-types";
 import { useTimeAgo } from "@/lib/format";
 
-/** Each kind on its plate: ochre is waiting on the reader, madder went wrong, green moved on, neutral is news. */
+/** Each kind on its tile: yellow is waiting on the reader, red went wrong, green moved on, neutral is news. */
 const KIND: Record<NotificationKind, { tone: Tone; icon: LucideIcon }> = {
-  request_received: { tone: "ochre", icon: Inbox },
-  media_received: { tone: "ochre", icon: Megaphone },
-  ready_to_publish: { tone: "ochre", icon: Send },
-  returned: { tone: "madder", icon: CornerUpLeft },
-  dates_banned: { tone: "madder", icon: Ban },
-  hold_expired: { tone: "madder", icon: Hourglass },
+  request_received: { tone: "yellow", icon: Inbox },
+  media_received: { tone: "yellow", icon: Megaphone },
+  ready_to_publish: { tone: "yellow", icon: Send },
+  returned: { tone: "red", icon: CornerUpLeft },
+  dates_banned: { tone: "red", icon: Ban },
+  hold_expired: { tone: "red", icon: Hourglass },
   task_done: { tone: "green", icon: CheckCheck },
   // News, not a state: the dates moved, nothing is asked of the reader.
   dates_changed: { tone: "neutral", icon: CalendarClock },
   confirmation_changed: { tone: "neutral", icon: CalendarClock },
-  overridden: { tone: "madder", icon: CalendarX2 },
+  overridden: { tone: "red", icon: CalendarX2 },
   // News too: the work stops, nothing is asked of the reader.
   cancelled: { tone: "neutral", icon: XCircle },
   request_amended: { tone: "neutral", icon: PencilLine },
-  task_reopened: { tone: "ochre", icon: RotateCcw },
+  task_reopened: { tone: "yellow", icon: RotateCcw },
 };
 
 
@@ -80,7 +80,7 @@ function NotificationPopover() {
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="size-5" strokeWidth={2} />
           {unread > 0 ? (
-            <span className="bg-door-madder text-on-door tabular absolute top-0.5 end-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs leading-none font-bold ring-background ring-2">
+            <span className="bg-red text-primary-foreground tabular absolute top-0.5 end-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs leading-none font-bold ring-background ring-2">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}
@@ -108,7 +108,7 @@ function NotificationPopover() {
           )}
         </div>
         {canViewClub ? (
-          <div className="border-rule flex flex-col gap-2 border-b px-3 py-2.5">
+          <div className="border-line flex flex-col gap-2 border-b px-3 py-2.5">
             <SegmentedControl
               label={t("scope.label")}
               value={scope}
@@ -127,14 +127,14 @@ function NotificationPopover() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : shown.error ? (
-          <p className="text-door-madder-ink px-4 py-8 text-center text-sm font-medium">{t("failed")}</p>
+          <p className="text-red-ink px-4 py-8 text-center text-sm font-medium">{t("failed")}</p>
         ) : !data?.items.length ? (
           <div className="text-ink-2 flex flex-col items-center gap-2 px-6 py-10 text-center text-sm text-pretty">
             <Bell className="size-6 opacity-50" />
             {canViewClub && scope === "mine" ? t("noneMine") : t("none")}
           </div>
         ) : (
-          <ul className="divide-rule max-h-[min(30rem,60dvh)] divide-y overflow-y-auto overscroll-contain">
+          <ul className="divide-line max-h-[min(30rem,60dvh)] divide-y overflow-y-auto overscroll-contain">
             {data.items.map((n) => (
               <li key={n.id}>
                 <Link
@@ -143,9 +143,9 @@ function NotificationPopover() {
                     if (!n.read) read.mutate(n.id);
                     setOpen(false);
                   }}
-                  className="hover:bg-sunk focus-visible:bg-sunk flex items-center gap-3 px-4 py-3 outline-none transition-colors"
+                  className="hover:bg-surface-2 focus-visible:bg-surface-2 flex items-center gap-3 px-4 py-3 outline-none transition-colors"
                 >
-                  <Plate
+                  <IconTile
                     tone={scope === "club" ? "neutral" : KIND[n.kind].tone}
                     icon={KIND[n.kind].icon}
                     size="sm"
@@ -162,7 +162,7 @@ function NotificationPopover() {
                   </div>
                   {n.read ? null : (
                     <span
-                      className={`size-2 shrink-0 rounded-full ${scope === "club" ? "bg-adobe" : "bg-door-ochre"}`}
+                      className={`size-2 shrink-0 rounded-full ${scope === "club" ? "bg-line-strong" : "bg-yellow"}`}
                       aria-hidden="true"
                     />
                   )}

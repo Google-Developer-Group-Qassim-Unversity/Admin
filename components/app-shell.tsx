@@ -26,7 +26,7 @@ import {
 import { AuthButton } from "@/components/auth-button";
 import { GdgLogo } from "@/components/brand-mark";
 import { IdentityBadge } from "@/components/identity-badge";
-import { Count } from "@/components/najdi";
+import { Count } from "@/components/gdg";
 import { TitleSlotContext } from "@/components/page-title";
 import { CommandPalette } from "@/components/command-palette";
 import { LanguageSegmented, LanguageToggle } from "@/components/language-toggle";
@@ -48,7 +48,7 @@ import { usePipelineRole } from "@/components/pipeline/roles";
 import { cn } from "@/lib/utils";
 import { useInbox, usePipelineMe, useRequestSlice } from "@/hooks/use-pipeline";
 
-/** Routes that render bare - the QR projector screen, the access wall and sign-in. */
+/** Routes that render bare - the QR projector screen, the no-access page and sign-in. */
 const MINIMAL_ROUTES = ["/qr-display", "/access-denied", "/sign-in"];
 
 type NavItem = {
@@ -158,7 +158,7 @@ function NavLinks() {
                   <Icon className="size-[19px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{t(item.key)}</span>
-                {item.href === "/pipeline" && waiting > 0 ? <Count tone="ochre" className="me-1.5">{waiting}</Count> : null}
+                {item.href === "/pipeline" && waiting > 0 ? <Count tone="yellow" className="me-1.5">{waiting}</Count> : null}
               </Link>
             );
           })}
@@ -257,7 +257,7 @@ function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; l
       <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "text-pill-ink [background:var(--pill)]" : "text-ink-3")}>
         <Icon className="size-5" strokeWidth={2.1} />
         {count > 0 ? (
-          <Count tone="ochre" className="ring-card absolute -top-1 -end-0.5 h-[18px] min-w-[18px] px-1 ring-2">
+          <Count tone="yellow" className="ring-card absolute -top-1 -end-0.5 h-[18px] min-w-[18px] px-1 ring-2">
             {count}
           </Count>
         ) : null}

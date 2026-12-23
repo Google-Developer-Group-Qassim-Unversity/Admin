@@ -141,12 +141,12 @@ export function RecipientsField({
         })}
       </p>
       <div id={`${id}-invalid`}>
-        {parsed.invalid.length > 0 && <p className="text-door-madder-ink text-[13px]">
+        {parsed.invalid.length > 0 && <p className="text-red-ink text-[13px]">
           {t("invalidHint")} {parsed.invalid.map((token, i) => <React.Fragment key={i}><bdi className="break-all">{token}</bdi>{i < parsed.invalid.length - 1 ? ", " : ""}</React.Fragment>)}
         </p>}
       </div>
       {value.length > 0 && (
-        <ul className="ring-rule divide-rule max-h-56 divide-y overflow-y-auto overscroll-contain rounded-lg ring-1">
+        <ul className="ring-line divide-line max-h-56 divide-y overflow-y-auto overscroll-contain rounded-lg ring-1">
           {value.map((r) => (
             <li key={r.email} className="flex items-center gap-2 py-1 ps-3 pe-1">
               <span className="flex min-w-0 flex-1 flex-col">

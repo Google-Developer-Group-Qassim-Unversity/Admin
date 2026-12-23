@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfirmChange } from "@/components/club-structure/confirm-change";
 import { PageHeader } from "@/components/page-header";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { DepartmentCard } from "@/components/club-structure/department-card";
 import { DepartmentDrawer } from "@/components/club-structure/department-drawer";
 import {
@@ -70,11 +70,11 @@ function CopyStructure({ overview, semesters }: { overview: ClubOverview; semest
 
   return (
     <section
-      className="bg-door-ochre-soft text-door-ochre-ink space-y-3 rounded-xl p-4 shadow-[inset_0_0_0_1px_var(--door-ochre)] sm:p-5"
+      className="bg-yellow-soft text-yellow-ink space-y-3 rounded-xl p-4 shadow-[inset_0_0_0_1px_var(--yellow)] sm:p-5"
       aria-labelledby="club-copy"
     >
       <div className="flex items-start gap-3">
-        <Plate tone="ochre" icon={Copy} size="sm" />
+        <IconTile tone="yellow" icon={Copy} size="sm" />
         <div>
           <h2 id="club-copy" className="text-foreground text-base font-bold">
             {t("copyTitle", { semester: target.name })}
@@ -96,7 +96,7 @@ function CopyStructure({ overview, semesters }: { overview: ClubOverview; semest
           </SelectContent>
         </Select>
         <Button
-          variant="ochre"
+          variant="default"
           disabled={!source || copy.isPending}
           onClick={() => {
             copy.reset();
@@ -146,9 +146,9 @@ function AddDepartmentToSemester({ overview }: { overview: ClubOverview }) {
 
   return (
     <div className="w-full min-w-0 space-y-1 sm:w-auto">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <Select value={departmentId} onValueChange={setDepartmentId}>
-          <SelectTrigger className="w-full min-w-0 sm:w-64" aria-label={t("addDepartmentToSemester")}>
+          <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label={t("addDepartmentToSemester")}>
             <SelectValue placeholder={t("addDepartmentToSemester")} />
           </SelectTrigger>
           <SelectContent>
@@ -165,7 +165,7 @@ function AddDepartmentToSemester({ overview }: { overview: ClubOverview }) {
         </Button>
       </div>
       {add.error && (
-        <p role="alert" className="text-door-madder-ink text-sm">
+        <p role="alert" className="text-red-ink text-sm">
           {describeError(add.error, true)}
         </p>
       )}
@@ -255,7 +255,7 @@ function ClubStructureOverview() {
       {overview.data && semester && (
         <>
           {/* One quiet strip of numbers, not a row of tiles; on a phone, one line of text. */}
-          <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px] sm:bg-card sm:ring-rule sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
+          <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[13px] sm:bg-card sm:ring-line sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
             {[
               { label: t("semesterDepartments", { semester: semester.name }), value: departments.length },
               { label: t("active"), value: departments.filter((department) => department.active).length },
@@ -263,7 +263,7 @@ function ClubStructureOverview() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="border-rule flex min-w-0 items-baseline gap-1 after:ps-0.5 after:content-['·'] last:after:content-none sm:flex-col-reverse sm:items-stretch sm:gap-0.5 sm:border-e sm:px-5 sm:py-3 sm:after:content-none sm:last:border-e-0"
+                className="border-line flex min-w-0 items-baseline gap-1 sm:flex-col-reverse sm:items-stretch sm:gap-0.5 sm:border-e sm:px-5 sm:py-3 sm:last:border-e-0"
               >
                 <dt className="leading-snug sm:text-[13px]">{stat.label}</dt>
                 <dd className="text-foreground font-bold tabular-nums max-sm:order-first sm:text-[21px] sm:leading-tight">
@@ -276,7 +276,7 @@ function ClubStructureOverview() {
             <CopyStructure key={semester.id} overview={overview.data} semesters={semesters.data} />
           )}
           <section aria-label={t("departments")} className="panel flex min-w-0 flex-col gap-4">
-            <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div className="border-line [&_[data-slot=input]]:bg-surface-2 [&_[data-slot=input]]:not-focus-visible:border-transparent [&_[data-slot=select-trigger]]:bg-surface-2 [&_[data-slot=select-trigger]]:not-focus-visible:border-transparent flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               {canEdit ? <AddDepartmentToSemester key={semester.id} overview={overview.data} /> : <span />}
               <div className="relative w-full sm:w-64">
                 <Search
@@ -308,8 +308,8 @@ function ClubStructureOverview() {
                 ))}
               </div>
             ) : (
-              <div className="border-adobe mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center">
-                <Plate tone="neutral" icon={Network} />
+              <div className="border-line-strong mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center">
+                <IconTile tone="neutral" icon={Network} />
                 <p className="text-ink-2 max-w-sm text-sm">
                   {search.trim() ? t("noDepartmentsFound") : t("noSemesterDepartments", { semester: semester.name })}
                 </p>

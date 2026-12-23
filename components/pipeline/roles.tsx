@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Building2, Check, Crown } from "lucide-react";
 
-import { INK, Mark, Plate } from "@/components/najdi";
+import { INK, StateDot, IconTile } from "@/components/gdg";
 import { TEAM_ICON, useDepartmentName } from "@/components/pipeline/shared";
 import { ROLE_TONE } from "@/components/status-badge";
 import { useAccess } from "@/hooks/use-access";
@@ -139,17 +139,16 @@ export function usePartyName() {
 }
 
 /**
- * The super admin's seal: a red chip with a crown. Red because it is a
- * caution, not a rank: these powers skip every rule, and what they do cannot
- * always be taken back. It appears on the top bar and wherever a super admin
- * is acting for someone else.
+ * The super admin's seal: a grey chip with a crown. Red stays for things that
+ * went wrong. It appears on the top bar and wherever a super admin is acting
+ * for someone else.
  */
 export function SuperAdminSeal({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useTranslations("roles");
   return (
     <span
       className={cn(
-        "bg-red-soft text-red-ink inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full text-[13px] leading-none font-bold",
+        "bg-surface-3 text-foreground inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full text-[13px] leading-none font-bold",
         compact ? "w-7 justify-center" : "px-2.5",
         className,
       )}
@@ -161,8 +160,8 @@ export function SuperAdminSeal({ className, compact = false }: { className?: str
 }
 
 /**
- * A request seen by a super admin it is not waiting on: the plain wall, not a
- * painted door. It says who the request is for and that they know about it,
+ * A request seen by a super admin it is not waiting on: a plain line, not a
+ * dark card. It says who the request is for and that they know about it,
  * shows the same details and controls the owner sees, and sets the controls
  * apart under "act on their behalf" so stepping in is a decision, not a habit.
  */
@@ -188,9 +187,9 @@ export function BehalfFrame({
   const icon = party.kind === "team" ? TEAM_ICON[party.team] : Building2;
 
   return (
-    <section className={cn("bg-card ring-rule overflow-hidden rounded-xl ring-1", className)} {...props}>
+    <section className={cn("bg-card ring-line overflow-hidden rounded-xl ring-1", className)} {...props}>
       <header className="flex items-start gap-3 px-4 pt-4 pb-3 sm:px-5">
-        <Plate tone={party.kind === "team" ? "indigo" : "neutral"} icon={icon} />
+        <IconTile tone={party.kind === "team" ? "blue" : "neutral"} icon={icon} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-ink-2 text-[12.5px] font-bold">
             {party.kind === "team" ? t("forTeam", { name: isolate(name) }) : t("forDepartment", { name: isolate(name) })}
@@ -203,7 +202,7 @@ export function BehalfFrame({
       </header>
       {children ? <div className="flex flex-col gap-3 px-4 pb-4 sm:px-5">{children}</div> : null}
       {actions ? (
-        <div className="bg-sunk border-rule flex flex-col gap-3 border-t px-4 py-3.5 sm:px-5">
+        <div className="bg-surface-2 border-line flex flex-col gap-3 border-t px-4 py-3.5 sm:px-5">
           <p className="flex items-start gap-2 text-[13px] font-bold">
             <Crown className={cn("mt-px size-4 shrink-0", INK[ROLE_TONE.superAdmin])} aria-hidden="true" />
             <span>
@@ -220,13 +219,14 @@ export function BehalfFrame({
 
 /**
  * One line that tells a super admin they are looking at someone else's work:
- * the crown in madder, then the sentence. Sits under a view's heading.
+ * a crown, then the sentence, on a quiet ground: nothing is wrong. Sits at the
+ * top of a view.
  */
 export function BehalfNote({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p
       className={cn(
-        "bg-door-madder-soft text-door-madder-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-[13.5px] font-medium text-pretty",
+        "bg-surface-2 text-ink-2 flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-[14px] text-pretty",
         className,
       )}
     >
@@ -236,57 +236,23 @@ export function BehalfNote({ children, className }: { children: React.ReactNode;
   );
 }
 
-const TASK_MARK: Record<TaskState["status"], "indigo" | "green" | "madder" | "umber"> = {
-  brief: "umber",
-  open: "indigo",
-  returned: "madder",
+const TASK_MARK: Record<TaskState["status"], "blue" | "green" | "red" | "gray"> = {
+  brief: "gray",
+  open: "blue",
+  returned: "red",
   done: "green",
 };
 
 /**
- * Who has a request now, for a list row. "Waiting on you" in ochre only when
- * it is the reader's own turn; a team's part is named with its state (a check
- * once done); a department's turn names the department. Nothing for a request
- * that is over.
+ * The teams a request is with now, each with how far it has got (a check once
+ * done). Nothing when it is not with a team.
  */
-export function TurnLine({
-  request,
-  role,
-  showDepartment = true,
-  className,
-}: {
-  request: EventRequestSummary;
-  role: PipelineRole;
-  /** Name the department when it is the department's turn (off when every row is the reader's own department). */
-  showDepartment?: boolean;
-  className?: string;
-}) {
+export function TeamsLine({ request, className }: { request: EventRequestSummary; className?: string }) {
   const t = useTranslations("pipeline");
-  const tr = useTranslations("roles.turn");
-  const departmentName = useDepartmentName();
   const turn = whoseTurn(request);
-  if (!turn) return null;
+  if (turn?.kind !== "teams") return null;
 
-  if (isMyTurn(role, request)) {
-    return (
-      <span className={cn("inline-flex items-center gap-1.5 font-bold", INK.ochre, className)}>
-        <Mark tone="ochre" className="size-2" />
-        {turn.kind === "teams" ? tr("yourTeam") : tr("you")}
-      </span>
-    );
-  }
-  if (turn.kind === "department") {
-    return (
-      <span className={cn("text-ink-2 inline-flex items-center gap-1.5 font-bold", className)}>
-        <Mark tone="neutral" className="size-2" />
-        {showDepartment ? tr("withDepartment", { name: isolate(departmentName(request.department)) }) : tr("withYourDepartment")}
-      </span>
-    );
-  }
-  // A team step: name each team on it, and how far each has got.
-  const states = request.stage === "in_review"
-    ? (request.task_states ?? []).filter((s) => s.team !== "media")
-    : (request.task_states ?? []).filter((s) => s.team === "media");
+  const states = (request.task_states ?? []).filter((s) => (s.team === "media") === (request.stage !== "in_review"));
   const shown: TaskState[] = states.length
     ? states
     : turn.teams.map((team) => ({ team, status: "open", opened_at: null, done_at: null }));
@@ -294,7 +260,7 @@ export function TurnLine({
     <span className={cn("inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-bold", className)}>
       {shown.map((s) => (
         <span key={s.team} className={cn("inline-flex items-center gap-1", s.status === "done" ? INK.green : "text-ink-2")}>
-          {s.status === "done" ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /> : <Mark tone={TASK_MARK[s.status]} className="size-2" />}
+          {s.status === "done" ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /> : <StateDot tone={TASK_MARK[s.status]} className="size-2" />}
           {t(`teams.${s.team}`)}
           <span className="sr-only"> · {t(`review.status.${s.status}`)}</span>
         </span>

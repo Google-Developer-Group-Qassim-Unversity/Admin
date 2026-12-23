@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Plate } from '@/components/najdi';
+import { IconTile } from '@/components/gdg';
 import { CONTENT_LINK_TONE, StatePill } from '@/components/status-badge';
 import { useDeleteContentLink, useUpdateContentLink } from '@/hooks/use-event';
 import { looksLikeUrl } from '@/lib/content-links';
@@ -36,7 +36,7 @@ interface ContentLinkItemProps {
 }
 
 /**
- * One content link as a row on the wall: a plate in its publish state, the
+ * One content link as a row: an icon in its publish state, the
  * label and URL editable in place, and under them the state pill, the publish
  * switch and the copy / delete actions.
  */
@@ -121,8 +121,8 @@ export function ContentLinkItem({ eventId, link }: ContentLinkItemProps) {
   };
 
   return (
-    <li className="border-rule flex items-start gap-3 border-b px-1 py-3">
-      <Plate tone={tone} icon={Icon} className="mt-0.5" />
+    <li className="border-line flex items-start gap-3 border-b py-4 last:border-b-0">
+      <IconTile tone={tone} icon={Icon} className="mt-0.5" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Input
@@ -156,7 +156,7 @@ export function ContentLinkItem({ eventId, link }: ContentLinkItemProps) {
           className="text-ink-2 text-[13px] md:text-[13px]"
         />
         {isDirty && !canSave && !pending && (
-          <p className="text-door-madder-ink text-[13px]" dir="auto">
+          <p className="text-red-ink text-[13px]" dir="auto">
             {label.trim() === '' ? t('labelInvalid') : t('rowInvalid')}
           </p>
         )}
@@ -183,7 +183,7 @@ export function ContentLinkItem({ eventId, link }: ContentLinkItemProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-door-madder-ink hover:text-door-madder-ink"
+                className="text-red-ink hover:text-red-ink"
                 onClick={() => setConfirmDelete(true)}
                 disabled={pending}
                 title={t('deleteLink')}
@@ -202,7 +202,7 @@ export function ContentLinkItem({ eventId, link }: ContentLinkItemProps) {
                 <AlertDialogFooter>
                   <AlertDialogCancel disabled={deleteLink.isPending}>{t('deleteCancel')}</AlertDialogCancel>
                   <AlertDialogAction
-                    variant="madder"
+                    variant="danger"
                     onClick={(e) => {
                       e.preventDefault();
                       remove();

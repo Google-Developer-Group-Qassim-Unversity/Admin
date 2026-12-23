@@ -6,8 +6,8 @@ import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, ExternalLink, Info } from "lucide-react";
 
-import { Fact } from "@/components/najdi";
-import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { Fact } from "@/components/gdg";
+import { useDepartmentName, useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
 import { intlLocale } from "@/lib/format";
@@ -20,7 +20,6 @@ import type { DesignBrief, EventRequestDetail, LogisticsBrief } from "@/lib/pipe
  * can copy, not a form with every control greyed out.
  */
 
-const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
 function daysOf(start: string | null, end: string | null): string[] {
   if (!start || !end || end < start) return [];
@@ -68,12 +67,12 @@ export function TextBlock({ label, text, copy = false }: { label: string; text: 
         <h4 className="text-ink-2 text-[13px] font-bold">{label}</h4>
         {copy ? (
           <Button variant="ghost" size="sm" className="text-ink-2 hover:text-foreground -me-2 h-8" onClick={onCopy}>
-            {copied ? <Check className="text-door-green-ink" /> : <Copy />}
+            {copied ? <Check className="text-green-ink" /> : <Copy />}
             {copied ? t("copied") : t("copy")}
           </Button>
         ) : null}
       </div>
-      <p dir="auto" className="bg-sunk rounded-lg px-3.5 py-3 text-[15px] leading-relaxed whitespace-pre-wrap">
+      <p dir="auto" className="bg-surface-2 rounded-lg px-3.5 py-3 text-[15px] leading-relaxed whitespace-pre-wrap">
         {text}
       </p>
     </section>
@@ -87,13 +86,13 @@ function Links({ label, links }: { label: string; links: string[] | undefined })
       <h4 className="text-ink-2 text-[13px] font-bold">{label}</h4>
       <ul className="flex flex-col">
         {links.map((link) => (
-          <li key={link} className="border-rule border-b last:border-b-0">
+          <li key={link} className="border-line border-b last:border-b-0">
             <a
               href={link}
               target="_blank"
               rel="noreferrer"
               dir="ltr"
-              className="text-door-indigo-ink flex min-h-11 items-center gap-2 py-1.5 text-[13.5px] font-medium break-all underline-offset-3 hover:underline"
+              className="text-blue-ink flex min-h-11 items-center gap-2 py-1.5 text-[13.5px] font-medium break-all underline-offset-3 hover:underline"
             >
               <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               {link}
@@ -137,6 +136,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
   const ts = useTranslations("pipeline.stations");
   const locale = useLocale();
   const formatRange = useFormatDateRange();
+  const formatTimes = useFormatTimeRange();
   const departmentName = useDepartmentName();
   const api = useApi();
   const d = request.details;
@@ -153,7 +153,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
     : null;
 
   const time = d.daily_start_time ? (
-    <span className="tabular" dir="ltr">{`${hhmm(d.daily_start_time)}–${hhmm(d.daily_end_time)}`}</span>
+    <span className="tabular">{formatTimes(d.daily_start_time, d.daily_end_time)}</span>
   ) : null;
 
   return (
@@ -171,7 +171,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
             ) : null
           }
         />
-        <Row term={t("startTime")} value={time} />
+        <Row term={t("time")} value={time} />
         <Row term={t("eventType")} value={d.event_type ? t(`eventTypes.${d.event_type}`) : null} />
         <Row term={t("presenterName")} value={d.presenter_name ? <bdi>{d.presenter_name}</bdi> : null} />
         {full || d.presenter_email ? (
@@ -208,7 +208,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
         ) : null}
       </Facts>
       {request.within_official_hours === false ? (
-        <p className="bg-door-ochre-soft text-door-ochre-ink flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
+        <p className="bg-yellow-soft text-yellow-ink flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
           <Info className="size-3.5" aria-hidden="true" />
           {t("officialHoursOutside")}
         </p>
@@ -228,7 +228,7 @@ export function DesignBriefSummary({ request }: { request: EventRequestDetail })
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="bg-door-indigo-soft text-door-indigo-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
+      <p className="bg-blue-soft text-blue-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {t("rule")}
       </p>

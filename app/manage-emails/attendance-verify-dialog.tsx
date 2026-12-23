@@ -17,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-import { SOFT } from "@/components/najdi";
+import { SOFT } from "@/components/gdg";
 
 import type { CsvRow } from "./types";
 import { isolate } from "@/lib/format";
@@ -45,7 +45,7 @@ export function AttendanceVerifyDialog({
       <DialogContent className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0 sm:max-h-[80vh] sm:max-w-3xl">
         <DialogHeader className="px-5 pt-7 pb-3 sm:p-6 sm:pb-2">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-            <span className="bg-door-ochre-soft text-door-ochre-ink flex size-8 shrink-0 items-center justify-center rounded-lg">
+            <span className="bg-yellow-soft text-yellow-ink flex size-8 shrink-0 items-center justify-center rounded-lg">
               <AlertCircle className="h-4 w-4" />
             </span>
             {t("title")}
@@ -73,7 +73,7 @@ export function AttendanceVerifyDialog({
               </div>
               <span
                 dir="auto"
-                className={`inline-flex max-w-full rounded-full px-2.5 py-0.5 text-xs font-medium ${SOFT.ochre}`}
+                className={`inline-flex max-w-full rounded-full px-2.5 py-0.5 text-xs font-medium ${SOFT.yellow}`}
               >
                 <span className="truncate">{row.eventName}</span>
               </span>
@@ -84,7 +84,7 @@ export function AttendanceVerifyDialog({
                 </Button>
                 <Button
                   variant="outline"
-                  className="text-door-green-ink"
+                  className="text-green-ink"
                   onClick={() => {
                     onAllow(i);
                     toast.success(t("allowedToast", { name: isolate(unverifiedRows[i].name) }));
@@ -100,7 +100,7 @@ export function AttendanceVerifyDialog({
 
         <div className="hidden flex-1 overflow-auto px-6 py-2 sm:block">
           <Table>
-            <TableHeader className="bg-sunk sticky top-0 z-10">
+            <TableHeader className="bg-surface-2 sticky top-0 z-10">
               <TableRow className="h-10">
                 <TableHead className="text-xs font-semibold py-0">{t("studentName")}</TableHead>
                 <TableHead className="text-xs font-semibold py-0">{t("claimedEvent")}</TableHead>
@@ -123,7 +123,7 @@ export function AttendanceVerifyDialog({
                     </div>
                   </TableCell>
                   <TableCell className="py-2">
-                    <Badge variant="outline" dir="auto" className={`text-[11px] border-transparent ${SOFT.ochre}`}>
+                    <Badge variant="outline" dir="auto" className={`text-[11px] border-transparent ${SOFT.yellow}`}>
                       {row.eventName}
                     </Badge>
                   </TableCell>
@@ -142,7 +142,7 @@ export function AttendanceVerifyDialog({
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        className="text-door-green-ink hover:bg-door-green-soft"
+                        className="text-green-ink hover:bg-green-soft"
                         onClick={() => {
                           onAllow(i);
                           toast.success(t("allowedToast", { name: isolate(unverifiedRows[i].name) }));
@@ -160,7 +160,7 @@ export function AttendanceVerifyDialog({
           </Table>
         </div>
 
-        <DialogFooter className="border-t bg-sunk px-5 py-3 sm:p-6 sm:pt-3">
+        <DialogFooter className="border-t bg-surface-2 px-5 py-3 sm:p-6 sm:pt-3">
           <div className="flex w-full items-center justify-between gap-3">
             <div className="text-xs text-muted-foreground">
               <span className="tabular font-bold text-foreground">{unverifiedRows.length}</span> {t("remaining")}

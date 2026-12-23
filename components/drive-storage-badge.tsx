@@ -41,16 +41,16 @@ export function DriveStorageBadge({ className }: DriveStorageBadgeProps) {
 
   return (
     <Badge
-      variant={isWarning ? 'ochre' : 'secondary'}
+      variant={isWarning ? 'yellow' : 'secondary'}
       title={tooltipTitle}
       className={`gap-1.5 text-xs tabular shrink-0 transition-colors ${
         isWarning
-          ? 'border-door-ochre-ink/30 font-semibold'
+          ? 'border-yellow-ink/30 font-semibold'
           : 'font-normal text-muted-foreground'
       } ${className ?? ''}`}
     >
       {isWarning ? (
-        <AlertTriangle className="h-3.5 w-3.5 text-door-ochre-ink shrink-0" />
+        <AlertTriangle className="h-3.5 w-3.5 text-yellow-ink shrink-0" />
       ) : (
         <HardDrive className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
       )}

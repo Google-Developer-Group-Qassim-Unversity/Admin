@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { RowsSkeleton } from "@/components/najdi";
+import { RowsSkeleton } from "@/components/gdg";
 import { GivePointsSheet } from "@/components/points/give-points-sheet";
 import { PointsLog } from "@/components/points/points-log";
 import { useBonuses, useGiveOptions } from "@/hooks/use-points";
