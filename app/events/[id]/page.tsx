@@ -4,6 +4,7 @@ import * as React from "react";
 import { parseLocalDateTime, isOvernightEvent, getEventDayCount, getEffectiveEndDate } from "@/lib/utils";
 import { EventHistory } from "@/components/events/event-history";
 import { NextStepCard } from "@/components/events/next-step-card";
+import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
 import { InPipelineNotice } from "@/components/publish-item";
 import { useEventContext } from "@/contexts/event-context";
 import { useEventAttendance, useEventDetails } from "@/hooks/use-event";
@@ -190,6 +191,8 @@ export default function EventInfoPage() {
             )}
           </section>
 
+
+          <EventRecommendationsSection event={event} />
         </div>
 
         <div className="min-w-0 lg:col-start-2">
