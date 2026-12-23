@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  BookOpen,
   CalendarDays,
   CalendarPlus,
   ChevronRight,
@@ -79,6 +80,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/points", key: "points", icon: Trophy },
       { href: "/points/manage", key: "managePoints", icon: ListOrdered },
       { href: "/manage-emails", key: "emails", icon: Mail },
+      { href: "/magazines", key: "magazines", icon: BookOpen },
     ],
   },
   {
