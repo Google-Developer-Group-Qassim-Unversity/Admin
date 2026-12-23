@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 // @ts-expect-error Node's strip-types runner requires the source extension.
 import { canOpen, DEPARTMENT_SCOPED, PERM_GROUPS, type AccessMe } from "../lib/access.ts";
 import {
+  MAX_POINT_REQUEST_TITLE,
   buildCreatePointRequestPayload,
   canWithdrawPointRequest,
   countPointRequestsByStatus,
   filterPointRequests,
+  firstAccessiblePointsRoute,
   normalizeReviewNote,
   validatePointRequestForm,
   type PointRequestFormValues,
@@ -69,6 +71,23 @@ test("validatePointRequestForm enforces title, non-zero integer points in range,
   assert.deepEqual(
     validatePointRequestForm({
       ...baseForm(),
+      title: "a".repeat(150),
+    }),
+    [],
+  );
+
+  assert.equal(MAX_POINT_REQUEST_TITLE, 150);
+  assert.deepEqual(
+    validatePointRequestForm({
+      ...baseForm(),
+      title: "a".repeat(151),
+    }),
+    ["title"],
+  );
+
+  assert.deepEqual(
+    validatePointRequestForm({
+      ...baseForm(),
       points: "-50",
       recipient_type: "department",
       department_ids: [11],
@@ -76,6 +95,24 @@ test("validatePointRequestForm enforces title, non-zero integer points in range,
     }),
     [],
   );
+});
+
+test("firstAccessiblePointsRoute routes non-points.custom staff to their first permitted tab", () => {
+  const makeAccess = (permissions: AccessMe["permissions"]): AccessMe => ({
+    member_id: 7,
+    is_staff: true,
+    is_super_admin: false,
+    semester: null,
+    departments: [],
+    permissions,
+  });
+
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.custom"])), "/points");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.request"])), "/points/requests");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.request_review"])), "/points/requests");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.catalogue"])), "/points/manage");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "kpi.targets"])), "/points/targets");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access"])), "/points/monthly");
 });
 
 test("buildCreatePointRequestPayload computes points_override and scopes recipient IDs", () => {

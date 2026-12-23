@@ -248,7 +248,7 @@ function PointRequestsContent() {
         <ListCard className="px-4" aria-busy="true">
           <RowsSkeleton rows={4} />
         </ListCard>
-      ) : requestsQuery.isError ? (
+      ) : requestsQuery.isLoadingError ? (
         <Alert variant="destructive">
           <AlertCircle />
           <AlertTitle>{t("loadFailed")}</AlertTitle>

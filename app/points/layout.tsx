@@ -19,7 +19,7 @@ type PointsTab = {
 };
 
 const TABS: readonly PointsTab[] = [
-  { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"] },
+  { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"], perms: ["points.custom"] },
   {
     key: "requests",
     href: "/points/requests",

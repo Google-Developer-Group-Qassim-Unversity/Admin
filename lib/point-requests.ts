@@ -7,7 +7,7 @@ import type {
 // @ts-expect-error Node's strip-types runner requires the source extension.
 import { can, type AccessMe } from "./access.ts";
 
-export const MAX_POINT_REQUEST_TITLE = 200;
+export const MAX_POINT_REQUEST_TITLE = 150;
 export const MAX_POINT_REQUEST_REASON = 1000;
 export const MAX_REVIEW_NOTE = 500;
 export const MAX_ABS_REQUEST_POINTS = 10000;
@@ -115,4 +115,17 @@ export function filterPointRequests(
 ): PointRequest[] {
   if (filter === "all") return [...requests];
   return requests.filter((r) => r.status === filter);
+}
+
+/**
+ * First Points tab a user can open when they hit `/points` (the sidebar link).
+ * Staff with `points.request` (without `points.custom`) land straight on Requests
+ * instead of hitting a 403 on `GET /bonuses`.
+ */
+export function firstAccessiblePointsRoute(access: AccessMe | null | undefined): string {
+  if (can(access, "points.custom")) return "/points";
+  if (can(access, "points.request") || can(access, "points.request_review")) return "/points/requests";
+  if (can(access, "points.catalogue")) return "/points/manage";
+  if (can(access, "kpi.targets")) return "/points/targets";
+  return "/points/monthly";
 }

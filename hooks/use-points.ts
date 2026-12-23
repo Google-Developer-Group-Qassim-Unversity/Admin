@@ -18,11 +18,12 @@ export const pointsKeys = {
 };
 
 /** Every bonus, newest first, or only the ones linked to `eventId`. */
-export function useBonuses(eventId?: number) {
+export function useBonuses(eventId?: number, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: pointsKeys.list(eventId),
     queryFn: () => api.bonuses.list(eventId ? { eventId } : undefined),
+    enabled,
   });
 }
 
