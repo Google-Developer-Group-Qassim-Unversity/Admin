@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ListCard } from "@/components/list-card";
 import { SectionHead } from "@/components/najdi";
 import { PointsListSkeleton } from "@/components/points-list-states";
 import {
@@ -601,7 +602,7 @@ export default function ManagePointsPage() {
           title={t("actionsTitle")}
           count={isLoading ? undefined : actions.length}
           action={
-            <Button onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
+            <Button variant="outline" onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
               <Plus />
               {t("addAction")}
             </Button>
