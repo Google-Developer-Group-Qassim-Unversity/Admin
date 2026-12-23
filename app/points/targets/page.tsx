@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ListCard } from "@/components/list-card";
 import { EmptyLine, RowsSkeleton } from "@/components/najdi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,13 +160,14 @@ function TargetsForm({
 
   return (
     <>
-      <ul className="md:bg-card md:ring-rule flex max-w-[720px] flex-col md:rounded-xl md:ring-1">
+      <ListCard className="max-w-[720px]">
+      <ul className="flex flex-col">
         {data.departments.map((d, i) => {
           const name = locale === "ar" ? d.ar_name : d.name;
           return (
             <li
               key={d.department_id}
-              className="border-rule grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b px-1 py-3 last:border-b-0 md:px-5"
+              className="border-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0"
             >
               <span className="flex min-w-0 flex-col">
                 <b className="truncate text-[15px]">{name}</b>
@@ -203,6 +205,7 @@ function TargetsForm({
           );
         })}
       </ul>
+      </ListCard>
       <div className="flex max-w-[720px] flex-wrap items-center gap-3">
         <Button onClick={onSave} disabled={save.isPending}>
           {save.isPending ? <Loader2 className="animate-spin" /> : null}

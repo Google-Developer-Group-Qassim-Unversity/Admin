@@ -146,9 +146,9 @@ function AddDepartmentToSemester({ overview }: { overview: ClubOverview }) {
 
   return (
     <div className="w-full min-w-0 space-y-1 sm:w-auto">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <Select value={departmentId} onValueChange={setDepartmentId}>
-          <SelectTrigger className="w-full min-w-0 sm:w-64" aria-label={t("addDepartmentToSemester")}>
+          <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label={t("addDepartmentToSemester")}>
             <SelectValue placeholder={t("addDepartmentToSemester")} />
           </SelectTrigger>
           <SelectContent>
@@ -276,7 +276,7 @@ function ClubStructureOverview() {
             <CopyStructure key={semester.id} overview={overview.data} semesters={semesters.data} />
           )}
           <section aria-label={t("departments")} className="panel flex min-w-0 flex-col gap-4">
-            <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div className="border-line [&_[data-slot=input]]:bg-surface-2 [&_[data-slot=input]]:not-focus-visible:border-transparent [&_[data-slot=select-trigger]]:bg-surface-2 [&_[data-slot=select-trigger]]:not-focus-visible:border-transparent flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               {canEdit ? <AddDepartmentToSemester key={semester.id} overview={overview.data} /> : <span />}
               <div className="relative w-full sm:w-64">
                 <Search

@@ -73,7 +73,7 @@ import {
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import type { ActionWithUsage, ActionType, CreateActionPayload, UpdateActionPayload } from "@/lib/api-types";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ActionFormData {
   action_name: string;
@@ -118,7 +118,15 @@ interface SortableTableRowProps {
   onDelete: (action: ActionWithUsage) => void;
 }
 
+/** The name in the reader's language, then the other one. */
+function useActionNames(action: ActionWithUsage) {
+  const ar = useLocale() === "ar";
+  const [name, otherName] = ar ? [action.ar_action_name, action.action_name] : [action.action_name, action.ar_action_name];
+  return name ? { name, otherName } : { name: otherName, otherName: null };
+}
+
 function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   const {
     attributes,
@@ -154,9 +162,12 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           <span className="tabular text-ink-2 text-xs">#{action.id}</span>
         </div>
       </TableCell>
-      <TableCell className="font-bold">
+      <TableCell className="whitespace-normal">
         <div className="flex items-center gap-2">
-          <span dir="auto">{action.action_name}</span>
+          <span className="flex min-w-0 flex-col">
+            <bdi className="font-bold">{name}</bdi>
+            {otherName ? <bdi className="text-ink-2 text-[13px]">{otherName}</bdi> : null}
+          </span>
           {action.is_hidden && (
             <Badge variant="secondary">
               <EyeOff />
@@ -165,7 +176,6 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           )}
         </div>
       </TableCell>
-      <TableCell dir="rtl" lang="ar">{action.ar_action_name}</TableCell>
       <TableCell className={`tabular font-bold ${action.points < 0 ? "text-door-madder-ink" : ""}`}>
         <span dir="ltr">{formatPoints(action.points)}</span>
       </TableCell>
@@ -215,9 +225,10 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
  * Reordering is a desktop job (drag handles fight the page scroll on touch).
  */
 function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   return (
-    <li className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-3 last:border-b-0">
+    <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
         className={`bg-sunk tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
           action.points < 0 ? "text-door-madder-ink" : action.is_hidden ? "text-ink-2" : ""
@@ -229,12 +240,12 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`} dir="auto">
-          {action.action_name}
+        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`}>
+          <bdi>{name}</bdi>
         </p>
-        {action.ar_action_name ? (
-          <p className="text-ink-2 truncate text-[13px] text-start" dir="rtl" lang="ar">
-            {action.ar_action_name}
+        {otherName ? (
+          <p className="text-ink-2 truncate text-[13px]">
+            <bdi>{otherName}</bdi>
           </p>
         ) : null}
         <div className="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
@@ -611,7 +622,7 @@ export default function ManagePointsPage() {
           ) : filteredAndSortedActions.length === 0 ? (
             <p className="text-ink-2 py-12 text-center text-sm">{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</p>
           ) : (
-            <>
+            <ListCard>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -623,7 +634,7 @@ export default function ManagePointsPage() {
                 />
               ))}
             </ul>
-            <div className="bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 md:block">
+            <div className="hidden md:block">
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
@@ -634,7 +645,6 @@ export default function ManagePointsPage() {
                     <TableRow>
                       <TableHead className="w-[100px]">{t("columnId")}</TableHead>
                       <TableHead>{t("columnName")}</TableHead>
-                      <TableHead>{t("columnArabicName")}</TableHead>
                       <TableHead className="w-[100px]">
                         <button
                           onClick={() => toggleSort("points")}
@@ -676,7 +686,7 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </>
+            </ListCard>
           )}
         </div>
       </section>

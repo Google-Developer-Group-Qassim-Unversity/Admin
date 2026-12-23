@@ -55,6 +55,7 @@ import {
 import { PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
+import { ListCard } from "@/components/list-card";
 import { Mark } from "@/components/najdi";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
@@ -324,7 +325,7 @@ export function ManageMembersContent() {
       </div>
 
       {/* Wider: one quiet strip of numbers. */}
-      <dl className="bg-rule ring-rule hidden gap-px overflow-hidden rounded-xl ring-1 sm:grid sm:grid-cols-5">
+      <dl className="bg-line border-line hidden gap-px overflow-hidden rounded-xl border sm:grid sm:grid-cols-5">
         {(
           [
             { key: "total", label: t("stats.total"), value: stats?.total, icon: Users },
@@ -349,58 +350,6 @@ export function ManageMembersContent() {
         ))}
       </dl>
 
-      <FilterBar
-        search={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={t("searchPlaceholder")}
-        trailing={
-          <>
-            {/* Phones already show the total in the summary line; keep it here only while searching. */}
-            <span className={debouncedSearch.length > 0 ? "tabular" : "tabular max-sm:hidden"}>
-              {t("memberCount", { count: total })}
-              {debouncedSearch.length > 0 && stats && t("filteredFromTotal", { total: stats.total })}
-            </span>
-            {/* Columns only exist on the table; phones sort with a Select instead. */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="hidden md:inline-flex">
-                  <Columns3 className="me-1 h-4 w-4" />
-                  {t("columnsMenu")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                {table
-                  .getAllColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      className="capitalize"
-                      checked={column.getIsVisible()}
-                      onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                    >
-                      {columnLabel(column.id)}
-                    </DropdownMenuCheckboxItem>
-                  ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Select
-              value={phoneSortOf(sorting)}
-              onValueChange={(value) => setSorting([...PHONE_SORTS[value as PhoneSort]])}
-            >
-              <SelectTrigger size="sm" className="w-auto md:hidden" aria-label={t("sort.label")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value="default">{t("sort.default")}</SelectItem>
-                <SelectItem value="name">{t("sort.name")}</SelectItem>
-                <SelectItem value="recent">{t("sort.recent")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </>
-        }
-      />
-
       {isError ? (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
@@ -412,12 +361,65 @@ export function ManageMembersContent() {
         </Alert>
       ) : (
         <>
-          {/* Phones: one compact card per member. */}
-          <div className={`border-line border-t transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
+          <ListCard>
+          <FilterBar
+            inCard
+            search={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder={t("searchPlaceholder")}
+            trailing={
+              <>
+                {/* Phones already show the total in the summary line; keep it here only while searching. */}
+                <span className={debouncedSearch.length > 0 ? "tabular" : "tabular max-sm:hidden"}>
+                  {t("memberCount", { count: total })}
+                  {debouncedSearch.length > 0 && stats && t("filteredFromTotal", { total: stats.total })}
+                </span>
+                {/* Columns only exist on the table; phones sort with a Select instead. */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="hidden md:inline-flex">
+                      <Columns3 className="me-1 h-4 w-4" />
+                      {t("columnsMenu")}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {table
+                      .getAllColumns()
+                      .filter((column) => column.getCanHide())
+                      .map((column) => (
+                        <DropdownMenuCheckboxItem
+                          key={column.id}
+                          className="capitalize"
+                          checked={column.getIsVisible()}
+                          onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                        >
+                          {columnLabel(column.id)}
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Select
+                  value={phoneSortOf(sorting)}
+                  onValueChange={(value) => setSorting([...PHONE_SORTS[value as PhoneSort]])}
+                >
+                  <SelectTrigger size="sm" className="w-auto md:hidden" aria-label={t("sort.label")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    <SelectItem value="default">{t("sort.default")}</SelectItem>
+                    <SelectItem value="name">{t("sort.name")}</SelectItem>
+                    <SelectItem value="recent">{t("sort.recent")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </>
+            }
+          />
+          {/* Phones: one row per member. */}
+          <div className={`transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
             {isPending ? (
               <ul className="flex flex-col">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <li key={i} className="border-rule flex items-center gap-3 border-b px-1 py-3.5">
+                  <li key={i} className="border-line flex items-center gap-3 border-b px-4 py-3.5">
                     <Skeleton className="size-10 rounded-full" />
                     <div className="flex flex-1 flex-col gap-2">
                       <Skeleton className="h-4 w-2/5" />
@@ -438,7 +440,7 @@ export function ManageMembersContent() {
           </div>
 
           <div
-            className={`bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 transition-opacity md:block ${isPlaceholderData ? "opacity-60" : ""}`}
+            className={`hidden transition-opacity md:block ${isPlaceholderData ? "opacity-60" : ""}`}
           >
             <Table>
               <TableHeader>
@@ -483,6 +485,7 @@ export function ManageMembersContent() {
               </TableBody>
             </Table>
           </div>
+          </ListCard>
 
           <ListPager
             page={pagination.pageIndex + 1}
@@ -516,7 +519,7 @@ function MemberRow({ member }: { member: Member }) {
   const t = useTranslations("manageMembersPage");
   const fmt = useFormatters();
   return (
-    <li className="border-rule flex items-start gap-3 border-b py-3 ps-1">
+    <li className="border-line flex items-start gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
         aria-hidden="true"
         className="bg-sunk mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"

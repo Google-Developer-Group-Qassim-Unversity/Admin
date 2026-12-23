@@ -1466,8 +1466,6 @@
     "saveFailed": "Failed to save semester",
     "semesterDeleted": "{name} deleted",
     "deleteFailed": "Failed to delete semester",
-    "allSemesters": "All semesters",
-    "countDescription": "{count, plural, one {# semester} other {# semesters}} — a semester runs until the next one starts",
     "noneYet": "No semesters yet. Add one to start counting points.",
     "columnName": "Semester",
     "columnHijriCode": "Hijri code",

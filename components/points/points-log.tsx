@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FilterBar } from "@/components/filter-bar";
 import { EmptyLine, Plate } from "@/components/najdi";
+import { Pills } from "@/components/pills";
 import type { ActionWithUsage, BonusSummary, Department, Event } from "@/lib/api-types";
 import { useFormatters, useListFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -116,15 +117,8 @@ export function PointsLog({
 
   return (
     <div className="flex flex-col gap-4">
-      <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")}>
-        <div role="group" aria-label={t("filters")} className="flex flex-wrap gap-1.5">
-          {kinds.map((k) => (
-            <Button key={k} type="button" size="sm" variant={kind === k ? "default" : "outline"} aria-pressed={kind === k} onClick={() => setKind(k)}>
-              {kindLabel[k]}
-            </Button>
-          ))}
-        </div>
-      </FilterBar>
+      <Pills label={t("filters")} value={kind} onChange={setKind} items={kinds.map((k) => ({ value: k, label: kindLabel[k] }))} />
+      <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
 
       {shown.length === 0 ? (
         <section className="panel">

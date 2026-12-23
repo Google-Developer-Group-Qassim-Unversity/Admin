@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plate, SectionHead } from "@/components/najdi";
+import { ListCard, ListEmpty } from "@/components/list-card";
+import { Plate } from "@/components/najdi";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -142,23 +143,16 @@ export default function ManageSemestersPage() {
       )}
 
       {!isLoading && !error && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <SectionHead title={t("allSemesters")} count={rows.length} />
-            {/* A sentence, not a heading action: it has to wrap on a phone. */}
-            <p className="text-ink-2 text-[13px] text-pretty">{t("countDescription", { count: rows.length })}</p>
-          </div>
-          <div>
+        <section aria-label={t("title")}>
+          <ListCard>
             {rows.length === 0 ? (
-              <p className="text-ink-2 py-6 text-center text-sm">
-                {t("noneYet")}
-              </p>
+              <ListEmpty>{t("noneYet")}</ListEmpty>
             ) : (
               <>
               {/* Phones: one row per semester - name, codes and dates, badges, actions. */}
-              <ul className="-mt-3 flex flex-col md:hidden">
+              <ul className="flex flex-col md:hidden">
                 {rows.map((semester) => (
-                  <li key={semester.id} className="border-rule flex items-start gap-3 border-b px-1 py-3.5">
+                  <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
                     <Plate tone={semester.is_current ? "green" : "umber"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <span className="font-bold" dir="auto">
@@ -176,7 +170,7 @@ export default function ManageSemestersPage() {
                   </li>
                 ))}
               </ul>
-              <div className="bg-card ring-rule hidden overflow-x-auto rounded-xl ring-1 md:block">
+              <div className="hidden md:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -210,7 +204,7 @@ export default function ManageSemestersPage() {
               </div>
               </>
             )}
-          </div>
+          </ListCard>
         </section>
       )}
 
