@@ -950,7 +950,7 @@ export default function ManagePointsPage() {
                         : t("takesAttendanceHint")}
                   </p>
                   {showDisableWarning && (
-                    <p role="alert" className="text-door-madder-ink text-xs font-bold ps-7">
+                    <p role="alert" className="text-red-ink text-xs font-bold ps-7">
                       {t("takesAttendanceDisableWarning", { count: editingAction.usage_count })}
                     </p>
                   )}

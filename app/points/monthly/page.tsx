@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { ListCard } from "@/components/list-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { Member, MonthlyBestDepartment, MonthlyBestMember } from "@/lib/api-types";
 import { useFormatters } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { defaultMonthlySelection, topRankedWithTies } from "@/lib/monthly-best";
 
 const TOP_OPTIONS = [5, 10, 20] as const;
@@ -28,6 +30,13 @@ const MAX_FETCH_TOP = 100;
 function currentRiyadhMonth(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }).slice(0, 7);
 }
+
+/** The first three places wear the medal colours, as on the members' leaderboard. */
+const MEDALS: Record<number, string> = {
+  1: "bg-[var(--gold)] text-pill-ink",
+  2: "bg-[var(--silver)] text-pill-ink",
+  3: "bg-[var(--bronze)] text-pill-ink",
+};
 
 function RankListRow({
   rank,
@@ -41,21 +50,21 @@ function RankListRow({
   pointsLabel: string;
 }) {
   return (
-    <li className="border-rule flex items-center gap-3 border-b px-4 py-3 last:border-b-0">
+    <li className="border-line flex min-h-16 items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
       <span
-        className={`tabular flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-          rank === 1 ? "bg-foreground text-background" : "bg-sunk text-ink-2"
-        }`}
-        dir="ltr"
+        className={cn(
+          "tabular flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+          MEDALS[rank] ?? "bg-surface-2 text-ink-2",
+        )}
       >
-        #{rank}
+        {rank}
       </span>
       <div className="min-w-0 flex-1 text-start">
-        <p className="truncate text-[14.5px] font-bold">
+        <p className="truncate text-[15px] font-bold">
           <bdi>{primary}</bdi>
         </p>
         {secondaryParts && secondaryParts.length > 0 ? (
-          <p className="text-ink-2 truncate text-xs">
+          <p className="text-ink-2 truncate text-[13px]">
             {secondaryParts.map((part, idx) => (
               <React.Fragment key={idx}>
                 {idx > 0 ? " · " : null}
@@ -160,7 +169,7 @@ export default function MonthlyBestPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-ink-2 max-w-[60ch] text-[14px]">{t("hint")}</p>
+        <p className="text-ink-2 max-w-[60ch] text-[15px]">{t("hint")}</p>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           {visibleSemesters.length > 0 && activeSemester != null && (
@@ -249,7 +258,8 @@ export default function MonthlyBestPage() {
             {rankedMembers.length === 0 ? (
               <EmptyLine>{t("noMemberPoints")}</EmptyLine>
             ) : (
-              <ol className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
+              <ListCard>
+                <ol>
                 {rankedMembers.map((row) => {
                   const fullMember = memberById.get(row.member_id);
                   const primaryName = fullMember?.name || row.member_name;
@@ -271,6 +281,7 @@ export default function MonthlyBestPage() {
                   );
                 })}
               </ol>
+              </ListCard>
             )}
           </section>
 
@@ -280,7 +291,8 @@ export default function MonthlyBestPage() {
               {rankedPractical.length === 0 ? (
                 <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
               ) : (
-                <ol className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
+                <ListCard>
+                <ol>
                   {rankedPractical.map((dept) => {
                     const primary =
                       locale === "ar"
@@ -305,6 +317,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
+              </ListCard>
               )}
             </section>
 
@@ -316,7 +329,8 @@ export default function MonthlyBestPage() {
               {rankedAdministrative.length === 0 ? (
                 <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
               ) : (
-                <ol className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
+                <ListCard>
+                <ol>
                   {rankedAdministrative.map((dept) => {
                     const primary =
                       locale === "ar"
@@ -341,6 +355,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
+              </ListCard>
               )}
             </section>
           </div>
