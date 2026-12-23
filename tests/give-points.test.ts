@@ -4,7 +4,7 @@ import { test } from "node:test";
 import * as give from "../lib/give-points.ts";
 
 const action = (id: number, ar: string, type: "department" | "member" | "bonus", points: number, usage = 0) => ({
-  id, action_name: ar, ar_action_name: ar, action_type: type, points, usage_count: usage, order: id, is_hidden: false, is_attendable: false,
+  id, action_name: ar, ar_action_name: ar, action_type: type, points, usage_count: usage, order: id, is_hidden: false,
 });
 const actions = [
   action(1, "نشر محتوى تعليمي", "department", 10, 51),

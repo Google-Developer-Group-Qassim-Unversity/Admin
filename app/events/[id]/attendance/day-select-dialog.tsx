@@ -27,7 +27,7 @@ import { useTranslations } from "next-intl";
 export function DaySelectDialog({
   open,
   onOpenChange,
-  dayCount,
+  days,
   onConfirm,
   memberCount,
   isSubmitting,
@@ -35,18 +35,15 @@ export function DaySelectDialog({
   const t = useTranslations("attendance.daySelect");
   const tc = useTranslations("common.actions");
   const [mode, setMode] = React.useState<"single" | "all">("single");
-  const [selectedDay, setSelectedDay] = React.useState<string>("1");
+  const [selectedDay, setSelectedDay] = React.useState<string>();
 
-  const allDays = React.useMemo(
-    () => Array.from({ length: dayCount }, (_, i) => i + 1),
-    [dayCount]
-  );
+  const day = selectedDay ?? days[0].id;
 
   const handleConfirm = () => {
     if (mode === "all") {
-      onConfirm(allDays);
+      onConfirm(days.map((d) => d.id));
     } else {
-      onConfirm([parseInt(selectedDay, 10)]);
+      onConfirm([day]);
     }
   };
 
@@ -68,7 +65,7 @@ export function DaySelectDialog({
               className="h-5 w-5 shrink-0 accent-primary sm:h-4 sm:w-4"
             />
             <Select
-              value={selectedDay}
+              value={day}
               onValueChange={setSelectedDay}
               disabled={mode !== "single"}
             >
@@ -76,9 +73,9 @@ export function DaySelectDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {allDays.map((day) => (
-                  <SelectItem key={day} value={String(day)}>
-                    {t("day", { number: day })}
+                {days.map((day, index) => (
+                  <SelectItem key={day.id} value={day.id}>
+                    {t("day", { number: index + 1 })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -91,7 +88,7 @@ export function DaySelectDialog({
               onChange={() => setMode("all")}
               className="h-5 w-5 shrink-0 accent-primary sm:h-4 sm:w-4"
             />
-            <span className="text-sm">{t("allDays", { count: dayCount })}</span>
+            <span className="text-sm">{t("allDays", { count: days.length })}</span>
           </label>
         </div>
         <AlertDialogFooter>

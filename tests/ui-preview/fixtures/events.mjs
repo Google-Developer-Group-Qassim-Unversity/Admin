@@ -59,14 +59,17 @@ const submissions = (eventId) =>
 
 const attendance = (eventId, type) => {
   const event = EVENTS.find((e) => e.id === eventId) ?? EVENTS[0];
-  const day1 = event.start_datetime.slice(0, 10);
-  const day2 = event.end_datetime.slice(0, 10);
   if (type === "count") return { attendance_count: event.attendance_count ?? 0, attendance: [] };
   return {
     attendance_count: 7,
     attendance: MEMBERS.slice(0, 7).map((m, i) => ({
       Member: { ...m },
-      dates: i < 4 && day1 !== day2 ? [`${day1}T18:${String(10 + i).padStart(2, "0")}:00`, `${day2}T18:05:00`] : [`${day1}T18:${String(20 + i).padStart(2, "0")}:00`],
+days: event.days.slice(0, i < 4 ? 2 : 1).map((day) => ({
+        event_day_id: day.id,
+        recorded_at: `${day.date}T18:${String(10 + i).padStart(2, "0")}:00`,
+        method: "qr",
+        recorded_by: null,
+      })),
     })),
   };
 };

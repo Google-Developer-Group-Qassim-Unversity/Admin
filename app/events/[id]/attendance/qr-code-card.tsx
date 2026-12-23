@@ -16,9 +16,7 @@ import {
   ChevronUp,
   HelpCircle,
   SlidersHorizontal,
-  CalendarClock,
   ClipboardCheck,
-  CopyX,
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -48,6 +46,7 @@ import {
 } from '@/components/ui/tooltip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useEventContext } from '@/contexts/event-context';
+import type { EventDay } from '@/lib/api-types';
 
 import { CameraScanPanel } from './camera-scan-panel';
 
@@ -97,8 +96,7 @@ function qrDisplayUrl(url: string, name = '') {
 
 interface QRCodeCardProps {
   eventId: number;
-  isMultiDay: boolean;
-  dayCount: number;
+  days: EventDay[];
   disabled?: boolean;
   children?: React.ReactNode;
 }
@@ -144,16 +142,14 @@ function GuardToggleRow({ id, icon: Icon, label, helpText, checked, onCheckedCha
   );
 }
 
-export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, children }: QRCodeCardProps) {
+export function QRCodeCard({ eventId, days, disabled = false, children }: QRCodeCardProps) {
   const { event } = useEventContext();
   const t = useTranslations("attendance.qrCode");
   const { getToken } = useAuth();
   const [mode, setMode] = useState<'qr' | 'camera'>('qr');
-  const [scanDay, setScanDay] = useState('1');
+  const [scanDay, setScanDay] = useState(days[0].id);
   const [expirationMinutes, setExpirationMinutes] = useState('15');
-  const [requireAttendanceTimeWindow, setRequireAttendanceTimeWindow] = useState(true);
   const [requireAttendanceRegistration, setRequireAttendanceRegistration] = useState(true);
-  const [preventDuplicateDailyAttendance, setPreventDuplicateDailyAttendance] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [tokenData, setTokenData] = useState<TokenResponse | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -219,9 +215,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
         body: JSON.stringify({
           eventId,
           expirationMinutes: parseInt(expirationMinutes, 10),
-          requireAttendanceTimeWindow,
           requireAttendanceRegistration,
-          preventDuplicateDailyAttendance,
         }),
       });
 
@@ -291,10 +285,9 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
           {mode === 'camera' ? (
             <CameraScanPanel
               eventId={eventId}
-              isMultiDay={isMultiDay}
+              days={days}
               selectedDay={scanDay}
               onDayChange={setScanDay}
-              dayCount={dayCount}
               disabled={disabled}
             />
           ) : (
@@ -376,28 +369,12 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-3 space-y-3">
                 <GuardToggleRow
-                  id="require-time-window"
-                  icon={CalendarClock}
-                  label={t('timeWindow.label')}
-                  helpText={t('timeWindow.help')}
-                  checked={requireAttendanceTimeWindow}
-                  onCheckedChange={setRequireAttendanceTimeWindow}
-                />
-                <GuardToggleRow
                   id="require-registration"
                   icon={ClipboardCheck}
                   label={t('registration.label')}
                   helpText={t('registration.help')}
                   checked={requireAttendanceRegistration}
                   onCheckedChange={setRequireAttendanceRegistration}
-                />
-                <GuardToggleRow
-                  id="prevent-duplicate"
-                  icon={CopyX}
-                  label={t('duplicate.label')}
-                  helpText={t('duplicate.help')}
-                  checked={preventDuplicateDailyAttendance}
-                  onCheckedChange={setPreventDuplicateDailyAttendance}
                 />
               </CollapsibleContent>
             </Collapsible>

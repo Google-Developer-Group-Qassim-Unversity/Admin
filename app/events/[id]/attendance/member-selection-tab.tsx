@@ -27,10 +27,9 @@ export function MemberSelectionTab({
   onAdd,
   onRemove,
   onClearAll,
-  isMultiDay,
+  days,
   selectedDay,
   onDayChange,
-  dayCount,
   isRemoveMode = false,
   onCreateMember,
 }: MemberSelectionTabProps) {
@@ -41,15 +40,15 @@ export function MemberSelectionTab({
 
   return (
     <div className="flex h-full flex-col gap-3 sm:gap-4">
-      {isMultiDay && isRemoveMode && (
+      {days.length > 1 && isRemoveMode && (
         <Select value={selectedDay} onValueChange={onDayChange}>
           <SelectTrigger className="w-full shrink-0 sm:w-[140px]">
             <SelectValue placeholder={t("selectDay")} />
           </SelectTrigger>
           <SelectContent>
-            {Array.from({ length: dayCount }, (_, i) => i + 1).map((day) => (
-              <SelectItem key={day} value={String(day)}>
-                {t("day", { number: day })}
+            {days.map((day, index) => (
+              <SelectItem key={day.id} value={day.id}>
+                {t("day", { number: index + 1 })}
               </SelectItem>
             ))}
           </SelectContent>

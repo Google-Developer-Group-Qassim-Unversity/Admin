@@ -29,7 +29,7 @@ import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
 import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
 import { EventPoster, posterUrl, useDepartmentName, useEventDates } from "@/components/event-bits";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
-import { getEffectiveEndDate, parseLocalDateTime } from "@/lib/utils";
+import { parseLocalDateTime } from "@/lib/utils";
 import { config } from "@/lib/config";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -145,7 +145,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   }
 
   const start = parseLocalDateTime(event.start_datetime);
-  const end = getEffectiveEndDate(start, parseLocalDateTime(event.end_datetime));
+  const end = parseLocalDateTime(event.days[event.days.length - 1].starts_at);
   const dept = departmentName(event);
   const poster = posterUrl(event);
   const lifecycle = resolveLifecycleState(event, now);

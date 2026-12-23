@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { EventDay } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
 
 import { useScanAttendance } from "@/hooks/use-event";
@@ -33,10 +34,9 @@ const MAX_LOG_ENTRIES = 8;
 
 interface CameraScanPanelProps {
   eventId: number;
-  isMultiDay: boolean;
+  days: EventDay[];
   selectedDay: string;
   onDayChange: (day: string) => void;
-  dayCount: number;
   disabled?: boolean;
 }
 
@@ -72,7 +72,8 @@ function playBeep(kind: "success" | "warning" | "error") {
 }
 
 /** Two grid cells (camera box + controls) meant to sit directly inside QRCodeCard's two-column grid. */
-export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange, dayCount, disabled = false }: CameraScanPanelProps) {
+export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disabled = false }: CameraScanPanelProps) {
+  const isMultiDay = days.length > 1;
   const t = useTranslations("attendance.scan");
 
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -124,8 +125,8 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
         if (isOversizedSig(card)) {
           throw new ApiRequestError({ message: t("cardSignatureInvalid"), status: 0, code: "card_signature_invalid" });
         }
-        const day = isMultiDay ? parseInt(selectedDay, 10) : undefined;
-        const result = await scanMutation.mutateAsync({ eventId, uuid, day, sig: card.sig });
+        const eventDayId = isMultiDay ? selectedDay : undefined;
+        const result = await scanMutation.mutateAsync({ eventId, uuid, eventDayId, sig: card.sig });
         const status: ScanStatus = result.status === "marked" ? "marked" : "already_marked";
         if (!mutedRef.current) playBeep(status === "marked" ? "success" : "warning");
         showFlash({ status, label: result.member_name });
@@ -270,9 +271,9 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {Array.from({ length: dayCount }, (_, i) => i + 1).map((day) => (
-                <SelectItem key={day} value={String(day)}>
-                  {t("day", { number: day })}
+              {days.map((day, index) => (
+                <SelectItem key={day.id} value={day.id}>
+                  {t("day", { number: index + 1 })}
                 </SelectItem>
               ))}
             </SelectContent>
