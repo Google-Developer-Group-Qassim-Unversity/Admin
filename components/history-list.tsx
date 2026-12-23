@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Mark, SectionHead, type Tone } from "@/components/najdi";
+import { StateDot, SectionHead, type Tone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { useFormatters } from "@/lib/format";
 
@@ -22,7 +22,7 @@ export type HistoryEntry = {
 const COLLAPSED = 6;
 
 /**
- * Who did what, newest first, as rows on the wall: a square mark (coloured
+ * Who did what, newest first, as rows in a card: a square mark (coloured
  * only when the step changed the state), the person in bold, what they did,
  * any note, and the time. Shared by a request's and an event's history.
  */
@@ -48,22 +48,22 @@ export function HistoryList({
   const visible = expanded ? entries : entries.slice(0, COLLAPSED);
 
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-1">
+    <section aria-labelledby={id} className="panel flex flex-col gap-1">
       <SectionHead id={id} title={title} count={entries.length || undefined} />
       <p className="text-ink-2 py-1 text-[13px]">{hint}</p>
       {visible.length ? (
         <ol className="flex flex-col">
           {visible.map((entry, index) => (
-            <li key={`${entry.at}-${index}`} className="border-rule flex gap-3 border-b px-1 py-3">
-              <Mark tone={entry.tone ?? "neutral"} className="mt-1.5" />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
+            <li key={`${entry.at}-${index}`} className="border-line flex gap-3 border-b py-3 last:border-b-0">
+              <StateDot tone={entry.tone ?? "neutral"} className="mt-1.5" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="text-sm">
                     <bdi className="font-bold">{entry.actor}</bdi> {entry.text}
                   </p>
                   {entry.note ? (
-                    <p dir="auto" className="text-ink-2 text-[13px] break-words whitespace-pre-wrap">
-                      {entry.note}
+                    <p className="text-ink-2 text-[13px] break-words whitespace-pre-wrap">
+                      <bdi>{entry.note}</bdi>
                     </p>
                   ) : null}
                 </div>

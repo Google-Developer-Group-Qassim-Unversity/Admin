@@ -660,7 +660,7 @@ return (
             <div className="space-y-2">
               <Label htmlFor="whatsappUrl">{t("whatsappLabel")}</Label>
               <div className="relative">
-                <div className="absolute start-3 top-1/2 -translate-y-1/2 text-door-green-ink">
+                <div className="absolute start-3 top-1/2 -translate-y-1/2 text-green-ink">
                   <WhatsAppIcon className="h-5 w-5" />
                 </div>
                 <Input
@@ -692,7 +692,7 @@ return (
               <CollapsibleContent className="mt-2">
                 <div className="rounded-lg border max-h-48 overflow-y-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-sunk/60 sticky top-0">
+                    <thead className="bg-surface-2/60 sticky top-0">
                       <tr>
                         <th className="text-start py-2 px-3 font-medium">{tbf("columnName")}</th>
                         <th className="text-start py-2 px-3 font-medium">{tbf("columnEmail")}</th>

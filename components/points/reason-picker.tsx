@@ -67,7 +67,7 @@ export function ReasonPicker({
       ) : null}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" size="sm" variant="ghost" disabled={disabled} className="border-adobe border border-dashed font-medium">
+          <Button type="button" size="sm" variant="ghost" disabled={disabled} className="border-line-strong border border-dashed font-medium">
             <Plus />
             {t("moreReasons")}
           </Button>

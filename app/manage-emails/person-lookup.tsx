@@ -4,7 +4,7 @@ import * as React from "react";
 import { AtSign, Search, User, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAccess } from "@/hooks/use-access";
@@ -52,7 +52,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
   if (person) {
     return (
       <div className="panel flex items-center gap-3">
-        <Plate tone="neutral" icon={User} />
+        <IconTile tone="neutral" icon={User} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-ink-2 text-[13px]">{t("showingFor")}</span>
           <span className="truncate font-bold"><bdi>{person.name}</bdi></span>
@@ -108,11 +108,11 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
       {open && (
         <ul id={listId} role="listbox" aria-label={t("label")} className="panel flex flex-col p-1!">
           {results.map((m, index) => (
-            <li key={m.id} id={`${listId}-${index}`} role="option" aria-selected={active === index} className={active === index ? "bg-sunk" : undefined}>
+            <li key={m.id} id={`${listId}-${index}`} role="option" aria-selected={active === index} className={active === index ? "bg-surface-2" : undefined}>
               <button
                 type="button"
                 onClick={() => pick({ member_id: m.id, name: m.name, email: m.email })}
-                className="hover:bg-sunk focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
+                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
               >
                 <User className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -125,11 +125,11 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
             </li>
           ))}
           {showRawEmail && (
-            <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length} className={active === results.length ? "bg-sunk" : undefined}>
+            <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length} className={active === results.length ? "bg-surface-2" : undefined}>
               <button
                 type="button"
                 onClick={() => pick({ name: typedEmail, email: typedEmail })}
-                className="hover:bg-sunk focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
+                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
               >
                 <AtSign className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 truncate">{t("useEmail", { email: isolate(typedEmail) })}</span>
@@ -138,7 +138,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
           )}
           {members.isError && (
             <li role="alert" className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
-              <span className="text-door-madder-ink">{t("loadFailed")}</span>
+              <span className="text-red-ink">{t("loadFailed")}</span>
               <Button variant="outline" onClick={() => void members.refetch()}>{t("retry")}</Button>
             </li>
           )}

@@ -9,7 +9,7 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
 import { ApiRequestError } from "@/lib/api/errors";
@@ -93,7 +93,7 @@ function GoogleFormsCallbackInner() {
         {errorMessage ? (
           <>
             <div className="flex items-start gap-3">
-              <Plate tone="madder" icon={AlertTriangle} />
+              <IconTile tone="red" icon={AlertTriangle} />
               <div className="min-w-0 space-y-1">
                 <p className="text-[15px] leading-snug font-bold">{t("googleFormsCallbackErrorTitle")}</p>
                 <p className="text-ink-2 text-[14px]">{errorMessage}</p>

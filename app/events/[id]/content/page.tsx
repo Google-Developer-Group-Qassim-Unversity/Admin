@@ -11,7 +11,7 @@ import { ContentLinkItem } from '@/components/content-link-item';
 import { DriveStorageBadge } from '@/components/drive-storage-badge';
 import { RecordingPickerDialog } from '@/components/recording-picker-dialog';
 import { SlidesDropzone } from '@/components/slides-dropzone';
-import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/najdi';
+import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/gdg';
 import { useEventContext } from '@/contexts/event-context';
 import { useDriveStorageQuota, useEventDetails } from '@/hooks/use-event';
 import { ApiRequestError } from '@/lib/api/errors';
@@ -19,7 +19,7 @@ import type { EventContentLink } from '@/lib/api-types';
 
 /**
  * The Content tab: the links members open from the event page, as rows on
- * the wall under two section heads (slides & files, recordings). The tab's
+ * the page under two section heads (slides & files, recordings). The tab's
  * own head carries the one action, adding a link.
  */
 export default function EventContentPage() {
@@ -54,7 +54,7 @@ export default function EventContentPage() {
   }
 
   return (
-    <section aria-labelledby="content-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <section aria-labelledby="content-title" className="mx-auto flex w-full lg:mx-0 max-w-4xl flex-col gap-6">
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="content-title" className="text-base font-bold">
@@ -101,9 +101,9 @@ export default function EventContentPage() {
             />
 
             {!driveConfigured && (
-              <Alert className="border-door-ochre/30 bg-door-ochre-soft text-door-ochre-ink">
-                <AlertCircle className="size-4 text-door-ochre-ink" />
-                <AlertDescription className="text-xs">
+              <Alert className="bg-yellow-soft text-yellow-ink border-transparent">
+                <AlertCircle className="size-4 text-yellow-ink" />
+                <AlertDescription className="text-yellow-ink text-[13.5px]">
                   {t('driveUnconfiguredNotice')}
                 </AlertDescription>
               </Alert>
@@ -132,7 +132,7 @@ export default function EventContentPage() {
               title={t('recordingsSection')}
               count={recordings.length}
               action={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <RecordingPickerDialog eventId={event.id} />
                   <ContentLinkAddDialog
                     eventId={event.id}

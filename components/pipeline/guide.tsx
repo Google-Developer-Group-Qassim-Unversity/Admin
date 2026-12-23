@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Count, Plate, SectionHead, Tarma } from "@/components/najdi";
+import { Count, IconTile, SectionHead, StepDots } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { usePipelineRole } from "@/components/pipeline/roles";
 import { STAGE_ICON, TEAM_ICON } from "@/components/pipeline/shared";
@@ -64,7 +64,7 @@ export function PipelineGuide({ me }: { me: PipelineMe }) {
               <li key={s}>
                 <a
                   href={`#guide-${s}`}
-                  className="text-ink-2 hover:text-foreground border-rule flex min-h-10 items-center border-b text-sm transition-colors"
+                  className="text-ink-2 hover:text-foreground border-line flex min-h-10 items-center border-b text-sm transition-colors"
                 >
                   {t(`${s}.title`)}
                 </a>
@@ -101,9 +101,9 @@ function PathSection() {
     <Section id="path" title={t("title")} intro={t("intro")}>
       <ol className="flex flex-col">
         {PATH.map((stage, i) => (
-          <li key={stage} className="border-rule flex gap-4 border-b py-4 max-sm:flex-col max-sm:gap-2">
+          <li key={stage} className="border-line flex gap-4 border-b py-4 max-sm:flex-col max-sm:gap-2">
             <div className="flex w-[104px] shrink-0 pt-1">
-              <Tarma
+              <StepDots
                 current={i}
                 tone={STAGE_TONE[stage]}
                 done={stage === "published"}
@@ -130,8 +130,8 @@ function PathSection() {
       <h3 className="mt-3 text-[15px] font-bold">{t("offPath")}</h3>
       <ul className="flex flex-col">
         {(["returned", "cancelled"] as const).map((stage) => (
-          <li key={stage} className="border-rule flex items-start gap-3 border-b py-3">
-            <Plate tone={STAGE_TONE[stage]} icon={STAGE_ICON[stage]} size="sm" />
+          <li key={stage} className="border-line flex items-start gap-3 border-b py-3">
+            <IconTile tone={STAGE_TONE[stage]} icon={STAGE_ICON[stage]} size="sm" />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[15px] font-bold">{t(`${stage}.title`)}</span>
               <p className="text-ink-2 text-sm text-pretty">{t.rich(`${stage}.body`, rich)}</p>
@@ -152,8 +152,8 @@ function RulesSection() {
       <dl className="grid grid-cols-[max-content_1fr]">
         {RULES.map((rule) => (
           <React.Fragment key={rule}>
-            <dt className="border-rule tabular max-w-[10rem] border-b py-3 pe-5 text-[15px] font-bold text-balance">{t(`items.${rule}.value`)}</dt>
-            <dd className="border-rule text-ink-2 border-b py-3 text-sm text-pretty">{t.rich(`items.${rule}.text`, rich)}</dd>
+            <dt className="border-line tabular max-w-[10rem] border-b py-3 pe-5 text-[15px] font-bold text-balance">{t(`items.${rule}.value`)}</dt>
+            <dd className="border-line text-ink-2 border-b py-3 text-sm text-pretty">{t.rich(`items.${rule}.text`, rich)}</dd>
           </React.Fragment>
         ))}
       </dl>
@@ -175,8 +175,8 @@ function PageSection({ showClub }: { showClub: boolean }) {
     <Section id="page" title={t("title")} intro={t("intro")}>
       <ul className="flex flex-col">
         {rows.map(({ key, icon }) => (
-          <li key={key} className="border-rule flex items-start gap-3 border-b py-3">
-            <Plate tone="neutral" icon={icon} size="sm" />
+          <li key={key} className="border-line flex items-start gap-3 border-b py-3">
+            <IconTile tone="neutral" icon={icon} size="sm" />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[15px] font-bold">{t(`items.${key}.title`)}</span>
               <p className="text-ink-2 text-sm text-pretty">{t.rich(`items.${key}.body`, rich)}</p>
@@ -202,9 +202,9 @@ function RolesSection({ mine }: { mine: Record<GuideRole, boolean> }) {
     <Section id="roles" title={t("title")} intro={t("intro")}>
       <div className="flex flex-col">
         {ROLES.map(({ key, icon, steps }) => (
-          <details key={key} open={mine[key]} className="group border-rule border-b">
+          <details key={key} open={mine[key]} className="group border-line border-b">
             <summary className="hover:bg-card flex min-h-16 cursor-pointer list-none items-center gap-3 px-1 py-3 transition-colors [&::-webkit-details-marker]:hidden">
-              <Plate tone="neutral" icon={icon} size="sm" />
+              <IconTile tone="neutral" icon={icon} size="sm" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-[15px] font-bold">{t(`${key}.name`)}</span>
@@ -228,7 +228,7 @@ function RolesSection({ mine }: { mine: Record<GuideRole, boolean> }) {
                 </li>
               ))}
               {key === "department" ? (
-                <li className="text-ink-2 bg-sunk rounded-lg px-3 py-2.5 text-sm text-pretty">{t.rich("department.cancel", rich)}</li>
+                <li className="text-ink-2 bg-surface-2 rounded-lg px-3 py-2.5 text-sm text-pretty">{t.rich("department.cancel", rich)}</li>
               ) : null}
             </ol>
           </details>
@@ -247,7 +247,7 @@ function CalendarSection() {
     <Section id="calendar" title={t("title")} intro={t("intro")}>
       <ul className="flex flex-col">
         {DAYS.map((day) => (
-          <li key={day} className="border-rule flex items-start gap-3 border-b py-3">
+          <li key={day} className="border-line flex items-start gap-3 border-b py-3">
             <span aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0 rounded-[7px]", PIPELINE_DAY_STYLES[day].dot)} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[15px] font-bold">{tc(day)}</span>
@@ -268,7 +268,7 @@ function TroubleSection() {
     <Section id="trouble" title={t("title")}>
       <dl className="flex flex-col">
         {TROUBLE.map((item) => (
-          <div key={item} className="border-rule flex flex-col gap-1 border-b py-3">
+          <div key={item} className="border-line flex flex-col gap-1 border-b py-3">
             <dt className="text-[15px] font-bold">{t(`items.${item}.q`)}</dt>
             <dd className="text-ink-2 text-sm text-pretty">{t.rich(`items.${item}.a`, rich)}</dd>
           </div>

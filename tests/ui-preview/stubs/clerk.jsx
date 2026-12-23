@@ -46,3 +46,9 @@ export function SignOutButton({ children }) {
 export function ClerkProvider({ children }) {
   return children;
 }
+export function AuthenticateWithRedirectCallback() {
+  return null;
+}
+export function useSignIn() {
+  return { isLoaded: true, signIn: {}, setActive: async () => {} };
+}

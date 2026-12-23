@@ -115,7 +115,7 @@ function DepartmentRoster({
         )}
       </div>
       {add.error && (
-        <p role="alert" className="text-door-madder-ink text-sm">
+        <p role="alert" className="text-red-ink text-sm">
           {describeError(add.error, true)}
         </p>
       )}
@@ -128,7 +128,7 @@ function DepartmentRoster({
       {visible.length ? (
         <ul className="-mt-2 flex flex-col">
           {visible.map((entry) => (
-            <li key={entry.member.id} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2">
+            <li key={entry.member.id} className="border-line flex min-h-14 items-center gap-3 border-b px-1 py-2">
               <MemberDetailsTrigger member={entry.member} className="flex min-w-0 flex-1 items-center gap-3">
                 <MemberAvatar name={entry.member.name} />
                 <span className="block min-w-0 flex-1">
@@ -254,7 +254,7 @@ function DepartmentSettingsPanel({
   return (
     <div className="space-y-6">
       {update.error && (
-        <p role="alert" className="text-door-madder-ink text-sm">
+        <p role="alert" className="text-red-ink text-sm">
           {describeError(update.error, true)}
         </p>
       )}
@@ -372,7 +372,7 @@ export function DepartmentDrawer({
         className="w-full! sm:max-w-[480px]! gap-0"
         closeLabel={common("actions.close")}
       >
-        <SheetHeader className="border-rule border-b p-4 pe-12 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-12">
+        <SheetHeader className="border-line border-b p-4 pe-12 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-12">
           <div className="flex items-center gap-3">
             {current && <DepartmentIcon {...current} size="lg" />}
             <div className="min-w-0 space-y-1">
@@ -428,7 +428,7 @@ export function DepartmentDrawer({
               </ClubTabsTrigger>
             </ClubTabsList>
             {!card && (
-              <p className="bg-door-indigo-soft text-door-indigo-ink border-rule border-b px-4 py-3 text-[13px] sm:px-6">
+              <p className="bg-blue-soft text-blue-ink border-line border-b px-4 py-3 text-[13px] sm:px-6">
                 {t("notInSemesterHint", { semester: semester.name })}
               </p>
             )}

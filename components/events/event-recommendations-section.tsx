@@ -5,7 +5,7 @@ import { Loader2, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { RecommendMemberDialog } from "@/components/responses-tab-components/recommend-member-dialog";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
         ) : items.length === 0 ? (
           <EmptyLine>{t("empty")}</EmptyLine>
         ) : (
-          <ul className="divide-rule divide-y">
+          <ul className="divide-line divide-y">
             {items.map((rec) => {
               const isMine =
                 canRecommend &&
@@ -108,7 +108,7 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
                       disabled={isRemoving}
                       aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
                       onClick={() => void handleRemove(rec)}
-                      className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft shrink-0"
+                      className="text-ink-2 hover:text-red-ink hover:bg-red-soft shrink-0"
                     >
                       {isRemoving ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -123,7 +123,7 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
           </ul>
         )
       ) : sessionRecs.length > 0 ? (
-        <ul className="divide-rule divide-y">
+        <ul className="divide-line divide-y">
           {sessionRecs.map((rec) => {
             const isRemoving = removingMemberId === rec.member_id;
             return (
@@ -145,7 +145,7 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
                   disabled={isRemoving}
                   aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
                   onClick={() => void handleRemove(rec)}
-                  className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft shrink-0"
+                  className="text-ink-2 hover:text-red-ink hover:bg-red-soft shrink-0"
                 >
                   {isRemoving ? (
                     <Loader2 className="size-4 animate-spin" />

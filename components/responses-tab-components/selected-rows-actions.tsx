@@ -69,7 +69,7 @@ export function SelectedRowsActions({
       </span>
       <div className={cn("flex gap-2", floating && "w-full flex-wrap *:flex-1")}>
         <Button
-          variant={allAccepted ? "destructive" : "green"}
+          variant={allAccepted ? "destructive" : "default"}
           size={floating ? "lg" : "sm"}
           onClick={onAcceptSelected}
           disabled={isLoading}

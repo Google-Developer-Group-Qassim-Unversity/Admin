@@ -51,7 +51,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { SectionHead } from "@/components/najdi";
+import { ListCard } from "@/components/list-card";
+import { SectionHead } from "@/components/gdg";
 import { PointsListSkeleton } from "@/components/points-list-states";
 import {
   DropdownMenu,
@@ -78,7 +79,7 @@ import {
   isDisablingUsedAttendable,
 } from "@/lib/action-attendable";
 import type { ActionWithUsage, ActionType, CreateActionPayload, UpdateActionPayload } from "@/lib/api-types";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ActionFormData {
   action_name: string;
@@ -125,7 +126,15 @@ interface SortableTableRowProps {
   onDelete: (action: ActionWithUsage) => void;
 }
 
+/** The name in the reader's language, then the other one. */
+function useActionNames(action: ActionWithUsage) {
+  const ar = useLocale() === "ar";
+  const [name, otherName] = ar ? [action.ar_action_name, action.action_name] : [action.action_name, action.ar_action_name];
+  return name ? { name, otherName } : { name: otherName, otherName: null };
+}
+
 function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   const {
     attributes,
@@ -145,7 +154,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
-      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-door-ochre-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
+      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
     >
       <TableCell>
         <div className="flex items-center gap-2">
@@ -161,9 +170,12 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           <span className="tabular text-ink-2 text-xs">#{action.id}</span>
         </div>
       </TableCell>
-      <TableCell className="font-bold">
+      <TableCell className="whitespace-normal">
         <div className="flex flex-wrap items-center gap-2">
-          <span dir="auto">{action.action_name}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="font-bold"><bdi>{name}</bdi></span>
+            {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
+          </span>
           {action.is_attendable && (
             <Badge variant="outline" className="text-ink-2">
               <UserCheck />
@@ -178,8 +190,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           )}
         </div>
       </TableCell>
-      <TableCell dir="rtl" lang="ar">{action.ar_action_name}</TableCell>
-      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-door-madder-ink" : ""}`}>
+      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-red-ink" : ""}`}>
         <span dir="ltr">{formatPoints(action.points)}</span>
       </TableCell>
       <TableCell><TypeBadge type={action.action_type} /></TableCell>
@@ -211,7 +222,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             variant="ghost"
             size="icon-sm"
             onClick={() => onDelete(action)}
-            className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft"
+            className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
             aria-label={t("delete")}
           >
             <Trash2 />
@@ -228,12 +239,13 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
  * Reordering is a desktop job (drag handles fight the page scroll on touch).
  */
 function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   return (
-    <li className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-3 last:border-b-0">
+    <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
-        className={`bg-sunk tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
-          action.points < 0 ? "text-door-madder-ink" : action.is_hidden ? "text-ink-2" : ""
+        className={`bg-surface-2 tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
+          action.points < 0 ? "text-red-ink" : action.is_hidden ? "text-ink-2" : ""
         }`}
         aria-label={`${t("points")}: ${action.points}`}
         dir="ltr"
@@ -242,12 +254,12 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`} dir="auto">
-          {action.action_name}
+        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`}>
+          <bdi>{name}</bdi>
         </p>
-        {action.ar_action_name ? (
-          <p className="text-ink-2 truncate text-[13px] text-start" dir="rtl" lang="ar">
-            {action.ar_action_name}
+        {otherName ? (
+          <p className="text-ink-2 truncate text-[13px]">
+            <bdi>{otherName}</bdi>
           </p>
         ) : null}
         <div className="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
@@ -619,7 +631,7 @@ export default function ManagePointsPage() {
           title={t("actionsTitle")}
           count={isLoading ? undefined : actions.length}
           action={
-            <Button onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
+            <Button variant="outline" onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
               <Plus />
               {t("addAction")}
             </Button>
@@ -640,7 +652,7 @@ export default function ManagePointsPage() {
           ) : filteredAndSortedActions.length === 0 ? (
             <p className="text-ink-2 py-12 text-center text-sm">{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</p>
           ) : (
-            <>
+            <ListCard>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -652,7 +664,7 @@ export default function ManagePointsPage() {
                 />
               ))}
             </ul>
-            <div className="bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 md:block">
+            <div className="hidden md:block">
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
@@ -663,7 +675,6 @@ export default function ManagePointsPage() {
                     <TableRow>
                       <TableHead className="w-[100px]">{t("columnId")}</TableHead>
                       <TableHead>{t("columnName")}</TableHead>
-                      <TableHead>{t("columnArabicName")}</TableHead>
                       <TableHead className="w-[100px]">
                         <button
                           onClick={() => toggleSort("points")}
@@ -705,7 +716,7 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </>
+            </ListCard>
           )}
         </div>
       </section>
@@ -939,7 +950,7 @@ export default function ManagePointsPage() {
                         : t("takesAttendanceHint")}
                   </p>
                   {showDisableWarning && (
-                    <p role="alert" className="text-door-madder-ink text-xs font-bold ps-7">
+                    <p role="alert" className="text-red-ink text-xs font-bold ps-7">
                       {t("takesAttendanceDisableWarning", { count: editingAction.usage_count })}
                     </p>
                   )}
@@ -999,7 +1010,7 @@ export default function ManagePointsPage() {
                     </p>
                     {deletingAction.usage_count > 0 ? (
                       <div className="space-y-3">
-                        <p className="text-door-madder-ink font-bold">
+                        <p className="text-red-ink font-bold">
                           {t("usedTimesWarning", { count: deletingAction.usage_count })}
                         </p>
                         <div>
@@ -1069,7 +1080,7 @@ export default function ManagePointsPage() {
             <AlertDialogAction
               onClick={handleDeleteAction}
               disabled={isDeleting || (deletingAction !== null && deletingAction.usage_count > 0 && !replacementActionId)}
-              variant="madder"
+              variant="danger"
             >
               {isDeleting ? (
                 <>

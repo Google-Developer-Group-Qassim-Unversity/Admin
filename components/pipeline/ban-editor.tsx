@@ -59,7 +59,7 @@ export function BanEditor({ onDone }: { onDone: () => void }) {
           </Button>
         }
       />
-      <div data-action-bar="" className="bg-card border-line flex flex-col gap-3 border-t px-4 py-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-30 md:flex-row md:items-center md:rounded-xl md:border-0 md:ring-1 md:ring-rule">
+      <div data-action-bar="" className="bg-card border-line flex flex-col gap-3 border-t px-4 py-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-30 md:flex-row md:items-center md:rounded-xl md:border-0 md:ring-1 md:ring-line">
         <b className={selected.size ? "shrink-0 text-[15px] font-bold" : "text-ink-2 shrink-0 text-sm font-medium"}>
           {t("selected", { count: selected.size })}
         </b>
@@ -75,7 +75,7 @@ export function BanEditor({ onDone }: { onDone: () => void }) {
         />
         <div className="flex gap-2 *:flex-1 md:ms-auto md:*:flex-none">
           <Button
-            variant="madder"
+            variant="danger"
             onClick={() => run(false)}
             disabled={selected.size === 0 || !reason.trim() || mutation.isPending}
             title={selected.size && !reason.trim() ? t("reasonRequired") : undefined}

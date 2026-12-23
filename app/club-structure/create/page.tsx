@@ -64,12 +64,12 @@ function CreateDepartment() {
       <Card>
         <CardContent>
           {overview.error && (
-            <p role="alert" className="text-door-madder-ink mb-6 text-sm">
+            <p role="alert" className="text-red-ink mb-6 text-sm">
               {describeError(overview.error)}
             </p>
           )}
           {mutation.error && (
-            <p role="alert" className="text-door-madder-ink mb-6 text-sm">
+            <p role="alert" className="text-red-ink mb-6 text-sm">
               {describeError(mutation.error, true)}
             </p>
           )}

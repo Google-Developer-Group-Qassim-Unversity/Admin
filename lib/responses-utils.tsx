@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ArrowUpDown, ArrowUp, ArrowDown, Eye, EyeOff, Check, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { SOFT } from "@/components/najdi";
+import { SOFT } from "@/components/gdg";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import {
   AdminApplicantBadge,
@@ -221,7 +221,7 @@ function createHeaderWithDropdown(titleKey: string, sortable: boolean = false, i
           <Button
             variant="ghost"
             size="sm"
-            className="-ms-2 h-8 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
+            className="text-ink-2 -ms-3 h-9 px-3 text-[13px] data-[state=open]:bg-surface-2"
           >
             {/* A question title is the form author's own words, in either language. */}
             {isLiteral ? <bdi>{title}</bdi> : title}
@@ -339,7 +339,7 @@ export function createColumns(
       cell: ({ row }) => {
         const isAccepted = row.original.is_accepted;
         return isAccepted ? (
-          <span className={`inline-flex size-6 items-center justify-center rounded-sm ${SOFT.green}`}>
+          <span className={`inline-flex size-6 items-center justify-center rounded-full ${SOFT.green}`}>
             <Check className="h-3.5 w-3.5" />
           </span>
         ) : (
@@ -357,7 +357,7 @@ export function createColumns(
       cell: ({ row }) => {
         const isInvited = row.original.is_invited;
         return isInvited ? (
-          <span className={`inline-flex size-6 items-center justify-center rounded-sm ${SOFT.indigo}`}>
+          <span className={`inline-flex size-6 items-center justify-center rounded-full ${SOFT.blue}`}>
             <Check className="h-3.5 w-3.5" />
           </span>
         ) : (

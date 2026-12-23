@@ -4,20 +4,19 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Ban, Building2, CalendarPlus, CircleHelp, Crown } from "lucide-react";
+import { Ban, CalendarPlus, CircleHelp } from "lucide-react";
 
-import { SectionHead } from "@/components/najdi";
 import { PageHeader } from "@/components/page-header";
+import { Pills } from "@/components/pills";
 import { BanEditor } from "@/components/pipeline/ban-editor";
 import { BookPanel } from "@/components/pipeline/book-panel";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { usePipelineRole, type PipelineRole } from "@/components/pipeline/roles";
-import { PipelineGate, TEAM_ICON } from "@/components/pipeline/shared";
-import { ClubView, DepartmentView, DeskView, ViewCount } from "@/components/pipeline/views";
+import { PipelineGate } from "@/components/pipeline/shared";
+import { ClubView, DepartmentView, DeskView } from "@/components/pipeline/views";
 import { waitingOnYou } from "@/components/dashboard/your-turn";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAccess } from "@/hooks/use-access";
 import { useInbox, useRequestSlice } from "@/hooks/use-pipeline";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,7 @@ import type { PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 
 export default function PipelinePage() {
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-5">
       <PipelineGate>
         {(me) => (
           // useSearchParams needs a boundary so the page can still prerender.
@@ -40,7 +39,7 @@ export default function PipelinePage() {
 
 type View = "department" | PipelineTeam | "club";
 
-/** The views the caller has, in the order the tabs show them. */
+/** The views the caller has, in the order the pills show them. */
 function viewsFor(role: PipelineRole, hasDepartment: boolean, canViewAll: boolean): View[] {
   return [
     ...(hasDepartment ? (["department"] as const) : []),
@@ -54,7 +53,7 @@ function viewsFor(role: PipelineRole, hasDepartment: boolean, canViewAll: boolea
  * (Design, Logistics and Media never share a list), a department sees its own
  * requests, and anyone holding `pipeline.view_all` also gets the whole club.
  * The view lives in the URL (`?view=design`), and booking mode too (`?book=1`)
- * so the shell's Book dates door can open it from anywhere.
+ * so the shell's Book dates button can open it from anywhere.
  */
 function PipelineHome({ me }: { me: PipelineMe }) {
   const t = useTranslations("pipeline");
@@ -93,65 +92,55 @@ function PipelineHome({ me }: { me: PipelineMe }) {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader
+        title={t("title")}
+        description={
+          mode === "view" && views.length > 1 ? (
+            <Pills
+              label={tv("label")}
+              value={view}
+              onChange={setView}
+              items={views.map((v) => ({
+                value: v,
+                label: v === "department" ? tv("tabs.department") : v === "club" ? tv("tabs.club") : t(`teams.${v}`),
+                count: v === "club" ? undefined : counts[v],
+                // Own work only: an overseen queue is not the reader's chore.
+                mine: v === "department" || (v !== "club" && role.ownsTeam(v)),
+              }))}
+            />
+          ) : null
+        }
+      >
         {mode === "view" ? (
-          <>
-            <Button asChild variant="outline">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" className="max-sm:size-11 max-sm:p-0">
               <Link href="/pipeline/guide">
                 <CircleHelp />
-                {t("guide.open")}
+                <span className="max-sm:sr-only">{t("guide.open")}</span>
               </Link>
             </Button>
-            {canBan ? (
-              <Button variant="outline" onClick={() => setBans(true)}>
-                <Ban />
-                {t("bans.edit")}
-              </Button>
-            ) : null}
+            {/* The phone's tab bar has its own Book. */}
             {canRequest ? (
-              <Button variant="ochre" onClick={openBooking}>
+              <Button onClick={openBooking} className="max-lg:hidden">
                 <CalendarPlus />
                 {t("book.start")}
               </Button>
             ) : null}
-          </>
+          </div>
         ) : null}
       </PageHeader>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
-        <div className={cn("flex min-w-0 flex-col gap-5", mode !== "view" && "max-lg:hidden")}>
-          {views.length > 1 ? (
-            <Tabs value={view} onValueChange={(v) => setView(v as View)} className="gap-5">
-              <TabsList aria-label={tv("label")} className="w-full sm:w-fit">
-                {views.map((v) => {
-                  const Icon = v === "department" ? Building2 : v === "club" ? Crown : TEAM_ICON[v];
-                  const own = v === "department" || (v !== "club" && role.ownsTeam(v));
-                  return (
-                    <TabsTrigger key={v} value={v} className="gap-1.5 px-3.5 max-sm:flex-none">
-                      <Icon aria-hidden="true" />
-                      {v === "department" ? tv("tabs.department") : v === "club" ? tv("tabs.club") : t(`teams.${v}`)}
-                      {v !== "club" ? <ViewCount count={counts[v] ?? 0} own={own} /> : null}
-                    </TabsTrigger>
-                  );
-                })}
-              </TabsList>
-              {views.map((v) => (
-                <TabsContent key={v} value={v}>
-                  <ViewBody view={v} role={role} onBook={openBooking} onOpenView={setView} />
-                </TabsContent>
-              ))}
-            </Tabs>
-          ) : (
-            <ViewBody view={view} role={role} onBook={openBooking} onOpenView={setView} />
-          )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className={cn("min-w-0", mode !== "view" && "hidden")}>
+          <ViewBody view={view} role={role} onOpenView={setView} />
         </div>
 
         <section
           ref={calendarRef}
           aria-labelledby="pipeline-calendar"
           className={cn(
-            "bg-card flex scroll-mt-24 flex-col gap-4 rounded-xl p-4 ring-1 sm:p-5 lg:sticky lg:top-24",
-            mode === "view" ? "ring-rule" : "ring-door-ochre ring-2 lg:col-span-2 lg:static",
+            "bg-card border-line flex scroll-mt-24 flex-col gap-4 rounded-xl border p-4",
+            mode === "view" ? "lg:sticky lg:top-24" : "sm:p-5 lg:col-span-2",
           )}
         >
           {mode === "book" ? (
@@ -160,8 +149,7 @@ function PipelineHome({ me }: { me: PipelineMe }) {
             <BanEditor onDone={() => setBans(false)} />
           ) : (
             <>
-              <SectionHead id="pipeline-calendar" title={t("calendar.title")} />
-              <p className="text-ink-2 -mt-2 text-[13px]">{t("calendar.subtitle")}</p>
+              <h2 id="pipeline-calendar" className="sr-only">{t("calendar.title")}</h2>
               <BookingCalendar
                 onDayClick={(day) => {
                   const first = day.requests?.[0];
@@ -169,6 +157,12 @@ function PipelineHome({ me }: { me: PipelineMe }) {
                 }}
                 isSelectable={(day) => Boolean(day.requests?.length)}
               />
+              {canBan ? (
+                <Button variant="outline" onClick={() => setBans(true)}>
+                  <Ban />
+                  {t("bans.edit")}
+                </Button>
+              ) : null}
             </>
           )}
         </section>
@@ -180,21 +174,19 @@ function PipelineHome({ me }: { me: PipelineMe }) {
 function ViewBody({
   view,
   role,
-  onBook,
   onOpenView,
 }: {
   view: View;
   role: PipelineRole;
-  onBook: () => void;
   onOpenView: (view: View) => void;
 }) {
-  if (view === "department") return <DepartmentView role={role} onBook={onBook} />;
+  if (view === "department") return <DepartmentView role={role} />;
   if (view === "club") return <ClubView role={role} onOpenView={onOpenView} />;
   return <DeskView team={view} role={role} />;
 }
 
 /**
- * What waits in each view, for the tab counts: a team's open tasks (one
+ * What waits in each view, for the counts on the pills: a team's open tasks (one
  * inbox call), and the caller's own department's requests that need them.
  */
 function useViewCounts(role: PipelineRole, views: View[]): Partial<Record<View, number>> {

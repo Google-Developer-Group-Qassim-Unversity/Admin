@@ -82,6 +82,7 @@ const bundle = await build({
   logLevel: "error",
   alias: {
     "@": frontend,
+    "@clerk/nextjs/legacy": path.join(here, "stubs/clerk.jsx"),
     "@clerk/nextjs": path.join(here, "stubs/clerk.jsx"),
     "next/link": path.join(here, "stubs/navigation.jsx"),
     "next/navigation": path.join(here, "stubs/navigation.jsx"),
@@ -165,6 +166,10 @@ try {
       reducedMotion: "reduce",
     });
     await context.route(`${API}/**`, answer);
+    // Stand-in event posters: tall (the shape we ask for), square and wide.
+    await context.route("http://posters.test/**", (route) =>
+      route.fulfill({ path: path.join(here, "fixtures/posters", path.basename(new URL(route.request().url()).pathname)) }),
+    );
     await context.route(`${base}/api/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
     for (const locale of locales) {
       for (const theme of themes) {

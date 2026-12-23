@@ -5,13 +5,17 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
+import { Pills } from "@/components/pills";
 import { GrantsPanel } from "@/components/permissions/grants-panel";
 import { LeadersPanel } from "@/components/permissions/leaders-panel";
 import { MemberAccessPanel } from "@/components/permissions/member-access-panel";
 import { SuperAdminsPanel } from "@/components/permissions/super-admins-panel";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAccess } from "@/hooks/use-access";
+
+type Tab = "grants" | "leaders" | "member" | "super-admins";
+
+const TAB_LABEL = { grants: "grants", leaders: "leaders", member: "member", "super-admins": "superAdmins" } as const;
 
 /**
  * Who can do what. Leaders and VPs grant their members; super admins also set
@@ -42,9 +46,9 @@ function PermissionsTabs() {
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const tabs = ["grants", ...(manage ? ["leaders"] : []), ...(isSuperAdmin ? ["member", "super-admins"] : [])];
+  const tabs: Tab[] = ["grants", ...(manage ? ["leaders" as const] : []), ...(isSuperAdmin ? (["member", "super-admins"] as const) : [])];
   const requested = params.get("tab");
-  const tab = requested && tabs.includes(requested) ? requested : "grants";
+  const tab = tabs.find((value) => value === requested) ?? "grants";
   const memberParam = Number(params.get("member"));
   const memberId = Number.isInteger(memberParam) && memberParam > 0 ? memberParam : null;
 
@@ -59,31 +63,22 @@ function PermissionsTabs() {
   };
 
   return (
-    <Tabs value={tab} onValueChange={(value) => navigate({ tab: value })}>
-      <TabsList>
-        <TabsTrigger value="grants">{t("tabs.grants")}</TabsTrigger>
-        {manage ? <TabsTrigger value="leaders">{t("tabs.leaders")}</TabsTrigger> : null}
-        {isSuperAdmin ? <TabsTrigger value="member">{t("tabs.member")}</TabsTrigger> : null}
-        {isSuperAdmin ? <TabsTrigger value="super-admins">{t("tabs.superAdmins")}</TabsTrigger> : null}
-      </TabsList>
-      <TabsContent value="grants" className="mt-5">
+    <>
+      <Pills
+        label={t("title")}
+        value={tab}
+        onChange={(value) => navigate({ tab: value })}
+        items={tabs.map((value) => ({ value, label: t(`tabs.${TAB_LABEL[value]}`) }))}
+      />
+      {tab === "leaders" ? (
+        <LeadersPanel />
+      ) : tab === "member" ? (
+        <MemberAccessPanel memberId={memberId} onMemberChange={(member) => navigate({ tab: "member", member })} />
+      ) : tab === "super-admins" ? (
+        <SuperAdminsPanel />
+      ) : (
         <GrantsPanel />
-      </TabsContent>
-      {manage ? (
-        <TabsContent value="leaders" className="mt-5">
-          <LeadersPanel />
-        </TabsContent>
-      ) : null}
-      {isSuperAdmin ? (
-        <TabsContent value="member" className="mt-5">
-          <MemberAccessPanel memberId={memberId} onMemberChange={(member) => navigate({ tab: "member", member })} />
-        </TabsContent>
-      ) : null}
-      {isSuperAdmin ? (
-        <TabsContent value="super-admins" className="mt-5">
-          <SuperAdminsPanel />
-        </TabsContent>
-      ) : null}
-    </Tabs>
+      )}
+    </>
   );
 }

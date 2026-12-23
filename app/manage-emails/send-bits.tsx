@@ -4,7 +4,7 @@ import { Award, AtSign, BadgeCheck, CalendarDays, FileBadge, Megaphone, Route, t
 import { useTranslations } from "next-intl";
 
 import { isSending } from "@/hooks/use-email-sends";
-import { FILL } from "@/components/najdi";
+import { FILL } from "@/components/gdg";
 import { SEND_TONE, StatePill } from "@/components/status-badge";
 import type { Send, SendKind, SendKindFilter } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ export function useSendTitle() {
     titleIsEvent(send) ? send.event.name : displaySubject(send.subject, send.event) || kindLabel(send.kind);
 }
 
-/** Sent (green), sending N of M (ochre), failed for K / failed (madder). Never "delivered": nobody can know that. */
+/** Sent (green), sending N of M (yellow), failed for K / failed (red). Never "delivered": nobody can know that. */
 export function SendStatusPill({ send, className }: { send: Send; className?: string }) {
   const t = useTranslations("manageEmails.status");
   const done = send.succeeded + send.failed;
@@ -107,7 +107,7 @@ export function SendProgress({ send, className }: { send: Send; className?: stri
       aria-valuemin={0}
       aria-valuemax={send.total || 1}
       aria-valuenow={Math.min(done, send.total)}
-      className={cn("bg-sunk block h-1 w-full max-w-40 overflow-hidden rounded-sm", className)}
+      className={cn("bg-surface-2 block h-1 w-full max-w-40 overflow-hidden rounded-sm", className)}
     >
       <span className={cn("block h-full", FILL[SEND_TONE[send.status]])} style={{ width: `${progress}%` }} />
     </span>

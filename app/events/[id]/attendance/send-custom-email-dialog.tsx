@@ -186,7 +186,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
         {recipients.map((recipient, index) => (
           <div
             key={index}
-            className="relative grid grid-cols-1 md:grid-cols-12 gap-2 p-2 rounded-lg border bg-sunk/60"
+            className="relative grid grid-cols-1 md:grid-cols-12 gap-2 p-2 rounded-lg border bg-surface-2/60"
           >
             {recipients.length > 1 && (
               <Button

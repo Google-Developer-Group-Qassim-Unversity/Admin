@@ -68,7 +68,7 @@ export function DesignBriefForm({ request }: { request: EventRequestDetail }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="bg-door-indigo-soft text-door-indigo-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
+      <p className="bg-blue-soft text-blue-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         {t("rule")}
       </p>
@@ -208,7 +208,7 @@ export function LogisticsBriefForm({
   return (
     <div className="flex flex-col gap-8">
       {modes.size === 0 ? (
-        <div className="bg-sunk flex flex-col items-start gap-3 rounded-lg px-4 py-3 text-sm sm:flex-row sm:items-center">
+        <div className="bg-surface-2 flex flex-col items-start gap-3 rounded-lg px-4 py-3 text-sm sm:flex-row sm:items-center">
           <span className="text-ink-2 flex-1">{t("pickModesFirst")}</span>
           {onGoToDetails ? (
             <Button variant="outline" size="sm" onClick={onGoToDetails}>

@@ -117,30 +117,6 @@
   --color-yellow-ink: var(--yellow-ink);
   --color-pill-ink: var(--pill-ink);
 
-  /* Old names from the previous design, aliased to the palette until each page
-     is redone. Don't use them in new code. */
-  --color-sunk: var(--sunk);
-  --color-rule: var(--rule);
-  --color-mortar: var(--mortar);
-  --color-adobe: var(--adobe);
-  --color-door-green: var(--door-green);
-  --color-door-ochre: var(--door-ochre);
-  --color-door-madder: var(--door-madder);
-  --color-door-indigo: var(--door-indigo);
-  --color-door-umber: var(--door-umber);
-  --color-door-green-soft: var(--door-green-soft);
-  --color-door-ochre-soft: var(--door-ochre-soft);
-  --color-door-madder-soft: var(--door-madder-soft);
-  --color-door-indigo-soft: var(--door-indigo-soft);
-  --color-door-umber-soft: var(--door-umber-soft);
-  --color-door-green-ink: var(--door-green-ink);
-  --color-door-ochre-ink: var(--door-ochre-ink);
-  --color-door-madder-ink: var(--door-madder-ink);
-  --color-door-indigo-ink: var(--door-indigo-ink);
-  --color-door-umber-ink: var(--door-umber-ink);
-  --color-on-door-ochre: var(--on-door-ochre);
-  --color-on-door: var(--on-door);
-
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 10px;
@@ -245,7 +221,7 @@
   --field-line: #6b7485;
 }
 
-/* shadcn's variables, then the previous design's names, on top of the palette. */
+/* shadcn's variables, on top of the palette. */
 :root,
 .dark {
   --font-ui: "Google Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
@@ -284,34 +260,19 @@
   --sidebar-border: var(--line);
   --sidebar-ring: var(--blue);
 
-  --sunk: var(--surface-2);
-  --rule: var(--line);
-  --mortar: var(--surface-3);
-  --adobe: var(--line-strong);
   --shadow-lift: var(--e2);
   --shadow-float: var(--e3);
-  --door-green: var(--green);
-  --door-ochre: var(--yellow);
-  --door-madder: var(--red);
-  --door-indigo: var(--blue);
-  --door-umber: var(--ink-3);
-  --door-green-soft: var(--green-soft);
-  --door-ochre-soft: var(--yellow-soft);
-  --door-madder-soft: var(--red-soft);
-  --door-indigo-soft: var(--blue-soft);
-  --door-umber-soft: var(--surface-2);
-  --door-green-ink: var(--green-ink);
-  --door-ochre-ink: var(--yellow-ink);
-  --door-madder-ink: var(--red-ink);
-  --door-indigo-ink: var(--blue-ink);
-  --door-umber-ink: var(--ink-2);
-  --on-door-ochre: var(--pill-ink);
-  --on-door: var(--on-inverse);
 }
 
 /* "Opens elsewhere" points away from the text, so it turns with the direction. */
 [dir="rtl"] .lucide-external-link {
   scale: -1 1;
+}
+
+/* `dir="auto"` reads an empty field as left to right. Until something is typed,
+   a field follows the page, so its placeholder starts where its label does. */
+[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+  direction: rtl;
 }
 
 @layer base {
@@ -372,15 +333,15 @@
 
 /* The one authored motion: a request's step dots fill in order when
    they first appear (each sets --i, its index). */
-@keyframes tarma-fill {
+@keyframes step-dot-in {
   from {
     opacity: 0;
     transform: translateY(2px);
   }
 }
-@utility animate-tarma {
+@utility animate-step-dot {
   @media (prefers-reduced-motion: no-preference) {
-    animation: tarma-fill 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: step-dot-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 }
@@ -427,7 +388,7 @@
 
 /* Raised regions share spacing so forms, settings and lists read consistently. */
 @utility panel {
-  @apply bg-card ring-rule rounded-xl p-4 ring-1;
+  @apply bg-card ring-line rounded-xl p-4 ring-1;
   @media (width >= 40rem) {
     padding: 1.5rem;
   }
