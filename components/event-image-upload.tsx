@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   FileUpload,
   FileUploadDropzone,
@@ -18,17 +17,18 @@ import {
   FileUploadItemPreview,
   FileUploadList,
 } from "@/components/ui/file-upload";
-import { uploadFile, shouldContactSupport } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage, shouldContactSupport } from "@/lib/api/errors";
 
 interface EventImageUploadProps {
   onChange: (url: string | null) => void;
   error?: string;
-  getToken?: () => Promise<string | null>;
   /** Initial image URL for edit mode */
   initialValue?: string;
 }
 
-export function EventImageUpload({ onChange, error, getToken, initialValue }: EventImageUploadProps) {
+export function EventImageUpload({ onChange, error, initialValue }: EventImageUploadProps) {
+  const api = useApi();
   const t = useTranslations("eventImage");
   const tf = useTranslations("common.fields");
   const [uploadedFile, setUploadedFile] = React.useState<File | null>(null);
@@ -43,21 +43,22 @@ export function EventImageUpload({ onChange, error, getToken, initialValue }: Ev
     const file = files[0];
     setIsUploading(true);
 
-    const result = await uploadFile(file, getToken);
-    if (result.success) {
+    try {
+      const data = await api.uploads.file(file);
       setUploadedFile(file);
       setExistingImageUrl(null); // Clear existing image when new one is uploaded
-      onChange(result.data.url);
+      onChange(data.url);
       toast.success(t("uploaded"));
-    } else {
+    } catch (err) {
       onChange(null);
-      if (shouldContactSupport(result.error)) {
+      if (shouldContactSupport(err)) {
         toast.error(t("uploadFailed"));
       } else {
-        toast.error(result.error.message);
+        toast.error(errorMessage(err, t("uploadFailed")));
       }
+    } finally {
+      setIsUploading(false);
     }
-    setIsUploading(false);
   };
 
   const handleFileRemove = () => {
@@ -72,14 +73,14 @@ export function EventImageUpload({ onChange, error, getToken, initialValue }: Ev
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Label>{t("label")}</Label>
-        <Badge variant="secondary">{tf("optional")}</Badge>
+        <span className="text-ink-3 text-[14px]">{tf("optional")}</span>
       </div>
 
       {/* Show existing image preview if no new file uploaded */}
       {existingImageUrl && !uploadedFile && displayImageUrl && (
         <div className="relative rounded-lg border p-3 sm:p-4">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-sunk">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2">
               <Image
                 src={displayImageUrl}
                 alt={t("currentAlt")}

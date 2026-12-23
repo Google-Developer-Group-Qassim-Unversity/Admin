@@ -47,7 +47,7 @@ export function PipelineGate({ children }: { children: (me: PipelineMe) => React
   }
   if (error || !me?.has_access) {
     return (
-      <Empty className="bg-card ring-rule rounded-xl border-0 ring-1">
+      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <Lock />
@@ -71,6 +71,17 @@ export function useFormatDateRange() {
       if (!end || end === start) return formatter.format(from);
       return formatter.formatRange(from, new Date(`${end}T00:00:00Z`));
     };
+  }, [locale]);
+}
+
+/** "6:00 – 8:00 pm" from two "HH:MM[:SS]" times, in the reader's language. A dash for a missing one. */
+export function useFormatTimeRange() {
+  const locale = useLocale();
+  return React.useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(intlLocale(locale), { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" });
+    const at = (time: string) => new Date(`1970-01-01T${time.slice(0, 5)}:00Z`);
+    return (start: string | null | undefined, end: string | null | undefined) =>
+      start && end ? formatter.formatRange(at(start), at(end)) : start ? formatter.format(at(start)) : "-";
   }, [locale]);
 }
 
@@ -103,7 +114,7 @@ export function hasTeam(me: PipelineMe | undefined) {
   return Boolean(me && (me.is_super_admin || me.departments.some((d) => d.teams.length > 0)));
 }
 
-/** The icon on a request's plate, by stage. */
+/** The icon on a request's tile, by stage. */
 export const STAGE_ICON: Record<EventRequestStage, LucideIcon> = {
   draft: PencilLine,
   in_review: DoorOpen,
@@ -120,8 +131,8 @@ export const TEAM_ICON: Record<PipelineTeam, LucideIcon> = {
   media: Megaphone,
 };
 
-/** Props for `<Tarma>` that show where a request at `stage` stands. */
-export function tarmaFor(stage: EventRequestStage) {
+/** Props for `<StepDots>` that show where a request at `stage` stands. */
+export function stepsFor(stage: EventRequestStage) {
   return {
     current: Math.max(0, STAGE_STEP[stage]),
     tone: STAGE_TONE[stage],
@@ -130,7 +141,7 @@ export function tarmaFor(stage: EventRequestStage) {
   };
 }
 
-/** "Draft · Step 1 of 5", for screen readers and the door. */
+/** "Draft · Step 1 of 5", for screen readers and the card. */
 export function useStageWords() {
   const t = useTranslations("pipeline");
   return (stage: EventRequestStage) =>

@@ -12,13 +12,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, ChevronDown, ChevronUp, Mail } from "lucide-react";
+import { Loader2, ChevronDown, ChevronUp, Mail, RotateCcw } from "lucide-react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useTranslations } from "next-intl";
+import {
+  buildAcceptanceMeetingRow,
+  clearAcceptanceDraft,
+  defaultAcceptanceSubject,
+  loadAcceptanceDraft,
+  resolveAcceptanceDraft,
+  saveAcceptanceDraft,
+  toEventSnapshot,
+  type AcceptanceEventSnapshot,
+} from "@/lib/acceptance-draft-storage";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -39,10 +49,12 @@ interface Recipient {
 }
 
 interface EventData {
+  id?: number;
   name: string;
   start_datetime: string;
   end_datetime: string;
   location: string;
+  meeting_url?: string | null;
 }
 
 interface SendAcceptanceDialogProps {
@@ -158,6 +170,7 @@ function replacePlaceholders(html: string, event: EventData): string {
     date: formatArabicDate(start, end),
     time: formatArabicTime(start, end),
     location: event.location,
+    meetingRow: buildAcceptanceMeetingRow(event.meeting_url),
   };
   
   let result = html;
@@ -183,6 +196,20 @@ function sanitizeHtml(html: string): string {
   return doc.documentElement.outerHTML;
 }
 
+function sanitizeBodyHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  doc.body.querySelectorAll("script").forEach((el) => el.remove());
+  doc.body
+    .querySelectorAll("[onclick], [onerror], [onload], [onmouseover]")
+    .forEach((el) => {
+      el.removeAttribute("onclick");
+      el.removeAttribute("onerror");
+      el.removeAttribute("onload");
+      el.removeAttribute("onmouseover");
+    });
+  return doc.body.innerHTML;
+}
+
 export function SendAcceptanceDialog({
   open,
   onOpenChange,
@@ -205,60 +232,286 @@ export function SendAcceptanceDialog({
   const [templateStyles, setTemplateStyles] = useState("");
   const [templateLoaded, setTemplateLoaded] = useState(false);
   const [templateError, setTemplateError] = useState<string | null>(null);
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const [bodyRefreshedNotice, setBodyRefreshedNotice] = useState(false);
   const [recipientsOpen, setRecipientsOpen] = useState(false);
   const [testSectionOpen, setTestSectionOpen] = useState(false);
   const [testEmails, setTestEmails] = useState("");
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [dialogKey, setDialogKey] = useState(0);
-  const prevEventRef = useRef<EventData | undefined>(undefined);
+  const [iframeKey, setIframeKey] = useState(0);
+  const prevEventIdRef = useRef<number | undefined>(undefined);
+  const prevEventSnapshotKeyRef = useRef("");
+  const eventRef = useRef(event);
+  eventRef.current = event;
+  const eventSnapshotRef = useRef<AcceptanceEventSnapshot | undefined>(undefined);
+  const subjectRef = useRef("");
+  const customSubjectRef = useRef(false);
+  const whatsappUrlRef = useRef("");
+  const latestBodyRef = useRef<string | undefined>(undefined);
+  const defaultBodyRef = useRef("");
+  const templateLoadedRef = useRef(false);
+  const iframeReadyRef = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const iframeCleanupRef = useRef<(() => void) | null>(null);
+  const eventId = event?.id;
+  const eventSnapshotKey = event
+    ? JSON.stringify(toEventSnapshot(event))
+    : "";
+
+  const persistDraft = useCallback(
+    (overrides?: {
+      subject?: string;
+      customSubject?: boolean;
+      whatsappUrl?: string;
+      bodyHtml?: string | undefined;
+    }) => {
+      if (eventId == null) return;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const nextCustomSubject = overrides?.customSubject ?? customSubjectRef.current;
+      const nextSubject = overrides?.subject ?? subjectRef.current;
+      const nextWhatsapp = overrides?.whatsappUrl ?? whatsappUrlRef.current;
+      const nextBody =
+        overrides && "bodyHtml" in overrides ? overrides.bodyHtml : latestBodyRef.current;
+
+      if (!nextCustomSubject && !nextWhatsapp && nextBody === undefined) {
+        clearAcceptanceDraft(eventId);
+        setHasSavedDraft(false);
+        return;
+      }
+
+      const nextSnapshot = nextBody !== undefined ? eventSnapshotRef.current : undefined;
+      saveAcceptanceDraft(eventId, {
+        ...(nextCustomSubject ? { subject: nextSubject } : {}),
+        whatsappUrl: nextWhatsapp,
+        ...(nextBody !== undefined
+          ? {
+              bodyHtml: nextBody,
+              ...(nextSnapshot ? { eventSnapshot: nextSnapshot } : {}),
+            }
+          : {}),
+      });
+      setHasSavedDraft(true);
+    },
+    [eventId],
+  );
+
+  const flushIframeDraft = useCallback(() => {
+    if (eventId == null) return;
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    // Never read the iframe before the loaded template or restored draft is
+    // mounted in it, or closing mid-load will overwrite the saved body with blank HTML.
+    if (!iframeReadyRef.current || latestBodyRef.current === undefined) return;
+    const liveBody = iframeRef.current?.contentDocument?.body?.innerHTML;
+    if (liveBody !== undefined) {
+      latestBodyRef.current = liveBody;
+    }
+    persistDraft({ bodyHtml: latestBodyRef.current });
+  }, [eventId, persistDraft]);
 
   useEffect(() => {
-    async function loadTemplate() {
+    return () => {
+      iframeCleanupRef.current?.();
+      iframeCleanupRef.current = null;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      iframeReadyRef.current = false;
+      templateLoadedRef.current = false;
+      setTemplateLoaded(false);
+      return;
+    }
+
+    let cancelled = false;
+    const currentEvent = eventRef.current;
+    const currentSnapshot = toEventSnapshot(currentEvent);
+
+    async function loadTemplate(restoredBody?: string) {
+      iframeReadyRef.current = false;
+      templateLoadedRef.current = false;
       try {
         const res = await fetch("/acceptance-template.html");
         if (!res.ok) throw new Error(ts("loadTemplateFailed"));
         let html = await res.text();
-        if (event) {
-          html = replacePlaceholders(html, event);
+        if (currentEvent) {
+          html = replacePlaceholders(html, currentEvent);
         }
+        if (cancelled) return;
         const { styleContent, bodyContent } = extractTemplateParts(html);
+        defaultBodyRef.current = bodyContent;
         setTemplateStyles(styleContent);
-        setTemplateBody(bodyContent);
+        setTemplateBody(restoredBody !== undefined ? sanitizeBodyHtml(restoredBody) : bodyContent);
+        templateLoadedRef.current = true;
         setTemplateLoaded(true);
         setTemplateError(null);
+        setIframeKey((k) => k + 1);
       } catch (err) {
+        if (cancelled) return;
         setTemplateError(
           err instanceof Error ? err.message : ts("loadTemplateFailed"),
         );
       }
     }
 
-    const eventChanged = event !== prevEventRef.current;
-    prevEventRef.current = event;
+    const eventChanged = eventId !== prevEventIdRef.current;
+    const detailsChanged = eventSnapshotKey !== prevEventSnapshotKeyRef.current;
+    prevEventIdRef.current = eventId;
+    prevEventSnapshotKeyRef.current = eventSnapshotKey;
 
-    if (open && (!templateLoaded || eventChanged)) {
-      loadTemplate();
+    if (!templateLoaded || eventChanged) {
+      const saved = loadAcceptanceDraft(eventId);
+      const resolved = resolveAcceptanceDraft(saved, currentSnapshot);
+      eventSnapshotRef.current = currentSnapshot;
+      subjectRef.current = resolved.subject;
+      customSubjectRef.current = resolved.customSubject;
+      whatsappUrlRef.current = resolved.whatsappUrl;
+      latestBodyRef.current = resolved.bodyHtml;
+      setSubject(resolved.subject);
+      setWhatsappUrl(resolved.whatsappUrl);
+      setHasSavedDraft(resolved.hasDraft);
+      setBodyRefreshedNotice(resolved.bodyRefreshed);
+      if (resolved.bodyRefreshed && eventId != null) {
+        if (!resolved.customSubject && !resolved.whatsappUrl) {
+          clearAcceptanceDraft(eventId);
+        } else {
+          saveAcceptanceDraft(eventId, {
+            ...(resolved.customSubject ? { subject: resolved.subject } : {}),
+            whatsappUrl: resolved.whatsappUrl,
+          });
+        }
+      }
+      templateLoadedRef.current = false;
+      setTemplateLoaded(false);
+      loadTemplate(resolved.bodyHtml);
+    } else if (detailsChanged) {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const hadEditedBody = latestBodyRef.current !== undefined;
+      const inMemoryDraft = {
+        ...(customSubjectRef.current ? { subject: subjectRef.current } : {}),
+        whatsappUrl: whatsappUrlRef.current,
+        ...(hadEditedBody
+          ? { bodyHtml: latestBodyRef.current, eventSnapshot: eventSnapshotRef.current }
+          : {}),
+      };
+      const resolved = resolveAcceptanceDraft(inMemoryDraft, currentSnapshot);
+      eventSnapshotRef.current = currentSnapshot;
+      subjectRef.current = resolved.subject;
+      customSubjectRef.current = resolved.customSubject;
+      latestBodyRef.current = resolved.bodyHtml;
+      setSubject(resolved.subject);
+      setHasSavedDraft(resolved.hasDraft);
+      if (resolved.bodyRefreshed) {
+        setBodyRefreshedNotice(true);
+        if (eventId != null) {
+          if (!resolved.customSubject && !resolved.whatsappUrl) {
+            clearAcceptanceDraft(eventId);
+          } else {
+            saveAcceptanceDraft(eventId, {
+              ...(resolved.customSubject ? { subject: resolved.subject } : {}),
+              whatsappUrl: resolved.whatsappUrl,
+            });
+          }
+        }
+      }
+      loadTemplate(undefined);
     }
-  }, [open, templateLoaded, event, ts]);
 
-  useEffect(() => {
-    if (open && event?.name) {
-      setSubject(`قبول ${event.name}`);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, templateLoaded, eventId, eventSnapshotKey, ts]);
+
+  const handleIframeLoad = useCallback(() => {
+    iframeCleanupRef.current?.();
+    iframeCleanupRef.current = null;
+    if (!templateLoadedRef.current) return;
+    const body = iframeRef.current?.contentDocument?.body;
+    if (!body) return;
+    iframeReadyRef.current = true;
+    if (eventId == null) return;
+
+    const handleInput = () => {
+      latestBodyRef.current = body.innerHTML;
+      setBodyRefreshedNotice(false);
+      setHasSavedDraft(true);
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = setTimeout(() => {
+        saveTimerRef.current = null;
+        persistDraft({ bodyHtml: latestBodyRef.current });
+      }, 250);
+    };
+
+    body.addEventListener("input", handleInput);
+    iframeCleanupRef.current = () => body.removeEventListener("input", handleInput);
+  }, [eventId, persistDraft]);
+
+  const handleSubjectChange = (value: string) => {
+    const isCustom = value !== defaultAcceptanceSubject(eventRef.current?.name);
+    subjectRef.current = value;
+    customSubjectRef.current = isCustom;
+    setSubject(value);
+    persistDraft({ subject: value, customSubject: isCustom });
+  };
+
+  const handleWhatsappUrlChange = (value: string) => {
+    whatsappUrlRef.current = value;
+    setWhatsappUrl(value);
+    persistDraft({ whatsappUrl: value });
+  };
+
+  const handleResetDraft = () => {
+    if (!templateLoadedRef.current) return;
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
     }
-  }, [open, event]);
+    clearAcceptanceDraft(eventId);
+    const defaultSubject = defaultAcceptanceSubject(eventRef.current?.name);
+    subjectRef.current = defaultSubject;
+    customSubjectRef.current = false;
+    whatsappUrlRef.current = "";
+    latestBodyRef.current = undefined;
+    iframeReadyRef.current = false;
+    setSubject(defaultSubject);
+    setWhatsappUrl("");
+    setHasSavedDraft(false);
+    setBodyRefreshedNotice(false);
+    setTemplateBody(defaultBodyRef.current);
+    setIframeKey((k) => k + 1);
+  };
 
   const handleOpenChange = useCallback(
     (newOpen: boolean) => {
       if (isLoading && !newOpen) return;
-
+      if (!newOpen) {
+        flushIframeDraft();
+        iframeReadyRef.current = false;
+      }
       onOpenChange(newOpen);
     },
-    [isLoading, onOpenChange],
+    [isLoading, onOpenChange, flushIframeDraft],
   );
 
   const handleSubmit = async () => {
-    if (!subject.trim()) return;
+    if (!templateLoadedRef.current || !subject.trim()) return;
     if (!iframeRef.current?.contentDocument?.body) return;
+
+    flushIframeDraft();
 
     let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
     if (whatsappUrl.trim()) {
@@ -272,7 +525,7 @@ export function SendAcceptanceDialog({
   };
 
   const handleTestSubmit = async () => {
-    if (!subject.trim() || !onTestSubmit) return;
+    if (!templateLoadedRef.current || !subject.trim() || !onTestSubmit) return;
     if (!iframeRef.current?.contentDocument?.body) return;
 
     const emailList = testEmails
@@ -281,6 +534,8 @@ export function SendAcceptanceDialog({
       .filter((email) => email.length > 0);
 
     if (emailList.length === 0) return;
+
+    flushIframeDraft();
 
     let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
     if (whatsappUrl.trim()) {
@@ -294,24 +549,28 @@ export function SendAcceptanceDialog({
   };
 
   const recipientCount = recipients.length;
-  const isSubmitDisabled = !subject.trim() || isLoading;
+  const isSubmitDisabled = !templateLoaded || Boolean(templateError) || !subject.trim() || isLoading;
   const hasNoRecipients = recipientCount === 0;
   const emailList = testEmails
     .split(",")
     .map((email) => email.trim())
     .filter((email) => email.length > 0);
-  const isTestDisabled = !subject.trim() || isTestLoading || emailList.length === 0;
+  const isTestDisabled =
+    !templateLoaded || Boolean(templateError) || !subject.trim() || isTestLoading || emailList.length === 0;
 
 return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         onCloseAutoFocus={() => {
           if (open) return;
-          setSubject("");
-          setWhatsappUrl("");
+          iframeCleanupRef.current?.();
+          iframeCleanupRef.current = null;
+          iframeReadyRef.current = false;
+          templateLoadedRef.current = false;
           setTemplateBody("");
           setTemplateStyles("");
           setTemplateLoaded(false);
+          setBodyRefreshedNotice(false);
           setRecipientsOpen(false);
           setTestSectionOpen(false);
           setTestEmails("");
@@ -336,14 +595,31 @@ return (
         <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1 lg:flex-row">
           <div className="w-full shrink-0 lg:w-auto">
             <div className="space-y-2">
-              <Label>{td("emailContent")}</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label>{td("emailContent")}</Label>
+                {hasSavedDraft && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 gap-1.5 px-2 text-xs text-ink-2"
+                    onClick={handleResetDraft}
+                    disabled={!templateLoaded || isLoading || isTestLoading}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {t("resetDraft")}
+                  </Button>
+                )}
+              </div>
               {templateError ? (
-                <div className="p-4 border rounded-md bg-destructive/10 text-destructive">
+                <div className="p-4 border rounded-lg bg-destructive/10 text-destructive">
                   {templateError}
                 </div>
               ) : (
                 <iframe
+                  key={iframeKey}
                   ref={iframeRef}
+                  onLoad={handleIframeLoad}
                   srcDoc={`
                     <!DOCTYPE html>
                     <html dir="rtl" lang="ar">
@@ -358,8 +634,16 @@ return (
                     <body contenteditable="true" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
                     </html>`
                   }
-                  className="h-[28rem] w-full rounded-md border lg:h-[667px] lg:w-[375px]"
+                  className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
+              )}
+              {bodyRefreshedNotice && (
+                <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
+                  {t("bodyRefreshedNotice")}
+                </p>
+              )}
+              {hasSavedDraft && (
+                <p className="text-xs text-ink-2">{t("draftSaved")}</p>
               )}
             </div>
           </div>
@@ -371,7 +655,7 @@ return (
                 id="subject"
                 placeholder={td("subjectPlaceholder")}
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => handleSubjectChange(e.target.value)}
                 disabled={isLoading || isTestLoading}
               />
             </div>
@@ -379,14 +663,14 @@ return (
             <div className="space-y-2">
               <Label htmlFor="whatsappUrl">{t("whatsappLabel")}</Label>
               <div className="relative">
-                <div className="absolute start-3 top-1/2 -translate-y-1/2 text-door-green-ink">
+                <div className="absolute start-3 top-1/2 -translate-y-1/2 text-green-ink">
                   <WhatsAppIcon className="h-5 w-5" />
                 </div>
                 <Input
                   id="whatsappUrl"
                   placeholder={t("whatsappPlaceholder")}
                   value={whatsappUrl}
-                  onChange={(e) => setWhatsappUrl(e.target.value)}
+                  onChange={(e) => handleWhatsappUrlChange(e.target.value)}
                   disabled={isLoading || isTestLoading}
                   className="ps-10"
                 />
@@ -411,7 +695,7 @@ return (
               <CollapsibleContent className="mt-2">
                 <div className="rounded-lg border max-h-48 overflow-y-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-sunk/60 sticky top-0">
+                    <thead className="bg-surface-2/60 sticky top-0">
                       <tr>
                         <th className="text-start py-2 px-3 font-medium">{tbf("columnName")}</th>
                         <th className="text-start py-2 px-3 font-medium">{tbf("columnEmail")}</th>

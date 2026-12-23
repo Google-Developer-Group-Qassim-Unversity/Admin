@@ -44,6 +44,17 @@ const submissions = (eventId) =>
     event_id: eventId,
     form_id: 70,
     google_form_id: "",
+    is_admin: i === 0 || i === 2,
+    admin_departments:
+      i === 0
+        ? [{ department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", roles: ["leader", "member"] }]
+        : i === 2
+          ? [{ department_id: 21, department_name: "Design", ar_department_name: "التصميم", roles: ["vp"] }]
+          : [],
+    recommendations:
+      i === 1
+        ? [{ id: "rec-1", recommended_by_id: 1, recommended_by_name: "إبراهيم الحربي", note: "خبرة قوية في Flutter", created_at: `${iso(-2)}T11:00:00` }]
+        : [],
   }));
 
 const attendance = (eventId, type) => {
@@ -118,12 +129,68 @@ export default [
       admin_google_email: null,
       granted_emails: [],
       google_form_schema: null,
-      registration_status: "open",
-      effective_registration_status: "open",
-      is_registration_open: true,
+      registration_status: "closed",
+      effective_registration_status: "closed",
+      is_registration_open: false,
     }),
   },
   { path: /^\/events\/submissions\/\d+$/, body: ({ pathname }) => submissions(Number(pathname.split("/").pop())) },
+  {
+    path: /^\/events\/\d+\/recommendations$/,
+    body: ({ pathname }) => {
+      const eventId = Number(pathname.split("/")[2]);
+      return [
+        {
+          id: "rec-1",
+          event_id: eventId,
+          member_id: MEMBERS[1].id,
+          member_name: MEMBERS[1].name,
+          recommended_by_id: 1,
+          recommended_by_name: "إبراهيم الحربي",
+          note: "خبرة قوية في Flutter",
+          created_at: `${iso(-2)}T11:00:00`,
+        },
+      ];
+    },
+  },
+  {
+    path: /^\/attendance\/\d+\/feedback$/,
+    body: ({ pathname }) => ({
+      event_id: Number(pathname.split("/")[2]),
+      count: 3,
+      average_rating: 4.33,
+      rating_distribution: { "1": 0, "2": 0, "3": 1, "4": 0, "5": 2 },
+      items: [
+        {
+          id: "fb-1",
+          member_id: MEMBERS[0].id,
+          member_name: MEMBERS[0].name,
+          rating: 5,
+          comment: "الورشة كانت عملية وواضحة جداً، يعطيكم العافية.",
+          created_at: `${iso(-1)}T19:20:00`,
+          updated_at: `${iso(-1)}T19:20:00`,
+        },
+        {
+          id: "fb-2",
+          member_id: MEMBERS[1].id,
+          member_name: MEMBERS[1].name,
+          rating: 5,
+          comment: "Great pacing and helpful hands-on examples.",
+          created_at: `${iso(-1)}T19:35:00`,
+          updated_at: `${iso(-1)}T19:35:00`,
+        },
+        {
+          id: "fb-3",
+          member_id: MEMBERS[2].id,
+          member_name: MEMBERS[2].name,
+          rating: 3,
+          comment: null,
+          created_at: `${iso(-1)}T20:00:00`,
+          updated_at: `${iso(-1)}T20:00:00`,
+        },
+      ],
+    }),
+  },
   { path: /^\/attendance\/\d+$/, body: ({ pathname, query }) => attendance(Number(pathname.split("/").pop()), query.type) },
   { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible: 48, total: 52 } },
   {

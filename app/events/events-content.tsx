@@ -15,7 +15,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
 import { PageHeader } from "@/components/page-header";
-import { Mark } from "@/components/najdi";
+import { Pills } from "@/components/pills";
 import { useEventsPaginated } from "@/hooks/use-event";
 import { useSemesterOptions } from "@/hooks/use-semesters";
 import { ApiRequestError } from "@/lib/api/errors";
@@ -108,9 +108,23 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
     lifecycleView !== "all" ||
     registrationFilter !== "all";
 
+  // The stages an event goes through.
+  const stages = (
+    <Pills
+      label={t("views.label")}
+      value={lifecycleView}
+      onChange={setLifecycleView}
+      items={LIFECYCLE_VIEWS.map((item) => ({
+        value: item.id,
+        label: t(`views.${item.id}`),
+        count: lifecycleView === item.id ? total : undefined,
+      }))}
+    />
+  );
+
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 sm:gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={CalendarDays}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-4">
+      <PageHeader title={t("title")} description={stages}>
         <Button asChild>
           <Link href="/events/create">
             <CalendarPlus />
@@ -119,45 +133,16 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
         </Button>
       </PageHeader>
 
-      {/* Workflow-oriented lifecycle views: scrollable on phones, one crisp strip on desktop. */}
-      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div
-          role="tablist"
-          aria-label={t("views.label")}
-          className="border-rule flex w-max min-w-full gap-1 border-b"
-        >
-          {LIFECYCLE_VIEWS.map((item) => {
-            const active = lifecycleView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setLifecycleView(item.id)}
-                className={`focus-visible:outline-ring relative flex min-h-11 shrink-0 items-center gap-2 px-3 text-sm whitespace-nowrap outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
-                  active ? "text-foreground font-bold" : "text-ink-2 hover:text-foreground font-medium"
-                }`}
-              >
-                {item.tone ? <Mark tone={item.tone} className="size-2" /> : null}
-                {t(`views.${item.id}`)}
-                {active ? (
-                  <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-[2px]" />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+      <section className="bg-card border-line overflow-hidden rounded-xl border">
       <FilterBar
+        inCard
         search={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder={t("searchName")}
         trailing={
           <>
-            <span className="tabular">{t("showingRange", { from, to, count: total })}</span>
-            <div role="radiogroup" aria-label={t("view.label")} className="bg-mortar hidden gap-1 rounded-lg p-1 md:flex">
+            <span className="tabular max-md:hidden">{t("showingRange", { from, to, count: total })}</span>
+            <div role="radiogroup" aria-label={t("view.label")} className="bg-surface-3 dark:bg-surface-2 hidden gap-0.5 rounded-2xl p-1 md:flex">
               {(
                 [
                   ["table", Rows3],
@@ -169,13 +154,14 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
                   type="button"
                   role="radio"
                   aria-checked={view === value}
+                  title={t(`view.${value}`)}
                   onClick={() => setView(value)}
-                  className={`focus-visible:outline-ring flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold outline-none focus-visible:outline-2 ${
-                    view === value ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground"
+                  className={`focus-visible:outline-ring grid h-8 w-10 place-items-center rounded-[12px] outline-none focus-visible:outline-2 ${
+                    view === value ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                   }`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
-                  {t(`view.${value}`)}
+                  <span className="sr-only">{t(`view.${value}`)}</span>
                 </button>
               ))}
             </div>
@@ -187,7 +173,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
             <SelectValue placeholder={t("filters.semester")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("filters.all")}</SelectItem>
+            <SelectItem value="all">{t("allSemesters")}</SelectItem>
             {semesterOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -215,7 +201,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
       </FilterBar>
 
       {isError ? (
-        <Alert variant="destructive" className="max-w-2xl">
+        <Alert variant="destructive" className="m-4 w-auto">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>{t("loadFailed")}</AlertTitle>
           <AlertDescription>
@@ -228,8 +214,8 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
       ) : isPending ? (
         <ul className="flex flex-col" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <li key={i} className="border-rule flex items-start gap-3 border-b px-1 py-3">
-              <Skeleton className="h-[52px] w-14 rounded-t-[4px] rounded-b-[2px]" />
+            <li key={i} className="border-line flex items-start gap-3 border-b px-4 py-3 last:border-b-0">
+              <Skeleton className="aspect-[4/5] w-10 rounded-[10px]" />
               <div className="flex flex-1 flex-col gap-2 pt-1">
                 <Skeleton className="h-4 w-3/5" />
                 <Skeleton className="h-3 w-2/5" />
@@ -239,7 +225,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
           ))}
         </ul>
       ) : events.length === 0 ? (
-        <Empty>
+        <Empty className="border-0">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <CalendarDays />
@@ -258,7 +244,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
         </Empty>
       ) : (
         <div className={`transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
-          {/* Phones: rows on the wall. md up: the table, or the posters. */}
+          {/* Phones: rows. md up: the table, or the posters. */}
           <ul className="flex flex-col md:hidden">
             {events.map((event) => (
               <EventRow key={event.id} event={event} now={now} />
@@ -268,7 +254,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
             {view === "table" ? (
               <EventsTable events={events} now={now} />
             ) : (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-x-5 gap-y-7">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-x-5 gap-y-7 p-5">
                 {events.map((event) => (
                   <EventPosterTile key={event.id} event={event} now={now} />
                 ))}
@@ -277,6 +263,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
           </div>
         </div>
       )}
+      </section>
 
       {!isError && total > 0 && (
         <ListPager

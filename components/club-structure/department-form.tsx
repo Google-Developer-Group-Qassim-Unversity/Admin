@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useFormDirty } from "@/lib/use-form-dirty";
 
 const TYPE_OPTION =
-  "bg-card text-ink-2 h-10 flex-1 gap-2 rounded-sm border-0 px-4 font-bold shadow-none hover:bg-card hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background sm:flex-none";
+  "text-ink-2 h-10 flex-1 gap-2 rounded-lg border-0 bg-transparent px-4 font-bold shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground data-[state=on]:shadow-[var(--e1)] sm:flex-none";
 
 const EMPTY_SETTINGS: DepartmentSettings = {
   name: "",
@@ -79,7 +79,7 @@ export function DepartmentForm({
       className="space-y-6"
     >
       {sourceChanged && !pending && (
-        <div role="alert" className="bg-door-ochre-soft text-door-ochre-ink space-y-2 rounded-xl p-3.5 text-sm shadow-[inset_0_0_0_1px_var(--door-ochre)]">
+        <div role="alert" className="bg-yellow-soft text-yellow-ink space-y-2 rounded-xl p-3.5 text-sm shadow-[inset_0_0_0_1px_var(--yellow)]">
           <p>{t("settingsChanged")}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => setDraft(null)}>
             {t("reloadSettings")}
@@ -98,7 +98,7 @@ export function DepartmentForm({
               value={values.name}
               onChange={(event) => setValues({ ...values, name: event.target.value })}
             />
-            {draft && !values.name.trim() && <p className="text-door-madder-ink text-[13px]">{t("nameRequired")}</p>}
+            {draft && !values.name.trim() && <p className="text-red-ink text-[13px]">{t("nameRequired")}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-ar-name`}>{t("arabicName")}</Label>
@@ -110,7 +110,7 @@ export function DepartmentForm({
               value={values.ar_name}
               onChange={(event) => setValues({ ...values, ar_name: event.target.value })}
             />
-            {draft && !values.ar_name.trim() && <p className="text-door-madder-ink text-[13px]">{t("arabicNameRequired")}</p>}
+            {draft && !values.ar_name.trim() && <p className="text-red-ink text-[13px]">{t("arabicNameRequired")}</p>}
           </div>
         </div>
         <div className="space-y-2">
@@ -122,7 +122,7 @@ export function DepartmentForm({
             value={values.type}
             disabled={pending || readOnly || disabled}
             spacing={1}
-            className="bg-mortar w-full justify-start gap-1 rounded-lg p-1 sm:w-fit"
+            className="bg-surface-3 dark:bg-surface-2 w-full justify-start gap-0.5 rounded-2xl p-1 sm:w-fit"
             onValueChange={(type) => {
               // Like the event location toggle, keep one option selected.
               if (type === "administrative" || type === "practical") setValues({ ...values, type });
@@ -138,7 +138,7 @@ export function DepartmentForm({
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
-        <div className="bg-card ring-rule flex items-center justify-between gap-4 rounded-xl p-3.5 ring-1">
+        <div className="bg-card ring-line flex items-center justify-between gap-4 rounded-xl p-3.5 ring-1">
           <div className="space-y-0.5">
             <Label htmlFor={`${id}-leaderboard`}>{t("showInLeaderboard")}</Label>
             <p className="text-ink-2 text-[13px]">{t("showInLeaderboardHint")}</p>
@@ -161,7 +161,7 @@ export function DepartmentForm({
                 aria-pressed={values.color.toLowerCase() === color}
                 onClick={() => setValues({ ...values, color })}
                 className={cn(
-                  "plate-depth h-11 w-10 rounded-t-[4px] rounded-b-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "size-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   values.color.toLowerCase() === color && "ring-foreground ring-offset-background ring-2 ring-offset-2",
                 )}
                 style={{ backgroundColor: color }}
@@ -202,9 +202,9 @@ export function DepartmentForm({
                   title={label}
                   aria-pressed={values.icon === icon}
                   className={cn(
-                    "bg-card hover:bg-sunk flex aspect-square min-h-11 items-center justify-center rounded-lg p-2 shadow-[inset_0_0_0_1px_var(--rule)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+                    "bg-card hover:bg-surface-2 flex aspect-square min-h-11 items-center justify-center rounded-lg p-2 shadow-[inset_0_0_0_1px_var(--line)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
                     mode === "create" && "size-11 shrink-0",
-                    values.icon === icon && "bg-sunk shadow-[inset_0_0_0_2px_var(--foreground)]",
+                    values.icon === icon && "bg-surface-2 shadow-[inset_0_0_0_2px_var(--foreground)]",
                   )}
                   onClick={() => setValues({ ...values, icon })}
                 >

@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { DeleteEventDialog } from "@/components/events/delete-event-dialog";
 import { InPipelineNotice } from "@/components/publish-item";
@@ -22,9 +21,6 @@ import { useTranslations } from "next-intl";
 export default function EventEditPage() {
   const t = useTranslations("editEvent");
   const { event, refetch } = useEventContext();
-  // Still needed by EventForm, which forwards it to the image upload - the
-  // uploads resource has not migrated to the api module yet.
-  const { getToken } = useAuth();
 
   const { 
     data: eventDetails, 
@@ -78,9 +74,9 @@ export default function EventEditPage() {
       startDate: parseLocalDateTime(eventDetails.event.start_datetime),
       endDate: parseLocalDateTime(eventDetails.event.end_datetime),
       is_official: eventDetails.event.is_official === 1,
-      level: eventDetails.event.level,
+      level: eventDetails.event.level ?? undefined,
       image_url: eventDetails.event.image_url,
-      department_id: departmentId,
+      department_id: departmentId ?? undefined,
       composite_action: compositeAction,
     };
   }, [eventDetails, findCompositeAction]);
@@ -153,7 +149,7 @@ export default function EventEditPage() {
 
   if (isLoadingDetails || isLoadingActions || isLoadingDepartments || isLoadingExistingDepartment) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4" aria-busy="true" aria-label={t("loadingDetails")}>
+      <div className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-4" aria-busy="true" aria-label={t("loadingDetails")}>
         <Skeleton className="h-8 w-1/3" />
         {[0, 1, 2, 3, 4].map((i) => (
           <Skeleton key={i} className="h-11 w-full" />
@@ -178,10 +174,8 @@ export default function EventEditPage() {
   }
 
   return (
-    // overflow-visible below md so the form's sticky save bar can stick; the
-    // card's default overflow-hidden would pin it inside the card instead.
-    <section aria-labelledby="edit-title" className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <div className="border-foreground flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-labelledby="edit-title" className="mx-auto flex w-full lg:mx-0 max-w-[1180px] flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 id="edit-title" className="text-base font-bold">
               {t("editHeading")}
@@ -191,12 +185,12 @@ export default function EventEditPage() {
           <DeleteEventDialog event={event} />
         </div>
         {event.pipeline_request_id ? (
-          <div className="bg-sunk ring-rule flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1">
+          <div className="bg-surface-2 flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-1 items-start gap-2.5 text-[13.5px]">
               <RefreshCw className="text-ink-2 mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p className="text-ink-2 leading-relaxed text-pretty">{t("pipelineSyncNote")}</p>
             </div>
-            <Button asChild variant="outline" size="sm" className="shrink-0">
+            <Button asChild variant="outline" size="sm" className="shrink-0 max-sm:self-start">
               <Link href={`/pipeline/requests/${event.pipeline_request_id}`}>
                 <ExternalLink />
                 {t("openPipelineRequest")}
@@ -211,7 +205,6 @@ export default function EventEditPage() {
           extraDepartment={existingDepartment}
           onSubmit={handleSubmit}
           isSubmitting={updateEventMutation.isPending}
-          getToken={getToken}
           submitButtonText={t("saveChanges")}
           submittingText={t("saving")}
         />

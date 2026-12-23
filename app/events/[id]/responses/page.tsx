@@ -3,6 +3,9 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useSubmissions, useAcceptSubmissions, useResetEmailSent } from "@/hooks/use-submissions";
+import { useRemoveRecommendation } from "@/hooks/use-recommendations";
+import { useAccess } from "@/hooks/use-access";
+import { errorMessage } from "@/lib/api/errors";
 import { useSendAcceptance, useSendAcceptanceTest } from "@/hooks/use-acceptance";
 import { useFormData, useFormSchema } from "@/hooks/use-form-data";
 import { useUpdateEventRegistration } from "@/hooks/use-event";
@@ -20,7 +23,6 @@ import {
   getToggleSelectedPayload,
   type StatusFilter,
 } from "@/lib/responses-utils";
-import { useAuth } from "@clerk/nextjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeArabic } from "@/lib/search-utils";
 import {
@@ -72,6 +74,7 @@ import {
   SendAcceptanceDialog,
   SendAcceptanceButton,
   ResponseCardList,
+  RecommendMemberDialog,
 } from "@/components/responses-tab-components";
 import {
   AlertDialog,
@@ -88,23 +91,26 @@ import { isolate } from "@/lib/format";
 
 export default function EventResponsesPage() {
   const t = useTranslations("responsesPage");
+  const tr = useTranslations("recommendations");
   const tc = useTranslations("common.actions");
+  const { access, can } = useAccess();
   const { event, refetch } = useEventContext();
-  const { getToken } = useAuth();
   const { data: submissions, isLoading: submissionsLoading, error, refetch: refetchSubmissions } = useSubmissions(event?.id ?? 0);
   const { data: formData, isLoading: formDataLoading, refetch: refetchForm } = useFormData(event?.id ?? 0);
-  const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id, getToken);
+  const { data: formSchema, isLoading: formSchemaLoading } = useFormSchema(formData?.id);
   const acceptSubmissionsMutation = useAcceptSubmissions();
   const resetEmailSentMutation = useResetEmailSent(event?.id ?? 0);
+  const { mutateAsync: removeRecommendation } = useRemoveRecommendation(event?.id ?? 0);
   const updateRegistrationMutation = useUpdateEventRegistration();
-  const sendAcceptanceMutation = useSendAcceptance(getToken);
-  const sendAcceptanceTestMutation = useSendAcceptanceTest(getToken);
+  const sendAcceptanceMutation = useSendAcceptance();
+  const sendAcceptanceTestMutation = useSendAcceptanceTest();
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [bulkAcceptDialogOpen, setBulkAcceptDialogOpen] = useState(false);
   const [acceptAllDialogOpen, setAcceptAllDialogOpen] = useState(false);
   const [toggleResponsesDialogOpen, setToggleResponsesDialogOpen] = useState(false);
   const [sendAcceptanceDialogOpen, setSendAcceptanceDialogOpen] = useState(false);
+  const [recommendTarget, setRecommendTarget] = useState<{ id: number; name: string } | null>(null);
 
   const [sorting, setSorting] = useState<SortingState>([
     { id: "submitted_at", desc: true },
@@ -203,9 +209,29 @@ export default function EventResponsesPage() {
     });
   }, [allTableData, questionKeys]);
 
+  const canRecommend = can("submissions.recommend");
+  const currentMemberId = access?.member_id ?? null;
+
+  const recommendationActions = useMemo(
+    () => ({
+      canRecommend,
+      currentMemberId,
+      onRequestRecommend: (member: { id: number; name: string }) => setRecommendTarget(member),
+      onRemoveRecommendation: async (member: { id: number; name: string }) => {
+        try {
+          await removeRecommendation(member.id);
+          toast.success(tr("removedSuccess", { name: member.name }));
+        } catch (err) {
+          toast.error(errorMessage(err, tr("removeFailed")));
+        }
+      },
+    }),
+    [canRecommend, currentMemberId, removeRecommendation, tr],
+  );
+
   const columns = useMemo(
-    () => createColumns(questionKeys),
-    [questionKeys]
+    () => createColumns(questionKeys, recommendationActions),
+    [questionKeys, recommendationActions]
   );
 
   const table = useReactTable({
@@ -451,7 +477,7 @@ export default function EventResponsesPage() {
     event.status === "published" && phase !== "ended" && (formData?.formType ?? event.form_type) !== "none";
   const toggleResponsesButton = canToggleRegistration ? (
     <Button
-      variant={isRegistrationOpen ? "default" : "outline"}
+      variant="outline"
       size="sm"
       onClick={handleToggleResponsesClick}
       disabled={updateRegistrationMutation.isPending}
@@ -498,11 +524,21 @@ export default function EventResponsesPage() {
 
   return (
     <section aria-labelledby="responses-title" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="responses-title" className="sr-only">
           {t("title", { name: isolate(event.name) })}
         </h2>
-        <p className="text-ink-2 text-[13.5px]">{t("subtitle")}</p>
+        <p className="text-ink-2 text-[14px]">{t("subtitle")}</p>
+        {isLoading || error ? null : (
+          <div className="hidden flex-wrap items-center gap-2 md:flex">
+            {toggleResponsesButton}
+            <SendAcceptanceButton
+              onClick={() => setSendAcceptanceDialogOpen(true)}
+              recipientCount={acceptedNotInvited}
+              isLoading={sendAcceptanceMutation.isPending}
+            />
+          </div>
+        )}
       </div>
       <div>
         {isLoading ? (
@@ -555,6 +591,8 @@ export default function EventResponsesPage() {
                   </SelectTrigger>
                   <SelectContent align="start">
                     <SelectItem value="all">{t("filters.all")}</SelectItem>
+                    <SelectItem value="recommended">{t("filters.recommended")}</SelectItem>
+                    <SelectItem value="admin">{t("filters.admin")}</SelectItem>
                     <SelectItem value="accepted">{t("filters.accepted")}</SelectItem>
                     <SelectItem value="not_accepted">{t("filters.notAccepted")}</SelectItem>
                     <SelectItem value="accepted_invited">{t("filters.acceptedInvited")}</SelectItem>
@@ -581,7 +619,12 @@ export default function EventResponsesPage() {
               </div>
             </div>
 
-            <div className="mb-4 hidden flex-wrap items-center gap-2 md:flex">
+            <div className="md:hidden">
+              <ResponseCardList table={table} questionKeys={questionKeys} emptyLabel={t("noneFound")} recommendationActions={recommendationActions} />
+            </div>
+
+            <div className="bg-card border-line hidden overflow-hidden rounded-xl border md:block">
+            <div className="border-line [&_[data-slot=input]]:bg-surface-2 [&_[data-slot=select-trigger]]:bg-surface-2 [&_[data-slot=input]]:not-focus-visible:border-transparent [&_[data-slot=select-trigger]]:not-focus-visible:border-transparent flex flex-wrap items-center gap-2 border-b px-4 py-3">
               <Select
                 value={statusFilter}
                 onValueChange={(value: StatusFilter) => setStatusFilter(value)}
@@ -591,6 +634,8 @@ export default function EventResponsesPage() {
                 </SelectTrigger>
                 <SelectContent align="start">
                   <SelectItem value="all">{t("filters.all")}</SelectItem>
+                  <SelectItem value="recommended">{t("filters.recommended")}</SelectItem>
+                  <SelectItem value="admin">{t("filters.admin")}</SelectItem>
                   <SelectItem value="accepted">{t("filters.accepted")}</SelectItem>
                   <SelectItem value="not_accepted">{t("filters.notAccepted")}</SelectItem>
                   <SelectItem value="accepted_invited">{t("filters.acceptedInvited")}</SelectItem>
@@ -656,32 +701,18 @@ export default function EventResponsesPage() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <div className="flex-1" />
-
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="icon-sm"
+                className="ms-auto"
                 onClick={() => refetchSubmissions()}
                 disabled={submissionsLoading}
+                title={t("refresh")}
+                aria-label={t("refresh")}
               >
                 <RefreshCw className={submissionsLoading ? "animate-spin" : ""} />
-                {t("refresh")}
               </Button>
-
-              <SendAcceptanceButton
-                onClick={() => setSendAcceptanceDialogOpen(true)}
-                recipientCount={acceptedNotInvited}
-                isLoading={sendAcceptanceMutation.isPending}
-              />
-
-              {toggleResponsesButton}
             </div>
-
-            <div className="md:hidden">
-              <ResponseCardList table={table} questionKeys={questionKeys} emptyLabel={t("noneFound")} />
-            </div>
-
-            <div className="bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 md:block">
               <Table>
                 <TableHeader>
                   {table.getHeaderGroups().map((headerGroup) => (
@@ -732,7 +763,7 @@ export default function EventResponsesPage() {
 
             <Pagination table={table} />
 
-            {/* Phone bulk bar - fixed above the tab bar while rows are ticked. */}
+            {/* Phone bulk bar - takes the tab bar's place while rows are ticked. */}
             <SelectedRowsActions
               variant="floating"
               className="md:hidden"
@@ -828,6 +859,17 @@ export default function EventResponsesPage() {
         isTestLoading={sendAcceptanceTestMutation.isPending}
         event={event ?? undefined}
       />
+
+      {event && (
+        <RecommendMemberDialog
+          open={recommendTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) setRecommendTarget(null);
+          }}
+          eventId={event.id}
+          fixedMember={recommendTarget}
+        />
+      )}
     </section>
   );
 }

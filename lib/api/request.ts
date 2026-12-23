@@ -24,15 +24,16 @@ export interface RequestOptions {
 }
 
 /**
- * The three transports this app actually uses.
- *
- * They were three separate copies of the same fetch-and-normalise code in
- * `lib/api.ts`, each with its own idea of where an error message lives - which
- * is why an upload failure and a request failure did not read the same way.
+ * The transports this app uses: backend JSON/HTML/multipart, the upload
+ * service, and same-origin Next route handlers, sharing one error normaliser.
  */
 export interface Requester {
-  /** The backend API. */
+  /** The backend API (JSON request and response). */
   json<T>(path: string, options?: RequestOptions): Promise<T>;
+  /** Raw HTML body to a backend route (e.g. acceptance email blasts). */
+  html<T>(path: string, html: string, options?: Pick<RequestOptions, "method" | "query">): Promise<T>;
+  /** Binary response from an authenticated backend route (e.g. event QR PNG/SVG). */
+  blob(path: string, options?: Pick<RequestOptions, "query">): Promise<Blob>;
   /** The upload service, which takes multipart rather than JSON. */
   upload<T>(path: string, file: File): Promise<T>;
   /** A file to a backend route, as the `file` field of a multipart form, with optional progress callback. */
@@ -149,6 +150,42 @@ export function createRequester(getToken: GetToken): Requester {
   return {
     json<T>(path: string, options: RequestOptions = {}) {
       return send<T>(`${config.backendApiUrl}${path}${buildQuery(options.query)}`, options, "Network error occurred");
+    },
+
+    async html<T>(path: string, html: string, options: Pick<RequestOptions, "method" | "query"> = {}) {
+      try {
+        const response = await fetch(`${config.backendApiUrl}${path}${buildQuery(options.query)}`, {
+          method: options.method ?? "POST",
+          headers: { "Content-Type": "text/html; charset=utf-8", ...(await authHeaders()) },
+          body: html,
+        });
+        return await toResult<T>(response);
+      } catch (error) {
+        throw asNetworkError(error, "Network error occurred");
+      }
+    },
+
+    async blob(path: string, options: Pick<RequestOptions, "query"> = {}) {
+      try {
+        const response = await fetch(`${config.backendApiUrl}${path}${buildQuery(options.query)}`, {
+          method: "GET",
+          headers: await authHeaders(),
+        });
+        if (!response.ok) {
+          const { message, code } = await failureDetails(response);
+          throw new ApiRequestError({
+            message,
+            code,
+            status: response.status,
+            isValidationError: response.status === 422,
+            isServerError: response.status >= 500,
+            isNotFound: response.status === 404,
+          });
+        }
+        return await response.blob();
+      } catch (error) {
+        throw asNetworkError(error, "Network error occurred");
+      }
     },
 
     async upload<T>(path: string, file: File) {

@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { Ellipsis, ExternalLink, Loader2, Mail, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FieldHelp } from "@/components/field-help";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { GoogleFormsIcon } from "@/lib/google-icons";
 import { getSavedGoogleEmail, saveGoogleEmail } from "@/lib/google-email-storage";
 import { useAttachForm, useUnattachForm } from "@/hooks/use-form-data";
@@ -41,14 +40,13 @@ export function FormsCopyItem({
 }: FormsCopyItemProps) {
   const t = useTranslations("formsCopyItem");
   const tCommon = useTranslations("common.actions");
-  const { getToken } = useAuth();
   const savedEmail = getSavedGoogleEmail();
   const [email, setEmail] = useState(savedEmail || "");
   const [requestingDifferentEmail, setRequestingDifferentEmail] = useState(false);
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
 
-  const attachForm = useAttachForm(eventId, getToken);
-  const unattachForm = useUnattachForm(eventId, getToken);
+  const attachForm = useAttachForm(eventId);
+  const unattachForm = useUnattachForm(eventId);
 
   const isLoading = attachForm.isPending || unattachForm.isPending;
   const hasExistingForm = Boolean(formData?.googleFormId);
@@ -92,11 +90,11 @@ export function FormsCopyItem({
   if (readOnly) {
     if (!hasExistingForm || !fileId) return null;
     return (
-      <div className="border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Plate tone="neutral" size="sm">
+          <IconTile tone="neutral" size="sm">
             <GoogleFormsIcon className="size-4" aria-hidden="true" />
-          </Plate>
+          </IconTile>
           <span className="text-[14.5px] font-bold">{t("label")}</span>
         </div>
 
@@ -113,7 +111,7 @@ export function FormsCopyItem({
               rel="noopener noreferrer"
             >
               {t("openForm")}
-              <ExternalLink className="rtl:-scale-x-100" />
+              <ExternalLink />
             </a>
           </Button>
         </div>
@@ -157,14 +155,14 @@ export function FormsCopyItem({
   return (
     <>
       <div
-        className={`border-rule flex min-h-16 flex-col gap-3 border-b px-1 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
+        className={`border-line flex min-h-16 flex-col gap-3 border-b py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between ${
           disabled ? "pointer-events-none opacity-50" : ""
         }`}
       >
         <div className="flex shrink-0 items-center gap-2">
-          <Plate tone="neutral" size="sm">
+          <IconTile tone="neutral" size="sm">
             <GoogleFormsIcon className="size-4" aria-hidden="true" />
-          </Plate>
+          </IconTile>
           <span className="ms-1 text-[14.5px] font-bold">{t("label")}</span>
           <FieldHelp label={t("helpLabel")}>{t("help")}</FieldHelp>
         </div>
@@ -240,7 +238,7 @@ export function FormsCopyItem({
                   rel="noopener noreferrer"
                 >
                   {t("openForm")}
-                  <ExternalLink className="rtl:-scale-x-100" />
+                  <ExternalLink />
                 </a>
               </Button>
               {moreMenu}

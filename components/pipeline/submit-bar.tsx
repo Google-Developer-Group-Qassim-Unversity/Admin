@@ -54,7 +54,7 @@ export function MissingList({
 
   if (!missing.length) {
     return (
-      <p className="text-door-green-ink flex items-center gap-1.5 text-sm font-bold">
+      <p className="text-green-ink flex items-center gap-1.5 text-sm font-bold">
         <CircleCheck className="size-4" />
         {t("complete")}
       </p>
@@ -63,7 +63,7 @@ export function MissingList({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className={cn("text-sm font-bold", shown ? "text-door-madder-ink" : "text-door-ochre-ink")}>
+      <span className={cn("text-sm font-bold", shown ? "text-red-ink" : "text-yellow-ink")}>
         {t("stillMissing", { count: missing.length })}
       </span>
       <ul className="flex flex-wrap gap-1.5">
@@ -73,8 +73,8 @@ export function MissingList({
               type="button"
               onClick={() => onJump(field)}
               className={cn(
-                "inline-flex min-h-8 items-center rounded-sm px-2.5 text-[13px] font-bold transition-colors outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-10",
-                shown ? "bg-door-madder-soft text-door-madder-ink" : "bg-door-ochre-soft text-door-ochre-ink",
+                "inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold transition-colors outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-10",
+                shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
               )}
             >
               {label(field)}
@@ -86,7 +86,7 @@ export function MissingList({
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center rounded-sm px-2.5 text-[13px] font-bold underline-offset-2 hover:underline pointer-coarse:min-h-10"
+              className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold underline-offset-2 hover:underline pointer-coarse:min-h-10"
             >
               {t("more", { count: missing.length - visible.length })}
             </button>
@@ -167,22 +167,22 @@ export function DraftBar({
   // screen: a short count, Finish later and Submit. Wider screens get the full
   // sentence and the autosave status.
   return (
-    <div className="bg-card border-foreground z-30 flex items-center gap-2 border-t px-3 py-2.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] md:sticky md:bottom-4 md:gap-4 md:rounded-xl md:border-0 md:px-5 md:py-3 md:shadow-[0_10px_24px_-14px_rgb(58_42_31/0.55)] md:ring-1 md:ring-rule">
+    <div data-action-bar="" className="bg-card border-line z-30 flex items-center gap-2 border-t px-3 py-2.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] md:sticky md:bottom-24 lg:bottom-4 md:gap-4 md:rounded-xl md:border-0 md:px-5 md:py-3 md:shadow-[var(--shadow-float)] md:ring-1 md:ring-line">
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         {behalf ? (
-          <p className="text-door-madder-ink flex w-full min-w-0 items-center gap-1.5 text-[12.5px] font-bold">
+          <p className="text-red-ink flex w-full min-w-0 items-center gap-1.5 text-[12.5px] font-bold">
             <Crown className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{t("forDepartment", { name: isolate(departmentName(request.department)) })}</span>
           </p>
         ) : null}
         {left ? (
-          <p className="text-door-ochre-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
+          <p className="text-yellow-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
             <ListTodo className="size-[18px] shrink-0" />
             <span className="md:hidden">{t("leftShort", { count: left })}</span>
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (
-          <p className="text-door-green-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
+          <p className="text-green-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
             <CircleCheck className="size-[18px] shrink-0" />
             <span className="md:hidden">{t("readyShort")}</span>
             <span className="max-md:hidden">{t("complete")}</span>
@@ -206,7 +206,7 @@ export function DraftBar({
             <ArrowRight className="rtl:-scale-x-100" />
           </Button>
         ) : (
-          <Button variant="green" size="lg" className="max-md:h-11 max-md:px-4" onClick={onSubmit} disabled={busy}>
+          <Button variant="default" size="lg" className="max-md:h-11 max-md:px-4" onClick={onSubmit} disabled={busy}>
             <Send className="rtl:-scale-x-100" />
             {isReturned ? tr("resubmit") : t("button")}
           </Button>

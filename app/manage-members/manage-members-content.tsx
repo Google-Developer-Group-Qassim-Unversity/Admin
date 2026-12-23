@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useAuth } from "@clerk/nextjs";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useReactTable,
@@ -56,7 +55,8 @@ import {
 import { PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
-import { Mark } from "@/components/najdi";
+import { ListCard } from "@/components/list-card";
+import { StateDot } from "@/components/gdg";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import { BatchImportDialog } from "@/components/manage-members/batch-import-dialog";
@@ -99,11 +99,12 @@ function buildColumns(
       header: ({ column }) => (
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="-ms-4"
+          className="text-ink-2 -ms-3 px-3 text-[13px]"
         >
           {t("columns.name")}
-          <ArrowUpDown className="ms-2 h-4 w-4" />
+          <ArrowUpDown className="size-3.5" />
         </Button>
       ),
       cell: ({ row }) => (
@@ -117,11 +118,12 @@ function buildColumns(
       header: ({ column }) => (
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="-ms-4"
+          className="text-ink-2 -ms-3 px-3 text-[13px]"
         >
           {t("columns.email")}
-          <ArrowUpDown className="ms-2 h-4 w-4" />
+          <ArrowUpDown className="size-3.5" />
         </Button>
       ),
     },
@@ -130,11 +132,12 @@ function buildColumns(
       header: ({ column }) => (
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="-ms-4"
+          className="text-ink-2 -ms-3 px-3 text-[13px]"
         >
           {t("columns.universityId")}
-          <ArrowUpDown className="ms-2 h-4 w-4" />
+          <ArrowUpDown className="size-3.5" />
         </Button>
       ),
       cell: ({ row }) => <span className="tabular">{row.getValue<string | null>("uni_id") ?? "—"}</span>,
@@ -162,11 +165,12 @@ function buildColumns(
       header: ({ column }) => (
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="-ms-4"
+          className="text-ink-2 -ms-3 px-3 text-[13px]"
         >
           {t("columns.lastActivity")}
-          <ArrowUpDown className="ms-2 h-4 w-4" />
+          <ArrowUpDown className="size-3.5" />
         </Button>
       ),
       cell: ({ row }) => {
@@ -219,7 +223,6 @@ export function ManageMembersContent() {
   const t = useTranslations("manageMembersPage");
   const tc = useTranslations("common.errors");
   const createMemberT = useTranslations("createMember");
-  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const tf = useTranslations("common.fields");
   const fmt = useFormatters();
@@ -296,8 +299,8 @@ export function ManageMembersContent() {
   const emptyMessage = debouncedSearch.length > 0 ? t("noneMatchSearch") : t("noneFound");
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Users}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
+      <PageHeader title={t("title")} description={t("subtitle")}>
         <Button variant="outline" onClick={() => setIsBatchDialogOpen(true)}>
           <Upload className="h-4 w-4" />
           {t("batchImport")}
@@ -322,7 +325,7 @@ export function ManageMembersContent() {
       </div>
 
       {/* Wider: one quiet strip of numbers. */}
-      <dl className="bg-rule ring-rule hidden gap-px overflow-hidden rounded-xl ring-1 sm:grid sm:grid-cols-5">
+      <dl className="bg-line border-line hidden gap-px overflow-hidden rounded-xl border sm:grid sm:grid-cols-5">
         {(
           [
             { key: "total", label: t("stats.total"), value: stats?.total, icon: Users },
@@ -337,7 +340,7 @@ export function ManageMembersContent() {
             className="bg-card flex min-w-0 flex-col-reverse gap-0.5 px-4 py-3"
           >
             <dt className="text-ink-2 flex items-center gap-1.5 text-[13px]">
-              {key === "authenticated" ? <Mark tone="green" /> : <Icon className="size-3.5" aria-hidden="true" />}
+              {key === "authenticated" ? <StateDot tone="green" /> : <Icon className="size-3.5" aria-hidden="true" />}
               {label}
             </dt>
             <dd className="text-[21px] leading-tight font-bold tabular-nums">
@@ -347,165 +350,169 @@ export function ManageMembersContent() {
         ))}
       </dl>
 
-      <FilterBar
-        search={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={t("searchPlaceholder")}
-        trailing={
-          <>
-            {/* Phones already show the total in the summary line; keep it here only while searching. */}
-            <span className={debouncedSearch.length > 0 ? "tabular" : "tabular max-sm:hidden"}>
-              {t("memberCount", { count: total })}
-              {debouncedSearch.length > 0 && stats && t("filteredFromTotal", { total: stats.total })}
-            </span>
-            {/* Columns only exist on the table; phones sort with a Select instead. */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="hidden md:inline-flex">
-                  <Columns3 className="me-1 h-4 w-4" />
-                  {t("columnsMenu")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                {table
-                  .getAllColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      className="capitalize"
-                      checked={column.getIsVisible()}
-                      onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                    >
-                      {columnLabel(column.id)}
-                    </DropdownMenuCheckboxItem>
-                  ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Select
-              value={phoneSortOf(sorting)}
-              onValueChange={(value) => setSorting([...PHONE_SORTS[value as PhoneSort]])}
-            >
-              <SelectTrigger size="sm" className="w-auto md:hidden" aria-label={t("sort.label")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value="default">{t("sort.default")}</SelectItem>
-                <SelectItem value="name">{t("sort.name")}</SelectItem>
-                <SelectItem value="recent">{t("sort.recent")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </>
-        }
-      />
-
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
-          <AlertDescription>
-            {error?.message}
-            {error?.message?.includes("403") && <span className="block mt-1">{tc("noPermission")}</span>}
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <>
-          {/* Phones: one compact card per member. */}
-          <div className={`border-foreground border-t transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
-            {isPending ? (
-              <ul className="flex flex-col">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <li key={i} className="border-rule flex items-center gap-3 border-b px-1 py-3.5">
-                    <Skeleton className="size-10 rounded-[4px]" />
-                    <div className="flex flex-1 flex-col gap-2">
-                      <Skeleton className="h-4 w-2/5" />
-                      <Skeleton className="h-3.5 w-4/5" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : rows.length ? (
-              <ul className="flex flex-col">
-                {rows.map((member) => (
-                  <MemberRow key={member.id} member={member} />
-                ))}
-              </ul>
-            ) : (
-              <p className="text-ink-2 px-4 py-10 text-center text-sm">{emptyMessage}</p>
-            )}
-          </div>
-
-          <div
-            className={`bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 transition-opacity md:block ${isPlaceholderData ? "opacity-60" : ""}`}
-          >
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <TableHead key={header.id}>
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())}
-                      </TableHead>
+      <ListCard>
+        <FilterBar
+          inCard
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder={t("searchPlaceholder")}
+          trailing={
+            <>
+              {/* Phones already show the total in the summary line; keep it here only while searching. */}
+              <span className={debouncedSearch.length > 0 ? "tabular" : "tabular max-sm:hidden"}>
+                {t("memberCount", { count: total })}
+                {debouncedSearch.length > 0 && stats && t("filteredFromTotal", { total: stats.total })}
+              </span>
+              {/* Columns only exist on the table; phones sort with a Select instead. */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="hidden md:inline-flex">
+                    <Columns3 className="me-1 h-4 w-4" />
+                    {t("columnsMenu")}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {table
+                    .getAllColumns()
+                    .filter((column) => column.getCanHide())
+                    .map((column) => (
+                      <DropdownMenuCheckboxItem
+                        key={column.id}
+                        className="capitalize"
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                      >
+                        {columnLabel(column.id)}
+                      </DropdownMenuCheckboxItem>
                     ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {isPending ? (
-                  Array.from({ length: 8 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell colSpan={columns.length}>
-                        <Skeleton className="h-6 w-full" />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : rows.length ? (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Select
+                value={phoneSortOf(sorting)}
+                onValueChange={(value) => setSorting([...PHONE_SORTS[value as PhoneSort]])}
+              >
+                <SelectTrigger size="sm" className="w-auto md:hidden" aria-label={t("sort.label")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  <SelectItem value="default">{t("sort.default")}</SelectItem>
+                  <SelectItem value="name">{t("sort.name")}</SelectItem>
+                  <SelectItem value="recent">{t("sort.recent")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </>
+          }
+        />
+        {isError ? (
+          <div className="p-4">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>{t("loadFailed")}</AlertTitle>
+              <AlertDescription>
+                {error?.message}
+                {error?.message?.includes("403") && <span className="block mt-1">{tc("noPermission")}</span>}
+              </AlertDescription>
+            </Alert>
+          </div>
+        ) : (
+          <>
+            {/* Phones: one row per member. */}
+            <div className={`transition-opacity md:hidden ${isPlaceholderData ? "opacity-60" : ""}`}>
+              {isPending ? (
+                <ul className="flex flex-col">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <li key={i} className="border-line flex items-center gap-3 border-b px-4 py-3.5">
+                      <Skeleton className="size-10 rounded-full" />
+                      <div className="flex flex-1 flex-col gap-2">
+                        <Skeleton className="h-4 w-2/5" />
+                        <Skeleton className="h-3.5 w-4/5" />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : rows.length ? (
+                <ul className="flex flex-col">
+                  {rows.map((member) => (
+                    <MemberRow key={member.id} member={member} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-ink-2 px-4 py-10 text-center text-sm">{emptyMessage}</p>
+              )}
+            </div>
+
+            <div
+              className={`hidden transition-opacity md:block ${isPlaceholderData ? "opacity-60" : ""}`}
+            >
+              <Table>
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <TableHead key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(header.column.columnDef.header, header.getContext())}
+                        </TableHead>
                       ))}
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={columns.length} className="text-ink-2 h-24 text-center">
-                      {emptyMessage}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                  ))}
+                </TableHeader>
+                <TableBody>
+                  {isPending ? (
+                    Array.from({ length: 8 }).map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell colSpan={columns.length}>
+                          <Skeleton className="h-6 w-full" />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : rows.length ? (
+                    table.getRowModel().rows.map((row) => (
+                      <TableRow key={row.id}>
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={columns.length} className="text-ink-2 h-24 text-center">
+                        {emptyMessage}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </>
+        )}
+      </ListCard>
 
-          <ListPager
-            page={pagination.pageIndex + 1}
-            pageCount={pageCount}
-            onPageChange={(page) => setPagination((p) => ({ ...p, pageIndex: page - 1 }))}
-            pageSize={pagination.pageSize}
-            pageSizeOptions={PAGE_SIZE_OPTIONS}
-            onPageSizeChange={(size) => setPagination((p) => ({ ...p, pageSize: size, pageIndex: 0 }))}
-            summary={t("showingRange", { from, to, count: total })}
-          />
-        </>
+      {isError ? null : (
+        <ListPager
+          page={pagination.pageIndex + 1}
+          pageCount={pageCount}
+          onPageChange={(page) => setPagination((p) => ({ ...p, pageIndex: page - 1 }))}
+          pageSize={pagination.pageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageSizeChange={(size) => setPagination((p) => ({ ...p, pageSize: size, pageIndex: 0 }))}
+          summary={t("showingRange", { from, to, count: total })}
+        />
       )}
 
       <CreateMemberDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
         onSuccess={handleRefetch}
-        getToken={getToken}
       />
 
       <BatchImportDialog
         open={isBatchDialogOpen}
         onOpenChange={setIsBatchDialogOpen}
         onSuccess={handleRefetch}
-        getToken={getToken}
       />
     </div>
   );
@@ -516,15 +523,15 @@ function MemberRow({ member }: { member: Member }) {
   const t = useTranslations("manageMembersPage");
   const fmt = useFormatters();
   return (
-    <li className="border-rule flex items-start gap-3 border-b py-3 ps-1">
+    <li className="border-line flex items-start gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
         aria-hidden="true"
-        className="bg-sunk mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-[4px] text-[13px] font-bold shadow-[inset_0_0_0_1px_var(--rule)]"
+        className="bg-surface-2 mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
       >
         {memberInitials(member.name)}
       </span>
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="truncate text-[15px] leading-snug font-bold" dir="auto">
+        <div className="truncate text-[15px] leading-snug font-bold">
           <MemberDetailsTrigger member={member} />
         </div>
         <div className="text-ink-2 flex min-w-0 items-center gap-1.5 text-[13px]">

@@ -1,8 +1,9 @@
 "use client";
 
+import { TriangleAlert, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { FILL, SOFT, type DoorTone, type Tone } from "@/components/najdi";
+import { FILL, SOFT, type StateTone, type Tone } from "@/components/gdg";
 import type {
   EffectiveRegistrationStatus,
   EmailJobStatus,
@@ -21,66 +22,68 @@ import {
 /**
  * The one status vocabulary. Colour is bound to state everywhere in the
  * console (DESIGN.md §1), so these maps are the only place a status gets a
- * colour: indigo upcoming/informational, green live or done, ochre waiting on
- * someone, madder cancelled/returned/failed, umber draft or ended.
+ * colour: blue upcoming/informational, green published or done, a red dot live now, yellow waiting on
+ * someone, red returned/failed, grey draft, ended or cancelled.
  */
-export const EVENT_LIFECYCLE_TONE: Record<EventLifecycleState, DoorTone> = {
-  draft: "umber",
-  upcoming: "indigo",
-  live: "green",
-  ended: "umber",
-  cancelled: "madder",
+export const EVENT_LIFECYCLE_TONE: Record<EventLifecycleState, StateTone> = {
+  draft: "gray",
+  upcoming: "blue",
+  live: "red",
+  ended: "gray",
+  cancelled: "gray",
 };
 
 /** Raw publication status tones (use `EVENT_LIFECYCLE_TONE` when phase is available). */
-export const EVENT_TONE: Record<EventStatus, DoorTone> = {
-  draft: "umber",
+export const EVENT_TONE: Record<EventStatus, StateTone> = {
+  draft: "gray",
   published: "green",
-  cancelled: "madder",
+  cancelled: "red",
 };
 
 /** Registration state tones (rendered as a secondary pill/label beside lifecycle status). */
 export const REGISTRATION_TONE: Record<EffectiveRegistrationStatus, Tone> = {
   open: "green",
-  not_open: "ochre",
+  not_open: "yellow",
   closed: "neutral",
   none: "neutral",
 };
 
 export type Urgency = "waiting" | "overdue" | "info" | "done";
 
-export const URGENCY_TONE: Record<Urgency, DoorTone> = {
-  waiting: "ochre",
-  overdue: "madder",
-  info: "indigo",
+export const URGENCY_TONE: Record<Urgency, StateTone> = {
+  waiting: "yellow",
+  overdue: "red",
+  info: "blue",
   done: "green",
 };
 
 
-/** A send on the Mail page: going out (ochre), sent with nothing failed (green), some or all failed (madder). */
-export const SEND_TONE: Record<EmailJobStatus, DoorTone> = {
-  queued: "ochre",
-  running: "ochre",
+/** A send on the Mail page: going out (yellow), sent with nothing failed (green), some or all failed (red). */
+export const SEND_TONE: Record<EmailJobStatus, StateTone> = {
+  queued: "yellow",
+  running: "yellow",
   succeeded: "green",
-  partial: "madder",
-  failed: "madder",
+  partial: "red",
+  failed: "red",
 };
 
-/** A content link on the event page: live for members (green) or hidden (umber). */
-export const CONTENT_LINK_TONE: Record<"published" | "unpublished", DoorTone> = {
+/** A content link on the event page: live for members (green) or hidden (gray). */
+export const CONTENT_LINK_TONE: Record<"published" | "unpublished", StateTone> = {
   published: "green",
-  unpublished: "umber",
+  unpublished: "gray",
 };
 
 /** Club Google Forms OAuth connection status on Settings. */
-export const GOOGLE_AUTH_TONE: Record<"connected" | "unreachable" | "expired", DoorTone> = {
+export const GOOGLE_AUTH_TONE: Record<"connected" | "unreachable" | "expired", StateTone> = {
   connected: "green",
-  unreachable: "ochre",
-  expired: "madder",
+  unreachable: "yellow",
+  expired: "red",
 };
 
-const PILL = "inline-flex w-fit items-center gap-1.5 rounded-sm px-2 py-1 text-[12px] leading-none font-bold";
-const SQUARE = "inline-block size-2 shrink-0 rounded-[1px]";
+const PILL = "inline-flex w-fit items-center gap-1.5 h-[26px] rounded-full px-2.5 text-[13px] leading-none font-bold whitespace-nowrap";
+/** A draft is not a state anyone has to notice, so it is only an outline. */
+const DRAFT = "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--line-strong)]";
+const DOT = "inline-block size-[7px] shrink-0 rounded-full";
 
 type StatusBadgeEvent = Pick<Event, "status" | "start_datetime" | "end_datetime"> & {
   phase?: EventPhase | null;
@@ -103,7 +106,7 @@ export function StatusDot(props: StatusDotProps) {
   const state = resolveBadgeState(props);
   return (
     <span
-      className={`${SQUARE} ${state === "ended" ? "bg-adobe" : FILL[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}
+      className={`${DOT} ${state === "ended" ? "bg-line-strong" : FILL[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}
       aria-hidden="true"
     />
   );
@@ -114,7 +117,7 @@ export function StatusBadge(props: StatusDotProps) {
   const state = resolveBadgeState(props);
 
   return (
-    <span className={`${PILL} ${state === "ended" ? "bg-sunk text-ink-2" : SOFT[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}>
+    <span className={`${PILL} ${state === "draft" ? DRAFT : state === "ended" ? "bg-surface-2 text-ink-2" : SOFT[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}>
       <StatusDot state={state} />
       {t(state)}
     </span>
@@ -154,7 +157,7 @@ export function RegistrationBadge({
   if (variant === "pill") {
     return (
       <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-        <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
         {label}
       </span>
     );
@@ -162,78 +165,77 @@ export function RegistrationBadge({
 
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 text-[12px] leading-none font-medium ${
+      className={`inline-flex w-fit items-center gap-1.5 text-[13px] leading-none font-medium ${
         effective === "open"
-          ? "text-door-green-ink font-bold"
+          ? "text-green-ink font-bold"
           : effective === "not_open"
-            ? "text-door-ochre-ink font-bold"
+            ? "text-yellow-ink font-bold"
             : "text-ink-2"
       } ${className ?? ""}`}
     >
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
       {label}
     </span>
   );
 }
 
 export function UrgencyDot({ urgency, className }: { urgency: Urgency; className?: string }) {
-  return <span className={`${SQUARE} size-2.5 ${FILL[URGENCY_TONE[urgency]]} ${className ?? ""}`} aria-hidden="true" />;
+  return <span className={`${DOT} size-2.5 ${FILL[URGENCY_TONE[urgency]]} ${className ?? ""}`} aria-hidden="true" />;
 }
 
 /**
- * Events pipeline calendar days, laid as bricks: a day nobody can book is sunk
- * into the wall, a closed day is madder, a day held by a draft waits in ochre,
- * a booked day is an indigo plate, a published event a green one.
+ * Events pipeline calendar days: grey for a day nobody can book, red closed,
+ * yellow held by a draft, blue booked, green published.
  */
 export type PipelineDayStatus = "locked" | "banned" | "open" | "held" | "booked" | "published";
 
 export const PIPELINE_DAY_STYLES: Record<PipelineDayStatus, { dot: string; cell: string }> = {
-  locked: { dot: "bg-sunk shadow-[inset_0_0_0_1px_var(--rule)]", cell: "bg-sunk text-ink-3" },
-  banned: { dot: "bg-door-madder-soft shadow-[inset_0_0_0_1px_var(--door-madder-ink)]", cell: "bg-door-madder-soft text-door-madder-ink" },
-  open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--rule)]", cell: "bg-card text-foreground" },
-  held: { dot: "bg-door-ochre-soft shadow-[inset_0_0_0_1.5px_var(--door-ochre)]", cell: "bg-door-ochre-soft text-door-ochre-ink shadow-[inset_0_0_0_1.5px_var(--door-ochre)]" },
-  booked: { dot: "bg-door-indigo", cell: "bg-door-indigo text-on-door" },
-  published: { dot: "bg-door-green", cell: "bg-door-green text-on-door" },
+  locked: { dot: "bg-surface-2", cell: "bg-surface-2 text-ink-3" },
+  banned: { dot: "bg-red-soft", cell: "bg-red-soft text-red-ink" },
+  open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]", cell: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]" },
+  held: { dot: "bg-yellow-soft shadow-[inset_0_0_0_1.5px_var(--yellow)]", cell: "bg-yellow-soft text-yellow-ink shadow-[inset_0_0_0_1.5px_var(--yellow)]" },
+  booked: { dot: "bg-blue-soft shadow-[inset_0_0_0_1.5px_var(--blue)]", cell: "bg-blue-soft text-blue-ink shadow-[inset_0_0_0_1.5px_var(--blue)]" },
+  published: { dot: "bg-green-soft", cell: "bg-green-soft text-green-ink" },
 };
 
 /** Where an event request is. */
 export type RequestStage = "draft" | "in_review" | "returned" | "media" | "ready" | "published" | "cancelled";
 
 /**
- * Whose turn a stage is: ochre when it is the requesting department's move
- * (fill in the draft, publish when ready), indigo while a team has it, madder
+ * Whose turn a stage is: yellow when it is the requesting department's move
+ * (fill in the draft, publish when ready), blue while a team has it, red
  * when it came back, green when it is out.
  */
-export const STAGE_TONE: Record<RequestStage, DoorTone> = {
-  draft: "ochre",
-  in_review: "indigo",
-  returned: "madder",
-  media: "indigo",
-  ready: "ochre",
+export const STAGE_TONE: Record<RequestStage, StateTone> = {
+  draft: "yellow",
+  in_review: "blue",
+  returned: "red",
+  media: "blue",
+  ready: "yellow",
   published: "green",
-  cancelled: "umber",
+  cancelled: "gray",
 };
 
 /**
- * A stage's tone for a reader it may not be waiting on. Ochre means "your
+ * A stage's tone for a reader it may not be waiting on. Yellow means "your
  * move", so on a request that is someone else's move (a super admin looking at
  * another department's draft) it goes quiet, and the row's "with ..." line says
  * whose move it is instead.
  */
 export function stageToneFor(stage: RequestStage, mine: boolean): Tone {
   const tone = STAGE_TONE[stage];
-  return tone === "ochre" && !mine ? "neutral" : tone;
+  return tone === "yellow" && !mine ? "neutral" : tone;
 }
 
 /**
- * Who someone is in the console. A super admin wears madder: not a rank but a
+ * Who someone is in the console. A super admin wears red: not a rank but a
  * caution, since those powers skip every rule. Staff have no state of their
  * own (neutral), and someone outside this semester's roster is inactive.
  */
 export const ROLE_TONE = {
-  superAdmin: "madder",
+  superAdmin: "red",
   staff: "neutral",
-  regular: "umber",
+  regular: "gray",
 } as const satisfies Record<string, Tone>;
 
 /** The step a stage sits on in the five-step path; -1 for a cancelled request. */
@@ -247,26 +249,43 @@ export const STAGE_STEP: Record<RequestStage, number> = {
   cancelled: -1,
 };
 
-export function StageBadge({ stage, className }: { stage: RequestStage; className?: string }) {
+export function StageBadge({
+  stage,
+  tone = STAGE_TONE[stage],
+  className,
+}: {
+  stage: RequestStage;
+  /** From `stageToneFor`, when the stage may be someone else's move. */
+  tone?: Tone;
+  className?: string;
+}) {
   const t = useTranslations("pipeline.stage");
-  const tone = STAGE_TONE[stage];
   return (
-    <span className={`${PILL} ${stage === "cancelled" ? "bg-sunk text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+    <span className={`${PILL} ${stage === "cancelled" ? "bg-surface-2 text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
+      {stage === "returned" ? (
+        <Undo2 className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      )}
       {t(stage)}
     </span>
   );
 }
 
 /**
- * A pill for any state: a square mark and a label in the state's tone. Add a
+ * A pill for any state: a dot and a label in the state's tone. Something wrong
+ * (red) gets a warning sign instead, since a red dot means "live now". Add a
  * new kind of status by mapping it to a tone in this file (like `STAGE_TONE`)
  * and rendering it with this, never with a page's own colours.
  */
 export function StatePill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
     <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${SQUARE} ${FILL[tone]}`} aria-hidden="true" />
+      {tone === "red" ? (
+        <TriangleAlert className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      )}
       {children}
     </span>
   );

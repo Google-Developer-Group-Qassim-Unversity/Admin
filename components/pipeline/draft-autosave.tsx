@@ -196,14 +196,14 @@ export function DraftSaveStatus() {
   }
   if (state === "error") {
     return (
-      <span className="text-door-madder-ink flex items-center gap-1.5 text-xs font-bold">
+      <span className="text-red-ink flex items-center gap-1.5 text-xs font-bold">
         <AlertCircle className="h-3.5 w-3.5" />
         {t("error")}
       </span>
     );
   }
   return (
-    <span className="text-door-green-ink flex items-center gap-1.5 text-xs font-medium">
+    <span className="text-green-ink flex items-center gap-1.5 text-xs font-medium">
       <Check className="h-3.5 w-3.5" />
       {t("saved")}
     </span>

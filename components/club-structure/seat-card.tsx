@@ -10,7 +10,7 @@ import { MemberAvatar } from "@/components/club-structure/shared";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { useClubMutation } from "@/hooks/use-club-structure";
 import type { ClubMember, ClubRoleKey } from "@/lib/club-structure-types";
-import { Mark } from "@/components/najdi";
+import { StateDot } from "@/components/gdg";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { isolate } from "@/lib/format";
 
@@ -71,12 +71,12 @@ export function RoleSeatCard({
 
   return (
     <section aria-label={label} className="min-w-0">
-      <h3 className="border-foreground flex items-center gap-2 border-b pb-2 text-base font-bold">
+      <h3 className="border-line flex items-center gap-2 border-b pb-2 text-base font-bold">
         {maxHolders === null ? label : t("seatCount", { role: label, count: holders.length, max: maxHolders })}
       </h3>
       <ul className="flex flex-col">
         {holders.map((holder) => (
-          <li key={holder.id} className="border-rule flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-1 py-2">
+          <li key={holder.id} className="border-line flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-1 py-2">
             <MemberDetailsTrigger member={holder} className="flex min-w-0 items-center gap-3">
               <MemberAvatar name={holder.name} />
               <bdi className="min-w-0 text-sm font-bold wrap-anywhere group-hover/member:underline">{holder.name}</bdi>
@@ -107,15 +107,15 @@ export function RoleSeatCard({
           </li>
         ))}
         {hasFreeSeat && (
-          <li className="border-rule flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-1 py-2">
-            <p className="text-door-ochre-ink flex items-center gap-2 text-sm font-bold">
-              <Mark tone="ochre" />
+          <li className="border-line flex min-h-14 flex-wrap items-center justify-between gap-3 border-b px-1 py-2">
+            <p className="text-yellow-ink flex items-center gap-2 text-sm font-bold">
+              <StateDot tone="yellow" />
               {t("vacant")}
             </p>
             {canEdit && (
               <Button
                 size="sm"
-                variant="ochre"
+                variant="default"
                 disabled={disabled || mutation.isPending}
                 onClick={() => setPicker({ previous: null })}
               >

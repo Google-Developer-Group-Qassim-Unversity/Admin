@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useApi } from "@/lib/api/index";
+import { useApi } from "@/lib/api/client";
 import type { AcceptSubmissionPayload } from "@/lib/api-types";
 
 export const submissionKeys = {

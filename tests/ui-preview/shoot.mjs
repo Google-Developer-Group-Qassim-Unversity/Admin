@@ -52,7 +52,7 @@ const click = args.click && args.click !== "1" ? args.click : null;
 const [fillSelector, fillText] = args.fill && args.fill !== "1" ? [args.fill.slice(0, args.fill.lastIndexOf("=")), args.fill.slice(args.fill.lastIndexOf("=") + 1)] : [null, null];
 const exercise = args.exercise ? (await import(pathToFileURL(path.resolve(args.exercise)).href)).default : null;
 let persona = personas[0];
-const SIZES = { phone: { width: 390, height: 844 }, "phone-small": { width: 360, height: 800 }, desktop: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 } };
+const SIZES = { phone: { width: 390, height: 844 }, "phone-small": { width: 360, height: 800 }, desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, tablet: { width: 820, height: 1180 } };
 
 await mkdir(out, { recursive: true });
 
@@ -82,6 +82,7 @@ const bundle = await build({
   logLevel: "error",
   alias: {
     "@": frontend,
+    "@clerk/nextjs/legacy": path.join(here, "stubs/clerk.jsx"),
     "@clerk/nextjs": path.join(here, "stubs/clerk.jsx"),
     "next/link": path.join(here, "stubs/navigation.jsx"),
     "next/navigation": path.join(here, "stubs/navigation.jsx"),
@@ -100,11 +101,7 @@ const bundle = await build({
   },
 });
 
-// next/font is not available here: load the same Google faces and name them
-// the way app/layout.tsx does.
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap">
-<style>:root{--font-reem-kufi:"Reem Kufi";--font-tajawal:"Tajawal";--font-geist-mono:ui-monospace}</style>
 <link rel="stylesheet" href="/styles.css"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>`;
 
 const server = createServer(async (req, res) => {
@@ -169,6 +166,10 @@ try {
       reducedMotion: "reduce",
     });
     await context.route(`${API}/**`, answer);
+    // Stand-in event posters: tall (the shape we ask for), square and wide.
+    await context.route("http://posters.test/**", (route) =>
+      route.fulfill({ path: path.join(here, "fixtures/posters", path.basename(new URL(route.request().url()).pathname)) }),
+    );
     await context.route(`${base}/api/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
     for (const locale of locales) {
       for (const theme of themes) {

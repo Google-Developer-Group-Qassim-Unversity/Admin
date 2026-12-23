@@ -1,38 +1,11 @@
 // Points and event-email preview fixtures (the Mail page's are in mail.mjs). Sample data only.
 //
-// Named a-engage so it sorts before core.mjs: GET /events here answers with the
-// core events plus the custom (points-only) events the points pages list,
-// which is what the real endpoint returns too.
+// Named a-engage so it sorts before core.mjs.
 
 import { EVENTS, at, iso } from "./core.mjs";
 
 const DAY = 86_400_000;
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
-
-const custom = (id, name, days, hidden = false) => ({
-  id,
-  name,
-  description: null,
-  location_type: hidden ? "hidden" : "none",
-  location: "",
-  start_datetime: dt(days, 10),
-  end_datetime: dt(days, 12),
-  status: "published",
-  phase: "ended",
-  image_url: null,
-  meeting_url: null,
-  is_official: true,
-  created_at: at(days * DAY),
-  attendance_count: 0,
-});
-
-const CUSTOM_EVENTS = [
-  custom(301, "مشاركة في معرض الأندية", -3),
-  custom(302, "تنظيم يوم الترحيب بالطلاب", -9),
-  custom(303, "مكافأة أفضل قسم في الشهر", -14, true),
-  custom(304, "تغطية هاكاثون الجامعة", -21),
-  custom(305, "خصم تأخير تسليم التصاميم", -26, true),
-];
 
 const DEPARTMENTS = [
   { id: 11, name: "Mobile Development", ar_name: "تطوير التطبيقات", type: "practical" },
@@ -65,7 +38,7 @@ const MEMBERS = [
   is_authenticated: 1,
 }));
 
-const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false) => ({
+const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false, is_attendable = false) => ({
   id,
   action_name,
   ar_action_name,
@@ -74,17 +47,18 @@ const action = (id, action_name, ar_action_name, action_type, points, usage_coun
   usage_count,
   order,
   is_hidden,
+  is_attendable,
   action_description: "",
 });
 const ACTIONS = [
   action(1, "Hosting a workshop", "تقديم ورشة عمل", "department", 20, 42, 1),
   action(2, "Organizing an event", "تنظيم فعالية", "department", 15, 31, 2),
-  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3),
+  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3, false, true),
   action(4, "Presenting a session", "تقديم جلسة", "member", 10, 64, 4),
   action(5, "Volunteering", "التطوع", "member", 5, 120, 5),
   action(6, "Best department of the month", "أفضل قسم في الشهر", "bonus", 25, 6, 6, true),
   action(7, "Late design delivery", "تأخير تسليم التصميم", "bonus", -5, 3, 7, true),
-  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8),
+  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8, false, true),
   // The values list's most used reasons, as production has them.
   action(9, "Publishing educational content", "نشر محتوى تعليمي", "department", 10, 51, 9),
   action(10, "Organising an internal competition", "تنظيم مسابقة داخلية", "department", 15, 49, 10),
@@ -142,7 +116,7 @@ const customDepartment = (id) => ({
   event_id: id,
   start_datetime: dt(-3, 10),
   end_datetime: dt(-3, 12),
-  event_name: CUSTOM_EVENTS.find((e) => e.id === id)?.name ?? "مشاركة في معرض الأندية",
+  event_name: "مشاركة في معرض الأندية",
   point_details: [
     { log_id: 9001, departments_id: [11, 14], points: 15, action_id: 2, action_name: "Organizing an event" },
     { log_id: 9002, departments_id: [23], points: 10, action_id: null, action_name: "تغطية المعرض" },
@@ -152,23 +126,25 @@ const customMember = (id) => ({
   event_id: id,
   start_datetime: dt(-3, 10),
   end_datetime: dt(-3, 12),
-  event_name: CUSTOM_EVENTS.find((e) => e.id === id)?.name ?? "مشاركة في معرض الأندية",
+  event_name: "مشاركة في معرض الأندية",
   point_details: [{ log_id: 9101, member_ids: [100, 101, 102], points: 5, action_id: 5, action_name: "Volunteering" }],
 });
 
 const eventDetails = (id) => {
-  const e = [...EVENTS, ...CUSTOM_EVENTS].find((x) => String(x.id) === String(id)) ?? CUSTOM_EVENTS[0];
+  const e = EVENTS.find((x) => String(x.id) === String(id)) ?? EVENTS[0];
   return {
     event: { ...e, level: "beginner" },
-    attendance_points: e.location_type === "none" || e.location_type === "hidden" ? null : 2,
+    attendance_points: 2,
     actions: [
-      { action_id: e.location_type === "none" || e.location_type === "hidden" ? 2 : 1, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
+      { action_id: 1, ar_action_name: "تنظيم فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
       { action_id: 3, ar_action_name: "حضور فعالية", department_id: 11, department_ar_name: "تطوير التطبيقات" },
     ],
     content_links: [
       { id: "cl1", label: "شرائح اليوم الأول", url: "https://docs.google.com/presentation/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit", kind: "slides", published: true, created_at: "2026-10-08T10:00:00" },
       { id: "cl2", label: "ملف التمارين", url: "https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDcBa/view", kind: "slides", published: false, created_at: "2026-10-09T12:30:00" },
       { id: "cl3", label: "تسجيل اليوم الأول", url: "https://youtu.be/dQw4w9WgXcQ", kind: "recording", published: true, created_at: "2026-10-10T09:15:00" },
+      { id: "cl4", label: "تقرير الفعالية الختامي", url: "https://media.gdg-q.com/events/209/report.pdf", kind: "report", published: true, created_at: "2026-10-11T14:20:00" },
+      { id: "cl5", label: "صورة جماعية للمشاركين", url: "https://media.gdg-q.com/events/209/group-photo.jpg", kind: "photo", published: false, created_at: "2026-10-11T15:05:00" },
     ],
     responsible: { member_id: 1, name: "Ibrahim" },
     created_by: { member_id: 9, name: "Abdullah" },
@@ -220,6 +196,49 @@ export default [
     },
   },
   { path: /^\/actions\/all$/, body: ACTIONS },
+  {
+    path: /^\/points\/monthly$/,
+    body: {
+      semester: 481,
+      months: ["2026-09", "2026-10"],
+      breakdown: [
+        {
+          month: "2026-09",
+          top_members: [
+            { member_id: 100, member_name: "نورة العتيبي", total_points: 90 },
+            { member_id: 101, member_name: "خالد الحربي", total_points: 72 },
+          ],
+          top_departments: {
+            administrative: [
+              { department_id: 21, department_name: "Design", ar_department_name: "التصميم", department_type: "administrative", total_points: 90 },
+            ],
+            practical: [
+              { department_id: 11, department_name: "Mobile Development", ar_department_name: "تطوير التطبيقات", department_type: "practical", total_points: 180 },
+            ],
+          },
+        },
+        {
+          month: "2026-10",
+          top_members: [
+            { member_id: 100, member_name: "نورة العتيبي", total_points: 46 },
+            { member_id: 101, member_name: "خالد الحربي", total_points: 41 },
+            { member_id: 102, member_name: "سارة المطيري", total_points: 41 },
+            { member_id: 103, member_name: "عمر الدوسري", total_points: 35 },
+          ],
+          top_departments: {
+            administrative: [
+              { department_id: 21, department_name: "Design", ar_department_name: "التصميم", department_type: "administrative", total_points: 109 },
+              { department_id: 22, department_name: "Logistics", ar_department_name: "اللوجستيات", department_type: "administrative", total_points: 50 },
+            ],
+            practical: [
+              { department_id: 15, department_name: "Robotics", ar_department_name: "الروبوتات", department_type: "practical", total_points: 70 },
+              { department_id: 12, department_name: "Artificial Intelligence", ar_department_name: "الذكاء الاصطناعي", department_type: "practical", total_points: 41 },
+            ],
+          },
+        },
+      ],
+    },
+  },
   { path: /^\/emails\/jobs\/\d+$/, body: ({ pathname }) => JOBS.find((j) => String(j.id) === pathname.split("/").pop()) ?? JOBS[0] },
   { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible_count: 48, eligible_members: [], sent_count: 0 } },
   { path: /^\/emails\/stats\/dashboard$/, body: { addresses: { "info@kerneltics.com": { usage: 412 }, "gdg.qu1@gmail.com": { usage: 1290 } }, by_type: { acceptance: 210, "event-certificate": 132, blast: 1284, "manual-certificate": 4 }, total_24h: 342 } },

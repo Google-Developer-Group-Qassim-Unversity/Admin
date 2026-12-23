@@ -26,7 +26,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { ReasonPicker } from "@/components/points/reason-picker";
 import { RecipientPicker, type RecipientOption } from "@/components/points/recipient-picker";
 import { useAccess } from "@/hooks/use-access";
@@ -89,7 +89,7 @@ export function GivePointsSheet({
         className="w-full gap-0 p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
-        <SheetHeader className="border-rule border-b pe-14">
+        <SheetHeader className="border-line border-b pe-14">
           <SheetTitle>
             {bonusId ? t("editTitle") : lockedEvent ? t("eventTitle", { event: lockedEvent.name }) : t("title")}
           </SheetTitle>
@@ -245,7 +245,7 @@ function GiveForm({
             <Button
               type="button"
               variant="ghost"
-              className="border-adobe h-auto min-h-11 border border-dashed py-2 whitespace-normal"
+              className="border-line-strong h-auto min-h-11 border border-dashed py-2 whitespace-normal"
               onClick={() => setDraft((d) => ({ ...d, groups: [...d.groups, emptyGroup(d.groups.at(-1)?.kind)] }))}
               disabled={busy}
             >
@@ -255,7 +255,7 @@ function GiveForm({
             <Button
               type="button"
               variant="ghost"
-              className="border-adobe h-auto min-h-11 border border-dashed py-2 whitespace-normal"
+              className="border-line-strong h-auto min-h-11 border border-dashed py-2 whitespace-normal"
               onClick={addWinners}
               disabled={busy}
             >
@@ -288,10 +288,10 @@ function GiveForm({
           />
         </Field>
 
-        <Collapsible className="border-rule border-t pt-3">
+        <Collapsible className="border-line border-t pt-3">
           <CollapsibleTrigger className="text-ink-2 hover:text-foreground min-h-11 text-sm font-bold">{t("visibility")}</CollapsibleTrigger>
           <CollapsibleContent>
-            <label className="bg-sunk mt-2 flex cursor-pointer items-center gap-3 rounded-lg p-3">
+            <label className="bg-surface-2 mt-2 flex cursor-pointer items-center gap-3 rounded-lg p-3">
               <Switch
                 checked={draft.isPublic}
                 onCheckedChange={(isPublic) => setDraft((d) => ({ ...d, isPublic }))}
@@ -306,9 +306,9 @@ function GiveForm({
         </Collapsible>
       </div>
 
-      <div className="bg-card border-foreground flex flex-col gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="bg-card border-line flex flex-col gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {shown.length > 0 ? (
-          <ul role="alert" className="text-door-madder-ink text-[13px] font-medium">
+          <ul role="alert" className="text-red-ink text-[13px] font-medium">
             {shown.map((issue) => (
               <li key={issue}>{t(`issues.${issue}`)}</li>
             ))}
@@ -329,7 +329,7 @@ function GiveForm({
             <Button
               type="button"
               variant="ghost"
-              className="text-door-madder-ink hover:bg-door-madder-soft me-auto"
+              className="text-red-ink hover:bg-red-soft me-auto"
               onClick={() => setConfirmDelete(true)}
               disabled={busy}
             >
@@ -341,7 +341,7 @@ function GiveForm({
               {t("saveAnother")}
             </Button>
           )}
-          <Button type="submit" variant="green" disabled={busy}>
+          <Button type="submit" variant="default" disabled={busy}>
             {save.isPending ? t("saving") : bonusId ? t("save") : t("give")}
           </Button>
         </div>
@@ -357,7 +357,7 @@ function GiveForm({
             <AlertDialogFooter>
               <AlertDialogCancel disabled={remove.isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-door-madder hover:bg-door-madder/90 text-white"
+                className="bg-red hover:bg-red/90 text-primary-foreground"
                 disabled={remove.isPending}
                 onClick={async () => {
                   try {
@@ -443,17 +443,17 @@ function GroupPanel({
 
   return (
     <section
-      className="bg-card ring-rule flex flex-col gap-4 rounded-xl p-3 ring-1 sm:p-4"
+      className="bg-card ring-line flex flex-col gap-4 rounded-xl p-3 ring-1 sm:p-4"
       aria-label={many ? t("group", { number }) : undefined}
     >
       {many ? (
-        <div className="border-rule -mx-3 -mt-3 flex items-center gap-2 border-b py-1.5 ps-3 pe-1.5 sm:-mx-4 sm:-mt-4 sm:ps-4">
+        <div className="border-line -mx-3 -mt-3 flex items-center gap-2 border-b py-1.5 ps-3 pe-1.5 sm:-mx-4 sm:-mt-4 sm:ps-4">
           <span className="flex-1 text-sm font-bold">{t("group", { number })}</span>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft"
+            className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
             onClick={onRemove}
             disabled={disabled}
             aria-label={t("removeGroup", { number })}
@@ -533,7 +533,7 @@ function GroupPanel({
               disabled={disabled || amountLocked}
               onChange={(e) => onChange({ points: Math.max(0, Number.parseInt(e.target.value, 10) || 0) })}
               aria-invalid={shown.includes("points") && group.points <= 0}
-              className={cn("tabular w-20 text-center text-lg font-bold", group.minus && "text-door-madder-ink")}
+              className={cn("tabular w-20 text-center text-lg font-bold", group.minus && "text-red-ink")}
             />
             <Button
               type="button"
@@ -566,7 +566,7 @@ function GroupPanel({
 
 function StepNumber({ n }: { n: number }) {
   return (
-    <span aria-hidden="true" className="bg-foreground text-background tabular grid size-6 place-items-center rounded-md text-xs">
+    <span aria-hidden="true" className="bg-foreground text-background tabular grid size-6 place-items-center rounded-full text-xs">
       {n}
     </span>
   );
@@ -638,8 +638,8 @@ function EventPicker({
   if (value !== null) {
     const event = events.find((e) => e.id === value);
     return (
-      <div className="bg-door-indigo-soft flex min-h-14 items-center gap-3 rounded-lg p-2.5">
-        <Plate tone="indigo" size="sm" icon={locked ? Lock : CalendarDays} />
+      <div className="bg-blue-soft flex min-h-14 items-center gap-3 rounded-lg p-2.5">
+        <IconTile tone="blue" size="sm" icon={locked ? Lock : CalendarDays} />
         <span className="flex min-w-0 flex-1 flex-col">
           <bdi className="truncate text-sm font-bold">{name ?? `#${value}`}</bdi>
           {event ? <span className="text-ink-2 text-xs">{when(event)}</span> : null}
@@ -669,8 +669,8 @@ function EventPicker({
           enterKeyHint="search"
         />
       </div>
-      <ul className="ring-rule rounded-lg ring-1">
-        <li className="border-rule border-b">
+      <ul className="ring-line rounded-lg ring-1">
+        <li className="border-line border-b">
           <span className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold">
             <Check className="size-4" aria-hidden="true" />
             {t("noEvent")}
@@ -680,10 +680,10 @@ function EventPicker({
           <li className="text-ink-2 px-3 py-2.5 text-sm">{t("noEvents")}</li>
         ) : (
           suggestions.map((event) => (
-            <li key={event.id} className="border-rule border-b last:border-b-0">
+            <li key={event.id} className="border-line border-b last:border-b-0">
               <button
                 type="button"
-                className="hover:bg-sunk flex min-h-12 w-full items-center gap-3 px-3 py-1.5 text-start"
+                className="hover:bg-surface-2 flex min-h-12 w-full items-center gap-3 px-3 py-1.5 text-start"
                 onClick={() => onChange(event)}
                 disabled={disabled}
               >

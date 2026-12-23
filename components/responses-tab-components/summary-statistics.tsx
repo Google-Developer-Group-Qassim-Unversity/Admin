@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { INK, Mortar } from "@/components/najdi";
+import { INK, CellGrid } from "@/components/gdg";
 import { cn } from "@/lib/utils";
 
 interface SummaryStatisticsProps {
@@ -31,9 +31,9 @@ export function SummaryStatistics({
   const tiles: { key: string; label: string; value: number; ink: string; className?: string }[] = [
     { key: "total", label: t("tiles.total"), value: total, ink: "text-foreground", className: "col-span-2 sm:col-span-1" },
     { key: "accepted", label: t("tiles.accepted"), value: accepted, ink: INK.green },
-    { key: "emailed", label: t("tiles.emailed"), value: invited, ink: INK.indigo },
-    { key: "notEmailed", label: t("tiles.notEmailed"), value: acceptedNotInvited, ink: acceptedNotInvited ? INK.ochre : "text-ink-2" },
-    { key: "pending", label: t("tiles.pending"), value: pending, ink: pending ? INK.ochre : "text-ink-2" },
+    { key: "emailed", label: t("tiles.emailed"), value: invited, ink: INK.blue },
+    { key: "notEmailed", label: t("tiles.notEmailed"), value: acceptedNotInvited, ink: acceptedNotInvited ? INK.yellow : "text-ink-2" },
+    { key: "pending", label: t("tiles.pending"), value: pending, ink: pending ? INK.yellow : "text-ink-2" },
   ];
 
   return (
@@ -48,17 +48,17 @@ export function SummaryStatistics({
           </span>
         ))}
       </p>
-      {/* Wider: bricks in mortar. */}
-      <Mortar className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5">
+      {/* Wider: one card split into cells. */}
+      <CellGrid className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5">
         <dl className="contents">
           {tiles.map((tile) => (
-            <div key={tile.key} className={cn("bg-card flex flex-col-reverse gap-1 rounded-sm px-3.5 py-3", tile.className)}>
+            <div key={tile.key} className={cn("bg-card flex flex-col-reverse gap-1.5 px-4 py-3.5", tile.className)}>
               <dt className="text-ink-2 truncate text-[12.5px] font-medium">{tile.label}</dt>
               <dd className={cn("tabular text-[21px] leading-none font-bold", tile.ink)}>{tile.value}</dd>
             </div>
           ))}
         </dl>
-      </Mortar>
+      </CellGrid>
     </section>
   );
 }

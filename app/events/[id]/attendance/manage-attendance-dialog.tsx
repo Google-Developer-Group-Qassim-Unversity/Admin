@@ -3,7 +3,6 @@
 import * as React from "react";
 import { UserPlus, UserMinus, Copy, Upload, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { getMembers } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import { useMarkAttendanceManual, useRemoveAttendanceManual, useCopyAttendance } from "@/hooks/use-event";
 import type { Member, AttendanceRecord } from "@/lib/api-types";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
@@ -55,7 +55,7 @@ export function ManageAttendanceDialog({
 }: ManageAttendanceDialogProps) {
   const t = useTranslations("attendance.manageDialog");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [activeTab, setActiveTab] = React.useState<Tab>(initialTab);
   React.useEffect(() => {
@@ -79,15 +79,16 @@ export function ManageAttendanceDialog({
 
   const fetchAllMembers = React.useCallback(async () => {
     setIsLoadingMembers(true);
-    const response = await getMembers(getToken);
-    if (response.success) {
-      const sorted = [...response.data].sort((a, b) => a.name.localeCompare(b.name));
+    try {
+      const data = await api.members.list();
+      const sorted = [...data].sort((a, b) => a.name.localeCompare(b.name));
       setAllMembers(sorted);
-    } else {
-      toast.error(t("loadMembersFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("loadMembersFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsLoadingMembers(false);
     }
-    setIsLoadingMembers(false);
-  }, [getToken, t]);
+  }, [api, t]);
 
   React.useEffect(() => {
     if (open && activeTab === "mark" && allMembers.length === 0) {
@@ -277,7 +278,7 @@ export function ManageAttendanceDialog({
 
           {/* Five tabs never fit a phone: the strip scrolls sideways instead of squashing. */}
           <div className="no-scrollbar -mx-5 shrink-0 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-            <div role="tablist" className="bg-mortar flex w-max min-w-full gap-1 rounded-lg p-1">
+            <div role="tablist" className="bg-surface-3 dark:bg-surface-2 flex w-max min-w-full gap-0.5 rounded-2xl p-1">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -289,8 +290,8 @@ export function ManageAttendanceDialog({
                   setSelectedMemberIds(new Set());
                   setSearchQuery("");
                 }}
-                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
-                  activeTab === tab.id ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground"
+                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
+                  activeTab === tab.id ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                 }`}
               >
                 {tab.icon}
@@ -366,7 +367,7 @@ export function ManageAttendanceDialog({
           </div>
 
           {activeTab !== "backfill" && activeTab !== "emails" && (
-            <DialogFooter className="border-rule shrink-0 border-t pt-4">
+            <DialogFooter className="border-line shrink-0 border-t pt-4">
               {/* The sheet already has a close button and swipes away; on a phone
                   the footer keeps only the action, full width and in thumb reach. */}
               <Button
@@ -379,7 +380,7 @@ export function ManageAttendanceDialog({
               </Button>
               {activeTab === "mark" && (
                 <Button
-                  variant="green"
+                  variant="default"
                   onClick={() => (isMultiDay ? setDaySelectDialogOpen(true) : handleMark())}
                   disabled={selectedMemberIds.size === 0 || isSubmitting}
                 >
@@ -440,7 +441,6 @@ export function ManageAttendanceDialog({
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
         onCreatedMember={handleCreatedMember}
-        getToken={getToken}
       />
     </>
   );

@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useApi } from "@/lib/api/client";
 import type { CreateBonusPayload, UpdateBonusPayload } from "@/lib/api-types";
-import { isCustomEvent } from "@/lib/event-lifecycle";
 
 const OPTIONS_STALE_MS = 5 * 60 * 1000;
 
@@ -19,11 +18,12 @@ export const pointsKeys = {
 };
 
 /** Every bonus, newest first, or only the ones linked to `eventId`. */
-export function useBonuses(eventId?: number) {
+export function useBonuses(eventId?: number, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: pointsKeys.list(eventId),
     queryFn: () => api.bonuses.list(eventId ? { eventId } : undefined),
+    enabled,
   });
 }
 
@@ -49,8 +49,7 @@ export function useGiveOptions(enabled = true) {
   const members = useQuery({ queryKey: pointsKeys.members, queryFn: () => api.members.list(), staleTime: OPTIONS_STALE_MS, enabled });
   const events = useQuery({
     queryKey: pointsKeys.events,
-    // Real events only: the old points-only rows are bonuses now.
-    queryFn: async () => (await api.events.list()).filter((e) => !isCustomEvent(e)),
+    queryFn: () => api.events.list(),
     staleTime: OPTIONS_STALE_MS,
     enabled,
   });

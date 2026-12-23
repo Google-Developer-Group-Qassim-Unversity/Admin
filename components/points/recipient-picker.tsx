@@ -73,7 +73,7 @@ export function RecipientPicker({
       <div
         className={cn(
           "bg-card flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg p-1.5 shadow-[inset_0_0_0_1px_var(--input)] focus-within:shadow-[inset_0_0_0_2px_var(--ring)]",
-          invalid && "shadow-[inset_0_0_0_1px_var(--door-madder)]",
+          invalid && "shadow-[inset_0_0_0_1px_var(--red)]",
           disabled && "opacity-60",
         )}
         onClick={() => inputRef.current?.focus()}
@@ -81,7 +81,7 @@ export function RecipientPicker({
         {value.map((recipient) => {
           const label = byId.get(recipient)?.label ?? `#${recipient}`;
           return (
-            <span key={recipient} className="bg-sunk flex min-h-8 items-center gap-1 rounded-md ps-2.5 text-sm font-bold">
+            <span key={recipient} className="bg-surface-2 flex min-h-8 items-center gap-1 rounded-full ps-2.5 text-sm font-bold">
               <bdi>{label}</bdi>
               <button
                 type="button"
@@ -90,7 +90,7 @@ export function RecipientPicker({
                   e.stopPropagation();
                   onChange(value.filter((v) => v !== recipient));
                 }}
-                className="text-ink-2 hover:text-foreground grid size-8 place-items-center rounded-md"
+                className="text-ink-2 hover:text-foreground grid size-8 place-items-center rounded-full"
                 aria-label={t("remove", { name: label })}
               >
                 <XIcon className="size-3.5" />
@@ -120,7 +120,7 @@ export function RecipientPicker({
         />
       </div>
       {typed.trim() ? (
-        <ul id={`${id}-list`} role="listbox" aria-label={t("suggestions")} className="bg-card ring-rule rounded-lg ring-1">
+        <ul id={`${id}-list`} role="listbox" aria-label={t("suggestions")} className="bg-card ring-line rounded-lg ring-1">
           {matches.length === 0 ? (
             <li className="text-ink-2 px-3 py-2.5 text-sm">{t("noMatch")}</li>
           ) : (
@@ -134,8 +134,8 @@ export function RecipientPicker({
                 onClick={() => pick(option)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "border-rule flex min-h-11 cursor-pointer flex-col justify-center border-b px-3 py-1.5 text-sm last:border-b-0",
-                  i === active && "bg-sunk",
+                  "border-line flex min-h-11 cursor-pointer flex-col justify-center border-b px-3 py-1.5 text-sm last:border-b-0",
+                  i === active && "bg-surface-2",
                 )}
               >
                 <bdi className="font-bold">{option.label}</bdi>

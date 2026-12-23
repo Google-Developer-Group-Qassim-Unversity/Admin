@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useUploadDriveSlides } from '@/hooks/use-event';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import { cn, formatBytes } from '@/lib/utils';
 
 interface SlidesDropzoneProps {
@@ -342,7 +342,7 @@ export function SlidesDropzone({ eventId, onDriveUnconfigured }: SlidesDropzoneP
                 className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-2.5 text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-background border text-muted-foreground">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background border text-muted-foreground">
                     <FileText className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

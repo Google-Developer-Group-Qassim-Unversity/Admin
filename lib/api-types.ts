@@ -1,269 +1,109 @@
-// API Types for Score Tracker Admin
+/** API types for Score Tracker Admin, aliased from `lib/api/schema.generated.ts`. */
 
-// Event types
-export type LocationType = "online" | "on-site" | "none" | "hidden";
+import type { components } from "@/lib/api/schema.generated";
 
-// Event lifecycle & registration types (orthogonal axes, mirrored from Backend/app/routers/models.py)
-//  - EventStatus: human publication / cancellation intent ("draft" | "published" | "cancelled")
-//  - EventPhase: derived server-side from Riyadh wall-clock vs start/end ("upcoming" | "live" | "ended")
-//  - RegistrationStatus: stored on form ("not_open" | "open" | "closed")
-//  - EffectiveRegistrationStatus: derived server-side ("none" | "not_open" | "open" | "closed")
-export type EventStatus = "draft" | "published" | "cancelled";
-export type EventPhase = "upcoming" | "live" | "ended";
-export type RegistrationStatus = "not_open" | "open" | "closed";
-export type EffectiveRegistrationStatus = "none" | "not_open" | "open" | "closed";
-export type MeetingUrlVisibility = "public" | "accepted" | "hidden";
+type Schema<K extends keyof components["schemas"]> = components["schemas"][K];
+
+// =============================================================================
+// Events
+// =============================================================================
+
+export type LocationType = Schema<"EventsLocationType">;
+export type EventStatus = Schema<"Events_model">["status"];
+export type EventPhase = NonNullable<Schema<"Events_model">["phase"]>;
+export type RegistrationStatus = NonNullable<Schema<"EventsWithContentLinks_model">["registration_status"]>;
+export type EffectiveRegistrationStatus = Schema<"EventsWithContentLinks_model">["effective_registration_status"];
+export type MeetingUrlVisibility = Schema<"Events_model">["meeting_url_visibility"];
 
 /** How much prior knowledge an event assumes. Shown on the member app's event cards. */
 export const EVENT_LEVELS = ["beginner", "intermediate", "advanced"] as const;
-export type EventLevel = (typeof EVENT_LEVELS)[number];
+export type EventLevel = NonNullable<Schema<"Events_model">["level"]>;
 
-export interface Event {
+export type ContentLinkKind = Schema<"EventsContentLinkKind">;
+export type EventContentLink = Omit<Schema<"EventContentLink_model">, "id"> & { id: string };
+export type CreateContentLinkPayload = Omit<Schema<"CreateEventContentLink_model">, "published"> & {
+  published?: boolean;
+};
+export type UpdateContentLinkPayload = Schema<"UpdateEventContentLink_model">;
+
+export type DriveRecordingCandidate = Schema<"DriveRecordingCandidate_model">;
+export type DriveRecordingState = Schema<"DriveRecordingCandidatesResponse">["state"];
+export type DriveRecordingCandidatesResponse = Schema<"DriveRecordingCandidatesResponse">;
+export type MakeRecordingCandidatePublicResponse = Schema<"DriveFileMakePublicResponse_model">;
+export type DriveStorageQuotaResponse = Schema<"DriveStorageQuotaResponse_model">;
+
+type EventBase = Omit<
+  Schema<"EventsWithContentLinks_model">,
+  "id" | "description" | "level" | "image_url" | "meeting_url" | "is_official" | "created_at" | "content_links" | "effective_registration_status" | "is_registration_open" | "meeting_url_visibility"
+>;
+
+export type Event = EventBase & {
   id: number;
-  name: string;
   description: string | null;
-  location_type: LocationType;
-  location: string;
-  start_datetime: string;
-  end_datetime: string;
-  status: EventStatus;
   level: EventLevel;
   image_url: string | null;
-  /** Join link for remote events. Set from the "Publish & Registration" tab. */
   meeting_url: string | null;
-  /** Who can see the join link on the website and iOS app. */
   meeting_url_visibility?: MeetingUrlVisibility;
-  is_official: boolean;
+  is_official: boolean | number;
   created_at: string;
-  published_at?: string | null;
-  cancelled_at?: string | null;
-  /** Derived server-side from Riyadh clock against start/end. */
-  phase?: EventPhase | null;
-  /** UUID of the semester the event counts toward. */
-  semester_id?: string | null;
-  /** Published content links, attached server-side on the detail payloads. */
   content_links?: EventContentLink[];
-  /**
-   * Set on the detail while an events-pipeline request still holds this draft (GDG-56): it is set up
-   * and published from that request, and the Events page only reads it until then.
-   */
-  in_pipeline_request_id?: string | null;
-  /**
-   * Set on the detail for any event created by the events pipeline (draft or published): lets staff
-   * jump back to the request and shows that edits here sync to the pipeline calendar, Notion and teams.
-   */
-  pipeline_request_id?: string | null;
-  /** Lean registration metadata attached on list and detail payloads. */
-  form_id?: number | null;
-  form_type?: FormType | null;
-  registration_status?: RegistrationStatus | null;
   effective_registration_status?: EffectiveRegistrationStatus;
   is_registration_open?: boolean;
-  google_responders_url?: string | null;
-  /** Set on the paginated admin list - null when the event has no department */
-  department_id?: number | null;
-  department_name?: string | null;
-  department_ar_name?: string | null;
-  /** Distinct members who attended any day of the event */
+  /** Distinct members who attended any day of the event (set on paginated admin list). */
   attendance_count?: number;
-}
+};
 
-// A link to event content (slides, recordings) the admin pasted in. The label
-// is what members see on the website - the Drive filename behind the URL is not.
-export type ContentLinkKind = "slides" | "recording" | "other";
-
-export interface EventContentLink {
-  id: string;
-  label: string;
-  url: string;
-  kind: ContentLinkKind;
-  published: boolean;
-  created_at: string | null;
-  drive_file_id?: string | null;
-}
-
-export interface CreateContentLinkPayload {
-  label: string;
-  url: string;
-  kind: ContentLinkKind;
-  // A manually pasted link goes live at once (Phase 1 has no approval gating).
-  published?: boolean;
-  drive_file_id?: string | null;
-}
-
-export interface DriveRecordingCandidate {
-  file_id: string;
-  web_view_link: string;
-  is_public: boolean;
-  name: string;
-  created_time: string | null;
-}
-
-export type DriveRecordingState = 'processing' | 'ready' | 'absent';
-
-export interface DriveRecordingCandidatesResponse {
-  state: DriveRecordingState;
-  candidates: DriveRecordingCandidate[];
-}
-
-export interface MakeRecordingCandidatePublicResponse {
-  file_id: string;
-  is_public: boolean;
-}
-
-export interface DriveStorageQuotaResponse {
-  configured: boolean;
-  usage: number | null;
-  limit: number | null;
-  usage_in_drive: number | null;
-  usage_in_drive_trash: number | null;
-  usage_percentage: number | null;
-}
-
-export interface UpdateContentLinkPayload {
-  label?: string;
-  url?: string;
-  kind?: ContentLinkKind;
-  published?: boolean;
-}
-
-export interface CreateEventPayload {
-  event: Omit<EventApiPayload, 'created_at' | 'id'> & { id: number | null };
-  form_type: FormType;
-  department_action_id: number;
-  member_action_id: number;
-  department_id: number;
-  registration_status?: RegistrationStatus | null;
-}
-
-export interface UpdateEventStatusPayload {
-  status: EventStatus;
-  open_registration?: boolean;
-}
-
-export interface UpdateEventRegistrationPayload {
-  registration_status: RegistrationStatus;
-}
-
-// Action info used in event details and update payloads
-// First action is always for department, second is for members
-export interface EventAction {
-  action_id: number;
-  ar_action_name: string;
-  department_id: number;
-  department_ar_name: string;
-}
-
-// Event with is_official as number (0 or 1) for API compatibility
-export interface EventApiPayload {
+export type EventApiPayload = Omit<
+  Schema<"Events_model">,
+  "id" | "description" | "image_url" | "is_official" | "meeting_url" | "meeting_url_visibility" | "semester_id"
+> & {
   id: number;
-  name: string;
   description: string | null;
-  location_type: LocationType;
-  location: string;
-  start_datetime: string;
-  end_datetime: string;
-  status: EventStatus;
-  /** Beginner when left out on create; an update without it keeps the event's level. */
-  level?: EventLevel;
   image_url: string | null;
   is_official: number;
-  created_at?: string;
-  published_at?: string | null;
-  cancelled_at?: string | null;
-  phase?: EventPhase | null;
-}
+  meeting_url?: string | null;
+  meeting_url_visibility?: MeetingUrlVisibility;
+  semester_id?: string | null;
+};
 
-export interface EventRolePoints {
-  default_points: number;
-  adjustment: number;
-  points_per_award: number;
-  award_count: number;
-  event_total: number;
-}
+export type CreateEventPayload = Omit<Schema<"createEvent_model">, "event"> & {
+  event: Omit<EventApiPayload, "created_at" | "id"> & { id: number | null };
+};
 
-export interface EventPoints {
-  student: EventRolePoints;
-  department: EventRolePoints;
-  department_id: number;
-}
+export type UpdateEventStatusPayload = Schema<"UpdateEventStatus_model">;
+export type UpdateEventRegistrationPayload = Schema<"UpdateEventRegistration_model">;
+export type EventAction = Schema<"event_actions_model">;
+export type EventRolePoints = Schema<"EventRolePoints">;
+export type EventPoints = Schema<"EventPointsResponse">;
+export type UpdateEventPoints = Schema<"UpdateEventPoints">;
 
-export interface UpdateEventPoints {
-  student_adjustment: number;
-  department_adjustment: number;
-}
-
-export interface UpdateEventPayload {
+export type UpdateEventPayload = Omit<Schema<"UpdateEventModel">, "event" | "actions"> & {
   event: EventApiPayload;
-  attendance_points?: number;
-  actions: [EventAction, EventAction]; // [department_action, member_action]
-}
+  actions: [EventAction, EventAction];
+};
 
-// A member named on an event (who is responsible for it, who created it)
-export interface EventPerson {
-  member_id: number;
-  name: string;
-}
+export type EventPerson = Schema<"EventPerson_model">;
 
-// Extended event details returned from GET /events/{id}/details
-export interface EventDetails {
+export type EventDetails = Omit<
+  Required<Schema<"EventDetailsModel">>,
+  "event" | "form" | "actions" | "content_links"
+> & {
   event: EventApiPayload;
   form?: Form | null;
-  attendance_points: number | null;
-  actions: [EventAction, EventAction]; // [department_action, member_action]
-  // Null on events created before these were recorded. For a pipeline event the
-  // responsible member is the requester and created_by whoever published it.
-  responsible: EventPerson | null;
-  created_by: EventPerson | null;
-  // Admin view: every content link, published or not. The leaderboard-facing
-  // payloads carry published rows only.
+  actions: [EventAction, EventAction];
   content_links: EventContentLink[];
-}
+};
 
-/** Mirrors `EventHistoryAction` in Backend/app/DB/schema.py. */
-export type EventHistoryAction =
-  | "created"
-  | "edited"
-  | "status_changed"
-  | "registration_changed"
-  | "meeting_url_changed"
-  | "content_link_changed"
-  | "deleted"
-  | "attendance_marked"
-  | "attendance_scanned"
-  | "attendance_backfilled"
-  | "attendance_removed"
-  | "submissions_reviewed"
-  | "form_updated"
-  | "form_attached"
-  | "form_detached";
+export type EventHistoryAction = Schema<"EventHistoryAction">;
+export type EventHistory = Schema<"EventHistoryResponse">;
 
-// GET /events/{id}/history: who did what to the event from /events, oldest first.
-export interface EventHistory {
-  items: {
-    action: EventHistoryAction;
-    at: string;
-    actor: EventPerson | null;
-    /** An edit lists each changed field as `[before, after]`. */
-    details: Record<string, unknown> | null;
-  }[];
-  /** The pipeline request that published the event; its history has the steps before. */
-  pipeline_request_id: string | null;
-}
+// =============================================================================
+// Uploads & Errors
+// =============================================================================
 
-// Upload types
-export interface UploadResponse {
-  url: string;
-}
+export type UploadResponse = Schema<"UploadResponse">;
 
-// API Error types
-export interface ApiValidationError {
-  detail: Array<{
-    loc: (string | number)[];
-    msg: string;
-    type: string;
-  }>;
-}
+export type ApiValidationError = Schema<"HTTPValidationError">;
 
 export interface ApiError {
   message: string;
@@ -275,52 +115,35 @@ export interface ApiError {
   isNotFound?: boolean;
 }
 
-// Response wrapper for consistent error handling
-export type ApiResponse<T> =
-  | { success: true; data: T }
-  | { success: false; error: ApiError };
+// =============================================================================
+// Forms
+// =============================================================================
 
-// Form types
-export type FormType = "google" | "none" | "registration";
+export type FormType = Schema<"FormType">;
 
-export interface Form {
+export type Form = Omit<
+  Required<Schema<"Form_model">>,
+  "id" | "registration_status" | "effective_registration_status" | "is_registration_open"
+> & {
   id: number;
-  event_id: number;
-  form_type: FormType;
-  google_form_id: string | null;
-  google_watch_id: string | null;
-  google_responders_url: string | null;
-  admin_google_email: string | null;
-  granted_emails: string[];
   google_form_schema?: JSON;
   registration_status?: RegistrationStatus | null;
   effective_registration_status?: EffectiveRegistrationStatus;
   is_registration_open?: boolean;
-}
+};
 
-export interface CreateFormPayload {
-  event_id: number;
-  form_type: FormType;
-  google_form_id?: string | null;
-  google_watch_id?: string | null;
-  google_responders_url?: string | null;
-  admin_google_email?: string | null;
+export type CreateFormPayload = Omit<Schema<"Form_model">, "id" | "granted_emails" | "effective_registration_status" | "is_registration_open"> & {
   google_form_schema?: JSON;
-}
+};
 
-export interface UpdateFormPayload {
-  event_id: number;
-  form_type: FormType;
-  google_form_id: string | null;
-  google_watch_id: string | null;
-  google_responders_url: string | null;
-  admin_google_email: string | null;
+export type UpdateFormPayload = Omit<
+  Required<Pick<Schema<"Form_model">, "event_id" | "form_type" | "google_form_id" | "google_watch_id" | "google_responders_url" | "admin_google_email">>,
+  never
+> & {
   google_form_schema?: JSON;
-}
+};
 
-export interface AttachFormPayload {
-  admin_google_email: string;
-}
+export type AttachFormPayload = Schema<"AttachFormRequest">;
 
 // Loosely typed - structurally compatible with lib/googl-parser.ts's FormSchema/FormItem,
 // which only reads title/questionItem.question.questionId off of each item.
@@ -357,10 +180,10 @@ export interface GoogleFormData {
 }
 
 // =============================================================================
-// Submissions
+// Members & Submissions
 // =============================================================================
 
-export type Gender = "Male" | "Female";
+export type Gender = Schema<"MembersGender">;
 
 export interface Paginated<T> {
   items: T[];
@@ -370,13 +193,7 @@ export interface Paginated<T> {
   total_pages: number;
 }
 
-export interface MemberStats {
-  total: number;
-  authenticated: number;
-  manual: number;
-  male: number;
-  female: number;
-}
+export type MemberStats = Schema<"MemberStats_model">;
 
 export interface MembersPageParams {
   page: number;
@@ -397,99 +214,73 @@ export interface EventsPageParams {
   excludeCustom?: boolean;
 }
 
-export interface Member {
+export type Member = Omit<
+  Schema<"MemberWithActivity_model">,
+  "id" | "phone_number" | "uni_id" | "uni_level" | "uni_college" | "created_at" | "updated_at" | "is_authenticated"
+> & {
   id: number;
-  name: string;
-  email: string;
   phone_number: string;
   uni_id: string | null;
-  clerk_user_id?: string | null;
-  gender: Gender;
   uni_level: number | null;
   uni_college: string | null;
-  is_authenticated: number;
+  is_authenticated: boolean | number | null;
   created_at?: string;
   updated_at?: string;
-  last_activity?: string | null;
-}
+};
 
-/**
- * - "none": submission complete, no questions to fill
- * - "google": a Google Form is attached; answers are in `google_submission_value`
- * - "partial": intermediate state while user is filling; can be ignored for now
- */
-export type SubmissionType = "none" | "partial" | "google";
+export type SubmissionType = Schema<"Get_Submission_model">["submission_type"];
 
-export interface Submission {
+export type Submission = Omit<
+  Schema<"Get_Submission_model">,
+  "member" | "google_submission_value" | "google_form_id"
+> & {
   member: Member;
-  submission_id: number;
-  submitted_at: string;
-  form_type: FormType;
-  submission_type: SubmissionType;
-  is_accepted: boolean;
-  is_invited: boolean;
   google_submission_value: string;
-  event_id: number;
-  form_id: number;
   google_form_id: string;
-}
+};
 
-export interface AcceptSubmissionPayload {
-  submission_id: number;
-  is_accepted: boolean;
-}
+export type ApplicantDepartment = Schema<"ApplicantDepartment_model">;
+export type SubmissionRecommendation = Schema<"SubmissionRecommendation_model">;
+export type EventRecommendation = Schema<"EventRecommendationResponse">;
+export type CreateEventRecommendationPayload = Schema<"CreateRecommendationRequest">;
+
+export type AcceptSubmissionPayload = Schema<"submission_accept_model">;
 
 // =============================================================================
 // Actions and Departments
 // =============================================================================
 
-export type ActionType = "composite" | "department" | "member" | "bonus";
+export type ActionType = Schema<"Action_model">["action_type"];
+export type Action = Schema<"Action_model"> & {
+  action_description?: string;
+};
+export type ActionWithUsage = Schema<"ActionWithUsage_model">;
+export type CreateActionPayload = Omit<Schema<"CreateAction_model">, "is_attendable"> & {
+  is_attendable?: boolean;
+};
+export type UpdateActionPayload = Schema<"UpdateAction_model">;
+export type MonthlyBestMember = Schema<"Member_points_model">;
+export type MonthlyBestDepartment = Schema<"Department_points_model">;
+export type MonthlyBestEntry = Schema<"MonthlyBestEntry_model">;
+export type MonthlyBestResponse = Schema<"MonthlyBestResponse_model">;
+export type Magazine = Schema<"MagazineResponse">;
+export type CreateMagazinePayload = Schema<"CreateMagazineRequest">;
+export type UpdateMagazinePayload = Schema<"UpdateMagazineRequest">;
 
-export interface Action {
-  id: number;
-  action_name: string;
-  ar_action_name: string;
-  action_type: ActionType;
-  action_description: string;
-  points: number;
-}
-
-export interface ActionWithUsage {
-  id: number;
-  action_name: string;
-  ar_action_name: string;
-  action_type: ActionType;
-  points: number;
-  usage_count: number;
-  order: number;
-  is_hidden: boolean;
-}
-
-export interface CreateActionPayload {
-  action_name: string;
-  ar_action_name: string;
-  action_type: ActionType;
-  points: number;
-}
-
-export interface UpdateActionPayload {
-  action_name?: string;
-  ar_action_name?: string;
-  action_type?: ActionType;
-  points?: number;
-  is_hidden?: boolean;
-}
-
-export interface ReorderActionsPayload {
-  action_orders: Array<{ id: number; order: number }>;
-}
-
-export interface ActionsResponse {
+export type PointRequest = Schema<"PointRequestResponse">;
+export type PointRequestStatus = PointRequest["status"];
+export type CreatePointRequestPayload = Schema<"CreatePointRequestBody">;
+export type ReviewPointRequestPayload = Schema<"ReviewPointRequestBody">;
+export type ReorderActionsPayload = Schema<"ReorderActions_model">;
+export type ActionsResponse = Omit<
+  Schema<"Categorized_action">,
+  "composite_actions" | "department_actions" | "member_actions" | "custom_actions"
+> & {
   composite_actions: Action[][];
   department_actions: Action[];
   member_actions: Action[];
   custom_actions: Action[];
-}
+};
 
 /** Grouped actions for the reason selector in custom points UI */
 export interface GroupedActions {
@@ -498,311 +289,79 @@ export interface GroupedActions {
   bonus: Action[];
 }
 
-export interface Department {
-  id: number;
-  name: string;
-  ar_name: string;
-  type: "administrative" | "practical";
-}
+export type Department = Omit<Schema<"Department_model">, "id"> & { id: number };
 
 // =============================================================================
 // Member Management (Manual & Batch Create)
 // =============================================================================
 
-export interface ManualMemberCreateRequest {
-  name: string;
-  email: string;
-  phone_number?: string;
-  uni_id?: string | null;
-  gender: Gender;
-}
-
-export interface CreatedMemberResponse {
+export type ManualMemberCreateRequest = Schema<"ManualMemberCreateModel">;
+export type CreatedMemberResponse = Omit<Schema<"CreatedMemberModel">, "member"> & {
   member: Member;
-  already_exists: boolean;
-}
-
-export interface BatchCreateMemberItem {
-  name: string;
-  email: string;
-  phone_number?: string;
-  uni_id?: string | null;
-  gender: Gender;
-  uni_level?: number;
-  uni_college?: string;
-}
-
-export interface BatchCreateMembersRequest {
-  members: BatchCreateMemberItem[];
-}
-
-export interface BatchCreateMembersResponse {
-  created_count: number;
-  existing_count: number;
-  failed_count: number;
+};
+export type BatchCreateMemberItem = Schema<"BatchCreateMemberItem">;
+export type BatchCreateMembersRequest = Schema<"BatchCreateMembersRequest">;
+export type BatchCreateMembersResponse = Omit<Schema<"BatchCreateMembersResponse">, "members"> & {
   members: Member[];
-}
+};
 
 // =============================================================================
 // First-Class Bonuses (standalone and event-attached)
 // =============================================================================
 
-export interface BonusGrant {
-  id: string;
-  recipient_type: PointRowType;
-  points: number;
-  source_action_id: number | null;
-  label_en: string | null;
-  label_ar: string | null;
-  member_ids: number[];
-  department_ids: number[];
-  created_at: string;
-}
-
-export interface BonusGrantInput {
-  id?: string | null;
-  recipient_type: PointRowType;
-  points: number;
-  source_action_id?: number | null;
-  /** With `source_action_id`: keep `points` instead of the action's value. */
+export type PointRowType = Schema<"BonusGrantResponse">["recipient_type"];
+export type BonusGrant = Required<Schema<"BonusGrantResponse">>;
+export type BonusGrantInput = Omit<Schema<"BonusGrantInput">, "points_override"> & {
   points_override?: boolean;
-  label_en?: string | null;
-  label_ar?: string | null;
-  member_ids?: number[];
-  department_ids?: number[];
-}
-
-export interface BonusSummary {
-  id: string;
-  title: string;
-  event_id: number | null;
-  semester_id: string;
-  given_at: string;
-  is_public: boolean;
-  grant_count: number;
-  member_count: number;
-  department_count: number;
-  created_at: string;
-  created_by: number | null;
+};
+export type BonusSummary = Omit<Required<Schema<"BonusSummaryResponse">>, "grants"> & {
   grants: BonusGrant[];
-}
-
-export interface BonusDetail {
-  id: string;
-  title: string;
-  event_id: number | null;
-  semester_id: string;
-  given_at: string;
-  is_public: boolean;
-  created_by: number | null;
-  created_at: string;
-  updated_at: string;
+};
+export type BonusDetail = Omit<Required<Schema<"BonusDetailResponse">>, "grants"> & {
   grants: BonusGrant[];
-}
-
-export interface EventBonusDetail {
-  event_id: number;
-  event_name: string;
-  start_datetime: string;
-  end_datetime: string;
-  bonus_id: string | null;
+};
+export type EventBonusDetail = Omit<Required<Schema<"EventBonusResponse">>, "grants"> & {
   grants: BonusGrant[];
-}
-
-export interface CreateBonusPayload {
-  title: string;
-  given_at: string;
+};
+export type CreateBonusPayload = Omit<Schema<"CreateBonusRequest">, "is_public" | "grants"> & {
   is_public: boolean;
-  event_id?: number | null;
-  semester_id?: string | null;
   grants: BonusGrantInput[];
-}
-
-export interface UpdateBonusPayload {
-  title?: string;
-  given_at?: string;
-  is_public?: boolean;
-  /** A number links the bonus to that event; null unlinks it; left out keeps it. */
-  event_id?: number | null;
-  semester_id?: string | null;
+};
+export type UpdateBonusPayload = Omit<Schema<"UpdateBonusRequest">, "grants"> & {
   grants?: BonusGrantInput[];
-}
-
-export interface UpsertEventBonusPayload {
+};
+export type UpsertEventBonusPayload = {
   grants: BonusGrantInput[];
-}
-
-// =============================================================================
-// Custom Points (Department)
-// =============================================================================
-
-/** A single point detail row in a custom event */
-export interface CustomPointDetail {
-  log_id?: number;
-  departments_id: number[];
-  points: number;
-  action_id: number | null;
-  action_name: string | null;
-}
-
-/** Response from GET /custom/department/{event_id} */
-export interface CustomEventDepartment {
-  event_id: number;
-  start_datetime: string;
-  end_datetime: string;
-  event_name: string;
-  point_details: CustomPointDetail[];
-}
-
-/** Payload for POST /custom/departments */
-export interface CreateCustomDepartmentPayload {
-  event_id?: number | null;
-  start_datetime: string;
-  end_datetime: string;
-  event_name: string;
-  location_type?: LocationType;
-  point_deatils: CustomPointDetail[];
-}
-
-/** Payload for PUT /custom/department/{log_id} */
-export interface UpdateCustomPointDetailPayload {
-  log_id: number;
-  departments_id: number[];
-  points: number;
-  action_id: number | null;
-  action_name: string | null;
-}
-
-/** Custom action from GET /action/custom */
-export interface CustomAction {
-  id: number;
-  action_name: string;
-  points: number;
-}
-
-export type PointRowType = "department" | "member";
-
-export interface MemberPointDetail {
-  log_id?: number;
-  member_ids: number[];
-  points: number;
-  action_id: number | null;
-  action_name: string | null;
-}
-
-export interface CustomEventMember {
-  event_id: number;
-  start_datetime: string;
-  end_datetime: string;
-  event_name: string;
-  point_details: MemberPointDetail[];
-}
-
-export interface CreateCustomMemberPayload {
-  event_id?: number | null;
-  start_datetime: string;
-  end_datetime: string;
-  event_name: string;
-  location_type?: LocationType;
-  point_deatils: MemberPointDetail[];
-}
-
-export interface CreateCustomPointsResponse {
-  event_id: number;
-  message: string;
-}
-
-export interface UpdateCustomMemberPointDetailPayload {
-  log_id: number;
-  member_ids: number[];
-  points: number;
-  action_id: number | null;
-  action_name: string | null;
-}
+};
 
 // =============================================================================
 // Attendance
 // =============================================================================
 
-/** A single member's attendance record returned by GET /events/{id}/attendance */
-export interface AttendanceRecord {
-  Member: {
-    id: number;
-    gender: Gender;
-    uni_college: string | null;
-    updated_at: string;
-    email: string;
-    name: string;
-    uni_id: string | null;
-    uni_level: number | null;
-    created_at: string;
-    is_authenticated: number;
-    phone_number: string;
-  };
-  dates: string[];
-}
+export type AttendanceRecord = Omit<Schema<"AttendanceRecord_model">, "Member"> & {
+  Member: Member;
+};
 
-/** Response from GET /events/{id}/attendance */
-export interface AttendanceResponse {
-  attendance_count: number;
+export type AttendanceResponse = Omit<Schema<"EventAttendanceResponse">, "attendance"> & {
   attendance: AttendanceRecord[];
-}
+};
 
 /** Which shape of attendance to ask for. "me" is the caller's own record. */
 export type AttendanceType = "count" | "detailed" | "me";
 
-/** Response from POST /attendance/{id}/scan */
-export interface ScanAttendanceResponse {
-  status: "marked" | "already_marked";
-  member_id: number;
-  member_name: string;
-  uni_id: string | null;
-}
+export type ScanAttendanceResponse = Schema<"ScanAttendanceResponse">;
 
-export type CertificateLanguage = "ar" | "en";
-
-export interface CertificateMember {
-  name: string;
-  email: string;
-  gender: Gender;
-}
-
-export interface CertificateSimpleEvent {
-  name: string;
-  date: string;
-  official: boolean;
-}
-
-export interface ManualCertificateMember {
-  member_id?: number;
-  member?: CertificateMember;
-}
-
-export interface ManualCertificateRequest {
-  event_id?: number;
-  event?: CertificateSimpleEvent;
-  members: ManualCertificateMember[];
+export type CertificateLanguage = Schema<"CertificateLanguage">;
+export type CertificateMember = Schema<"SimpleMember">;
+export type CertificateSimpleEvent = Schema<"SimpleEvent">;
+export type ManualCertificateMember = Schema<"ManualCertificateMember">;
+export type ManualCertificateRequest = Omit<Schema<"ManualCertificateRequest">, "language" | "provider"> & {
   language: CertificateLanguage;
-}
-
-export interface ManualCertificateResponse {
-  message: string;
-  recipient_count: number;
-  job_id?: number | null;
-}
-
-export interface SendCertificatesResponse {
-  message: string;
-  recipient_count: number;
-  job_id?: number | null;
-}
-
-/** Response from GET /emails/certificate-event/eligible-count/{event_id} */
-export interface CertificateEligibleCount {
-  eligible_count: number;
-  eligible_members: { id: number; name: string; email: string; gender: Gender }[];
-  sent_count: number;
-}
+  provider?: Schema<"EmailProvider">;
+};
+export type ManualCertificateResponse = Schema<"EmailJobResponse">;
+export type SendCertificatesResponse = Schema<"EmailJobResponse">;
+export type CertificateEligibleCount = Schema<"CertificateEligibleCountResponse">;
 
 // =============================================================================
 // Backfill Attendance
@@ -818,180 +377,68 @@ export interface BackfillMember {
   uni_college: string;
 }
 
-export interface BackfillResponse {
-  created_count: number;
-  existing_count: number;
-  already_attended_count: number;
-  marked_count: number;
-  attendance_date: string;
-}
+export type BackfillResponse = Schema<"BackfillAttendanceResponse">;
+export type EventFeedbackItem = Schema<"EventFeedbackItemResponse">;
+export type EventFeedbackSummary = Schema<"EventFeedbackSummaryResponse">;
 
 // =============================================================================
-// Acceptance Blasts
+// Acceptance, Custom, Blast & Direct Emails
 // =============================================================================
 
-export interface AcceptanceBlastResponse {
-  message: string;
-  /** Recipients claimed and handed to the background job, not recipients delivered to. */
-  recipient_count: number;
-  emails: string[];
-  /** null when there was nobody left to invite, so no job was created. */
-  job_id: number | null;
-}
+export type AcceptanceBlastResponse = Required<Schema<"AcceptanceQueuedResponse">>;
+export type TestAcceptanceBlastResponse = Schema<"EmailTestResponse">;
 
-export interface TestAcceptanceBlastResponse {
-  sent_count: number;
-  emails: string[];
-}
-
-// =============================================================================
-// Custom Email
-// =============================================================================
-
-export interface EmailAttachmentInfo {
-  url: string;
+export type EmailAttachmentInfo = Omit<Schema<"AttachmentUploadResponse">, "filename" | "content_type" | "size"> & {
   filename: string;
   content_type: string;
   size?: number;
-}
+};
 
-export interface CustomEmailRequest {
-  subject: string;
-  html_content: string;
-  members: ManualCertificateMember[];
+export type CustomEmailRequest = Omit<Schema<"CustomEmailRequest">, "attachments" | "language"> & {
   attachments: EmailAttachmentInfo[];
   language: CertificateLanguage;
-}
-
-export interface CustomEmailTestRequest {
-  subject: string;
-  html_content: string;
-  test_recipients: ManualCertificateMember[];
+};
+export type CustomEmailTestRequest = Omit<Schema<"CustomEmailTestRequest">, "attachments" | "language"> & {
   attachments: EmailAttachmentInfo[];
   language: CertificateLanguage;
-}
+};
+export type CustomEmailResponse = Schema<"EmailJobResponse">;
+export type CustomEmailTestResponse = Schema<"EmailTestResponse">;
 
-export interface CustomEmailResponse {
-  message: string;
-  recipient_count: number;
-  job_id?: number | null;
-}
-
-export interface CustomEmailTestResponse {
-  sent_count: number;
-  emails: string[];
-}
-
-// =============================================================================
-// Blast Emails
-// =============================================================================
-
-export type BlastOrderBy = "activity" | "alphabetical";
-
-export interface BlastGuaranteedRecipientInput {
-  member_id?: number;
-  email?: string;
-  name?: string;
-}
-
-export interface BlastSendRequest {
-  subject: string;
-  html_content: string;
-  preview_text?: string;
-  count: number;
+export type BlastOrderBy = Schema<"BlastSendRequest">["order_by"];
+export type BlastGuaranteedRecipientInput = Schema<"BlastGuaranteedRecipient">;
+export type BlastSendRequest = Omit<
+  Schema<"BlastSendRequest">,
+  "order_by" | "guaranteed_recipients" | "attachments" | "provider"
+> & {
   order_by: BlastOrderBy;
   guaranteed_recipients: BlastGuaranteedRecipientInput[];
   attachments: EmailAttachmentInfo[];
-}
-
-export interface BlastSendResponse {
-  message: string;
-  recipient_count: number;
-  guaranteed_count: number;
-  algorithmic_count: number;
-  job_id?: number | null;
-}
-
-export interface BlastTestRequest {
-  subject: string;
-  html_content: string;
-  preview_text?: string;
-  test_emails: string[];
+  provider?: Schema<"EmailProvider">;
+};
+export type BlastSendResponse = Schema<"BlastQueuedResponse">;
+export type BlastTestRequest = Omit<Schema<"BlastTestRequest">, "attachments" | "provider"> & {
   attachments: EmailAttachmentInfo[];
-}
+  provider?: Schema<"EmailProvider">;
+};
+export type BlastTestResponse = Schema<"EmailTestResponse">;
+export type BlastEligibleCountResponse = Required<Schema<"BlastEligibleCountResponse">>;
 
-export interface BlastTestResponse {
-  sent_count: number;
-  emails: string[];
-}
-
-export interface BlastEligibleCountResponse {
-  eligible_count: number;
-  remaining_capacity: number | null;
-}
-
-// =============================================================================
-// Direct Email
-// =============================================================================
-
-export interface DirectEmailRequest {
-  subject: string;
-  html_content: string;
-  recipients: BlastGuaranteedRecipientInput[];
+export type DirectEmailRequest = Omit<Schema<"DirectEmailRequest">, "attachments" | "provider"> & {
   attachments: EmailAttachmentInfo[];
-}
-
-export interface DirectEmailResponse {
-  message: string;
-  recipient_count: number;
-  job_id?: number | null;
-}
+  provider?: Schema<"EmailProvider">;
+};
+export type DirectEmailResponse = Schema<"EmailJobResponse">;
 
 // =============================================================================
-// Email Jobs
+// Email Jobs & Sends Outbox
 // =============================================================================
 
-export type EmailJobStatus = "queued" | "running" | "succeeded" | "partial" | "failed";
+export type EmailJobStatus = Schema<"EmailJobsStatus">;
+export type EmailJobType = Schema<"EmailJobsType">;
+export type EmailJobModel = Required<Schema<"EmailJobModel">>;
 
-export type EmailJobType =
-  | "event-certificate"
-  | "manual-certificate"
-  | "custom-email"
-  | "direct-email"
-  | "blast"
-  | "acceptance";
-
-export interface EmailJobModel {
-  id: number;
-  job_type: EmailJobType;
-  status: EmailJobStatus;
-  created_by: number;
-  event_id: number | null;
-  total: number;
-  succeeded: number;
-  failed: number;
-  error: string | null;
-  created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
-}
-
-// =============================================================================
-// Sends: the Mail page's outbox (GET /emails/sends)
-// =============================================================================
-
-/**
- * Public outbox kinds, distinct from the job types used by event-page polling.
- * A send is one `email_jobs` row, however many emails it went out as.
- */
-export type SendKind =
-  | "campaign"
-  | "event-certificate"
-  | "manual-certificate"
-  | "acceptance"
-  | "event-message"
-  | "direct"
-  | "team-notification";
+export type SendKind = Schema<"Send">["kind"];
 
 /** What the outbox can filter by. `certificate` covers event and manual certificates. */
 export type SendKindFilter =
@@ -1002,27 +449,8 @@ export type SendKindFilter =
   | "direct"
   | "team-notification";
 
-export interface Send {
-  id: number;
-  kind: SendKind;
-  status: EmailJobStatus;
-  subject: string | null;
-  event: { id: number; name: string } | null;
-  sender: { id: number; name: string };
-  total: number;
-  succeeded: number;
-  failed: number;
-  created_at: string;
-  finished_at: string | null;
-  /** How the send split across the Gmail addresses, e.g. 500 from one and 1,957 from the other. */
-  from_addresses: { address: string; count: number }[];
-}
-
-export interface SendsPage {
-  items: Send[];
-  /** Pass as `before` for the next (older) page; null on the last one. */
-  next_before: number | null;
-}
+export type Send = Schema<"Send">;
+export type SendsPage = Schema<"SendsPage">;
 
 /** Omitted `kind` means everything except team notifications. `member_id` / `email`: sends that included that person. */
 export interface SendsFilters {
@@ -1031,123 +459,30 @@ export interface SendsFilters {
   email?: string;
 }
 
-export interface SendRecipient {
-  name: string | null;
-  email: string;
-  member_id: number | null;
-}
+export type SendRecipient = Schema<"SendRecipient">;
+export type SendFailure = Schema<"SendFailure">;
+export type SendContent = Schema<"SendContent">;
+export type SendDetail = Schema<"SendDetail">;
+export type CertificateSample = Schema<"CertificateSample">;
 
-export interface SendFailure {
-  recipient: string;
-  error: string;
-}
-
-/** Historical fields may be null when they were never logged. Certificates have no content. */
-export interface SendContent {
-  subject: string | null;
-  preview_text: string | null;
-  html_content: string | null;
-  attachments: { filename: string; url: string }[];
-}
-
-export interface SendDetail extends Send {
-  recipients: SendRecipient[];
-  failures: SendFailure[];
-  content: SendContent | null;
-}
-
-/**
- * One certificate email rebuilt for a random person the send reached: who,
- * the subject they got, and their generated certificate. Each call picks again.
- */
-export interface CertificateSample {
-  recipient: { name: string; email: string; member_id: number | null };
-  subject: string;
-  event_name: string;
-  image_url: string;
-}
-
-// =============================================================================
-// Email Dashboard (the home page's numbers)
-// =============================================================================
-
-export interface EmailDashboardStats {
+export type EmailDashboardStats = Omit<Schema<"DashboardStats">, "addresses"> & {
   addresses: Record<string, { usage: number }>;
-  by_type: Record<string, number>;
-  total_24h: number;
-}
+};
 
 // =============================================================================
-// Semesters
+// Semesters & Deletion Impact
 // =============================================================================
 
-export type SemesterTerm = "first" | "second" | "summer";
-
-export interface Semester {
-  /** UUID - what the admin API and foreign keys use. */
-  id: string;
-  term: SemesterTerm;
-  hijri_year: number;
-  /** The Gregorian year the academic year starts in (Fall 2025 → 2025). */
-  academic_year_start: number;
-  /** The university's code, generated by the DB: 471 / 472 / 475. What `?semester=` takes. */
-  hijri_code: number;
-  /** Ours, generated by the DB: 251 / 252 / 253. */
-  gregorian_code: number;
-  /** Generated by the DB: "Fall 2025" / "Spring 2026" / "Summer 2026". */
-  name: string;
-  /** YYYY-MM-DD, the first day of the semester */
-  start_date: string;
-  /** YYYY-MM-DD, the last day of the semester (inclusive) */
-  end_date: string;
-  /** The most recent semester that has started - computed by the API, never set. */
-  is_current: boolean;
-  is_public: boolean;
-}
-
-export interface SemesterInput {
-  term: SemesterTerm;
-  hijri_year: number;
-  academic_year_start: number;
-  start_date: string;
-  end_date: string;
-  is_public: boolean;
-}
-
-export interface EventDeletionImpact {
-  event_id: number;
-  event_name: string;
-  resources: { key: string; count: number }[];
-  total: number;
-  retained_notifications: number;
-}
-
-export interface DeletionResourcePage {
-  items: { id: string; label: string; details: Record<string, string> }[];
-  total: number;
-  page: number;
-  page_size: number;
-}
+export type SemesterTerm = Schema<"SemesterTerm">;
+export type Semester = Schema<"Semester_model">;
+export type SemesterInput = Schema<"SemesterInput_model">;
+export type EventDeletionImpact = Schema<"EventDeletionImpact">;
+export type DeletionResourcePage = Schema<"DeletionResourcePage">;
 
 // =============================================================================
 // Google Forms OAuth (Admin Settings)
 // =============================================================================
 
-export type GoogleFormsAuthSource = "database" | "env" | "none";
-
-export interface GoogleFormsAuthStatus {
-  valid: boolean;
-  reason: string | null;
-  detail: string | null;
-  checked_at: string;
-  source: GoogleFormsAuthSource;
-  account_email: string | null;
-  connected_at: string | null;
-  connected_by_name: string | null;
-  can_reconnect: boolean;
-  reconnect_unavailable_reason: string | null;
-}
-
-export interface GoogleFormsAuthStartResponse {
-  authorization_url: string;
-}
+export type GoogleFormsAuthSource = Schema<"GoogleFormsAuthStatusResponse">["source"];
+export type GoogleFormsAuthStatus = Required<Schema<"GoogleFormsAuthStatusResponse">>;
+export type GoogleFormsAuthStartResponse = Schema<"GoogleFormsAuthStartResponse">;

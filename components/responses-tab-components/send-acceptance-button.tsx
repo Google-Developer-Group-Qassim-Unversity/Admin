@@ -23,7 +23,7 @@ export function SendAcceptanceButton({
   return (
     <Button
       // Accepted members still waiting for their email are waiting on you.
-      variant={recipientCount > 0 ? "ochre" : "outline"}
+      variant={recipientCount > 0 ? "default" : "outline"}
       size="sm"
       onClick={onClick}
       disabled={disabled || isLoading}

@@ -9,43 +9,43 @@ import { config } from "@/lib/config";
 import type { Locale } from "@/i18n/config";
 
 /**
- * Clerk's own screens (sign-in, the account menu) dressed in the house's
- * limewash and mud ink. Clerk computes shades from these, so they are literal
+ * Clerk's own screens (sign-in, the account menu) in the console's
+ * colours. Clerk computes shades from these, so they are literal
  * colours rather than our CSS variables; keep them in step with globals.css.
  */
-const HOUSE = {
+const PALETTE = {
   light: {
-    colorPrimary: "#3a2a1f",
-    colorPrimaryForeground: "#f8f3ea",
-    colorBackground: "#fbfaf6",
-    colorForeground: "#3a2a1f",
-    colorMutedForeground: "#6a5443",
-    colorMuted: "#eae4d8",
-    colorNeutral: "#3a2a1f",
-    colorInput: "#fbfaf6",
-    colorInputForeground: "#3a2a1f",
-    colorBorder: "#dcd2c1",
-    colorRing: "#2b4a7e",
-    colorDanger: "#a63a2b",
-    colorSuccess: "#1f6b57",
-    colorWarning: "#d39a1c",
-    colorShadow: "#3a2a1f",
+    colorPrimary: "#101114",
+    colorPrimaryForeground: "#ffffff",
+    colorBackground: "#ffffff",
+    colorForeground: "#101114",
+    colorMutedForeground: "#5f6878",
+    colorMuted: "#f0f3f9",
+    colorNeutral: "#101114",
+    colorInput: "#ffffff",
+    colorInputForeground: "#101114",
+    colorBorder: "#e3e8f1",
+    colorRing: "#1967d2",
+    colorDanger: "#c5221f",
+    colorSuccess: "#188038",
+    colorWarning: "#f9ab00",
+    colorShadow: "#101114",
   },
   dark: {
-    colorPrimary: "#efe6d8",
-    colorPrimaryForeground: "#1b1612",
-    colorBackground: "#241d18",
-    colorForeground: "#efe6d8",
-    colorMutedForeground: "#bba892",
-    colorMuted: "#2e251e",
-    colorNeutral: "#efe6d8",
-    colorInput: "#1b1612",
-    colorInputForeground: "#efe6d8",
-    colorBorder: "#3a2f26",
-    colorRing: "#9db7ea",
-    colorDanger: "#ee8b7a",
-    colorSuccess: "#74c6a9",
-    colorWarning: "#e0a93a",
+    colorPrimary: "#f4f6fa",
+    colorPrimaryForeground: "#101114",
+    colorBackground: "#171a20",
+    colorForeground: "#f4f6fa",
+    colorMutedForeground: "#9aa3b2",
+    colorMuted: "#1f232b",
+    colorNeutral: "#f4f6fa",
+    colorInput: "#0e1014",
+    colorInputForeground: "#f4f6fa",
+    colorBorder: "#2a2f38",
+    colorRing: "#8ab4f8",
+    colorDanger: "#f28b82",
+    colorSuccess: "#81c995",
+    colorWarning: "#fdd663",
     colorShadow: "#000000",
   },
 } as const;
@@ -61,10 +61,15 @@ export function ClerkProviderWrapper({
   const t = useTranslations("signIn");
 
   // The Clerk application is shared with the member app, so its name would
-  // read "GDG-Authentication" here. Say what this door is instead.
+  // read "GDG-Authentication" here. Say what this page is instead.
   const base = locale === "ar" ? arSA : undefined;
   const localization = {
     ...base,
+    formFieldLabel__emailAddress: t("email"),
+    formFieldInputPlaceholder__emailAddress: "name@example.com",
+    socialButtonsBlockButton: t("google"),
+    // Clerk drops to the bare name when the instance has more than one provider.
+    socialButtonsBlockButtonManyInView: t("google"),
     signIn: {
       ...base?.signIn,
       start: {
@@ -89,16 +94,23 @@ export function ClerkProviderWrapper({
       appearance={{
         theme: resolvedTheme === "dark" ? dark : undefined,
         variables: {
-          ...HOUSE[resolvedTheme === "dark" ? "dark" : "light"],
-          borderRadius: "4px",
+          ...PALETTE[resolvedTheme === "dark" ? "dark" : "light"],
+          borderRadius: "12px",
           fontFamily: "var(--font-ui)",
           fontFamilyButtons: "var(--font-ui)",
         },
         elements: {
-          headerTitle: "font-display! text-2xl! font-semibold!",
-          formButtonPrimary: "font-bold! shadow-none!",
-          avatarBox: "rounded-[4px]!",
-          userButtonAvatarBox: "rounded-[4px]!",
+          headerTitle: "font-display! text-2xl! font-extrabold!",
+          // Clerk draws edges as faint shadows, which vanish on our white card.
+          formButtonPrimary: "h-11! rounded-full! bg-primary! bg-none! text-primary-foreground! text-sm! font-bold! shadow-none! after:hidden!",
+          socialButtonsBlockButton: "border-line-strong! text-foreground! h-11! rounded-full! border! bg-transparent! shadow-none!",
+          socialButtonsBlockButtonText: "text-foreground! text-sm! font-bold!",
+          formFieldInput: "border-input! min-h-11! rounded-lg! border! shadow-none!",
+          formFieldInput__identifier: "[direction:ltr]!",
+          formFieldLabel: "text-foreground! text-sm! font-bold!",
+          dividerLine: "bg-line!",
+          avatarBox: "rounded-full!",
+          userButtonAvatarBox: "rounded-full!",
         },
       }}
     >

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { EmptyLine, Plate, RowsSkeleton } from "@/components/najdi";
+import { ListCard, ListEmpty } from "@/components/list-card";
+import { IconTile, RowsSkeleton } from "@/components/gdg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { isSending, useSends } from "@/hooks/use-email-sends";
@@ -53,7 +54,7 @@ export function SendsFeed({
   const dayLabel = useDayLabel();
   const query = useSends(filters);
 
-  if (query.isPending) return <RowsSkeleton rows={6} />;
+  if (query.isPending) return <ListCard><RowsSkeleton rows={6} className="px-3" /></ListCard>;
 
   if (query.isError) {
     return (
@@ -71,7 +72,7 @@ export function SendsFeed({
   }
 
   const sends = query.data!.pages.flatMap((page) => page.items);
-  if (sends.length === 0) return <EmptyLine>{emptyText}</EmptyLine>;
+  if (sends.length === 0) return <ListCard><ListEmpty>{emptyText}</ListEmpty></ListCard>;
 
   const days: { key: string; label: string; sends: Send[] }[] = [];
   for (const send of sends) {
@@ -82,18 +83,20 @@ export function SendsFeed({
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-5">
       {days.map((day) => (
         <section key={day.key} aria-label={day.label}>
-          <h3 className="text-ink-3 border-rule border-b px-1 pt-5 pb-1.5 text-[12.5px] font-bold">{day.label}</h3>
-          <ul className="flex flex-col">
+          <h3 className="text-ink-2 px-1 pb-2 text-[14px] font-bold">{day.label}</h3>
+          <ListCard>
+            <ul className="flex flex-col">
             {day.sends.map((send) => (
               <SendRow key={send.id} send={send} showKind={!filters.kind} onOpen={onOpen} />
             ))}
-          </ul>
+            </ul>
+          </ListCard>
         </section>
       ))}
-      {query.nextPageError && <p role="alert" className="text-door-madder-ink mt-3 text-sm">{t("loadFailed")}</p>}
+      {query.nextPageError && <p role="alert" className="text-red-ink mt-3 text-sm">{t("loadFailed")}</p>}
       {query.hasNextPage && (
         <Button
           variant="outline"
@@ -137,14 +140,14 @@ function SendRow({ send, showKind, onOpen }: { send: Send; showKind: boolean; on
   );
 
   return (
-    <li data-send-id={send.id} className="border-rule hover:bg-card relative flex min-h-16 items-center gap-3 border-b px-1 py-3 transition-colors">
-      <Plate tone="neutral" icon={KIND_ICON[send.kind]} />
+    <li data-send-id={send.id} className="border-line hover:bg-surface-2 relative flex min-h-16 items-center gap-3 border-b px-4 py-3 last:border-b-0 transition-colors">
+      <IconTile tone="neutral" icon={KIND_ICON[send.kind]} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* The button stretches over the whole row; the event link sits above it. */}
         <button
           type="button"
           onClick={() => onOpen(send.id)}
-          className="focus-visible:after:outline-ring truncate text-start text-[15px] font-bold outline-none after:absolute after:inset-0 after:rounded-sm focus-visible:after:outline-2"
+          className="focus-visible:after:outline-ring truncate text-start text-[15px] font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
         >
           <bdi>{title}</bdi>
         </button>

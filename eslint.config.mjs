@@ -12,8 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Design mockups, not part of the app.
-    "design-options/**",
+    // Generated from Backend /openapi.json via `pnpm types`.
+    "lib/api/schema.generated.ts",
   ]),
   {
     // This file builds a manual external store (mutable closure state read

@@ -29,6 +29,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run typecheck
+      - run: pnpm test
 
   # The Club Structure browser check: this repo's page, driven by Chromium
   # against the real API and an isolated MySQL. The test and the API live in
@@ -69,6 +70,7 @@ jobs:
           cache-dependency-path: Admin/pnpm-lock.yaml
       - name: Install dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
           (cd Backend && uv sync --locked)
           (cd Admin && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
       - name: Run the browser check (Backend@${{ steps.backend.outputs.ref }})

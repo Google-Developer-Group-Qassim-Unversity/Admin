@@ -43,12 +43,13 @@ export function SelectedRowsActions({
 
   return (
     <div
+      data-action-bar={floating ? "" : undefined}
       role={floating ? "region" : undefined}
       aria-label={floating ? t("selectedCount", { count: selectedCount }) : undefined}
       className={cn(
         "flex flex-wrap items-center gap-2",
         floating &&
-          "bg-card border-foreground fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t px-4 py-3",
+          "bg-card border-line fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
         className
       )}
     >
@@ -68,7 +69,7 @@ export function SelectedRowsActions({
       </span>
       <div className={cn("flex gap-2", floating && "w-full flex-wrap *:flex-1")}>
         <Button
-          variant={allAccepted ? "destructive" : "green"}
+          variant={allAccepted ? "destructive" : "default"}
           size={floating ? "lg" : "sm"}
           onClick={onAcceptSelected}
           disabled={isLoading}

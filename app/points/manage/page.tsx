@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical } from "lucide-react";
+import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical, UserCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 import {
   DndContext,
   closestCenter,
@@ -52,7 +51,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { SectionHead } from "@/components/najdi";
+import { ListCard } from "@/components/list-card";
+import { SectionHead } from "@/components/gdg";
 import { PointsListSkeleton } from "@/components/points-list-states";
 import {
   DropdownMenu,
@@ -71,9 +71,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { getAllActions, createAction, updateAction, reorderActions, deleteAction } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
+import {
+  departmentPairActionIds,
+  getAttendableBlockReason,
+  isDisablingUsedAttendable,
+} from "@/lib/action-attendable";
 import type { ActionWithUsage, ActionType, CreateActionPayload, UpdateActionPayload } from "@/lib/api-types";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ActionFormData {
   action_name: string;
@@ -81,6 +87,7 @@ interface ActionFormData {
   action_type: ActionType;
   points: number;
   is_hidden: boolean;
+  is_attendable: boolean;
 }
 
 const initialFormData: ActionFormData = {
@@ -89,6 +96,7 @@ const initialFormData: ActionFormData = {
   action_type: "bonus",
   points: 0,
   is_hidden: false,
+  is_attendable: false,
 };
 
 // Action type is a category, not a state, so it stays neutral (DESIGN.md:
@@ -118,7 +126,15 @@ interface SortableTableRowProps {
   onDelete: (action: ActionWithUsage) => void;
 }
 
+/** The name in the reader's language, then the other one. */
+function useActionNames(action: ActionWithUsage) {
+  const ar = useLocale() === "ar";
+  const [name, otherName] = ar ? [action.ar_action_name, action.action_name] : [action.action_name, action.ar_action_name];
+  return name ? { name, otherName } : { name: otherName, otherName: null };
+}
+
 function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   const {
     attributes,
@@ -138,7 +154,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
-      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-door-ochre-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
+      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
     >
       <TableCell>
         <div className="flex items-center gap-2">
@@ -147,16 +163,25 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             {...attributes}
             {...listeners}
             aria-label={t("dragToReorder", { name: action.action_name })}
-            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-sm active:cursor-grabbing"
+            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-full active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </button>
           <span className="tabular text-ink-2 text-xs">#{action.id}</span>
         </div>
       </TableCell>
-      <TableCell className="font-bold">
-        <div className="flex items-center gap-2">
-          <span dir="auto">{action.action_name}</span>
+      <TableCell className="whitespace-normal">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="flex min-w-0 flex-col">
+            <span className="font-bold"><bdi>{name}</bdi></span>
+            {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
+          </span>
+          {action.is_attendable && (
+            <Badge variant="outline" className="text-ink-2">
+              <UserCheck />
+              {t("takesAttendanceBadge")}
+            </Badge>
+          )}
           {action.is_hidden && (
             <Badge variant="secondary">
               <EyeOff />
@@ -165,8 +190,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
           )}
         </div>
       </TableCell>
-      <TableCell dir="rtl" lang="ar">{action.ar_action_name}</TableCell>
-      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-door-madder-ink" : ""}`}>
+      <TableCell className={`tabular font-bold ${action.points < 0 ? "text-red-ink" : ""}`}>
         <span dir="ltr">{formatPoints(action.points)}</span>
       </TableCell>
       <TableCell><TypeBadge type={action.action_type} /></TableCell>
@@ -198,7 +222,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             variant="ghost"
             size="icon-sm"
             onClick={() => onDelete(action)}
-            className="text-ink-2 hover:text-door-madder-ink hover:bg-door-madder-soft"
+            className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
             aria-label={t("delete")}
           >
             <Trash2 />
@@ -215,12 +239,13 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
  * Reordering is a desktop job (drag handles fight the page scroll on touch).
  */
 function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTableRowProps) {
+  const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   return (
-    <li className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-3 last:border-b-0">
+    <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
       <span
-        className={`bg-sunk tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
-          action.points < 0 ? "text-door-madder-ink" : action.is_hidden ? "text-ink-2" : ""
+        className={`bg-surface-2 tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
+          action.points < 0 ? "text-red-ink" : action.is_hidden ? "text-ink-2" : ""
         }`}
         aria-label={`${t("points")}: ${action.points}`}
         dir="ltr"
@@ -229,16 +254,22 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`} dir="auto">
-          {action.action_name}
+        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`}>
+          <bdi>{name}</bdi>
         </p>
-        {action.ar_action_name ? (
-          <p className="text-ink-2 truncate text-[13px] text-start" dir="rtl" lang="ar">
-            {action.ar_action_name}
+        {otherName ? (
+          <p className="text-ink-2 truncate text-[13px]">
+            <bdi>{otherName}</bdi>
           </p>
         ) : null}
         <div className="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
           <TypeBadge type={action.action_type} />
+          {action.is_attendable && (
+            <Badge variant="outline" className="text-ink-2">
+              <UserCheck />
+              {t("takesAttendanceBadge")}
+            </Badge>
+          )}
           {action.is_hidden && (
             <Badge variant="secondary">
               <EyeOff />
@@ -284,9 +315,10 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
 export default function ManagePointsPage() {
   const t = useTranslations("manageActions");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [actions, setActions] = useState<ActionWithUsage[]>([]);
+  const [deptHalfIds, setDeptHalfIds] = useState<Set<number>>(() => new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -352,27 +384,31 @@ export default function ManagePointsPage() {
   useEffect(() => {
     async function loadActions() {
       setIsLoading(true);
-      const response = await getAllActions();
-      if (response.success) {
-        setActions(response.data);
-      } else {
-        toast.error(t("loadFailed", { error: response.error.message }));
+      try {
+        const [all, categorized] = await Promise.all([api.actions.all(), api.actions.list()]);
+        setActions(all);
+        setDeptHalfIds(departmentPairActionIds(categorized.composite_actions));
+      } catch (err) {
+        toast.error(t("loadFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     loadActions();
-  }, [t]);
+  }, [api, t]);
 
   const fetchActions = useCallback(async () => {
     setIsLoading(true);
-    const response = await getAllActions();
-    if (response.success) {
-      setActions(response.data);
-    } else {
-      toast.error(t("loadFailed", { error: response.error.message }));
+    try {
+      const [all, categorized] = await Promise.all([api.actions.all(), api.actions.list()]);
+      setActions(all);
+      setDeptHalfIds(departmentPairActionIds(categorized.composite_actions));
+    } catch (err) {
+      toast.error(t("loadFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
-  }, [t]);
+  }, [api, t]);
 
   const resetForm = () => {
     setFormData(initialFormData);
@@ -392,6 +428,7 @@ export default function ManagePointsPage() {
       action_type: action.action_type,
       points: action.points,
       is_hidden: action.is_hidden,
+      is_attendable: action.is_attendable,
     });
     setIsEditDialogOpen(true);
   };
@@ -402,15 +439,14 @@ export default function ManagePointsPage() {
       is_hidden: newHiddenState,
     };
 
-    const response = await updateAction(action.id, payload, getToken);
-
-    if (response.success) {
+    try {
+      await api.actions.update(action.id, payload);
       setActions(actions.map(a => 
         a.id === action.id ? { ...a, is_hidden: newHiddenState } : a
       ));
       toast.success(newHiddenState ? t("actionHidden") : t("actionShown"));
-    } else {
-      toast.error(t("updateFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("updateFailed", { error: errorMessage(err, "An unexpected error occurred") }));
     }
   };
 
@@ -429,17 +465,17 @@ export default function ManagePointsPage() {
     }
 
     setIsDeleting(true);
-    const response = await deleteAction(deletingAction.id, replacementActionId, getToken);
-    setIsDeleting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.remove(deletingAction.id, replacementActionId);
       toast.success(t("deletedSuccess"));
       setIsDeleteDialogOpen(false);
       setDeletingAction(null);
       setReplacementActionId(null);
       fetchActions();
-    } else {
-      toast.error(t("deleteFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("deleteFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -462,10 +498,10 @@ export default function ManagePointsPage() {
         action_orders: updatedActions.map((a) => ({ id: a.id, order: a.order })),
       };
 
-      const response = await reorderActions(payload, getToken);
-
-      if (!response.success) {
-        toast.error(t("reorderFailed", { error: response.error.message }));
+      try {
+        await api.actions.reorder(payload);
+      } catch (err) {
+        toast.error(t("reorderFailed", { error: errorMessage(err, "An unexpected error occurred") }));
         setActions(actions);
       }
     }
@@ -478,23 +514,25 @@ export default function ManagePointsPage() {
     }
 
     setIsSubmitting(true);
+    const attendableBlocked = getAttendableBlockReason(formData.action_type, null, deptHalfIds) !== null;
     const payload: CreateActionPayload = {
       action_name: formData.action_name.trim(),
       ar_action_name: formData.ar_action_name.trim(),
       action_type: formData.action_type,
       points: formData.points,
+      is_attendable: attendableBlocked ? false : formData.is_attendable,
     };
 
-    const response = await createAction(payload, getToken);
-    setIsSubmitting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.create(payload);
       toast.success(t("createdSuccess"));
       setIsAddDialogOpen(false);
       resetForm();
       fetchActions();
-    } else {
-      toast.error(t("createFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("createFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -506,24 +544,26 @@ export default function ManagePointsPage() {
     }
 
     setIsSubmitting(true);
+    const attendableBlocked = getAttendableBlockReason(formData.action_type, editingAction.id, deptHalfIds) !== null;
     const payload: UpdateActionPayload = {
       action_name: formData.action_name.trim(),
       ar_action_name: formData.ar_action_name.trim(),
       action_type: formData.action_type,
       points: formData.points,
       is_hidden: formData.is_hidden,
+      is_attendable: attendableBlocked ? false : formData.is_attendable,
     };
 
-    const response = await updateAction(editingAction.id, payload, getToken);
-    setIsSubmitting(false);
-
-    if (response.success) {
+    try {
+      await api.actions.update(editingAction.id, payload);
       toast.success(t("updatedSuccess"));
       setIsEditDialogOpen(false);
       resetForm();
       fetchActions();
-    } else {
-      toast.error(t("updateFailed", { error: response.error.message }));
+    } catch (err) {
+      toast.error(t("updateFailed", { error: errorMessage(err, "An unexpected error occurred") }));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -591,7 +631,7 @@ export default function ManagePointsPage() {
           title={t("actionsTitle")}
           count={isLoading ? undefined : actions.length}
           action={
-            <Button onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
+            <Button variant="outline" onClick={handleOpenAddDialog} disabled={isLoading} size="sm">
               <Plus />
               {t("addAction")}
             </Button>
@@ -612,7 +652,7 @@ export default function ManagePointsPage() {
           ) : filteredAndSortedActions.length === 0 ? (
             <p className="text-ink-2 py-12 text-center text-sm">{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</p>
           ) : (
-            <>
+            <ListCard>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -624,7 +664,7 @@ export default function ManagePointsPage() {
                 />
               ))}
             </ul>
-            <div className="bg-card ring-rule hidden overflow-hidden rounded-xl ring-1 md:block">
+            <div className="hidden md:block">
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
@@ -635,7 +675,6 @@ export default function ManagePointsPage() {
                     <TableRow>
                       <TableHead className="w-[100px]">{t("columnId")}</TableHead>
                       <TableHead>{t("columnName")}</TableHead>
-                      <TableHead>{t("columnArabicName")}</TableHead>
                       <TableHead className="w-[100px]">
                         <button
                           onClick={() => toggleSort("points")}
@@ -677,7 +716,7 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </>
+            </ListCard>
           )}
         </div>
       </section>
@@ -735,7 +774,14 @@ export default function ManagePointsPage() {
               <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
-                onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
+                onValueChange={(value: ActionType) => {
+                  const blocked = getAttendableBlockReason(value, null, deptHalfIds) !== null;
+                  setFormData({
+                    ...formData,
+                    action_type: value,
+                    is_attendable: blocked ? false : formData.is_attendable,
+                  });
+                }}
                 disabled={isSubmitting}
               >
                 <SelectTrigger className="w-full">
@@ -749,6 +795,31 @@ export default function ManagePointsPage() {
                 </SelectContent>
               </Select>
             </div>
+            {(() => {
+              const blockReason = getAttendableBlockReason(formData.action_type, null, deptHalfIds);
+              return (
+                <div className="space-y-1!">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="add_is_attendable"
+                      checked={blockReason ? false : formData.is_attendable}
+                      onChange={(e) => setFormData({ ...formData, is_attendable: e.target.checked })}
+                      disabled={isSubmitting || blockReason !== null}
+                      className="size-5 accent-[var(--foreground)]"
+                    />
+                    <label htmlFor="add_is_attendable" className="py-1 text-sm font-medium">
+                      {t("takesAttendance")}
+                    </label>
+                  </div>
+                  <p className="text-ink-2 text-xs ps-7">
+                    {blockReason === "department_type"
+                      ? t("takesAttendanceBlockedDepartment")
+                      : t("takesAttendanceHint")}
+                  </p>
+                </div>
+              );
+            })()}
           </div>
 
           <DialogFooter>
@@ -826,7 +897,14 @@ export default function ManagePointsPage() {
               <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
-                onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
+                onValueChange={(value: ActionType) => {
+                  const blocked = getAttendableBlockReason(value, editingAction?.id, deptHalfIds) !== null;
+                  setFormData({
+                    ...formData,
+                    action_type: value,
+                    is_attendable: blocked ? false : formData.is_attendable,
+                  });
+                }}
                 disabled={isSubmitting}
               >
                 <SelectTrigger className="w-full">
@@ -840,6 +918,45 @@ export default function ManagePointsPage() {
                 </SelectContent>
               </Select>
             </div>
+            {(() => {
+              const blockReason = getAttendableBlockReason(formData.action_type, editingAction?.id, deptHalfIds);
+              const showDisableWarning =
+                editingAction !== null &&
+                isDisablingUsedAttendable(
+                  editingAction.is_attendable,
+                  blockReason ? false : formData.is_attendable,
+                  editingAction.usage_count,
+                );
+              return (
+                <div className="space-y-1!">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="edit_is_attendable"
+                      checked={blockReason ? false : formData.is_attendable}
+                      onChange={(e) => setFormData({ ...formData, is_attendable: e.target.checked })}
+                      disabled={isSubmitting || blockReason !== null}
+                      className="size-5 accent-[var(--foreground)]"
+                    />
+                    <label htmlFor="edit_is_attendable" className="py-1 text-sm font-medium">
+                      {t("takesAttendance")}
+                    </label>
+                  </div>
+                  <p className="text-ink-2 text-xs ps-7">
+                    {blockReason === "department_half"
+                      ? t("takesAttendanceBlockedPairHalf")
+                      : blockReason === "department_type"
+                        ? t("takesAttendanceBlockedDepartment")
+                        : t("takesAttendanceHint")}
+                  </p>
+                  {showDisableWarning && (
+                    <p role="alert" className="text-red-ink text-xs font-bold ps-7">
+                      {t("takesAttendanceDisableWarning", { count: editingAction.usage_count })}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0!">
               <input
                 type="checkbox"
@@ -893,7 +1010,7 @@ export default function ManagePointsPage() {
                     </p>
                     {deletingAction.usage_count > 0 ? (
                       <div className="space-y-3">
-                        <p className="text-door-madder-ink font-bold">
+                        <p className="text-red-ink font-bold">
                           {t("usedTimesWarning", { count: deletingAction.usage_count })}
                         </p>
                         <div>
@@ -963,7 +1080,7 @@ export default function ManagePointsPage() {
             <AlertDialogAction
               onClick={handleDeleteAction}
               disabled={isDeleting || (deletingAction !== null && deletingAction.usage_count > 0 && !replacementActionId)}
-              variant="madder"
+              variant="danger"
             >
               {isDeleting ? (
                 <>

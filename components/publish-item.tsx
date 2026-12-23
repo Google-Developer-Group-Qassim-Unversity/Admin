@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
-import { Door, DoorPanel, Plate, type DoorTone } from "@/components/najdi";
+import { StateCard, IconTile, type StateTone } from "@/components/gdg";
 import {
   useCancelEvent,
   usePublishEvent,
@@ -58,12 +58,12 @@ interface PublishItemProps {
   onEventChange: () => void;
 }
 
-const STEP_RING: Record<DoorTone, string> = {
-  green: "bg-door-green text-on-door ring-2 ring-door-green ring-offset-2 ring-offset-background",
-  ochre: "bg-door-ochre text-on-door-ochre ring-2 ring-door-ochre ring-offset-2 ring-offset-background",
-  madder: "bg-door-madder text-on-door ring-2 ring-door-madder ring-offset-2 ring-offset-background",
-  indigo: "bg-door-indigo text-on-door ring-2 ring-door-indigo ring-offset-2 ring-offset-background",
-  umber: "bg-door-umber text-on-door ring-2 ring-door-umber ring-offset-2 ring-offset-background",
+const STEP_RING: Record<StateTone, string> = {
+  green: "bg-green-soft text-green-ink ring-2 ring-green",
+  yellow: "bg-yellow-soft text-yellow-ink ring-2 ring-yellow",
+  red: "bg-red-soft text-red-ink ring-2 ring-red",
+  blue: "bg-blue-soft text-blue-ink ring-2 ring-blue",
+  gray: "bg-surface-2 text-foreground ring-2 ring-line-strong",
 };
 
 type StepKey = "draft" | "published" | "live" | "ended";
@@ -74,7 +74,7 @@ const STEPS: StepKey[] = ["draft", "published", "live", "ended"];
  * Top lifecycle region of `/events/[id]/manage`:
  * 1. Four-step chronological track (`draft` -> `published` -> `live` -> `ended`),
  *    with the current registration badge sitting under `published`.
- * 2. One painted `Door` carrying the current status, a single primary action
+ * 2. One `StateCard` carrying the current status, a single primary action
  *    (publish, open/close registration, attendance, or restore), and an overflow
  *    menu for secondary moves (`publish without registration`, `move to draft`, `cancel`).
  */
@@ -185,65 +185,65 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     }
   };
 
-  // Determine step position and Door tone/copy
+  // Determine step position and card tone/copy
   let currentStep = 0;
-  let doorTone: DoorTone = "ochre";
-  let doorTitle = t("draftTitle");
-  let doorSubtitle = t("draftDescription");
-  let doorStamp: string | null = null;
+  let stateTone: StateTone = "yellow";
+  let cardTitle = t("draftTitle");
+  let cardSubtitle = t("draftDescription");
+  let cardStamp: string | null = null;
 
   if (event.status === "cancelled") {
     currentStep = -1;
-    doorTone = "madder";
-    doorTitle = t("cancelledTitle");
-    doorSubtitle = t("cancelledDescription");
-    doorStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
+    stateTone = "gray";
+    cardTitle = t("cancelledTitle");
+    cardSubtitle = t("cancelledDescription");
+    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
   } else if (event.status === "draft") {
     currentStep = 0;
-    doorTone = "ochre";
-    doorTitle = t("draftTitle");
-    doorSubtitle = t("draftDescription");
+    stateTone = "yellow";
+    cardTitle = t("draftTitle");
+    cardSubtitle = t("draftDescription");
   } else if (phase === "ended") {
     currentStep = 3;
-    doorTone = "umber";
-    doorTitle = t("endedTitle");
-    doorSubtitle = t("endedSubtitle");
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    stateTone = "gray";
+    cardTitle = t("endedTitle");
+    cardSubtitle = t("endedSubtitle");
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else if (phase === "live") {
     currentStep = 2;
-    doorTone = "green";
-    doorTitle = t("liveTitle");
-    doorSubtitle = !requiresRegistration
+    stateTone = "green";
+    cardTitle = t("liveTitle");
+    cardSubtitle = !requiresRegistration
       ? t("liveFreeSubtitle")
       : effectiveReg === "open"
         ? t("liveOpenSubtitle")
         : t("liveClosedSubtitle");
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else {
     currentStep = 1;
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
     if (!requiresRegistration) {
-      doorTone = "green";
-      doorTitle = t("publishedFreeTitle");
-      doorSubtitle = t("publishedFreeSubtitle");
+      stateTone = "green";
+      cardTitle = t("publishedFreeTitle");
+      cardSubtitle = t("publishedFreeSubtitle");
     } else if (effectiveReg === "open") {
-      doorTone = "green";
-      doorTitle = t("publishedOpenTitle");
-      doorSubtitle = t("publishedOpenSubtitle");
+      stateTone = "green";
+      cardTitle = t("publishedOpenTitle");
+      cardSubtitle = t("publishedOpenSubtitle");
     } else if (effectiveReg === "not_open") {
-      doorTone = "ochre";
-      doorTitle = t("publishedNotOpenTitle");
-      doorSubtitle = t("publishedNotOpenSubtitle");
+      stateTone = "yellow";
+      cardTitle = t("publishedNotOpenTitle");
+      cardSubtitle = t("publishedNotOpenSubtitle");
     } else {
-      doorTone = "umber";
-      doorTitle = t("publishedClosedTitle");
-      doorSubtitle = t("publishedClosedSubtitle");
+      stateTone = "gray";
+      cardTitle = t("publishedClosedTitle");
+      cardSubtitle = t("publishedClosedSubtitle");
     }
   }
 
   // A draft an events-pipeline request still holds: it is set up and published from the request.
   const heldBy = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
-  if (heldBy) doorTone = "umber";
+  if (heldBy) stateTone = "gray";
 
   const isDraftPastDate = event.status === "draft" && phase === "ended";
   const showOverflowMenu =
@@ -254,7 +254,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       return (
         <>
           <Button
-            variant="green"
+            variant="default"
             className="flex-1 sm:flex-none"
             disabled={isBusy}
             onClick={() => handlePublish()}
@@ -296,7 +296,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     if (event.status === "draft") {
       return (
         <Button
-          variant="green"
+          variant="default"
           className="flex-1 sm:flex-none"
           disabled={isBusy}
           onClick={() => handlePublish(requiresRegistration ? true : undefined)}
@@ -342,7 +342,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       return (
         <Button asChild className="flex-1 sm:flex-none">
           <a href={eventUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="rtl:-scale-x-100" />
+            <ExternalLink />
             {t("openPublicPage")}
           </a>
         </Button>
@@ -373,7 +373,6 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
     return (
       <Button
-        variant={effectiveReg === "not_open" ? "green" : "default"}
         className="flex-1 sm:flex-none"
         disabled={isBusy}
         onClick={() => handleRegistrationStatus("open")}
@@ -396,11 +395,11 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
   return (
     <div className="flex flex-col gap-4">
       {/* 4-step chronological lifecycle track */}
-      <div className="bg-card ring-rule rounded-xl px-4 py-3.5 ring-1 sm:px-5 sm:py-4">
+      <div className="bg-card ring-line rounded-xl px-4 py-3.5 ring-1 sm:px-5 sm:py-4">
         {event.status === "cancelled" ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Plate tone="madder" size="sm" icon={Ban} />
+              <IconTile tone="gray" size="sm" icon={Ban} />
               <span className="text-sm font-bold">{tm("steps.cancelledTitle")}</span>
             </div>
             <StatusBadge event={event} />
@@ -426,13 +425,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                       <span
                         aria-hidden="true"
                         className={`hidden h-0.5 sm:block sm:absolute sm:top-[13px] sm:start-[calc(50%+16px)] sm:w-[calc(100%-32px)] ${
-                          isDone ? "bg-door-green" : "bg-rule"
+                          isDone ? "bg-green" : "bg-line"
                         }`}
                       />
                       <span
                         aria-hidden="true"
                         className={`absolute start-[13px] top-7 h-[calc(100%-12px)] w-0.5 sm:hidden ${
-                          isDone ? "bg-door-green" : "bg-rule"
+                          isDone ? "bg-green" : "bg-line"
                         }`}
                       />
                     </>
@@ -440,12 +439,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
                   <span
                     aria-hidden="true"
-                    className={`tabular relative z-10 grid size-7 shrink-0 place-items-center rounded-md text-xs font-bold ${
+                    className={`tabular relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
                       isDone
-                        ? "bg-door-green text-on-door"
+                        ? "bg-green text-primary-foreground"
                         : isCurrent
-                          ? STEP_RING[doorTone]
-                          : "bg-sunk text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]"
+                          ? STEP_RING[stateTone]
+                          : "bg-surface-2 text-ink-3"
                     }`}
                   >
                     {isDone ? <Check className="size-3.5" strokeWidth={2.25} /> : index + 1}
@@ -478,21 +477,21 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       {heldBy ? (
         <InPipelineNotice requestId={heldBy} />
       ) : (
-        // Single painted Door: status + one primary next move + overflow
-        <Door tone={doorTone} aria-labelledby="manage-publication">
+        // One card: status + one primary next move + overflow
+        <StateCard tone={stateTone} aria-labelledby="manage-publication">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-col gap-0.5">
-              <h2 id="manage-publication" className="font-display text-[21px] leading-snug font-semibold">
-                {doorTitle}
+              <h2 id="manage-publication" className="text-xl leading-snug font-extrabold">
+                {cardTitle}
               </h2>
-              <p className="text-sm font-medium opacity-90">{doorSubtitle}</p>
+              <p className="text-sm font-medium opacity-90">{cardSubtitle}</p>
             </div>
-            {doorStamp ? <span className="tabular text-xs font-medium opacity-80">{doorStamp}</span> : null}
+            {cardStamp ? <span className="tabular text-xs font-medium opacity-80">{cardStamp}</span> : null}
           </div>
   
-          <DoorPanel className="gap-3 p-3.5">
+          <div className="flex flex-col gap-3">
             {isDraftPastDate ? (
-              <div className="bg-door-madder-soft text-door-madder-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="bg-red-soft text-red-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <p>{t("draftPastDateWarning", { date: fmt.dateTime(event.end_datetime) })}</p>
@@ -516,7 +515,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                       disabled={isBusy}
                       aria-label={t("moreActions")}
                       title={t("moreActions")}
-                      className="bg-card shrink-0"
+                      className="shrink-0"
                     >
                       <Ellipsis />
                     </Button>
@@ -555,8 +554,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                 </DropdownMenu>
               ) : null}
             </div>
-          </DoorPanel>
-        </Door>
+          </div>
+        </StateCard>
       )}
 
       {/* Confirm unpublish (move back to draft) */}
@@ -613,7 +612,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelEvent.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button variant="madder" onClick={handleCancel} disabled={cancelEvent.isPending}>
+            <Button variant="danger" onClick={handleCancel} disabled={cancelEvent.isPending}>
               {cancelEvent.isPending ? (
                 <>
                   <Loader2 className="animate-spin" />
@@ -642,7 +641,7 @@ export function InPipelineNotice({ requestId }: { requestId: string }) {
   return (
     <section
       aria-labelledby="manage-publication"
-      className="bg-sunk ring-rule flex flex-col gap-3 rounded-xl px-4 py-4 ring-1 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      className="bg-surface-2 mb-4 flex flex-col gap-3 rounded-xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
     >
       <div className="flex flex-col gap-0.5">
         <h2 id="manage-publication" className="text-[16px] font-bold">

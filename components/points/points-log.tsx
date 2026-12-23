@@ -8,7 +8,8 @@ import { Building2, CalendarDays, EyeOff, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FilterBar } from "@/components/filter-bar";
-import { EmptyLine, Plate } from "@/components/najdi";
+import { EmptyLine, IconTile } from "@/components/gdg";
+import { Pills } from "@/components/pills";
 import type { ActionWithUsage, BonusSummary, Department, Event } from "@/lib/api-types";
 import { useFormatters, useListFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -116,15 +117,8 @@ export function PointsLog({
 
   return (
     <div className="flex flex-col gap-4">
-      <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")}>
-        <div role="group" aria-label={t("filters")} className="flex flex-wrap gap-1.5">
-          {kinds.map((k) => (
-            <Button key={k} type="button" size="sm" variant={kind === k ? "default" : "outline"} aria-pressed={kind === k} onClick={() => setKind(k)}>
-              {kindLabel[k]}
-            </Button>
-          ))}
-        </div>
-      </FilterBar>
+      <Pills label={t("filters")} value={kind} onChange={setKind} items={kinds.map((k) => ({ value: k, label: kindLabel[k] }))} />
+      <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
 
       {shown.length === 0 ? (
         <section className="panel">
@@ -133,7 +127,7 @@ export function PointsLog({
       ) : (
         months.map((month) => (
           <section key={month.label} className="panel flex flex-col" aria-label={month.label}>
-            <h2 className="text-ink-2 border-rule border-b pb-2 text-[13px] font-bold">{month.label}</h2>
+            <h2 className="text-ink-2 border-line border-b pb-2 text-[13px] font-bold">{month.label}</h2>
             <ul className="flex flex-col">
               {month.rows.map((row) => (
                 <LogRow key={row.bonus.id} row={row} onOpen={onOpen} />
@@ -168,9 +162,9 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
   ].filter(Boolean);
 
   return (
-    <li className="border-rule flex min-h-16 items-center gap-3 border-b py-2 last:border-b-0">
-      <Plate
-        tone={amount < 0 ? "madder" : "green"}
+    <li className="border-line flex min-h-16 items-center gap-3 border-b py-2 last:border-b-0">
+      <IconTile
+        tone={amount < 0 ? "red" : "green"}
         size="sm"
         icon={departments.length && memberCount ? Users : departments.length ? Building2 : User}
       />
@@ -186,15 +180,15 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
         <div className="text-ink-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           {who.length ? <bdi>{who.join(" · ")}</bdi> : null}
           {reasons.map((reason) => (
-            <Badge key={reason} variant="secondary">
-              <bdi>{reason}</bdi>
+            <Badge key={reason} variant="secondary" className="max-w-full">
+              <bdi className="truncate">{reason}</bdi>
             </Badge>
           ))}
           {event && bonus.event_id !== null && !hideEvent ? (
-            <Badge asChild variant="indigo">
+            <Badge asChild variant="blue" className="max-w-full">
               <Link href={`/events/${bonus.event_id}/points`}>
                 <CalendarDays />
-                <bdi>{event}</bdi>
+                <bdi className="truncate">{event}</bdi>
               </Link>
             </Badge>
           ) : null}
@@ -211,7 +205,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
         </div>
       </div>
       <span className="flex shrink-0 flex-col items-end">
-        <b className={cn("tabular text-lg", amount < 0 ? "text-door-madder-ink" : "text-door-green-ink")} dir="ltr">
+        <b className={cn("tabular text-lg", amount < 0 ? "text-red-ink" : "text-green-ink")} dir="ltr">
           {amount < 0 ? "−" : "+"}
           {fmt.number(Math.abs(amount))}
         </b>

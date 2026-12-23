@@ -1,7 +1,7 @@
 {
   "clubStructure": {
     "title": "Club Structure",
-    "subtitle": "Departments, their members and their leaders, per semester",
+    "subtitle": "Departments, their members and their leaders, per semester.",
     "newDepartment": "New Department",
     "createDepartment": "Create Department",
     "createDescription": "Set up a department for {semester}, then add its members and leaders.",
@@ -123,7 +123,7 @@
     "copyAction": "Copy structure",
     "copyConfirm": "Copy the structure of {source} into {target}?",
     "structureCopied": "Copied {count, plural, one {# role} other {# roles}} from {source}",
-    "addDepartmentToSemester": "Add a department to this semester…",
+    "addDepartmentToSemester": "Add a department",
     "add": "Add",
     "addedToSemester": "Department added to {semester}",
     "noSemesterDepartments": "No departments in {semester} yet.",
@@ -239,6 +239,8 @@
     }
   },
   "nav": {
+    "bookShort": "Book",
+    "searchShort": "Search",
     "clubStructure": "Club Structure",
     "home": "Home",
     "events": "Events",
@@ -248,7 +250,8 @@
     "settings": "Settings",
     "menu": "Menu",
     "toggleMenu": "Toggle menu",
-    "emails": "Emails",
+    "emails": "Mail",
+    "magazines": "Magazines",
     "consoleLabel": "Admin console",
     "searchPlaceholder": "Search events, members, pages…",
     "groups": {
@@ -276,8 +279,11 @@
     "backToMainApp": "Back to Main App"
   },
   "signIn": {
-    "title": "Sign in to the admin console",
-    "subtitle": "For club staff. Use the account you use on the GDG Qassim app."
+    "title": "Sign in",
+    "subtitle": "Use the same account as the GDG Qassim app.",
+    "staffOnly": "For club staff only.",
+    "email": "Email address",
+    "google": "Continue with Google"
   },
   "home": {
     "clubStructure": {
@@ -288,7 +294,7 @@
     "title": "Admin Dashboard",
     "subtitle": "Manage events, participants, and scores",
     "events": {
-      "title": "Manage Events",
+      "title": "Events",
       "description": "Create and manage events for participants to join and compete",
       "button": "Manage Events"
     },
@@ -318,18 +324,17 @@
     "fallbackDescription": "You don't have permission to access this feature.",
     "signInButton": "Sign in",
     "default": {
-      "title": "Sign in required",
-      "description": "Sign in to continue."
+      "title": "Sign in first",
+      "description": "The admin console needs your account."
     },
     "notStaff": {
-      "title": "No access",
-      "description": "You don't have access to this app.",
-      "switchAccount": "Wrong account? Sign out and sign in with another one.",
+      "title": "This account has no access here",
+      "switchAccount": "Have another account? Sign out and use that one.",
       "signOut": "Sign out"
     },
     "unavailable": {
       "title": "Couldn't check your access",
-      "description": "Something went wrong while checking your access. Try again in a moment.",
+      "description": "The problem is on our side. Try again in a moment.",
       "retry": "Try again"
     },
     "noPermission": {
@@ -338,7 +343,7 @@
     }
   },
   "events": {
-    "title": "Manage Events",
+    "title": "Events",
     "create": "Create Event",
     "createNew": "Create New Event",
     "loadFailed": "Failed to Load Events",
@@ -376,7 +381,8 @@
       "cancelled": "Cancelled"
     },
     "registrationFilter": "Registration",
-    "allRegistration": "All registration",
+    "allSemesters": "All semesters",
+    "allRegistration": "Registration: all",
     "filters": {
       "search": "Search events...",
       "semester": "Semester",
@@ -433,6 +439,14 @@
       "done": "Nothing to do",
       "cancelled": "Cancelled"
     },
+    "nextCard": {
+      "publish": "This event isn't published yet",
+      "openRegistration": "Registration hasn't opened yet",
+      "review": "Registration is open",
+      "prepareAttendance": "Registration is closed, time to prepare",
+      "attend": "The event is running now",
+      "starts": "Starts:"
+    },
     "subtitle": "Create, publish, and track every event."
   },
   "eventPoints": {
@@ -473,7 +487,8 @@
       "startDateRequired": "Start date is required",
       "endDateRequired": "End date is required",
       "departmentRequired": "Department is required",
-      "compositeActionRequired": "Composite action is required"
+      "compositeActionRequired": "Composite action is required",
+      "officialOnSiteOnly": "Official events must be on-site at the university."
     },
     "submit": {
       "create": "Create Event",
@@ -500,6 +515,7 @@
       "attendancePointsHint": "Points per check-in for this event. Saving applies this amount to existing and future check-ins.",
       "attendancePoints": "Attendance points",
       "official": "Official Event",
+      "officialOnlineBlocked": "Online events cannot be official. Official events must be on-site at the university.",
       "department": "Department *",
       "departmentPlaceholder": "Select a department...",
       "departmentArchived": "{name} (archived)",
@@ -711,7 +727,7 @@
         "count": "Members are selected in your chosen order, up to this number. Gmail caps the member pool at the remaining capacity across both addresses. Everyone uses the smaller of the pool and that capacity.",
         "order": "Latest activity sorts by the most recent member activity log, not total points. Alphabetical sorts by the saved member name.",
         "always": "These people are added on top of the member count, including addresses outside the club. Members picked here are excluded from the pool; repeated addresses receive one copy. This list is not capped by the remaining capacity.",
-        "capacity": "This is the combined Gmail allowance left across both sending addresses. Usage is counted over the last 24 hours, so capacity returns gradually as older sends leave that window. The ochre tick marks this limit on the slider.",
+        "capacity": "This is the combined Gmail allowance left across both sending addresses. Usage is counted over the last 24 hours, so capacity returns gradually as older sends leave that window. The yellow tick marks this limit on the slider.",
         "previewText": "This is the grey line inbox apps can show after the subject. It goes with club member messages and test emails.",
         "attachments": "Files upload before you send and are included with the message and test. Wait for every upload to finish; remove or re-add any failed file.",
         "test": "Sends the current subject, message and ready attachments to your signed-in email address. It does not send to the selected recipients."
@@ -977,7 +993,7 @@
       "expirationTime": "Expiration Time",
       "selectExpirationTime": "Select expiration time",
       "expirationHint": "The QR code will expire after the selected duration.",
-      "advancedRules": "Advanced: Attendance Rules",
+      "advancedRules": "Advanced",
       "timeWindow": {
         "label": "Require attendance within event time window",
         "help": "When on, members can only mark attendance while the event is in progress. When off, attendance can be marked at any time, regardless of the event's start/end dates."
@@ -1095,6 +1111,15 @@
       "date": "Date",
       "done": "Done",
       "dayLabel": "Day"
+    },
+    "feedback": {
+      "title": "Member feedback",
+      "refresh": "Refresh feedback",
+      "loadFailed": "Could not load feedback.",
+      "loadFailedDescription": "Check your connection and try again.",
+      "empty": "No member feedback for this event yet.",
+      "responsesCount": "{count, plural, one {# response} other {# responses}}",
+      "ratingAria": "Rated {rating} out of 5"
     }
   },
   "eventManage": {
@@ -1167,7 +1192,6 @@
     "daily": "(daily)",
     "onlineEvent": "Online Event",
     "onsiteEvent": "On-site Event",
-    "noLocation": "No Location",
     "attendance": "Attendance",
     "attendeesCount": "{count, plural, one {# attendee} other {# attendees}}",
     "registration": "Registration",
@@ -1189,15 +1213,16 @@
     "eventNotFoundDescription": "The event you're looking for doesn't exist or has been deleted.",
     "goBackToEvents": "Go back to Events",
     "errorPrefix": "Error: {message}",
+    "openPoster": "Open the full poster",
     "tabsLabel": "Event sections",
     "tabs": {
-      "info": "Event Info",
+      "info": "Info",
       "content": "Content",
       "manage": "Publish & Registration",
       "responses": "Responses",
       "points": "Points",
       "attendance": "Attendance",
-      "edit": "Edit Event"
+      "edit": "Edit"
     }
   },
   "editEvent": {
@@ -1226,12 +1251,110 @@
     "title": "Points",
     "subtitle": "Every point given to a department or member, with or without an event.",
     "give": "Give points",
+    "request": "Request points",
     "tabs": {
       "log": "Log",
+      "requests": "Requests",
+      "monthly": "Monthly best",
       "manage": "Point values",
       "targets": "Monthly target"
     },
     "sectionsLabel": "Points sections"
+  },
+  "pointRequests": {
+    "filterLabel": "Filter point requests by status",
+    "mineOnly": "Mine only",
+    "newRequest": "Request points",
+    "approve": "Approve",
+    "reject": "Reject",
+    "withdraw": "Withdraw",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "private": "Private",
+    "requestedBy": "Requested by {name}",
+    "approvedBy": "Approved by {name}",
+    "rejectedBy": "Rejected by {name}",
+    "loadFailed": "Could not load point requests.",
+    "loadFailedDescription": "Check your connection and try again.",
+    "createdSuccess": "Point request submitted.",
+    "createFailed": "Could not submit point request.",
+    "approvedSuccess": "Point request approved and points granted.",
+    "approveFailed": "Could not approve point request.",
+    "rejectedSuccess": "Point request rejected.",
+    "rejectFailed": "Could not reject point request.",
+    "withdrawnSuccess": "Point request withdrawn.",
+    "withdrawFailed": "Could not withdraw point request.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "recipientTypes": {
+      "member": "Members",
+      "department": "Departments"
+    },
+    "empty": {
+      "pending": "No pending point requests.",
+      "approved": "No approved point requests yet.",
+      "rejected": "No rejected point requests.",
+      "all": "No point requests yet."
+    },
+    "dialog": {
+      "title": "Request points",
+      "description": "Submit a point award or deduction for a reviewer to approve.",
+      "recipientType": "Recipient type",
+      "membersPermissionHint": "Member picker needs members access. You can still request department points.",
+      "recipients": "Recipients",
+      "memberPlaceholder": "Search members by name or university ID...",
+      "departmentPlaceholder": "Search departments...",
+      "actionOptional": "From point values (optional)",
+      "titleField": "Title",
+      "titlePlaceholder": "Hackathon mentoring bonus",
+      "pointsField": "Points",
+      "reasonField": "Reason (optional)",
+      "reasonPlaceholder": "Add context to help the reviewer approve this request.",
+      "isPublic": "Show on the public leaderboard",
+      "submit": "Submit request",
+      "submitting": "Submitting..."
+    },
+    "errors": {
+      "title": "Enter a title for this request.",
+      "points": "Enter a non-zero whole number between -10,000 and 10,000.",
+      "recipients": "Pick at least one recipient.",
+      "reason": "Keep the reason within 1,000 characters."
+    },
+    "reviewDialog": {
+      "approveTitle": "Approve point request?",
+      "approveDescription": "Approving \"{title}\" will immediately grant {points} points to the selected recipients.",
+      "rejectTitle": "Reject point request?",
+      "rejectDescription": "Rejecting \"{title}\" ({points} points) will close the request without granting points.",
+      "noteLabel": "Review note (optional)",
+      "notePlaceholder": "Add a short note for the requester...",
+      "saving": "Saving..."
+    },
+    "withdrawDialog": {
+      "title": "Withdraw point request?",
+      "description": "This permanently removes \"{title}\" from pending requests.",
+      "withdrawing": "Withdrawing..."
+    }
+  },
+  "monthlyBest": {
+    "hint": "Top members and departments by points for each month in the semester.",
+    "semester": "Semester",
+    "month": "Month",
+    "showTop": "Show top",
+    "topOption": "Top {count}",
+    "current": "Current",
+    "topMembers": "Top members",
+    "practicalDepartments": "Practical departments",
+    "administrativeDepartments": "Administrative departments",
+    "pointsCount": "{points} pts",
+    "noMemberPoints": "No member points recorded for this month.",
+    "noDepartmentPoints": "No department points recorded for this month.",
+    "noMonths": "No months configured for this semester.",
+    "loadFailed": "Could not load monthly points.",
+    "loadFailedDescription": "Check your connection and try again."
   },
   "manageActions": {
     "types": {
@@ -1284,6 +1407,12 @@
     "editDescription": "Update the action details",
     "hideThisAction": "Hide this action",
     "bonusAlwaysHidden": "(Bonus actions are always hidden)",
+    "takesAttendance": "Takes attendance",
+    "takesAttendanceHint": "Set this on the action members earn for attending an event, not the department's organizing action.",
+    "takesAttendanceBlockedDepartment": "Department actions cannot take attendance. Set this on the member action instead.",
+    "takesAttendanceBlockedPairHalf": "This is the department half of an event pair. Set Takes attendance on the paired member action instead.",
+    "takesAttendanceDisableWarning": "Warning: turning this off breaks attendance for existing events using this action ({count} uses).",
+    "takesAttendanceBadge": "Attendance",
     "updating": "Updating...",
     "updateAction": "Update Action",
     "deleteTitle": "Delete Action",
@@ -1325,7 +1454,7 @@
     "universityId": "University ID",
     "uniIdPlaceholder": "9-digit university ID (optional)",
     "creating": "Creating...",
-    "createMember": "Create Member"
+    "createMember": "Add member"
   },
   "batchImport": {
     "title": "Batch Import Members",
@@ -1341,9 +1470,9 @@
   },
   "manageMembersPage": {
     "loadFailed": "Failed to Load Members",
-    "title": "Manage Members",
-    "subtitle": "View, search, and manage all members. Create members manually or batch import from Sheet Processor.",
-    "batchImport": "Batch Import",
+    "title": "Members",
+    "subtitle": "Search every member, or add new ones.",
+    "batchImport": "Import",
     "columns": {
       "name": "Name",
       "email": "Email",
@@ -1366,7 +1495,7 @@
       "female": "Female",
       "summary": "{total} members · {authenticated} verified · {manual} manual"
     },
-    "searchPlaceholder": "Search by name, email, uni ID, phone...",
+    "searchPlaceholder": "Search name, email or number...",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "filteredFromTotal": " (filtered from {total} total)",
     "noneMatchSearch": "No members match your search",
@@ -1386,34 +1515,34 @@
   },
   "settingsPage": {
     "title": "Settings",
-    "subtitle": "Manage application settings and maintenance tasks",
-    "cacheTitle": "Cache Management",
-    "cacheDescription": "Reset the leaderboard app's data cache to force it to fetch fresh data from the backend",
+    "subtitle": "Manage application settings and maintenance tasks.",
+    "cacheTitle": "Leaderboard cache",
+    "cacheDescription": "Reset the leaderboard app's data cache to force it to fetch fresh data from the backend.",
     "resetCache": "Reset leaderboard cache",
-    "resetCacheHint": "Clears all cached data on the leaderboard app, causing it to re-fetch from the backend",
+    "resetCacheHint": "Clears all cached data on the leaderboard app, causing it to re-fetch from the backend.",
     "resetting": "Resetting...",
-    "resetCacheButton": "Reset Cache",
+    "resetCacheButton": "Reset cache",
     "resetSuccess": "Leaderboard cache reset successfully",
     "resetFailed": "Failed to reset leaderboard cache",
     "semestersTitle": "Semesters",
-    "semestersDescription": "Set the start and end dates of each semester, add new ones, and pick the default",
+    "semestersDescription": "Set the start and end dates of each semester, add new ones, and pick the default.",
     "manageSemesters": "Manage semesters",
-    "manageSemestersHint": "Changes apply immediately to the leaderboard and the events filter",
+    "manageSemestersHint": "Changes apply immediately to the leaderboard and the events filter.",
     "open": "Open",
     "templateFormTitle": "Template Google Form",
-    "templateFormDescription": "The original form every event's registration form is copied from",
+    "templateFormDescription": "The original form every event's registration form is copied from.",
     "templateForm": "Template form",
-    "templateFormHint": "Opens the template in Google Forms",
+    "templateFormHint": "Opens the template in Google Forms.",
     "templateFormLoadFailed": "Failed to load the template form link",
     "openTemplateForm": "Open template",
     "driveStorageTitle": "Google Drive Storage",
-    "driveStorageDescription": "Storage quota for event slides, materials, and Meet recordings in Google Drive",
-    "driveStorageHint": "Recordings and uploads will fail if storage quota is exceeded",
+    "driveStorageDescription": "Storage quota for event slides, materials, and Meet recordings in Google Drive.",
+    "driveStorageHint": "Recordings and uploads fail once it is full.",
     "driveStorageUnconfigured": "Integration not configured",
     "driveStorageUnlimited": "{used} used (unlimited quota)",
     "driveStorageUsage": "{used} of {limit} used ({percentage}%)",
     "googleFormsAuthTitle": "Google Forms Account",
-    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses",
+    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses.",
     "googleFormsAuthConnected": "Connected",
     "googleFormsAuthExpired": "Disconnected",
     "googleFormsAuthUnreachable": "Google unreachable",
@@ -1448,15 +1577,13 @@
   "semestersPage": {
     "title": "Semesters",
     "subtitle": "Each event belongs to one semester. The current semester is the most recent one that has started.",
-    "addSemester": "Add Semester",
+    "addSemester": "Add",
     "loadFailed": "Failed to load semesters",
     "semesterUpdated": "{name} updated",
     "semesterAdded": "{name} added",
     "saveFailed": "Failed to save semester",
     "semesterDeleted": "{name} deleted",
     "deleteFailed": "Failed to delete semester",
-    "allSemesters": "All semesters",
-    "countDescription": "{count, plural, one {# semester} other {# semesters}} — a semester runs until the next one starts",
     "noneYet": "No semesters yet. Add one to start counting points.",
     "columnName": "Semester",
     "columnHijriCode": "Hijri code",
@@ -1587,7 +1714,10 @@
       "testHint": "Emails will be sent to these addresses for testing. Submissions will NOT be marked as invited.",
       "sendTestCount": "{count, plural, one {Send Test (# email)} other {Send Test (# emails)}}",
       "noRecipientsButton": "No Recipients",
-      "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}"
+      "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}",
+      "resetDraft": "Reset template",
+      "draftSaved": "Draft saved for this event.",
+      "bodyRefreshedNotice": "Event details changed, so the email template was refreshed with the latest details."
     },
     "answers": "Answers",
     "clearSelection": "Clear selection",
@@ -1646,6 +1776,8 @@
     "filterStatus": "Filter status",
     "filters": {
       "all": "All",
+      "recommended": "Recommended",
+      "admin": "Admins",
       "accepted": "Accepted",
       "notAccepted": "Not Accepted",
       "acceptedInvited": "Accepted & Emailed",
@@ -1800,8 +1932,8 @@
     "remoteAria": "Online/Remote"
   },
   "registrationToggle": {
-    "required": "Registration Required",
-    "open": "Open to Everyone",
+    "required": "Registered only",
+    "open": "Open to everyone",
     "requiredAria": "Registration required",
     "openAria": "Open to everyone"
   },
@@ -1836,7 +1968,7 @@
   },
   "eventContent": {
     "title": "Event content",
-    "subtitle": "Slides and recordings members can open from the event page",
+    "subtitle": "Slides, recordings, reports, and photos for this event",
     "slidesSection": "Slides & files",
     "recordingsSection": "Recordings",
     "slidesEmpty": "No slides or files yet.",
@@ -1892,8 +2024,32 @@
     "kindPlaceholder": "Choose one",
     "labelPlaceholderSlides": "e.g. Day 1 Slides",
     "labelPlaceholderRecording": "e.g. Day 1 Recording",
+    "labelPlaceholderReport": "e.g. Event Summary Report",
+    "labelPlaceholderPhoto": "e.g. Opening Ceremony Photo",
     "kindSlides": "Slides & files",
     "kindRecording": "Recording",
+    "kindReport": "Report",
+    "kindPhoto": "Photo",
+    "mediaSection": "Reports & photos",
+    "mediaEmpty": "No reports or photos yet.",
+    "addMediaLink": "Add link manually",
+    "mediaKindSwitchAria": "Upload type",
+    "mediaReportDropzoneTitle": "Drop event reports here, or browse",
+    "mediaReportDropzoneHint": "PDF, DOCX, DOC, PPTX, PPT, or XLSX (up to 25 MB)",
+    "mediaPhotoDropzoneTitle": "Drop event photos here, or browse",
+    "mediaPhotoDropzoneHint": "PNG, JPG, JPEG, or WebP (up to 15 MB)",
+    "mediaReportSizeLimit": "Report exceeds the 25 MB limit.",
+    "mediaPhotoSizeLimit": "Photo exceeds the 15 MB limit.",
+    "mediaReportUnsupportedType": "Only PDF, DOCX, DOC, PPTX, PPT, or XLSX files are supported.",
+    "mediaPhotoUnsupportedType": "Only PNG, JPG, JPEG, or WebP images are supported.",
+    "mediaUploadReportTitle": "Upload event reports",
+    "mediaUploadPhotoTitle": "Upload event photos",
+    "mediaUploadDescription": "Review the selected files and choose whether to publish them right away.",
+    "mediaLabelOptionalPlaceholder": "Optional label (defaults to file name)",
+    "mediaPublishOnUpload": "Publish to event page",
+    "mediaPublishOnUploadHint": "Leave off to keep uploaded files hidden until ready.",
+    "mediaUploadConfirmAction": "Upload files",
+    "mediaUploadSuccess": "Uploaded \"{name}\"",
     "create": "Add link",
     "save": "Save",
     "createdToast": "Link added",
@@ -1942,8 +2098,6 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "summaryLoading": "Checking what needs you…",
-    "summary": "{live, plural, =0 {Nothing is running right now.} one {One event is running right now.} other {# events are running right now.}} {open, plural, =0 {No registrations are open.} one {One more is open for registration.} other {# more are open for registration.}}",
     "newEvent": "New event",
     "allEvents": "All events",
     "attention": "Needs your attention",
@@ -1953,16 +2107,15 @@
     "allClearBody": "No live events, stale drafts, or unsent certificates. Enjoy it.",
     "greeting": "Welcome, {name}",
     "yourRequests": "Your department's requests",
-    "all": "All",
+    "all": "All requests",
     "noRequests": "No requests yet. Book dates to start one.",
-    "openInbox": "Open",
-    "events": "Events",
+    "openInbox": "All tasks",
+    "events": "Coming up",
     "noEvents": "No live or upcoming events right now.",
     "stages": {
       "club": "Across the club",
       "yours": "Your departments' pipeline",
-      "open": "Pipeline",
-      "returned": "{count, plural, one {# request is back with its department for fixes} other {# requests are back with their departments for fixes}}",
+      "open": "Open the pipeline",
       "moreInStep": "+{count} more"
     },
     "yourTurn": {
@@ -1992,31 +2145,31 @@
     "tiles": {
       "open": "Open for registration",
       "openHint": "Members can still sign up",
-      "live": "Running now",
+      "live": "Live now",
       "liveNone": "Nothing is live",
       "members": "Members",
-      "membersHint": "{verified} verified · {pending} pending",
+      "membersHint": "{pending} not verified yet",
       "emails": "Emails sent (24h)",
       "emailsHint": "Across every provider"
     },
     "queue": {
       "liveNow": {
-        "title": "Live right now",
-        "detail": "event is running — open attendance at the door",
+        "title": "An event is running now",
+        "detail": "Take attendance at the door",
         "action": "Attendance"
       },
       "draftSoon": {
-        "title": "Starts soon — still a draft",
+        "title": "A draft starts soon",
         "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
         "action": "Publish"
       },
       "draft": {
-        "title": "Draft has not been published",
+        "title": "A draft was never published",
         "detail": "created {days, plural, one {# day} other {# days}} ago",
         "action": "Finish setup"
       },
       "registrationSoon": {
-        "title": "Registration open — starts soon",
+        "title": "Starts soon with registration open",
         "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
         "action": "Review"
       },
@@ -2027,17 +2180,18 @@
       },
       "oldDrafts": "{count, plural, one {# old draft to clean up} other {# old drafts to clean up}}"
     },
-    "noOwnDepartment": "You are not on a department's roster this semester, so no requests are yours.",
     "attentionClub": "Needs attention across the club",
     "club": {
       "title": "Who has what",
-      "hint": "Each of these is waiting on that team or department, not on you.",
       "departments": "departments",
       "waitingOn": "Waiting on {name}",
       "oldest": "Oldest arrived {ago}",
       "count": "{count, plural, one {# request} other {# requests}}",
-      "clear": "Nothing waiting"
-    }
+      "clear": "Nothing waiting",
+      "open": "Whole club"
+    },
+    "inboxTitle": "With your team",
+    "inboxMore": "More for your team"
   },
   "pipeline": {
     "title": "Event pipeline",
@@ -2060,7 +2214,6 @@
     },
     "calendar": {
       "title": "Booking calendar",
-      "subtitle": "Every day is open unless it is in the next four days or Logistics closed it.",
       "previous": "Previous month",
       "next": "Next month",
       "firstBookable": "The first day you can book is {date}.",
@@ -2213,6 +2366,10 @@
       },
       "isOfficial": "Official event",
       "isOfficialLabel": "This is an official event",
+      "isOfficialHint": "Available for on-site university events (including hybrid).",
+      "officialBlockedOutside": "Events outside the university cannot be official.",
+      "officialBlockedOnline": "Online-only events cannot be official. Add at least one on-site day to make it official.",
+      "officialNeedsOnSiteDay": "This event is official, so at least one day must stay on-site at the university.",
       "expectedAccepted": "How many will be accepted",
       "partners": "Partner departments",
       "helpNeeded": "Help needed from other departments",
@@ -2238,7 +2395,8 @@
       },
       "pointsTier": "Points tier",
       "pointsTierHint": "The kind of event, for points: what the department and each attendee earn.",
-      "pointsTierOption": "{name} · {points} points per attendee"
+      "pointsTierOption": "{name} · {points} points per attendee",
+      "time": "Time"
     },
     "submit": {
       "title": "Submit to Design and Logistics",
@@ -2318,6 +2476,12 @@
         "instructions": "Special instructions",
         "imageLinks": "Images / logo (links)",
         "referenceLinks": "Similar designs for reference (links)",
+        "eventLinkQrTitle": "Event link & QR",
+        "eventLinkQrHint": "Use this link and QR code on the poster.",
+        "qrAlt": "Event page QR code",
+        "downloadPng": "Download PNG",
+        "downloadSvg": "Download SVG",
+        "downloadFailed": "Could not download QR code.",
         "designTypes": {
           "poster": "Promotional image",
           "slides": "Slides",
@@ -2650,32 +2814,16 @@
       "past": "Past",
       "arrived": "Arrived {ago}",
       "doneAgo": "Done {ago}",
-      "why": {
-        "returned": "Returned: fix it",
-        "lost": "Lost its dates",
-        "ready": "Ready: publish it",
-        "hold": "Being filled in"
-      },
       "department": {
-        "title": "Your department's requests",
-        "description": "What waits on you comes first: drafts to finish, returned requests to fix, lost dates and events ready to publish. Then what is with the teams, and what is over.",
         "noneSuperAdmin": "You are not on a department's roster this semester, so no requests are yours. The whole club is under Whole club.",
-        "waiting": "Waiting on you",
-        "waitingNone": "Nothing is waiting on you.",
-        "book": "Book dates",
         "withTeams": "With the teams",
         "withTeamsNone": "None of your requests is with Design, Logistics or Media right now.",
-        "pastNone": "Nothing published or cancelled yet."
+        "pastNone": "Nothing published or cancelled yet.",
+        "waitingMore": "Also waiting on you",
+        "datesLost": "Lost its dates"
       },
       "desk": {
-        "title": "{team} desk",
-        "about": {
-          "design": "Design makes the poster for every request, and may send a request back once, within two days of getting it.",
-          "logistics": "Logistics confirms the venue, days and times of every request, and closes calendar days.",
-          "media": "Media takes a request once Design is done, and announces the event."
-        },
-        "yours": "Your team",
-        "overseen": "You are looking at {team}'s desk as a super admin. These requests are waiting on {team}, not on you, and {team} has been notified of each one. Step in only when they need you to.",
+        "overseen": "These are {team}’s tasks, and they were told about each one. You can step in if they need you.",
         "waitingYours": "Waiting on your team",
         "waiting": "Waiting on {team}",
         "waitingNoneYours": "Nothing is waiting on your team.",
@@ -2687,8 +2835,6 @@
         "doneNone": "Nothing finished yet."
       },
       "club": {
-        "title": "The whole club",
-        "description": "Every department's requests, by who has them. Each one waits on the team or department named on it, and they have been notified; you only oversee.",
         "departments": "Departments",
         "waitingOn": "Waiting on {name}",
         "yoursToo": "{count, plural, one {# of these is yours: it is in My department or your team's desk.} other {# of these are yours: they are in My department or your team's desk.}}",
@@ -2807,7 +2953,7 @@
       "media": {
         "title": "Media's part",
         "doneLine": "Media finished {ago}.",
-        "door": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
+        "intro": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
       },
       "context": {
         "asked": "What {department} asked for",
@@ -2877,7 +3023,7 @@
       "toc": "On this page",
       "path": {
         "title": "The path of a request",
-        "intro": "Every event goes through the same five steps. The triangles on each request in the lists show where it is: green ones are done, the outlined one is the step it is on now.",
+        "intro": "Every event goes through the same five steps. The dots on each request in the lists show where it is: green dots are done, and the long one is the step it is on now.",
         "steps": {
           "draft": {
             "who": "Your department",
@@ -3354,7 +3500,7 @@
   },
   "permissions": {
     "title": "Permissions",
-    "subtitle": "Who can do what in the admin app",
+    "subtitle": "Who can do what in the admin console.",
     "tabs": {
       "grants": "Member grants",
       "leaders": "Leaders & VPs",
@@ -3635,6 +3781,7 @@
     "resources": {
       "submissions": "Submissions, including cancellations",
       "members_logs": "Attendance records",
+      "attendance_feedback": "Attendance feedback",
       "departments_logs": "Department point records",
       "forms": "Registration forms",
       "form_access_grants": "Form access records",
@@ -3643,6 +3790,7 @@
       "email_logs": "Email delivery records",
       "email_jobs": "Email jobs",
       "event_content_links": "Content links",
+      "event_recommendations": "Recommendations",
       "event_requests": "Pipeline requests",
       "event_request_tasks": "Team tasks and deliverables",
       "event_request_partners": "Partner links",
@@ -3831,5 +3979,98 @@
     "reset": "Undo changes",
     "outOf": "of {max}",
     "unsavedShort": "Save or undo before changing month."
+  },
+  "magazinesPage": {
+    "title": "Magazines",
+    "subtitle": "Manage GDG Qassim magazine issues shown on the public site.",
+    "addMagazine": "Add issue",
+    "issuesTitle": "Issues",
+    "hidden": "Hidden",
+    "pagesCount": "{count, plural, one {# page} other {# pages}}",
+    "openPublic": "Open on website",
+    "openPublicAria": "Open {title} on website",
+    "showIssue": "Show on website",
+    "hideIssue": "Hide from website",
+    "moreActions": "More actions for {title}",
+    "empty": "No magazine issues yet.",
+    "loadFailed": "Could not load magazines.",
+    "loadFailedDescription": "Check your connection and try again.",
+    "addTitle": "Add magazine issue",
+    "addDescription": "Publish a new magazine issue or save it hidden first.",
+    "editTitle": "Edit magazine issue",
+    "editDescription": "Update the issue details, links, or visibility.",
+    "fields": {
+      "title": "Title",
+      "titlePlaceholder": "GDG Magazine - October 2026",
+      "slug": "Slug (optional)",
+      "slugHint": "Lowercase letters, numbers, and hyphens. Leave blank to generate automatically.",
+      "slugEditHint": "Changing the slug breaks links that have already been shared.",
+      "publishDate": "Publish date",
+      "pages": "Pages",
+      "pdfUrl": "PDF or reader URL",
+      "downloadUrl": "Direct PDF download URL (optional)",
+      "downloadUrlHint": "Direct PDF file link for the Website download button. Leave blank to hide Download.",
+      "coverImage": "Cover image URL",
+      "uploadCover": "Upload image",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "Short summary of what this issue covers.",
+      "isHidden": "Hide from the public website"
+    },
+    "errors": {
+      "title": "Enter a title (up to 200 characters).",
+      "slug": "Use lowercase letters, numbers, and hyphens only (up to 120 characters).",
+      "description": "Keep the description within 5,000 characters.",
+      "pdfUrl": "Enter a full link starting with https:// or http:// (up to 500 characters).",
+      "downloadUrl": "Enter a full PDF link starting with https:// or http:// (up to 500 characters).",
+      "coverImage": "Enter a link starting with https://, http://, or / (up to 500 characters).",
+      "publishDate": "Choose a valid date (YYYY-MM-DD).",
+      "pages": "Enter a page count between 1 and 5,000."
+    },
+    "saving": "Saving...",
+    "createIssue": "Create issue",
+    "createdSuccess": "Magazine issue created.",
+    "updatedSuccess": "Magazine issue updated.",
+    "hiddenSuccess": "Issue hidden from the website.",
+    "shownSuccess": "Issue is now visible on the website.",
+    "deletedSuccess": "Magazine issue deleted.",
+    "slugConflict": "That slug is already used by another issue.",
+    "saveFailed": "Could not save the magazine issue.",
+    "deleteFailed": "Could not delete the magazine issue.",
+    "coverUploaded": "Cover image uploaded.",
+    "coverUploadFailed": "Could not upload cover image.",
+    "deleteTitle": "Delete magazine issue?",
+    "deleteDescription": "This permanently removes \"{title}\" from the website.",
+    "deleting": "Deleting..."
+  },
+  "recommendations": {
+    "sectionTitle": "Recommendations",
+    "recommendMember": "Recommend a member",
+    "adminBadge": "Admin",
+    "superAdminLabel": "Super admin",
+    "recommendedBadge": "Recommended",
+    "recommendedBy": "Recommended by {name} {when}",
+    "recommendedByShort": "Recommended by {name}",
+    "empty": "No recommendations for this event yet.",
+    "crossDepartmentHint": "Recommend a member for the organizing team to see when reviewing applications.",
+    "loadFailed": "Could not load recommendations.",
+    "dialogTitle": "Recommend a member",
+    "dialogDescription": "Add a recommendation for the team reviewing applications for this event.",
+    "memberLabel": "Member",
+    "chooseMember": "Choose a member...",
+    "pickMemberTitle": "Choose a member to recommend",
+    "pickMemberDescription": "Search by name, university ID, or email.",
+    "loadMembersFailed": "Could not load members.",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Why are you recommending this member?",
+    "saving": "Saving...",
+    "submit": "Recommend",
+    "recommendedSuccess": "Recommended {name}.",
+    "alreadyRecommended": "You already recommended this member for this event.",
+    "recommendFailed": "Could not save recommendation.",
+    "removedSuccess": "Removed your recommendation for {name}.",
+    "removeFailed": "Could not remove recommendation.",
+    "recommendApplicantAria": "Recommend {name}",
+    "removeMyRecommendationAria": "Remove your recommendation for {name}",
+    "removeMyRecommendation": "Remove my recommendation"
   }
 }

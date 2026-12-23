@@ -11,18 +11,16 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  Settings,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
 import { useDriveStorageQuota } from "@/hooks/use-event";
 import { useResetLeaderboardCache } from "@/hooks/use-cache";
@@ -33,7 +31,7 @@ import { isolate, useFormatters } from "@/lib/format";
 import { formatBytes } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
-/** One setting as a row on the wall: its plate, what it does, and the action. */
+/** One setting as a row: its icon, what it does, and the action. */
 function SettingRow({
   icon,
   title,
@@ -46,9 +44,9 @@ function SettingRow({
   children: React.ReactNode;
 }) {
   return (
-    <li className="border-rule flex flex-col gap-4 border-b px-1 py-5 last:border-b-0 sm:flex-row sm:items-center">
+    <li className="border-line flex flex-col gap-4 border-b px-1 py-5 last:border-b-0 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <Plate tone="neutral" icon={icon} />
+        <IconTile tone="neutral" icon={icon} />
         <div className="min-w-0 space-y-1">
           <p className="text-[15px] leading-snug font-bold">{title}</p>
           <p className="text-ink-2 max-w-[65ch] text-[13.5px]">{hint}</p>
@@ -77,7 +75,7 @@ function TemplateFormRow() {
       hint={
         <>
           {t("templateFormDescription")}{" "}
-          <span className={error ? "text-door-madder-ink" : undefined}>
+          <span className={error ? "text-red-ink" : undefined}>
             {error ? t("templateFormLoadFailed") : t("templateFormHint")}
           </span>
         </>
@@ -134,9 +132,9 @@ function DriveStorageRow() {
         </Badge>
       ) : (
         <Badge
-          variant={isWarning ? "ochre" : "secondary"}
+          variant={isWarning ? "yellow" : "secondary"}
           className={`gap-1.5 py-1 px-3 tabular text-xs ${
-            isWarning ? "border-door-ochre-ink/30 font-semibold" : "font-normal"
+            isWarning ? "border-yellow-ink/30 font-semibold" : "font-normal"
           }`}
         >
           {isWarning ? <AlertTriangle className="h-3.5 w-3.5" /> : <HardDrive className="h-3.5 w-3.5" />}
@@ -225,7 +223,7 @@ function GoogleFormsConnectionRow() {
         <span className="flex flex-col gap-1.5">
           <span>{t("googleFormsAuthDescription")}</span>
           {error ? (
-            <span className="text-door-madder-ink">{t("googleFormsAuthLoadFailed")}</span>
+            <span className="text-red-ink">{t("googleFormsAuthLoadFailed")}</span>
           ) : data ? (
             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <StatePill tone={GOOGLE_AUTH_TONE[stateKey]}>{statusLabel}</StatePill>
@@ -240,7 +238,7 @@ function GoogleFormsConnectionRow() {
             </span>
           ) : null}
           {data && !data.valid && data.reason !== "unreachable" ? (
-            <span className="text-door-madder-ink">{t("googleFormsAuthExpiredHint")}</span>
+            <span className="text-red-ink">{t("googleFormsAuthExpiredHint")}</span>
           ) : null}
           {data?.source === "env" && data.can_reconnect ? (
             <span className="text-ink-3">{t("googleFormsAuthUsingEnv")}</span>
@@ -286,8 +284,7 @@ function GoogleFormsConnectionRow() {
 
 export default function SettingsPage() {
   const t = useTranslations("settingsPage");
-  const { getToken } = useAuth();
-  const resetCache = useResetLeaderboardCache(getToken);
+  const resetCache = useResetLeaderboardCache();
   const { can } = useAccess();
 
   const handleResetCache = async () => {
@@ -300,8 +297,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Settings} />
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-6">
+      <PageHeader title={t("title")} description={t("subtitle")} />
 
       <ul className="panel flex flex-col">
         {can("semesters.manage") ? (
@@ -310,7 +307,7 @@ export default function SettingsPage() {
             title={t("semestersTitle")}
             hint={`${t("semestersDescription")} ${t("manageSemestersHint")}`}
           >
-            <Button asChild>
+            <Button asChild variant="outline">
               <Link href="/settings/semesters">
                 {t("manageSemesters")}
                 <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />

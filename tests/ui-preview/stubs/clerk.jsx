@@ -20,7 +20,7 @@ export function useUser() {
 }
 function Avatar() {
   return (
-    <span className="bg-foreground text-background grid size-9 place-items-center rounded-[4px] text-[13px] font-extrabold">
+    <span className="bg-yellow-soft text-yellow-ink grid size-10 place-items-center rounded-full text-[15px] font-extrabold">
       IB
     </span>
   );
@@ -45,4 +45,10 @@ export function SignOutButton({ children }) {
 }
 export function ClerkProvider({ children }) {
   return children;
+}
+export function AuthenticateWithRedirectCallback() {
+  return null;
+}
+export function useSignIn() {
+  return { isLoaded: true, signIn: {}, setActive: async () => {} };
 }

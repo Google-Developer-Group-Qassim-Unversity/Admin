@@ -126,10 +126,9 @@ test("ranks live, draftSoon, registrationSoon, draft, and certificates cleanly",
   });
   const endedCerts = makeEvent({ id: 12, status: "published", phase: "ended", start_datetime: "2026-12-06T20:00:00", end_datetime: "2026-12-06T22:00:00" });
   const cancelled = makeEvent({ id: 13, status: "cancelled" });
-  const custom = makeEvent({ id: 14, location_type: "none" });
 
   const result = buildAttention({
-    events: [endedCerts, regSoon, live, cancelled, custom],
+    events: [endedCerts, regSoon, live, cancelled],
     now: NOW,
     semesters: SEMESTERS,
     certificateCounts: new Map([[12, 17]]),

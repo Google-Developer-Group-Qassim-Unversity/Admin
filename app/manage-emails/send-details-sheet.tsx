@@ -6,7 +6,7 @@ import { AlertCircle, Copy, ExternalLink, Loader2, Paperclip, RotateCw, Search, 
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Fact, Plate, RowsSkeleton, SectionHead } from "@/components/najdi";
+import { Fact, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -72,9 +72,9 @@ export function SendDetailsSheet({
         className="w-full! gap-0 sm:max-w-[560px]!"
         closeLabel={tc("close")}
       >
-        <SheetHeader className="border-rule border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-14">
+        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-14">
           <div className="flex items-start gap-3">
-            {send && <Plate tone="neutral" icon={KIND_ICON[send.kind]} />}
+            {send && <IconTile tone="neutral" icon={KIND_ICON[send.kind]} />}
             <div className="flex min-w-0 flex-col gap-1">
               <SheetDescription className="text-ink-2 text-[13px] font-bold">
                 {send ? kindLabel(send.kind) : t("loading")}
@@ -132,7 +132,7 @@ function Summary({ send }: { send: SendDetail }) {
       </Fact>
       {send.event && (
         <Fact term={t("event")}>
-          <Link href={`/events/${send.event.id}`} className="text-door-indigo-ink underline underline-offset-2">
+          <Link href={`/events/${send.event.id}`} className="text-blue-ink underline underline-offset-2">
             <bdi>{send.event.name}</bdi>
           </Link>
         </Fact>
@@ -198,7 +198,7 @@ function Failures({ send }: { send: SendDetail }) {
         id="send-failures"
         title={t("failures")}
         count={send.failed || undefined}
-        countTone="madder"
+        countTone="red"
         action={
           canRetry ? (
             <Button size="sm" onClick={() => setConfirming(true)} disabled={retry.isPending}>
@@ -222,11 +222,11 @@ function Failures({ send }: { send: SendDetail }) {
       )}
       <ul className="flex flex-col">
         {send.failures.map((f, i) => (
-          <li key={`${f.recipient}-${i}`} className="border-rule flex flex-col gap-0.5 border-b px-1 py-2.5">
+          <li key={`${f.recipient}-${i}`} className="border-line flex flex-col gap-0.5 border-b px-1 py-2.5">
             <span className="text-sm font-bold break-all">
               <bdi>{f.recipient}</bdi>
             </span>
-            <span className="text-door-madder-ink text-[13px] wrap-anywhere">
+            <span className="text-red-ink text-[13px] wrap-anywhere">
               <bdi>{f.error}</bdi>
             </span>
           </li>
@@ -284,7 +284,7 @@ function Recipients({ send }: { send: SendDetail }) {
           </div>
           <ul className="flex flex-col">
             {shown.map((r, i) => (
-              <li key={`${r.email}-${i}`} className="border-rule flex min-h-12 items-center gap-3 border-b px-1 py-2">
+              <li key={`${r.email}-${i}`} className="border-line flex min-h-12 items-center gap-3 border-b px-1 py-2">
                 <span className="flex min-w-0 flex-1 flex-col">
                   {r.name && (
                     <span className="truncate text-sm font-bold">
@@ -295,7 +295,7 @@ function Recipients({ send }: { send: SendDetail }) {
                     <bdi>{r.email}</bdi>
                   </span>
                 </span>
-                {failed.has(r.email.toLowerCase()) && <StatePill tone="madder">{t("failedOne")}</StatePill>}
+                {failed.has(r.email.toLowerCase()) && <StatePill tone="red">{t("failedOne")}</StatePill>}
               </li>
             ))}
             {needle && matches.length === 0 && <li className="text-ink-2 py-3 text-sm">{t("noMatch")}</li>}
@@ -371,7 +371,7 @@ function Message({ send, onReuse }: { send: SendDetail; onReuse?: () => void }) 
   );
 }
 
-const ATTACHMENT = "bg-sunk hover:bg-mortar inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold";
+const ATTACHMENT = "bg-surface-2 hover:bg-surface-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold";
 
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -391,7 +391,7 @@ function CertificateSample({ send }: { send: SendDetail }) {
     () =>
       sample.data && template.data
         ? template.data
-            .replace(/\[Name\]|\[Event Name\]/g, (token) => escapeHtml(token === "[Name]" ? sample.data.recipient.name : sample.data.event_name))
+            .replace(/\[Name\]|\[Event Name\]/g, (token) => escapeHtml(token === "[Name]" ? (sample.data.recipient.name ?? sample.data.recipient.email) : sample.data.event_name))
         : null,
     [sample.data, template.data],
   );
@@ -439,7 +439,7 @@ function CertificateSample({ send }: { send: SendDetail }) {
     );
   }
 
-  const name = data.recipient.name;
+  const name = data.recipient.name ?? data.recipient.email;
   return (
     <div
       className="flex flex-col gap-3 transition-opacity duration-200 ease-out motion-reduce:transition-none aria-busy:opacity-60"
@@ -466,10 +466,10 @@ function CertificateSample({ send }: { send: SendDetail }) {
         <img
           src={data.image_url}
           alt={t("certificateAlt", { name })}
-          className="ring-rule bg-sunk w-full max-w-full rounded-lg ring-1"
+          className="ring-line bg-surface-2 w-full max-w-full rounded-lg ring-1"
         />
         <a href={data.image_url} target="_blank" rel="noreferrer" className={`${ATTACHMENT} self-start`}>
-          <ExternalLink className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+          <ExternalLink className="size-4" aria-hidden="true" />
           {t("openCertificate")}
         </a>
       </figure>

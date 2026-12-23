@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Crown, ShieldPlus, UserMinus } from "lucide-react";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { toast } from "sonner";
 
 import { ClubMemberPicker } from "@/components/club-structure/member-picker";
@@ -52,7 +52,7 @@ export function SuperAdminsPanel() {
 
   return (
     <section className="panel flex flex-col gap-4">
-      <div className="border-foreground flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="border-line flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-bold">{t("title")}</h2>
           <p className="text-ink-2 max-w-[70ch] text-[13px]">{t("hint")}</p>
@@ -64,8 +64,8 @@ export function SuperAdminsPanel() {
       </div>
       <ul className="-mt-4 flex flex-col">
         {data.map((row) => (
-          <li key={row.member_id} className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-2.5">
-            <Plate tone="indigo" icon={Crown} />
+          <li key={row.member_id} className="border-line flex min-h-16 items-center gap-3 border-b px-1 py-2.5">
+            <IconTile tone="blue" icon={Crown} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[15px] font-bold">
                 <MemberDetailsTrigger member={{ id: row.member_id, name: row.name }} />

@@ -134,7 +134,7 @@ function CandidateRow({ eventId, candidate, onApproved }: CandidateRowProps) {
       </div>
 
       {!isPublic && (
-        <div className="flex items-center justify-between gap-2 rounded-md bg-muted/50 p-2 text-xs">
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 p-2 text-xs">
           <span className="text-muted-foreground">
             {t('privateRecordingHint')}
           </span>

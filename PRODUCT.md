@@ -72,13 +72,10 @@ with a penalty clock) rather than a generic event tool.
 
 - The GDG logo (`public/gdg.png`, the four-colour chevrons) is the
   app's main logo.
-- The visual identity is **Mud & Doors** (chosen 2026-10-09 from four
-  directions): limewash walls, colour only on painted Najdi doors, each door
-  colour a state. It is recorded in `DESIGN.md` and is settled; new
-  work extends it rather than proposing another look.
+- The visual identity is the **GDG look** shared with the iOS app and the Website.
+  It is recorded in `DESIGN.md`; new work extends it.
 - Comfortable over loud: the user asked for "good, perfect, comfortable colors".
-- Fonts: Thmanyah Sans for the interface (requested by the user), Reem Kufi for
-  titles.
+- Fonts: Tajawal for Arabic, Google Sans for Latin and digits.
 
 ## Evidence on Hand
 
@@ -93,6 +90,6 @@ with a penalty clock) rather than a generic event tool.
    screen's job, not a side page.
 2. Phone first for the three phone jobs; desktop gets more room, not a
    different product.
-3. Colour carries state, never decoration (the five door tones in DESIGN.md).
+3. Colour carries state, never decoration (DESIGN.md §1).
 4. Always say whose turn it is and what happens next.
 5. Arabic first; every layout mirrors.

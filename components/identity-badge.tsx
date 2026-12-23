@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { BadgeCheck, Building2, ChevronDown, Crown, KeyRound } from "lucide-react";
 
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { SuperAdminSeal } from "@/components/pipeline/roles";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,7 +31,7 @@ function primaryDepartment(departments: AccessDepartment[]) {
 
 /**
  * Who you are in the console, on the top bar: your department and role, and
- * for a super admin the madder seal in front of it. Pressed, it opens what you
+ * for a super admin the red seal in front of it. Pressed, it opens what you
  * can do and where each permission comes from (your roster, your department,
  * your team, a grant), the same answer the backend checks against.
  */
@@ -62,27 +62,24 @@ export function IdentityBadge() {
           aria-label={t("badge.open", { who: label })}
           className={cn(
             "group focus-visible:outline-ring flex h-10 min-w-0 shrink items-center gap-2 rounded-lg ps-1.5 pe-2 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
-            "hover:bg-sunk aria-expanded:bg-sunk",
+            "hover:bg-surface-2 aria-expanded:bg-surface-2",
           )}
         >
           {superAdmin ? (
-            <>
-              <SuperAdminSeal compact className="sm:hidden" />
-              <SuperAdminSeal className="max-sm:hidden" />
-            </>
+            <SuperAdminSeal compact className="bg-surface-2 text-ink-2 sm:max-lg:hidden xl:hidden" />
           ) : (
-            <Plate tone="neutral" icon={Building2} size="sm" className="h-7 w-7" />
+            <IconTile tone="neutral" icon={Building2} size="sm" className="size-8 sm:max-lg:hidden xl:hidden" />
           )}
           {departmentName ? (
-            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden">
-              <bdi className="max-w-44 truncate text-[13px] font-bold">{departmentName}</bdi>
-              <span className="text-ink-2 truncate text-[11.5px] font-medium">
-                {tr(topRole(primary!.roles))}
+            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden lg:max-xl:hidden">
+              <bdi className="max-w-44 truncate text-sm font-bold">{departmentName}</bdi>
+              <span className="text-ink-3 truncate text-[13px] font-medium">
+                {superAdmin ? t("superAdmin") : tr(topRole(primary!.roles))}
                 {more > 0 ? ` · ${t("badge.more", { count: more })}` : ""}
               </span>
             </span>
           ) : null}
-          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
+          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden lg:max-xl:hidden" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -118,9 +115,9 @@ function AccessCard({
 
   return (
     <div className="flex max-h-[min(36rem,80dvh)] flex-col">
-      <header className="border-foreground flex items-center justify-between gap-3 border-b px-4 py-3">
+      <header className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex min-w-0 flex-col">
-          <h2 className="font-display text-[17px] font-semibold">{t("access.title")}</h2>
+          <h2 className="text-[17px] font-extrabold">{t("access.title")}</h2>
           {semester ? <span className="text-ink-2 truncate text-[12.5px]">{t("access.semester", { semester })}</span> : null}
         </div>
         {superAdmin ? <SuperAdminSeal /> : null}
@@ -128,7 +125,7 @@ function AccessCard({
 
       <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4">
         {superAdmin ? (
-          <section className="bg-door-madder-soft text-door-madder-ink flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
+          <section className="bg-red-soft text-red-ink flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
             <p className="flex items-center gap-2 text-[14px] font-bold">
               <Crown className="size-4 shrink-0" aria-hidden="true" />
               {t("access.superAdminTitle")}
@@ -147,12 +144,12 @@ function AccessCard({
                 const detail = mine.data?.departments.find((x) => x.department_id === d.id);
                 const Icon = (detail && DEPARTMENT_ICON_COMPONENTS[detail.icon]) || Building2;
                 return (
-                  <li key={d.id} className="border-rule flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0">
-                    <Plate tone="neutral" icon={Icon} size="sm" />
+                  <li key={d.id} className="border-line flex min-h-12 items-center gap-3 border-b py-2 last:border-b-0">
+                    <IconTile tone="neutral" icon={Icon} size="sm" />
                     <bdi className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{name(d)}</bdi>
                     <span className="flex shrink-0 gap-1">
                       {[...d.roles].sort((a, b) => (ROLE_RANK[a] ?? 9) - (ROLE_RANK[b] ?? 9)).map((role) => (
-                        <span key={role} className="bg-sunk rounded-sm px-2 py-1 text-[12px] leading-none font-bold">
+                        <span key={role} className="bg-surface-2 rounded-full px-2 py-1 text-[12px] leading-none font-bold">
                           {tr(role)}
                         </span>
                       ))}
@@ -178,7 +175,7 @@ function AccessCard({
               <Skeleton className="h-5 w-3/5" />
             </div>
           ) : mine.error || !mine.data ? (
-            <p className="text-door-madder-ink text-[13px] font-medium">{t("access.failed")}</p>
+            <p className="text-red-ink text-[13px] font-medium">{t("access.failed")}</p>
           ) : (
             <PermissionGroups data={mine.data} label={label} groupName={(g) => tg(g)} departmentName={name} />
           )}
@@ -186,11 +183,11 @@ function AccessCard({
       </div>
 
       {superAdmin && canOpen("/permissions") ? (
-        <footer className="border-rule border-t px-4 py-2.5">
+        <footer className="border-line border-t px-4 py-2.5">
           <Link
             href={access?.member_id ? `/permissions?tab=member&member=${access.member_id}` : "/permissions"}
             onClick={onNavigate}
-            className="text-door-indigo-ink inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-bold underline-offset-3 hover:underline"
+            className="text-blue-ink inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-bold underline-offset-3 hover:underline"
           >
             <KeyRound className="size-4" aria-hidden="true" />
             {t("access.manage")}
@@ -235,13 +232,13 @@ function PermissionGroups({
     <div className="flex flex-col gap-3">
       {groups.map(({ group, perms }) => (
         <div key={group} className="flex flex-col">
-          <span className="border-rule border-b pb-1 text-[13px] font-bold">{groupName(group)}</span>
+          <span className="border-line border-b pb-1 text-[13px] font-bold">{groupName(group)}</span>
           <ul className="flex flex-col">
             {perms.map((perm) => {
               const departments = where.get(perm) ?? [];
               return (
                 <li key={perm} className="flex min-h-9 items-center gap-2 py-1 text-[13.5px]">
-                  <BadgeCheck className="text-door-green-ink size-4 shrink-0" aria-hidden="true" />
+                  <BadgeCheck className="text-green-ink size-4 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1">{label(perm)}</span>
                   {departments.length ? (
                     several ? (

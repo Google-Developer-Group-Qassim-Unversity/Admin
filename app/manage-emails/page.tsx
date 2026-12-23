@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Award, Mail, SquarePen } from "lucide-react";
+import { Award, SquarePen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { EmptyLine } from "@/components/najdi";
+import { EmptyLine } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -85,8 +85,8 @@ export default function ManageEmailsPage() {
       : t("feed.empty");
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={Mail}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
+      <PageHeader title={t("title")} description={t("subtitle")}>
         {canCertify && (
           <Button ref={certificateTrigger} variant="outline" onClick={() => setCertificateOpen(true)}>
             <Award />
@@ -138,7 +138,7 @@ function KindChips({ value, onChange }: { value: SendKindFilter | undefined; onC
   const t = useTranslations("manageEmails.filters");
   const locale = useLocale();
   const chip =
-    "h-11 shrink-0 rounded-sm px-3 text-[13.5px] font-bold pointer-coarse:h-11 bg-card text-ink-2 ring-1 ring-rule hover:bg-sunk hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background data-[state=on]:ring-foreground";
+    "h-9 shrink-0 rounded-full px-4 text-sm font-bold pointer-coarse:h-10 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground";
   return (
     <ToggleGroup
       type="single"
@@ -180,7 +180,7 @@ function CertificateSheet({ open, onClose, onCloseAutoFocus }: { open: boolean; 
         className="w-full! gap-0 sm:max-w-[min(960px,100vw)]!"
         closeLabel={tc("close")}
       >
-        <SheetHeader className="border-rule border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
           <SheetTitle className="text-xl">{t("issueCertificate")}</SheetTitle>
           <SheetDescription>{t("issueCertificateHint")}</SheetDescription>
         </SheetHeader>

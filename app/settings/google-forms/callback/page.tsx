@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Link2, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
 import { ApiRequestError } from "@/lib/api/errors";
@@ -86,14 +86,14 @@ function GoogleFormsCallbackInner() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
-      <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} icon={Link2} />
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
+      <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
 
       <div className="panel flex flex-col gap-5 px-5 py-6">
         {errorMessage ? (
           <>
             <div className="flex items-start gap-3">
-              <Plate tone="madder" icon={AlertTriangle} />
+              <IconTile tone="red" icon={AlertTriangle} />
               <div className="min-w-0 space-y-1">
                 <p className="text-[15px] leading-snug font-bold">{t("googleFormsCallbackErrorTitle")}</p>
                 <p className="text-ink-2 text-[14px]">{errorMessage}</p>
@@ -131,8 +131,8 @@ export default function GoogleFormsOAuthCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
-          <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} icon={Link2} />
+        <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
+          <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
           <div className="panel flex items-center gap-3 px-5 py-6">
             <Loader2 className="text-ink-2 h-5 w-5 animate-spin motion-reduce:animate-none" />
             <p className="text-[14px] font-medium">{t("googleFormsCallbackWorking")}</p>

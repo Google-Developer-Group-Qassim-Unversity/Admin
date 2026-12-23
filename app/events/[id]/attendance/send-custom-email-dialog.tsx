@@ -46,7 +46,8 @@ import {
   FileUploadList,
 } from "@/components/ui/file-upload";
 
-import { uploadEmailAttachment } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import type { Member, ManualCertificateMember, EmailAttachmentInfo } from "@/lib/api-types";
 import { useSendCustomEmail, useSendCustomEmailTest } from "@/hooks/use-custom-email";
 import { MemberSearchDialog } from "@/app/manage-emails/member-search-dialog";
@@ -185,7 +186,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
         {recipients.map((recipient, index) => (
           <div
             key={index}
-            className="relative grid grid-cols-1 md:grid-cols-12 gap-2 p-2 rounded-lg border bg-sunk/60"
+            className="relative grid grid-cols-1 md:grid-cols-12 gap-2 p-2 rounded-lg border bg-surface-2/60"
           >
             {recipients.length > 1 && (
               <Button
@@ -194,7 +195,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
                 size="icon"
                 onClick={() => removeRow(index)}
                 disabled={disabled}
-                className="absolute -end-2 -top-2 z-10 h-5 w-5 rounded-sm border bg-card hover:text-destructive pointer-coarse:size-7"
+                className="absolute -end-2 -top-2 z-10 h-5 w-5 rounded-full border bg-card hover:text-destructive pointer-coarse:size-7"
               >
                 <X className="h-3 w-3" />
               </Button>
@@ -257,7 +258,6 @@ interface SendCustomEmailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   eventId: number;
-  getToken: () => Promise<string | null>;
   /** The event's eligible/not-yet-sent members. Read-only here — use Test Mode to send to anyone else. */
   recipients: RecipientRow[];
   /** Called with the queued job right before the dialog closes, so the caller can track its progress. */
@@ -268,10 +268,10 @@ export function SendCustomEmailDialog({
   open,
   onOpenChange,
   eventId,
-  getToken,
   recipients,
   onSent,
 }: SendCustomEmailDialogProps) {
+  const api = useApi();
   const t = useTranslations("sendCustomEmail");
   const td = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
@@ -286,8 +286,8 @@ export function SendCustomEmailDialog({
   const [templateError, setTemplateError] = React.useState<string | null>(null);
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
 
-  const sendMutation = useSendCustomEmail(getToken);
-  const testMutation = useSendCustomEmailTest(getToken);
+  const sendMutation = useSendCustomEmail();
+  const testMutation = useSendCustomEmailTest();
 
   const isBusy = sendMutation.isPending || testMutation.isPending;
 
@@ -331,18 +331,20 @@ export function SendCustomEmailDialog({
     ]);
 
     for (const file of newFiles) {
-      const result = await uploadEmailAttachment(file, getToken);
-      setAttachmentEntries((prev) =>
-        prev.map((entry) =>
-          entry.file === file
-            ? result.success
-              ? { ...entry, status: "done" as const, info: result.data }
-              : { ...entry, status: "error" as const }
-            : entry
-        )
-      );
-      if (!result.success) {
-        toast.error(t("uploadFailed", { file: file.name, error: result.error.message }));
+      try {
+        const info = await api.emails.uploadAttachment(file);
+        setAttachmentEntries((prev) =>
+          prev.map((entry) =>
+            entry.file === file ? { ...entry, status: "done" as const, info } : entry
+          )
+        );
+      } catch (err) {
+        setAttachmentEntries((prev) =>
+          prev.map((entry) =>
+            entry.file === file ? { ...entry, status: "error" as const } : entry
+          )
+        );
+        toast.error(t("uploadFailed", { file: file.name, error: errorMessage(err, "Upload failed") }));
       }
     }
   };
@@ -450,7 +452,7 @@ export function SendCustomEmailDialog({
             <div className="space-y-2">
               <Label>{t("emailBody")}</Label>
               {templateError ? (
-                <div className="p-4 border rounded-md bg-destructive/10 text-destructive">{templateError}</div>
+                <div className="p-4 border rounded-lg bg-destructive/10 text-destructive">{templateError}</div>
               ) : (
                 <iframe
                   ref={iframeRef}
@@ -468,7 +470,7 @@ export function SendCustomEmailDialog({
                     <body contenteditable="true" dir="rtl" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
                     </html>`
                   }
-                  className="h-[28rem] w-full rounded-md border lg:h-[667px] lg:w-[375px]"
+                  className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
               )}
             </div>

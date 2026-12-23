@@ -27,8 +27,8 @@ export function useTimeLeft(until: string | null, serverNow: string) {
  * A hold, a fix window or a return deadline running down.
  *
  * `words` reads "14h 32m left" (seconds only in the last hour); `clock` is the
- * big 14:32:05 a door carries. `plain` keeps the surrounding colour, for text
- * sitting on a painted door where the madder warning ink would not read.
+ * big 14:32:05 a card carries. `plain` keeps the surrounding colour, for text
+ * sitting on a dark card where the red warning ink would not read.
  */
 export function Countdown({
   until,
@@ -47,7 +47,7 @@ export function Countdown({
   const left = useTimeLeft(until, serverNow);
   if (left === null) return null;
   if (left <= 0) {
-    return <span className={cn("font-bold", !plain && "text-door-madder-ink", className)}>{t("expired")}</span>;
+    return <span className={cn("font-bold", !plain && "text-red-ink", className)}>{t("expired")}</span>;
   }
   const totalSeconds = Math.floor(left / 1000);
   const hours = Math.floor(totalSeconds / 3600);
@@ -58,13 +58,13 @@ export function Countdown({
 
   if (format === "clock") {
     return (
-      <span dir="ltr" className={cn("tabular font-bold tracking-[0.02em]", !plain && urgent && "text-door-madder-ink", className)}>
+      <span dir="ltr" className={cn("tabular font-bold tracking-[0.02em]", !plain && urgent && "text-red-ink", className)}>
         {`${pad(hours)}:${pad(minutes)}:${pad(seconds)}`}
       </span>
     );
   }
   return (
-    <span className={cn("tabular font-bold", !plain && urgent && "text-door-madder-ink", className)}>
+    <span className={cn("tabular font-bold", !plain && urgent && "text-red-ink", className)}>
       {urgent
         ? t("leftMinutes", { minutes, seconds: pad(seconds) })
         : t("left", { hours, minutes: pad(minutes) })}

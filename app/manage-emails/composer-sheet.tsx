@@ -271,7 +271,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           if (event.target === event.currentTarget && event.currentTarget.dataset.state === "closed") finishClose();
         }}
       >
-        <SheetHeader className="border-rule border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
           <SheetTitle className="text-xl">{t("title")}</SheetTitle>
           <SheetDescription>{t("description")}</SheetDescription>
         </SheetHeader>
@@ -334,7 +334,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                         disabled={busy || poolSize < 2 || eligibleQuery.isPending}
                       />
                       {remaining !== null && cap < poolSize && poolSize > 1 && (
-                        <span data-capacity-mark aria-hidden="true" className="bg-door-ochre pointer-events-none absolute top-3 h-5 w-0.5" style={{ insetInlineStart: `calc(10px + ${(cap - countMin) / (poolSize - countMin)} * (100% - 20px))` }} />
+                        <span data-capacity-mark aria-hidden="true" className="bg-yellow pointer-events-none absolute top-3 h-5 w-0.5" style={{ insetInlineStart: `calc(10px + ${(cap - countMin) / (poolSize - countMin)} * (100% - 20px))` }} />
                       )}
                     </div>
                     {eligibleQuery.data && <p className="text-ink-2 text-[13px]">{t("countHint", { eligible: fmt.number(eligible) })}</p>}
@@ -358,12 +358,12 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
             {toMembers && eligibleQuery.isPending && <p className="text-ink-2 text-sm">{t("capacityLoading")}</p>}
             {toMembers && eligibleQuery.isError && (
               <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-door-madder-ink">{t("capacityFailed")}</span>
+                <span className="text-red-ink">{t("capacityFailed")}</span>
                 <Button variant="outline" onClick={() => void eligibleQuery.refetch()}>{tc("retry")}</Button>
               </div>
             )}
             {toMembers && remaining !== null && (
-              <div id="composer-capacity" className="bg-sunk text-ink-2 flex items-center gap-2 rounded-lg ps-3 pe-1 py-1 text-[13px]">
+              <div id="composer-capacity" className="bg-surface-2 text-ink-2 flex items-center gap-2 rounded-lg ps-3 pe-1 py-1 text-[13px]">
                 <SendIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span className="flex-1">
                   {t("capacity", { remaining: fmt.number(remaining) })}
@@ -458,9 +458,9 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                 />
                 <div id="composer-preview-pane" className={cn("flex min-w-0 justify-center transition-[opacity,visibility] duration-150 ease-out motion-reduce:transition-none max-lg:[grid-area:1/1]", view === "write" && "max-lg:invisible max-lg:pointer-events-none max-lg:opacity-0")}>
                   {html.trim() ? (
-                    <ScaledEmailFrame srcDoc={previewHtml} title={t("preview")} className="ring-rule overflow-hidden rounded-lg ring-1" />
+                    <ScaledEmailFrame srcDoc={previewHtml} title={t("preview")} className="ring-line overflow-hidden rounded-lg ring-1" />
                   ) : (
-                    <p className="bg-sunk text-ink-2 grid min-h-60 w-full place-items-center rounded-lg p-6 text-center text-sm lg:h-[667px]">
+                    <p className="bg-surface-2 text-ink-2 grid min-h-60 w-full place-items-center rounded-lg p-6 text-center text-sm lg:h-[667px]">
                       {t("previewEmpty")}
                     </p>
                   )}
@@ -473,7 +473,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
               {carried.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {carried.map((a) => (
-                    <li key={a.url} className="bg-sunk flex min-h-11 items-center gap-2 rounded-lg ps-3 pe-1 text-sm font-bold">
+                    <li key={a.url} className="bg-surface-2 flex min-h-11 items-center gap-2 rounded-lg ps-3 pe-1 text-sm font-bold">
                       <Paperclip className="size-4" aria-hidden="true" />
                       <bdi className="max-w-52 truncate">{a.filename}</bdi>
                       <Button
@@ -512,7 +512,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                     <FileUploadItem key={`${entry.file.name}-${entry.file.lastModified}`} value={entry.file}>
                       <FileUploadItemPreview />
                       <FileUploadItemMetadata />
-                      {entry.status === "error" && <span className="text-door-madder-ink text-xs">{t("attachmentFailed")}</span>}
+                      {entry.status === "error" && <span className="text-red-ink text-xs">{t("attachmentFailed")}</span>}
                       {entry.status === "uploading" && (
                         <Loader2 className="text-ink-2 size-4 animate-spin motion-reduce:animate-none" />
                       )}
@@ -532,7 +532,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                 </FileUploadList>
               </FileUpload>}
               {uploads.attachmentSizeExceeded && (
-                <p className="text-door-madder-ink text-[13px] font-bold">
+                <p className="text-red-ink text-[13px] font-bold">
                   {t("tooLarge", {
                     total: formatSize(uploads.totalAttachmentSize),
                     limit: formatSize(MAX_TOTAL_ATTACHMENT_SIZE),
@@ -543,7 +543,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           </section>
         </div>
 
-        <div className="bg-card border-foreground shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="bg-card border-line shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           {canBlast && myEmail && (
             <div className="flex items-center max-sm:flex-1"><Button
               type="button"
@@ -558,7 +558,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           )}
           <Button
             type="button"
-            variant="green"
+            variant="default"
             onClick={() => setConfirmingSend(true)}
             disabled={!canSend}
             className="ms-auto max-sm:flex-1"
@@ -579,7 +579,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
-              <AlertDialogAction variant="green" disabled={!canSend} onClick={(event) => { event.preventDefault(); void send(); }}>
+              <AlertDialogAction variant="default" disabled={!canSend} onClick={(event) => { event.preventDefault(); void send(); }}>
                 {t("confirmSend")}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -594,7 +594,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("keepWriting")}</AlertDialogCancel>
-              <AlertDialogAction variant="madder" onClick={() => { setConfirmingClose(false); setOpen(false); }}>
+              <AlertDialogAction variant="danger" onClick={() => { setConfirmingClose(false); setOpen(false); }}>
                 {t("discard")}
               </AlertDialogAction>
             </AlertDialogFooter>

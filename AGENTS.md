@@ -20,33 +20,33 @@ Secrets come from Infisical (`--path=/admin-frontend`); `pnpm run dev` wraps `in
 
 ```bash
 pnpm install              # a fresh worktree has no node_modules
-pnpm fonts                # Thmanyah Sans; its licence forbids committing it
 pnpm run dev              # port 3000; Website uses it too, Next moves to the next free port
 pnpm run typecheck        # CI runs typecheck and lint
 pnpm run lint             # 0 errors expected; existing warnings are fine
 pnpm test                 # node:test unit tests in tests/*.test.ts
+pnpm types                # regenerate lib/api/schema.generated.ts from api-dev.gdg-q.com
 ```
+
+`lib/api/schema.generated.ts` is generated from the Backend OpenAPI schema — do not edit it by hand.
 
 The Club Structure browser check runs from Backend (`RUN_CLUB_BROWSER=1 uv run pytest` there, with
 this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.
 
 ## UI work follows DESIGN.md
 
-The design ("Mud & Doors") is settled: read `DESIGN.md` §0, §8 and §10 before touching UI, and finish
-with §10, its definition of done. Use the `impeccable` skill in refine/extend mode if it's installed.
-Never redesign, and edit `DESIGN.md` or `PRODUCT.md` only when asked for a design-system change.
+Admin shares one look with the Website and the iOS app. Read `DESIGN.md` before touching UI, and finish
+with its §7 checklist. Extend that look; don't invent another one.
 Screenshot UI changes with `node tests/ui-preview/shoot.mjs` (`tests/ui-preview/README.md`). It needs
 no backend and no Clerk session.
 
-## The API layer is mid-migration
+## The API layer
 
 `lib/api/` is the API as one module: `useApi()` in client components, `serverApi()` on the server,
-and it holds the Clerk token itself. `lib/api.ts` is the older half, where wrappers take an optional
-`getToken` that callers thread through hooks and props.
+and it holds the Clerk token itself.
 
-- Anything still taking `getToken` is on a resource that hasn't migrated. Never thread `getToken` into
-  a new hook or prop: migrate the resource instead (three steps in `lib/api.ts`'s header comment).
-- There is one `ApiRequestError` class, re-exported by `lib/api.ts`. A second class breaks the
+- Never thread `getToken` through hooks or component props: add the endpoint to `lib/api/resources.ts`
+  and call `useApi()` / `serverApi()`.
+- There is one `ApiRequestError` class (`lib/api/errors.ts`). A second class breaks the
   `instanceof` check that stops react-query retrying 404s.
 
 ## Linear

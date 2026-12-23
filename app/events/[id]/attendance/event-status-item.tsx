@@ -5,8 +5,7 @@ import { Award, Ban, CalendarClock, CheckCircle2, FileEdit, Radio } from "lucide
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/status-badge";
-import { Plate } from "@/components/najdi";
+import { IconTile } from "@/components/gdg";
 import { resolveLifecycleState } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { parseLocalDateTime } from "@/lib/utils";
@@ -18,7 +17,8 @@ interface EventStatusItemProps {
 }
 
 /**
- * Lifecycle-aware status header strip on the Attendance page.
+ * What attendance can do right now, at the head of the Attendance tab. The
+ * event's state itself is in the page header.
  * Events end automatically from the Riyadh clock — no manual close/reopen toggle.
  */
 export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemProps) {
@@ -28,16 +28,13 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
 
   if (state === "draft") {
     return (
-      <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="umber" icon={FileEdit} />
+      <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <IconTile tone="gray" icon={FileEdit} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-base font-bold">{t("draftTitle")}</h2>
-            <StatusBadge state="draft" />
-          </div>
+          <h2 className="text-base font-bold">{t("draftTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("draftDescription")}</p>
         </div>
-        <Button asChild variant="green" className="w-full shrink-0 sm:w-auto">
+        <Button asChild variant="default" className="w-full shrink-0 sm:w-auto">
           <Link href={`/events/${event.id}/manage`}>{t("goToPublish")}</Link>
         </Button>
       </section>
@@ -46,13 +43,10 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
 
   if (state === "cancelled") {
     return (
-      <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="madder" icon={Ban} />
+      <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <IconTile tone="gray" icon={Ban} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-base font-bold">{t("cancelledTitle")}</h2>
-            <StatusBadge state="cancelled" />
-          </div>
+          <h2 className="text-base font-bold">{t("cancelledTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("cancelledDescription")}</p>
         </div>
         <Button asChild variant="outline" className="w-full shrink-0 sm:w-auto">
@@ -65,13 +59,10 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "upcoming") {
     const startFormatted = fmt.dateTime(parseLocalDateTime(event.start_datetime));
     return (
-      <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="indigo" icon={CalendarClock} />
+      <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <IconTile tone="blue" icon={CalendarClock} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-base font-bold">{t("upcomingTitle")}</h2>
-            <StatusBadge state="upcoming" />
-          </div>
+          <h2 className="text-base font-bold">{t("upcomingTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("upcomingDescription", { time: startFormatted })}</p>
         </div>
       </section>
@@ -80,13 +71,10 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
 
   if (state === "live") {
     return (
-      <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="green" icon={Radio} />
+      <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <IconTile tone="red" icon={Radio} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 className="text-base font-bold">{t("liveTitle")}</h2>
-            <StatusBadge state="live" />
-          </div>
+          <h2 className="text-base font-bold">{t("liveTitle")}</h2>
           <p className="text-ink-2 text-[13.5px]">{t("liveDescription")}</p>
         </div>
       </section>
@@ -95,13 +83,10 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
 
   // Ended (published + ended)
   return (
-    <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-      <Plate tone="neutral" icon={CheckCircle2} />
+    <section className="panel flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <IconTile tone="neutral" icon={CheckCircle2} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h2 className="text-base font-bold">{t("endedTitle")}</h2>
-          <StatusBadge state="ended" />
-        </div>
+        <h2 className="text-base font-bold">{t("endedTitle")}</h2>
         <p className="text-ink-2 text-[13.5px]">{t("endedDescription")}</p>
       </div>
       {onOpenCertificates ? (

@@ -1,39 +1,29 @@
 import { useMutation } from "@tanstack/react-query";
-import { sendCustomEmail, sendCustomEmailTest } from "@/lib/api";
+import { useApi } from "@/lib/api/client";
 import type { CustomEmailRequest, CustomEmailTestRequest } from "@/lib/api-types";
 
-export function useSendCustomEmail(getToken: () => Promise<string | null>) {
+export function useSendCustomEmail() {
+  const api = useApi();
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       eventId,
       payload,
     }: {
       eventId: number;
       payload: CustomEmailRequest;
-    }) => {
-      const result = await sendCustomEmail(eventId, payload, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    }) => api.emails.custom(eventId, payload),
   });
 }
 
-export function useSendCustomEmailTest(getToken: () => Promise<string | null>) {
+export function useSendCustomEmailTest() {
+  const api = useApi();
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       eventId,
       payload,
     }: {
       eventId: number;
       payload: CustomEmailTestRequest;
-    }) => {
-      const result = await sendCustomEmailTest(eventId, payload, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    }) => api.emails.customTest(eventId, payload),
   });
 }

@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
+  CornerUpLeft,
   CalendarDays,
   ChevronDown,
   CircleCheck,
@@ -18,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Count, INK, Plate, type DoorTone, type Tone } from "@/components/najdi";
+import { INK, IconTile, type StateTone, type Tone } from "@/components/gdg";
 import { RequestRow } from "@/components/pipeline/request-list";
 import { usePartyName, type Party, type PipelineRole } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
@@ -77,8 +79,8 @@ export type StationState = "done" | "active" | "returned" | "later";
 export interface Station {
   key: StationKey;
   state: StationState;
-  /** The colour of its mark: green done, ochre the reader's turn, indigo with a team, umber a draft, madder sent back. */
-  tone: DoorTone;
+  /** The colour of its mark: green done, yellow the reader's turn, blue with a team, gray a draft, red sent back. */
+  tone: StateTone;
   /** Waiting on the reader as themselves (never on someone a super admin only oversees). */
   mine: boolean;
   /** A word or two under its name. */
@@ -111,21 +113,21 @@ export function useStations(
   return STATIONS.map((key): Station => {
     const missing = (FORM_STATIONS as readonly string[]).includes(key) ? missingBy[key as FormStation] : 0;
     if (stage === "cancelled") {
-      return { key, state: key === "event" ? "active" : "later", tone: "umber", mine: false, status: key === "event" ? t("cancelled") : t("later"), missing: 0 };
+      return { key, state: key === "event" ? "active" : "later", tone: "gray", mine: false, status: key === "event" ? t("cancelled") : t("later"), missing: 0 };
     }
 
     if (key === "event") {
       if (stage === "draft") {
-        return { key, state: "active", tone: ownsDepartment ? "ochre" : "umber", mine: ownsDepartment, status: missing ? t("left", { count: missing }) : t(ownsDepartment ? "yourTurn" : "filling"), missing };
+        return { key, state: "active", tone: ownsDepartment ? "yellow" : "gray", mine: ownsDepartment, status: missing ? t("left", { count: missing }) : t(ownsDepartment ? "yourTurn" : "filling"), missing };
       }
-      if (stage === "returned") return { key, state: "returned", tone: "madder", mine: ownsDepartment, status: t("fixIt"), missing };
+      if (stage === "returned") return { key, state: "returned", tone: "red", mine: ownsDepartment, status: t("fixIt"), missing };
       return { key, state: "done", tone: "green", mine: false, status: t("sent"), missing: 0 };
     }
 
     if (key === "publish") {
       if (stage === "published") return { key, state: "done", tone: "green", mine: false, status: t("published"), missing: 0 };
-      if (stage === "ready") return { key, state: "active", tone: ownsDepartment ? "ochre" : "indigo", mine: ownsDepartment, status: t(ownsDepartment ? "yourTurn" : "waiting"), missing: 0 };
-      return { key, state: "later", tone: "umber", mine: false, status: t("later"), missing: 0 };
+      if (stage === "ready") return { key, state: "active", tone: ownsDepartment ? "yellow" : "blue", mine: ownsDepartment, status: t(ownsDepartment ? "yourTurn" : "waiting"), missing: 0 };
+      return { key, state: "later", tone: "gray", mine: false, status: t("later"), missing: 0 };
     }
 
     const teamTask = task(request, key);
@@ -134,15 +136,15 @@ export function useStations(
     if (status === "done") return { key, state: "done", tone: "green", mine: false, status: t("done"), missing: 0 };
     if (status === "open") {
       const statusLabel = teamTask?.reopened_at ? t("reopened") : t(ownsTeam ? "yourTurn" : "working");
-      return { key, state: "active", tone: ownsTeam ? "ochre" : "indigo", mine: ownsTeam, status: statusLabel, missing: 0 };
+      return { key, state: "active", tone: ownsTeam ? "yellow" : "blue", mine: ownsTeam, status: statusLabel, missing: 0 };
     }
-    if (status === "returned") return { key, state: "returned", tone: "madder", mine: false, status: t("sentBack"), missing };
-    if (key === "media") return { key, state: "later", tone: "umber", mine: false, status: t("later"), missing: 0 };
+    if (status === "returned") return { key, state: "returned", tone: "red", mine: false, status: t("sentBack"), missing };
+    if (key === "media") return { key, state: "later", tone: "gray", mine: false, status: t("later"), missing: 0 };
     // A brief the department is still writing: part of the draft.
     if (stage === "draft") {
-      return { key, state: "active", tone: ownsDepartment ? "ochre" : "umber", mine: false, status: missing ? t("left", { count: missing }) : t("notSent"), missing };
+      return { key, state: "active", tone: ownsDepartment ? "yellow" : "gray", mine: false, status: missing ? t("left", { count: missing }) : t("notSent"), missing };
     }
-    return { key, state: "later", tone: "umber", mine: false, status: t("notSent"), missing };
+    return { key, state: "later", tone: "gray", mine: false, status: t("notSent"), missing };
   });
 }
 
@@ -274,33 +276,33 @@ export function useStationNav(request: EventRequestDetail, role: PipelineRole, f
 
 /* ------------------------------------------------------------------ the rail */
 
-const MARK_FILL: Record<StationState, (tone: DoorTone) => string> = {
-  done: () => "fill-door-green stroke-door-green",
-  returned: () => "fill-door-madder stroke-door-madder",
+const MARK_FILL: Record<StationState, (tone: StateTone) => string> = {
+  done: () => "bg-green-soft text-green-ink",
+  returned: () => "bg-red-soft text-red-ink",
   active: (tone) =>
     ({
-      ochre: "fill-door-ochre-soft stroke-door-ochre",
-      indigo: "fill-door-indigo-soft stroke-door-indigo-ink",
-      umber: "fill-door-umber-soft stroke-door-umber",
-      green: "fill-door-green-soft stroke-door-green",
-      madder: "fill-door-madder-soft stroke-door-madder",
+      yellow: "bg-yellow",
+      blue: "bg-blue",
+      gray: "bg-line-strong",
+      green: "bg-green",
+      red: "bg-red",
     })[tone],
-  later: () => "fill-none stroke-adobe",
+  later: () => "shadow-[inset_0_0_0_2px_var(--line-strong)]",
 };
 
-const STATUS_INK: Record<StationState, (tone: DoorTone, mine: boolean) => string> = {
+const STATUS_INK: Record<StationState, (tone: StateTone, mine: boolean) => string> = {
   done: () => INK.green,
-  returned: () => INK.madder,
-  active: (tone, mine) => (mine ? INK.ochre : tone === "umber" ? "text-ink-2" : INK[tone]),
+  returned: () => INK.red,
+  active: (tone, mine) => (mine ? INK.yellow : tone === "gray" ? "text-ink-2" : INK[tone]),
   later: () => "text-ink-3",
 };
 
 /**
- * The five stations as one course of bricks. Each brick is a tab: its tarma
+ * The five stations as one row. Each is a tab: its mark
  * says how far that station has got (filled green done, outlined in the
- * colour of whoever has it, madder sent back), its name, a word on where it
- * stands, and a count of what is still missing there. The one showing is
- * underlined in ink. Design and Logistics share a joint: they run together.
+ * colour of whoever has it, red sent back), its name, a word on where it
+ * stands, which counts what is still missing there. The one showing is
+ * raised. Design and Logistics share a joint: they run together.
  */
 export function StationRail({
   stations,
@@ -334,7 +336,7 @@ export function StationRail({
 
   return (
     <div ref={railRef} className="scroll-mt-24">
-      <div role="tablist" aria-label={t("label")} className="bg-mortar grid grid-cols-5 gap-1 rounded-lg p-1">
+      <div role="tablist" aria-label={t("label")} className="bg-surface-3 dark:bg-surface-2 grid grid-cols-5 gap-0.5 rounded-2xl p-1">
         {stations.map((s, i) => {
           const selected = s.key === current;
           return (
@@ -352,46 +354,40 @@ export function StationRail({
               onClick={() => onSelect(s.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "group relative flex min-h-[78px] min-w-0 flex-col items-center justify-center gap-1 rounded-[3px] px-1 pt-2 pb-2.5 text-center transition-colors duration-150 outline-none",
+                "group relative flex min-h-[78px] min-w-0 flex-col items-center gap-1 rounded-lg px-0 pt-2 pb-2.5 sm:px-1 text-center transition-colors duration-150 outline-none",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
-                selected ? "bg-card shadow-[inset_0_-3px_0_var(--foreground)]" : "bg-background hover:bg-card",
+                selected ? "bg-card dark:bg-surface-3 shadow-[var(--e1)]" : "hover:bg-card/60",
                 // Design and Logistics run side by side: a wider joint before Design and after Logistics groups them.
                 s.key === "design" && "ms-0.5",
                 s.key === "media" && "ms-0.5",
               )}
             >
               <span className="relative flex h-[22px] items-end">
-                <svg viewBox="-1 -1 24 21" width="24" height="21" aria-hidden="true" className="overflow-visible">
-                  <polygon
-                    key={`${s.state}-${s.tone}`}
-                    points="0,19 22,19 11,0.5"
-                    strokeLinejoin="round"
-                    strokeWidth={s.state === "active" ? 2 : 1.6}
-                    className={cn("animate-tarma", MARK_FILL[s.state](s.tone), s.state === "later" && "opacity-80")}
-                  />
-                </svg>
-                {s.missing ? (
-                  <Count
-                    tone={s.state === "returned" ? "madder" : "ochre"}
-                    className="absolute -end-3.5 -top-1.5 h-4 min-w-4 px-1 text-[10.5px]"
-                  >
-                    {s.missing}
-                  </Count>
-                ) : null}
+                <span
+                  key={`${s.state}-${s.tone}`}
+                  aria-hidden="true"
+                  className={cn(
+                    "animate-step-dot grid place-items-center rounded-full",
+                    s.state === "active" ? "my-[7px] h-2 w-7" : s.state === "later" ? "my-1 size-3.5" : "size-[22px]",
+                    MARK_FILL[s.state](s.tone),
+                  )}
+                >
+                  {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : s.state === "returned" ? <CornerUpLeft className="size-3.5" strokeWidth={2.5} /> : null}
+                </span>
               </span>
               <span
                 className={cn(
-                  "w-full truncate text-[12.5px] leading-tight sm:text-sm",
-                  selected ? "text-foreground font-bold" : "text-ink-2 font-bold group-hover:text-foreground",
+                  "w-full truncate text-[12px] leading-tight sm:text-sm",
+                  selected ? "text-foreground font-bold" : "text-ink-2 font-medium group-hover:text-foreground sm:font-bold",
                 )}
               >
                 {t(`names.${s.key}`)}
               </span>
-              <span className={cn("w-full truncate text-[11px] leading-tight font-bold sm:text-[12px]", STATUS_INK[s.state](s.tone, s.mine))}>
+              <span className={cn("w-full truncate text-[12px] leading-tight font-bold", STATUS_INK[s.state](s.tone, s.mine))}>
                 {s.status}
               </span>
               {points?.[s.key] ? (
-                <span className="text-ink-2 tabular text-[11px] leading-tight font-bold" dir="ltr">
+                <span className="text-ink-2 tabular text-[12px] leading-tight font-bold" dir="ltr">
                   <span className="sr-only">{t("points")} </span>
                   {points[s.key]}
                 </span>
@@ -433,7 +429,7 @@ export function StationPanel({
 }
 
 /**
- * The top of a station: its plate, its name, whose part it is, and one line
+ * The top of a station: its icon, its name, whose part it is, and one line
  * saying where it stands and what happens here.
  */
 export function StationHead({
@@ -457,12 +453,12 @@ export function StationHead({
     : t("owner.theirs", { name: isolate(partyName(party)) });
 
   return (
-    <header className="border-foreground flex items-start gap-3 border-b pb-3">
-      <Plate tone={tone} icon={STATION_ICON[station]} />
+    <header className="flex items-start gap-3 pt-1">
+      <IconTile tone={tone} icon={STATION_ICON[station]} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <h2 className="text-[19px] leading-tight font-bold">{t(`names.${station}`)}</h2>
-          <span className={cn("text-[12.5px] font-bold", mine ? INK.ochre : "text-ink-2")}>{owner}</span>
+          <span className={cn("text-[12.5px] font-bold", mine ? INK.yellow : "text-ink-2")}>{owner}</span>
         </div>
         <p className="text-ink-2 max-w-[68ch] text-[14px] text-pretty">{line}</p>
       </div>
@@ -511,14 +507,14 @@ export function Handoff({
               : kind === "resent"
                 ? t("resentBody")
                 : t("toMediaBody");
-  const tone: Tone = kind === "returned" ? "madder" : "green";
+  const tone: Tone = kind === "returned" ? "red" : "green";
 
   return (
     <div
       role="status"
       className={cn(
         "animate-handoff flex items-start gap-3 rounded-lg px-3.5 py-3",
-        tone === "madder" ? "bg-door-madder-soft text-door-madder-ink" : "bg-door-green-soft text-door-green-ink",
+        tone === "red" ? "bg-red-soft text-red-ink" : "bg-green-soft text-green-ink",
       )}
     >
       <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -530,7 +526,7 @@ export function Handoff({
         type="button"
         onClick={onDismiss}
         aria-label={t("dismiss")}
-        className="-me-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-sm opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+        className="-me-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-full opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
       >
         <X className="size-4" />
       </button>
@@ -561,12 +557,12 @@ export function StationColumns({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       {foldOnPhone ? (
-        <details className="group bg-card ring-rule rounded-xl ring-1 lg:hidden">
+        <details className="group bg-card ring-line rounded-xl ring-1 lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             {t("show")}
             <ChevronDown className="text-ink-2 size-[18px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="border-rule flex flex-col gap-1 border-t px-4 pt-2 pb-4">{aside}</div>
+          <div className="border-line flex flex-col gap-1 border-t px-4 pt-2 pb-4">{aside}</div>
         </details>
       ) : null}
       <div className="flex min-w-0 flex-col gap-6">{main}</div>
@@ -575,11 +571,11 @@ export function StationColumns({
         <aside
           aria-label={asideTitle}
           className={cn(
-            "bg-card ring-rule flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            "bg-card ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
             foldOnPhone && "max-lg:hidden",
           )}
         >
-          <h3 className="border-foreground border-b pb-2 text-base font-bold">{asideTitle}</h3>
+          <h3 className="border-line border-b pb-2 text-base font-bold">{asideTitle}</h3>
           {aside}
         </aside>
       </div>
@@ -590,8 +586,8 @@ export function StationColumns({
 /** A quiet note inside a station for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card ring-rule flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
-      {icon ? <Plate tone={tone} icon={icon} size="sm" /> : null}
+    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+      {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
     </div>
   );
@@ -604,7 +600,7 @@ export function StationSteps({ station, onGo }: { station: StationKey; onGo: (ke
   const prev = STATIONS[i - 1];
   const next = STATIONS[i + 1];
   return (
-    <nav className="border-rule flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+    <nav className="border-line flex flex-wrap items-center justify-between gap-2 border-t pt-4">
       {prev ? (
         <Button variant="ghost" onClick={() => onGo(prev)} className="text-ink-2 hover:text-foreground">
           <ArrowLeft className="rtl:-scale-x-100" />
@@ -644,7 +640,7 @@ export function NextOnDesk({ team, currentId, role }: { team: PipelineTeam; curr
 
   return (
     <section aria-labelledby="next-on-desk" className="flex flex-col gap-2">
-      <div className="border-foreground flex min-h-10 items-end justify-between gap-3 border-b pb-2">
+      <div className="border-line flex min-h-10 items-end justify-between gap-3 border-b pb-2">
         <h3 id="next-on-desk" className="inline-flex items-center gap-2 text-base font-bold">
           <CircleCheck className={cn("size-[18px]", INK.green)} aria-hidden="true" />
           {t("title")}
@@ -657,7 +653,7 @@ export function NextOnDesk({ team, currentId, role }: { team: PipelineTeam; curr
         </Link>
       </div>
       {open.isPending ? (
-        <div className="bg-sunk h-16 animate-pulse rounded-lg motion-reduce:animate-none" />
+        <div className="bg-surface-2 h-16 animate-pulse rounded-lg motion-reduce:animate-none" />
       ) : next ? (
         <>
           <p className="text-ink-2 text-[13.5px]">{t("body")}</p>

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { useApi } from '@/lib/api/client';
-import { ApiRequestError } from '@/lib/api';
+import { ApiRequestError } from '@/lib/api/errors';
 import type {
   CreateContentLinkPayload,
   Event,
@@ -14,6 +14,7 @@ import type {
   EventsPageParams,
 } from '@/lib/api-types';
 import type { Api, EventsFilters } from '@/lib/api/resources';
+import type { EventMediaKind } from '@/lib/event-media';
 import { pipelineKeys } from './use-pipeline';
 import { formKeys } from './use-form-data';
 
@@ -148,20 +149,6 @@ export function useUpdateEvent() {
 }
 
 /**
- * Hook for partial event updates (e.g., status changes).
- * Uses PATCH instead of PUT.
- */
-export function useUpdateEventPartial() {
-  const api = useApi();
-  const onEventChanged = useEventCacheUpdates();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<Event> }) => api.events.updatePartial(id, data),
-    onSuccess: (data, { id }) => onEventChanged(id, data),
-  });
-}
-
-/**
  * Hook for setting (or clearing) a remote event's join link and visibility policy
  * via PUT /events/[id]/meeting-url.
  */
@@ -213,6 +200,29 @@ export function useUploadDriveSlides(id: number) {
   return useMutation({
     mutationFn: ({ file, onProgress }: { file: File; onProgress?: (progress: number) => void }) =>
       api.events.uploadDriveSlides(id, file, onProgress),
+    onSuccess: onLinkChanged,
+  });
+}
+
+/** Upload an event report or photo via multipart upload (`POST /upload/event-media/`). */
+export function useUploadEventMedia(id: number) {
+  const api = useApi();
+  const onLinkChanged = useContentLinkCacheInvalidation(id);
+
+  return useMutation({
+    mutationFn: ({
+      file,
+      kind,
+      label,
+      published,
+      onProgress,
+    }: {
+      file: File;
+      kind: EventMediaKind;
+      label?: string;
+      published?: boolean;
+      onProgress?: (progress: number) => void;
+    }) => api.events.uploadEventMedia(id, file, { kind, label, published }, onProgress),
     onSuccess: onLinkChanged,
   });
 }
@@ -481,6 +491,15 @@ export function useDeleteEvent() {
       // A pipeline request it was published from goes too, and frees its days.
       queryClient.invalidateQueries({ queryKey: pipelineKeys.all });
     },
+  });
+}
+
+export function useEventAttendanceFeedback(eventId: number, enabled = true) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...eventKeys.detail(eventId), "attendanceFeedback"],
+    queryFn: () => api.attendance.feedback(eventId),
+    enabled: enabled && eventId > 0,
   });
 }
 

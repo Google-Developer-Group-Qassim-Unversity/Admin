@@ -41,7 +41,7 @@ export function ListPager({
   const atEnd = page >= pageCount;
 
   return (
-    <div className="border-rule flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-line flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center justify-between gap-4 sm:justify-start">
         {summary ? (
           <div className="text-ink-2 tabular text-[13px]">{summary}</div>

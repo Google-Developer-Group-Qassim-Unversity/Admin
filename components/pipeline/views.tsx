@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Building2, ChevronRight, Crown, History, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
-import { waitingOnYou } from "@/components/dashboard/your-turn";
-import { Count, INK, Mortar, Plate, SectionHead } from "@/components/najdi";
+import { YourTurn, waitingOnYou } from "@/components/dashboard/your-turn";
+import { ListCard, ListEmpty } from "@/components/list-card";
+import { INK, CellGrid, SectionHead } from "@/components/gdg";
 import { RequestList, RequestRowsSkeleton } from "@/components/pipeline/request-list";
-import { BehalfNote, SuperAdminSeal, TEAMS, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
-import { TEAM_ICON } from "@/components/pipeline/shared";
+import { BehalfNote, TEAMS, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import { Button } from "@/components/ui/button";
 import { useRequestSlice } from "@/hooks/use-pipeline";
 import { isolate, useTimeAgo } from "@/lib/format";
@@ -27,39 +27,6 @@ function stateOf(request: EventRequestSummary, team: PipelineTeam): TaskState | 
 function byArrival(team: PipelineTeam) {
   return (a: EventRequestSummary, b: EventRequestSummary) =>
     (stateOf(a, team)?.opened_at ?? "").localeCompare(stateOf(b, team)?.opened_at ?? "");
-}
-
-/** A view's heading block: what this list is and whose it is. */
-function ViewHead({
-  icon,
-  tone = "neutral",
-  title,
-  description,
-  aside,
-  children,
-}: {
-  icon: LucideIcon;
-  tone?: "neutral" | "ochre" | "indigo";
-  title: React.ReactNode;
-  description: React.ReactNode;
-  aside?: React.ReactNode;
-  children?: React.ReactNode;
-}) {
-  return (
-    <header className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
-        <Plate tone={tone} icon={icon} size="lg" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h2 className="text-[19px] leading-tight font-bold">{title}</h2>
-            {aside}
-          </div>
-          <p className="text-ink-2 max-w-[62ch] text-[14px] text-pretty">{description}</p>
-        </div>
-      </div>
-      {children}
-    </header>
-  );
 }
 
 /** The past, newest first, a page at a time. */
@@ -86,15 +53,10 @@ function PastSection({
   const total = past.data?.total ?? 0;
 
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-1">
+    <section aria-labelledby={id}>
       <SectionHead
         id={id}
-        title={
-          <>
-            <History className="text-ink-2 size-4" aria-hidden="true" />
-            {title}
-          </>
-        }
+        title={title}
         count={total || undefined}
       />
       <RequestList
@@ -108,10 +70,10 @@ function PastSection({
       {total > (past.data?.items.length ?? 0) ? (
         <Button
           variant="outline"
-          className="mt-2 self-start"
+          className="mt-3"
           onClick={() => setSize((n) => Math.min(n + PAST_PAGE, ALL))}
           disabled={past.isFetching}
-        >
+       >
           {t("showMore", { count: Math.min(PAST_PAGE, total - (past.data?.items.length ?? 0)) })}
         </Button>
       ) : null}
@@ -125,59 +87,47 @@ function PastSection({
  * The caller's own department(s): what is waiting on them (fix, finish,
  * re-date, publish), what is with the teams, and what is over.
  */
-export function DepartmentView({ role, onBook }: { role: PipelineRole; onBook: () => void }) {
+export function DepartmentView({ role }: { role: PipelineRole }) {
   const t = useTranslations("pipeline.views");
-  const tw = useTranslations("pipeline.views.why");
   const departmentIds = [...role.ownDepartmentIds].sort((a, b) => a - b);
   const several = departmentIds.length > 1;
   const active = useRequestSlice({ departmentIds, state: "active", pageSize: ALL }, { enabled: departmentIds.length > 0 });
 
   if (!departmentIds.length) {
     return (
-      <div className="flex flex-col gap-4">
-        <ViewHead icon={Building2} title={t("department.title")} description={t("department.noneSuperAdmin")} />
-      </div>
+      <ListCard>
+        <ListEmpty>{t("department.noneSuperAdmin")}</ListEmpty>
+      </ListCard>
     );
   }
 
   const items = active.data?.items ?? [];
   const waiting = waitingOnYou(items);
   const waitingIds = new Set(waiting.map((w) => w.request.id));
-  const why = new Map(waiting.map((w) => [w.request.id, w.why]));
   const withTeams = items.filter((r) => !waitingIds.has(r.id));
+  const lost = new Set(waiting.filter((w) => w.why === "lost").map((w) => w.request.id));
+  const more = waiting.slice(1).map((w) => w.request);
 
   return (
     <div className="flex flex-col gap-7">
-      <ViewHead
-        icon={Building2}
-        tone={waiting.length ? "ochre" : "neutral"}
-        title={t("department.title")}
-        description={t("department.description")}
-      />
+      <YourTurn waiting={waiting} isPending={active.isPending} showMore={false} />
 
-      <section aria-labelledby="dept-waiting" className="flex flex-col gap-1">
-        <SectionHead id="dept-waiting" title={t("department.waiting")} count={waiting.length || undefined} countTone="ochre" />
-        <RequestList
-          items={waiting.map((w) => w.request)}
-          isPending={active.isPending}
-          empty={
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              {t("department.waitingNone")}
-              <Button variant="outline" size="sm" onClick={onBook}>
-                {t("department.book")}
-              </Button>
-            </span>
-          }
-          role={role}
-          showDepartment={several}
-          extra={(r) => {
-            const reason = why.get(r.id);
-            return reason && reason !== "hold" ? <span className={cn("font-bold", reason === "ready" ? INK.ochre : INK.madder)}>{tw(reason)}</span> : null;
-          }}
-        />
-      </section>
+      {more.length ? (
+        <section aria-labelledby="dept-waiting">
+          <SectionHead id="dept-waiting" title={t("department.waitingMore")} count={more.length} countTone="yellow" />
+          <RequestList
+            items={more}
+            isPending={false}
+            empty=""
+            role={role}
+            showDepartment={several}
+            // Its chip only says draft.
+            extra={(r) => (lost.has(r.id) ? <span className={cn("font-bold", INK.red)}>{t("department.datesLost")}</span> : null)}
+          />
+        </section>
+      ) : null}
 
-      <section aria-labelledby="dept-teams" className="flex flex-col gap-1">
+      <section aria-labelledby="dept-teams">
         <SectionHead id="dept-teams" title={t("department.withTeams")} count={withTeams.length || undefined} />
         <RequestList
           items={withTeams}
@@ -221,22 +171,14 @@ export function DeskView({ team, role }: { team: PipelineTeam; role: PipelineRol
 
   return (
     <div className="flex flex-col gap-7">
-      <ViewHead
-        icon={TEAM_ICON[team]}
-        tone={own && waiting.length ? "ochre" : "indigo"}
-        title={t("desk.title", { team: name })}
-        description={t(`desk.about.${team}`)}
-        aside={own ? <span className="bg-sunk text-ink-2 rounded-sm px-2 py-1 text-[12px] font-bold">{t("desk.yours")}</span> : null}
-      >
-        {!own ? <BehalfNote>{t("desk.overseen", { team: isolate(name) })}</BehalfNote> : null}
-      </ViewHead>
+      {!own ? <BehalfNote>{t("desk.overseen", { team: isolate(name) })}</BehalfNote> : null}
 
-      <section aria-labelledby={`${team}-waiting`} className="flex flex-col gap-1">
+      <section aria-labelledby={`${team}-waiting`}>
         <SectionHead
           id={`${team}-waiting`}
           title={own ? t("desk.waitingYours") : t("desk.waiting", { team: name })}
           count={waiting.length || undefined}
-          countTone={own ? "ochre" : undefined}
+          countTone={own ? "yellow" : undefined}
         />
         <RequestList
           items={waiting}
@@ -251,9 +193,9 @@ export function DeskView({ team, role }: { team: PipelineTeam; role: PipelineRol
       </section>
 
       {team === "design" && (returned.length || open.isPending) ? (
-        <section aria-labelledby="design-returned" className="flex flex-col gap-1">
+        <section aria-labelledby="design-returned">
           <SectionHead id="design-returned" title={t("desk.returned")} count={returned.length || undefined} />
-          <p className="text-ink-2 text-[13px]">{t("desk.returnedHint")}</p>
+          <p className="text-ink-2 -mt-1 mb-2 text-[13px]">{t("desk.returnedHint")}</p>
           <RequestList items={returned} isPending={open.isPending} empty="" role={role} />
         </section>
       ) : null}
@@ -278,7 +220,7 @@ export function DeskView({ team, role }: { team: PipelineTeam; role: PipelineRol
 
 /**
  * A super admin's view of everything: each team's queue on its own, then what
- * waits on departments, then the past. Nothing here is painted as theirs; the
+ * waits on departments, then the past. Nothing here is marked as theirs; the
  * point is to see who has what, and open a desk to step in.
  */
 export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView: (view: PipelineTeam | "department") => void }) {
@@ -302,61 +244,43 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
 
   return (
     <div className="flex flex-col gap-7">
-      <ViewHead
-        icon={Crown}
-        title={t("club.title")}
-        description={t("club.description")}
-        aside={<SuperAdminSeal />}
-      >
+      <div className="flex flex-col gap-3">
         {active.isPending ? (
           <RequestRowsSkeleton rows={1} />
         ) : (
-          <Mortar className="grid-cols-2 sm:grid-cols-4">
-            {[...TEAMS.map((team) => ({ key: team, label: tt(team), icon: TEAM_ICON[team], count: byTeam[team].length })), {
-              key: "departments" as const,
-              label: t("club.departments"),
-              icon: Building2,
-              count: onDepartments.length,
-            }].map((cell) => (
+          <CellGrid className="grid-cols-2 sm:grid-cols-4">
+            {[
+              ...TEAMS.map((team) => ({ key: team, label: tt(team), count: byTeam[team].length })),
+              { key: "departments" as const, label: t("club.departments"), count: onDepartments.length },
+            ].map((cell) => (
               <a
                 key={cell.key}
                 href={`#club-${cell.key}`}
-                className="bg-card hover:bg-background focus-visible:outline-ring flex min-h-16 items-center gap-2.5 rounded-[2px] px-3 py-2.5 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+                className="bg-card hover:bg-surface-2 focus-visible:outline-ring flex min-h-16 flex-col justify-center gap-0.5 px-4 py-3 outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
               >
-                <cell.icon className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
-                <span className="flex min-w-0 flex-col">
-                  <b className={cn("tabular text-[21px] leading-none font-bold", !cell.count && "text-ink-3")}>{cell.count}</b>
-                  <span className="text-ink-2 truncate text-[12.5px] font-medium">{t("club.waitingOn", { name: cell.label })}</span>
-                </span>
+                <b className={cn("tabular text-[24px] leading-tight font-bold", !cell.count && "text-ink-3")}>{cell.count}</b>
+                <span className="text-ink-2 text-[13px]">{t("club.waitingOn", { name: cell.label })}</span>
               </a>
             ))}
-          </Mortar>
+          </CellGrid>
         )}
-        {yours ? (
-          <p className="text-door-ochre-ink text-[13px] font-bold">{t("club.yoursToo", { count: yours })}</p>
-        ) : null}
-      </ViewHead>
+        {yours ? <p className="text-ink-2 text-[14px]">{t("club.yoursToo", { count: yours })}</p> : null}
+      </div>
 
       {TEAMS.map((team) => {
         const list = byTeam[team];
-        const Icon = TEAM_ICON[team];
         return (
-          <section key={team} id={`club-${team}`} aria-labelledby={`club-${team}-head`} className="flex scroll-mt-24 flex-col gap-1">
+          <section key={team} id={`club-${team}`} aria-labelledby={`club-${team}-head`} className="scroll-mt-24">
             <SectionHead
               id={`club-${team}-head`}
-              title={
-                <>
-                  <Icon className="text-ink-2 size-4" aria-hidden="true" />
-                  {t("club.teamQueue", { team: tt(team) })}
-                </>
-              }
+              title={t("club.teamQueue", { team: tt(team) })}
               count={list.length || undefined}
               action={
                 <button
                   type="button"
                   onClick={() => onOpenView(team)}
-                  className="text-door-indigo-ink inline-flex min-h-8 items-center gap-0.5 underline-offset-3 hover:underline"
-                >
+                  className="text-ink-2 hover:text-foreground focus-visible:outline-ring inline-flex min-h-8 items-center gap-0.5 rounded-md text-[14px] outline-none focus-visible:outline-2 pointer-coarse:min-h-11"
+               >
                   {t("club.openDesk", { team: tt(team) })}
                   <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                 </button>
@@ -376,15 +300,10 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
         );
       })}
 
-      <section id="club-departments" aria-labelledby="club-departments-head" className="flex scroll-mt-24 flex-col gap-1">
+      <section id="club-departments" aria-labelledby="club-departments-head" className="scroll-mt-24">
         <SectionHead
           id="club-departments-head"
-          title={
-            <>
-              <Building2 className="text-ink-2 size-4" aria-hidden="true" />
-              {t("club.departmentQueue")}
-            </>
-          }
+          title={t("club.departmentQueue")}
           count={onDepartments.length || undefined}
         />
         <RequestList
@@ -406,14 +325,3 @@ export function ClubView({ role, onOpenView }: { role: PipelineRole; onOpenView:
     </div>
   );
 }
-
-/** How many things wait on the caller in a view, for its tab. Own work only; overseen queues are not chores. */
-export function ViewCount({ count, own }: { count: number; own: boolean }) {
-  if (!count) return null;
-  return (
-    <Count tone={own ? "ochre" : undefined} className={cn("h-[18px] min-w-[18px] text-[11px]", !own && "bg-sunk text-ink-2 shadow-[inset_0_0_0_1px_var(--rule)]")}>
-      {count}
-    </Count>
-  );
-}
-

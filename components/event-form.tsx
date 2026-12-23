@@ -7,12 +7,11 @@ import { z } from "zod";
 import { Loader2, AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SectionHead } from "@/components/najdi";
+import { SectionHead } from "@/components/gdg";
 import { FormActions } from "@/components/form-actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { LocationToggle } from "@/components/ui/location-toggle";
 import { RegistrationToggle } from "@/components/ui/registration-toggle";
@@ -34,6 +33,7 @@ import { EVENT_LEVELS, type Action, type Department, type LocationType } from "@
 import { EventLevelSelect } from "@/components/event-level-select";
 import { formatLocalDateTime } from "@/lib/utils";
 import { isolate } from "@/lib/format";
+import { isEventFormOfficialAllowed } from "@/lib/official-event";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useTranslations } from "next-intl";
 
@@ -58,7 +58,13 @@ export const buildEventFormSchema = (t: (key: string) => string) =>
     image_url: z.string().nullable(),
     department_id: z.number({ required_error: t("departmentRequired") }),
     composite_action: z.array(z.any()).length(2, t("compositeActionRequired")),
-  });
+  }).refine(
+    (data) => !(data.is_official && !isEventFormOfficialAllowed(data.location_type)),
+    {
+      path: ["is_official"],
+      message: t("officialOnSiteOnly"),
+    },
+  );
 
 export const eventFormSchema = buildEventFormSchema((key) => key);
 
@@ -74,7 +80,6 @@ export interface EventFormProps {
   extraDepartment?: Department;
   onSubmit: (data: EventFormData) => Promise<void>;
   isSubmitting?: boolean;
-  getToken: () => Promise<string | null>;
   submitButtonText?: string;
   submittingText?: string;
 }
@@ -86,7 +91,6 @@ export function EventForm({
   extraDepartment,
   onSubmit,
   isSubmitting = false,
-  getToken,
   submitButtonText,
   submittingText,
 }: EventFormProps) {
@@ -128,6 +132,7 @@ export function EventForm({
   const watchName = watch("name");
   const watchLocationType = watch("location_type");
   const watchEndDate = watch("endDate");
+  const officialBlockedByOnline = !isEventFormOfficialAllowed(watchLocationType);
 
   const { isLoadingData, locationOptions } = useEventForm({
     watchName,
@@ -207,7 +212,11 @@ export function EventForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-[18px]"
+    >
+      <div className="flex min-w-0 flex-col gap-4 xl:gap-[18px]">
       <section aria-labelledby="event-form-details" className="panel space-y-5">
         <SectionHead id="event-form-details" title={t("sections.details")} />
         {/* Event Name */}
@@ -235,7 +244,7 @@ export function EventForm({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Label htmlFor="description">{tc("description")}</Label>
-            <Badge variant="secondary">{tc("optional")}</Badge>
+            <span className="text-ink-3 text-[14px]">{tc("optional")}</span>
           </div>
           <Textarea
             id="description"
@@ -257,7 +266,13 @@ export function EventForm({
               render={({ field }) => (
                 <LocationToggle
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(next) => {
+                    field.onChange(next);
+                    if (!isEventFormOfficialAllowed(next)) {
+                      setValue("is_official", false, { shouldDirty: true });
+                      clearErrors("is_official");
+                    }
+                  }}
                   className="w-full *:flex-1 *:pointer-coarse:h-11 md:w-fit md:*:flex-none"
                 />
               )}
@@ -349,21 +364,39 @@ export function EventForm({
         )}
 
         {/* Is Official - the whole row is the label, so it is a full-width tap target. */}
-        <div className="flex min-h-10 items-center gap-3">
-          <Controller
-            name="is_official"
-            control={control}
-            render={({ field }) => (
-              <Switch
-                id="is_official"
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-          <Label htmlFor="is_official" className="flex-1 cursor-pointer py-2">
-            {t("fields.official")}
-          </Label>
+        <div className="space-y-1.5">
+          <div className="flex min-h-10 items-center gap-3">
+            <Controller
+              name="is_official"
+              control={control}
+              render={({ field }) => (
+                <Switch
+                  id="is_official"
+                  checked={field.value}
+                  disabled={officialBlockedByOnline && !field.value}
+                  onCheckedChange={(checked) => {
+                    if (checked && officialBlockedByOnline) return;
+                    field.onChange(checked);
+                    clearErrors("is_official");
+                  }}
+                />
+              )}
+            />
+            <Label
+              htmlFor="is_official"
+              className={`flex-1 py-2 ${officialBlockedByOnline ? "text-ink-2" : "cursor-pointer"}`}
+            >
+              {t("fields.official")}
+            </Label>
+          </div>
+          {officialBlockedByOnline && (
+            <p className="text-ink-2 text-xs">{t("fields.officialOnlineBlocked")}</p>
+          )}
+          {errors.is_official && (
+            <p role="alert" className="text-sm text-destructive">
+              {errors.is_official.message}
+            </p>
+          )}
         </div>
 
         {/* Department and Composite Action Selection - Side by Side */}
@@ -459,7 +492,9 @@ export function EventForm({
         </div>
 
       </section>
-      <section aria-labelledby="event-form-poster" className="panel space-y-5">
+      </div>
+      {/* The poster beside the fields, where there is room for it. */}
+      <section aria-labelledby="event-form-poster" className="panel space-y-3 xl:sticky xl:top-24">
         <SectionHead id="event-form-poster" title={t("sections.poster")} />
         {/* Image Upload */}
         <Controller
@@ -469,7 +504,6 @@ export function EventForm({
             <EventImageUpload
               onChange={field.onChange}
               error={errors.image_url?.message}
-              getToken={getToken}
               initialValue={initialData?.image_url ?? undefined}
             />
           )}
@@ -477,8 +511,8 @@ export function EventForm({
 
       </section>
 
-      {/* Keep the save action outside the panels so it can stick above phone navigation. */}
-      <FormActions className="sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+      {/* Outside the panels, so it can stick to the bottom of the page. */}
+      <FormActions className="sm:-mx-6 sm:px-6 xl:col-span-2">
         <Button
           type="submit"
           className="md:min-w-40"

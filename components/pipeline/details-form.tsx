@@ -24,6 +24,7 @@ import {
   type EventRequestDetail,
 } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
+import { isAllOnlineDayModes, pipelineOfficialBlockReason } from "@/lib/official-event";
 
 function bookedDays(request: EventRequestDetail): string[] {
   if (!request.start_date || !request.end_date) return [];
@@ -83,6 +84,11 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
   const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
   const otherDepartments = (departments ?? []).filter((d) => d.id !== request.department.id);
   const official = request.within_official_hours;
+  const officialBlock = pipelineOfficialBlockReason({
+    locationScope: form.location_scope,
+    dayModes: form.day_modes,
+    days,
+  });
 
   return (
     <div className="flex flex-col gap-8">
@@ -179,7 +185,19 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
                     value={form.day_modes?.[day]}
                     options={["on_site", "online"]}
                     label={(o) => t(`modes.${o}`)}
-                    onChange={(v) => set("day_modes", { ...(form.day_modes ?? {}), [day]: v })}
+                    onChange={(v) =>
+                      draft.update((d) => {
+                        const nextModes = { ...(d.details.day_modes ?? {}), [day]: v };
+                        return {
+                          ...d,
+                          details: {
+                            ...d.details,
+                            day_modes: nextModes,
+                            ...(isAllOnlineDayModes(nextModes, days) ? { is_official: false } : {}),
+                          },
+                        };
+                      })
+                    }
                     disabled={disabled}
                   />
                 </div>
@@ -207,8 +225,8 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
         </div>
         {official === null ? null : (
           <p
-            className={`flex w-fit items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-bold ${
-              official ? "bg-door-green-soft text-door-green-ink" : "bg-door-ochre-soft text-door-ochre-ink"
+            className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+              official ? "bg-green-soft text-green-ink" : "bg-yellow-soft text-yellow-ink"
             }`}
           >
             {official ? <CircleCheck className="h-3.5 w-3.5" /> : <TriangleAlert className="h-3.5 w-3.5" />}
@@ -234,14 +252,24 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
               disabled={disabled}
             />
           </Field>
-          <Field label={t("isOfficial")} name="details.is_official">
+          <Field
+            label={t("isOfficial")}
+            name="details.is_official"
+            hint={
+              officialBlock === "outside"
+                ? t("officialBlockedOutside")
+                : officialBlock === "all_online"
+                  ? t("officialBlockedOnline")
+                  : t("isOfficialHint")
+            }
+          >
             <Choice
               ariaLabel={t("isOfficial")}
               value={form.is_official === null || form.is_official === undefined ? null : form.is_official ? "yes" : "no"}
               options={["yes", "no"] as const}
               label={(o) => t(`official.${o}`)}
-              onChange={(v) => set("is_official", v === "yes")}
-              disabled={disabled || form.location_scope === "outside"}
+              onChange={(v) => set("is_official", v === "yes" && officialBlock === null)}
+              disabled={disabled || (officialBlock !== null && form.is_official === false)}
             />
           </Field>
           <Field label={t("audience")} name="details.audience">

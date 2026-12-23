@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { FolderUp, MonitorPlay, Presentation, ShieldCheck, Plus } from 'lucide-react';
+import { FileText, FolderUp, Image as ImageIcon, MonitorPlay, Presentation, ShieldCheck, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -25,18 +25,20 @@ import type { ContentLinkKind } from '@/lib/api-types';
 interface ContentLinkAddDialogProps {
   eventId: number;
   initialKind?: ContentLinkKind;
+  allowedKinds?: ContentLinkKind[];
   buttonLabel?: string;
   triggerClassName?: string;
   size?: 'default' | 'sm' | 'lg' | 'icon';
 }
 
 // `other` stays valid in the schema (Phase 2 resurfaces it); the dialog here
-// only offers the two choices admins always know.
-const KIND_OPTIONS: ContentLinkKind[] = ['slides', 'recording'];
+// defaults to the slides/recording choices, while Media can pass report/photo.
+const DEFAULT_KIND_OPTIONS: ContentLinkKind[] = ['slides', 'recording'];
 
 export function ContentLinkAddDialog({
   eventId,
   initialKind,
+  allowedKinds = DEFAULT_KIND_OPTIONS,
   buttonLabel,
   triggerClassName,
   size,
@@ -47,6 +49,7 @@ export function ContentLinkAddDialog({
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState('');
   const [kind, setKind] = useState<ContentLinkKind | ''>(initialKind ?? '');
+  const showDriveHints = allowedKinds.some((k) => k === 'slides' || k === 'recording');
 
   const isUrlValid = url.trim() === '' || looksLikeUrl(url);
   const canCreate = useMemo(
@@ -101,16 +104,18 @@ export function ContentLinkAddDialog({
 
         {/* The fixed guidance from the issue discussion: members hear the
             sharing rules here, so the manual-add dialog carries them. */}
-        <ul className="bg-sunk text-ink-2 flex flex-col gap-2 rounded-lg p-3 text-sm">
-          <li className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span dir="auto">{t.rich('hints.setting', { em: (chunks) => <em>{chunks}</em> })}</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <FolderUp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span dir="auto">{t('hints.personal')}</span>
-          </li>
-        </ul>
+        {showDriveHints && (
+          <ul className="bg-surface-2 text-ink-2 flex flex-col gap-2 rounded-lg p-3 text-sm">
+            <li className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span dir="auto">{t.rich('hints.setting', { em: (chunks) => <em>{chunks}</em> })}</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <FolderUp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span dir="auto">{t('hints.personal')}</span>
+            </li>
+          </ul>
+        )}
 
         <div className="grid gap-3 py-1">
           <div className="grid gap-1.5">
@@ -152,7 +157,7 @@ export function ContentLinkAddDialog({
                 if (e.key === 'Enter') create();
               }}
             />
-            {!isUrlValid && <p className="text-door-madder-ink text-[13px]">{t('urlInvalid')}</p>}
+            {!isUrlValid && <p className="text-red-ink text-[13px]">{t('urlInvalid')}</p>}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="content-link-kind">{t('kindField')}</Label>
@@ -164,11 +169,15 @@ export function ContentLinkAddDialog({
                 <SelectValue placeholder={t('kindPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                {KIND_OPTIONS.map((option) => (
+                {allowedKinds.map((option) => (
                   <SelectItem key={option} value={option}>
                     <span className="inline-flex items-center gap-2">
                       {option === 'recording' ? (
                         <MonitorPlay className="size-4" />
+                      ) : option === 'report' ? (
+                        <FileText className="size-4" />
+                      ) : option === 'photo' ? (
+                        <ImageIcon className="size-4" />
                       ) : (
                         <Presentation className="size-4" />
                       )}

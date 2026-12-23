@@ -58,7 +58,7 @@ export function focusField(name: string) {
 }
 
 const INVALID =
-  "[&_[data-slot=input]]:border-door-madder [&_[data-slot=textarea]]:border-door-madder [&_[data-slot=select-trigger]]:border-door-madder [&_[role=radiogroup]]:ring-door-madder [&_[role=radiogroup]]:ring-1";
+  "[&_[data-slot=input]]:border-red [&_[data-slot=textarea]]:border-red [&_[data-slot=select-trigger]]:border-red [&_[role=radiogroup]]:ring-red [&_[role=radiogroup]]:ring-1";
 
 export function Field({
   label,
@@ -83,13 +83,13 @@ export function Field({
   const invalid = useIsMissing(name);
   return (
     <div id={name ? fieldId(name) : undefined} className={cn("flex scroll-mt-24 flex-col gap-1.5", invalid && INVALID, className)}>
-      <Label className={cn("flex items-baseline gap-1.5 text-sm font-bold", invalid && "text-door-madder-ink")}>
+      <Label className={cn("flex items-baseline gap-1.5 text-sm font-bold", invalid && "text-red-ink")}>
         {label}
         {optional ? <span className="text-ink-2 text-xs font-medium">{t("optional")}</span> : null}
       </Label>
       {children}
       {invalid ? (
-        <p className="text-door-madder-ink flex items-center gap-1 text-xs font-bold">
+        <p className="text-red-ink flex items-center gap-1 text-xs font-bold">
           <AlertCircle className="size-3.5 shrink-0" />
           {invalidText ?? t("required")}
         </p>
@@ -112,7 +112,7 @@ export function FormSection({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="border-foreground flex flex-col gap-0.5 border-b pb-2">
+      <div className="border-line flex flex-col gap-0.5 border-b pb-2">
         <h3 className="text-base font-bold">{title}</h3>
         {description ? <p className="text-ink-2 text-[13px]">{description}</p> : null}
       </div>
@@ -234,7 +234,7 @@ export function Chips<T extends string | number>({
               "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default pointer-coarse:min-h-11",
               on
                 ? "bg-foreground text-background"
-                : "bg-card text-ink-2 shadow-[inset_0_0_0_1px_var(--rule)] enabled:hover:text-foreground enabled:hover:shadow-[inset_0_0_0_1px_var(--adobe)]",
+                : "bg-card text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] enabled:hover:text-foreground enabled:hover:shadow-[inset_0_0_0_1px_var(--line-strong)]",
               disabled && !on && "opacity-60",
             )}
           >
@@ -253,4 +253,4 @@ export function Chips<T extends string | number>({
  * keep full contrast and just stop looking clickable.
  */
 export const READ_ONLY =
-  "[&_[data-slot=input]:disabled]:opacity-100 [&_[data-slot=textarea]:disabled]:opacity-100 [&_[data-slot=select-trigger]:disabled]:opacity-100 [&_[data-slot=input]:disabled]:bg-sunk/60 [&_[data-slot=textarea]:disabled]:bg-sunk/60 [&_[data-slot=select-trigger]:disabled]:bg-sunk/60 [&_[data-slot=input]:disabled]:cursor-default [&_[data-slot=textarea]:disabled]:cursor-default [&_[role=radiogroup]]:opacity-100 [&_[data-slot=input]:disabled]:placeholder:text-transparent [&_[data-slot=textarea]:disabled]:placeholder:text-transparent";
+  "[&_[data-slot=input]:disabled]:opacity-100 [&_[data-slot=textarea]:disabled]:opacity-100 [&_[data-slot=select-trigger]:disabled]:opacity-100 [&_[data-slot=input]:disabled]:bg-surface-2/60 [&_[data-slot=textarea]:disabled]:bg-surface-2/60 [&_[data-slot=select-trigger]:disabled]:bg-surface-2/60 [&_[data-slot=input]:disabled]:cursor-default [&_[data-slot=textarea]:disabled]:cursor-default [&_[role=radiogroup]]:opacity-100 [&_[data-slot=input]:disabled]:placeholder:text-transparent [&_[data-slot=textarea]:disabled]:placeholder:text-transparent";

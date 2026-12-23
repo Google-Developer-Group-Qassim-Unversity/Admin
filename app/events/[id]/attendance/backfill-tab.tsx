@@ -218,7 +218,7 @@ export function BackfillTab({
         href={config.sheetProcessorUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-door-indigo-ink inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
+        className="text-blue-ink inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
       >
         {t("getExportToken")}
         <ExternalLink className="h-3.5 w-3.5" />
@@ -279,7 +279,7 @@ export function BackfillTab({
                   <Badge
                     className={
                       isValidData
-                        ? "border-transparent bg-door-green-soft text-door-green-ink"
+                        ? "border-transparent bg-green-soft text-green-ink"
                         : ""
                     }
                     variant={isValidData ? "outline" : "destructive"}
@@ -463,7 +463,7 @@ export function BackfillTab({
                     <span className="text-sm text-ink-2">
                       {t("created")}
                     </span>
-                    <Badge className="tabular border-transparent bg-door-green-soft text-door-green-ink">
+                    <Badge className="tabular border-transparent bg-green-soft text-green-ink">
                       {summaryDialog?.created_count ?? 0}
                     </Badge>
                   </div>
@@ -486,7 +486,7 @@ export function BackfillTab({
                     <span className="text-sm text-ink-2">
                       {t("marked")}
                     </span>
-                    <Badge className="tabular border-transparent bg-door-green-soft text-door-green-ink">
+                    <Badge className="tabular border-transparent bg-green-soft text-green-ink">
                       {summaryDialog?.marked_count ?? 0}
                     </Badge>
                   </div>
@@ -494,14 +494,14 @@ export function BackfillTab({
                     <span className="text-sm text-ink-2">
                       {t("skipped")}
                     </span>
-                    <Badge className="tabular border-transparent bg-door-ochre-soft text-door-ochre-ink">
+                    <Badge className="tabular border-transparent bg-yellow-soft text-yellow-ink">
                       {summaryDialog?.already_attended_count ?? 0}
                     </Badge>
                   </div>
                 </div>
               </CardContent>
             </Card>
-            <div className="flex justify-between items-center p-3 bg-sunk rounded-md">
+            <div className="flex justify-between items-center p-3 bg-surface-2 rounded-lg">
               <span className="text-sm text-ink-2">{t("date")}</span>
               <span className="font-medium text-sm">
                 {summaryDialog

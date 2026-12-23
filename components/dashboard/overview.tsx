@@ -3,243 +3,148 @@
 import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Award, CalendarClock, ChevronRight, CornerUpLeft, FilePen, Radio, Users, type LucideIcon } from "lucide-react";
+import { Award, CalendarClock, CheckCircle2, FilePen, Radio, Users, type LucideIcon } from "lucide-react";
 
-import { INK, Mark, Mortar, Plate, SectionHead, SOFT, type DoorTone } from "@/components/najdi";
+import { EventThumb } from "@/components/event-bits";
+import { NextStepLink } from "@/components/event-card";
+import { RelativeDay } from "@/components/events-table";
+import { LIST_ROW, ListCard, ListEmpty, RowChevron, SectionLink } from "@/components/list-card";
+import { Count, IconTile, SectionHead } from "@/components/gdg";
+import { TeamsLine } from "@/components/pipeline/roles";
 import { TEAM_ICON, useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
-import { EVENT_LIFECYCLE_TONE, STAGE_STEP, URGENCY_TONE, stageToneFor } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { STAGE_STEP, StageBadge, StatusBadge, URGENCY_TONE } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AttentionItem, AttentionKind } from "@/hooks/use-attention";
-import {
-  isCustomEvent,
-  isEventLive,
-  isEventRegistrationOpen,
-  isEventUpcoming,
-  resolveLifecycleState,
-} from "@/lib/event-lifecycle";
-import { nextStepFor } from "@/lib/event-next-step";
+import { isEventLive, isEventUpcoming } from "@/lib/event-lifecycle";
 import { cn, parseLocalDateTime } from "@/lib/utils";
 import type { Event } from "@/lib/api-types";
 import type { EventRequestSummary, InboxItem } from "@/lib/pipeline-types";
 import { intlLocale, useTimeAgo } from "@/lib/format";
 
 const STEPS = ["draft", "in_review", "media", "ready", "published"] as const;
-const LINK = "text-door-indigo-ink inline-flex min-h-8 items-center hover:underline underline-offset-3";
 
-/** Requests per step of the path. A returned request counts on the review step. */
-export function stageCounts(requests: EventRequestSummary[]) {
-  const counts = [0, 0, 0, 0, 0];
-  let returned = 0;
-  for (const r of requests) {
-    const step = STAGE_STEP[r.stage];
-    if (step < 0) continue;
-    counts[step] += 1;
-    if (r.stage === "returned") returned += 1;
-  }
-  return { counts, returned };
-}
-
-/**
- * The pipeline at a glance on a phone: five doorways in mortar, a count in
- * each, coloured by whose turn the step is.
- */
-export function StageStrip({
-  requests,
-  title,
-  isPending,
-  quiet = false,
-}: {
-  requests: EventRequestSummary[];
-  title: string;
-  isPending: boolean;
-  /** Counts that are not the reader's to act on (a super admin's club): no "your move" ochre. */
-  quiet?: boolean;
-}) {
-  const t = useTranslations("pipeline");
-  const td = useTranslations("dashboard.stages");
-  const { counts, returned } = stageCounts(requests);
-  const tone: DoorTone[] = quiet ? ["umber", "indigo", "indigo", "umber", "green"] : ["ochre", "indigo", "indigo", "ochre", "green"];
-
+function ListSkeleton() {
   return (
-    <section aria-labelledby="stage-strip" className="flex flex-col gap-2">
-      <SectionHead id="stage-strip" title={title} action={<Link href="/pipeline" className={LINK}>{td("open")}</Link>} />
-      {isPending ? (
-        <Skeleton className="h-[76px] w-full" />
-      ) : (
-        <Mortar className="grid-cols-5">
-          {STEPS.map((step, i) => (
-            <div key={step} className="bg-card flex min-h-[76px] flex-col items-center justify-center gap-0.5 rounded-[2px] px-1 py-2 text-center">
-              <b className={cn("tabular text-[21px] leading-none font-bold", counts[i] ? INK[tone[i]] : "text-ink-3")}>{counts[i]}</b>
-              <span className="text-ink-2 text-[11.5px] leading-tight font-medium">{t(`stepNames.${step}`)}</span>
-            </div>
-          ))}
-        </Mortar>
-      )}
-      {returned ? (
-        <p className="text-door-madder-ink flex items-center gap-2 text-[13px] font-bold">
-          <CornerUpLeft className="size-4 shrink-0" />
-          {td("returned", { count: returned })}
-        </p>
-      ) : null}
-    </section>
+    <ListCard className="flex flex-col gap-3 p-4">
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-10 w-full" />
+    </ListCard>
   );
 }
 
 /**
- * The pipeline on a wide screen: one column per step, laid in mortar, each
- * request a card that names whose turn it is.
+ * Where every request stands, on a wide screen: one column per step. A card
+ * carries a note only when it says more than its column: sent back, or how far
+ * each team has got.
  */
 export function StageBoard({
   requests,
   title,
-  isPending,
-  isMine,
 }: {
   requests: EventRequestSummary[];
   title: string;
-  isPending: boolean;
-  /** Whether a request is the reader's move; only those get the "your move" ochre. Every request when absent. */
-  isMine?: (request: EventRequestSummary) => boolean;
 }) {
   const t = useTranslations("pipeline");
   const td = useTranslations("dashboard.stages");
   const departmentName = useDepartmentName();
   const formatRange = useFormatDateRange();
-  const { counts } = stageCounts(requests);
-  const MAX = 4;
+  const MAX = 3;
 
   return (
-    <section aria-labelledby="stage-board" className="bg-card ring-rule flex flex-col gap-3 rounded-xl p-5 ring-1">
+    <section aria-labelledby="stage-board">
       <SectionHead
         id="stage-board"
         title={title}
         count={requests.length || undefined}
-        action={<Link href="/pipeline" className={LINK}>{td("open")}</Link>}
+        action={<SectionLink href="/pipeline">{td("open")}</SectionLink>}
       />
-      {isPending ? (
-        <Skeleton className="h-40 w-full" />
-      ) : (
-        <Mortar className="grid-cols-5">
+        <div className="grid grid-cols-5 gap-3">
           {STEPS.map((step, i) => {
             const items = requests.filter((r) => STAGE_STEP[r.stage] === i);
             return (
-              <div key={step} className="bg-background flex min-h-40 flex-col gap-2 rounded-[2px] p-2.5">
-                <header className="border-rule flex items-center gap-2 border-b pb-1.5 text-[13px]">
-                  <svg viewBox="-1 -1 14 12" width="14" height="12" aria-hidden="true">
-                    <polygon
-                      points="0,10.5 12,10.5 6,0.5"
-                      strokeWidth="1.4"
-                      strokeLinejoin="round"
-                      className={i === 4 ? "fill-door-green stroke-door-green" : "stroke-adobe fill-none"}
-                    />
-                  </svg>
-                  <h3 className="flex-1 font-bold">{t(`stepNames.${step}`)}</h3>
-                  <span className="text-ink-2 tabular font-bold">{counts[i]}</span>
+              <div key={step} className="bg-surface-2 dark:bg-card flex min-w-0 flex-col gap-2 rounded-2xl p-2.5">
+                <header className="flex items-center justify-between gap-2 px-1.5 py-1">
+                  <h3 className="text-[14px] font-bold">{t(`stepNames.${step}`)}</h3>
+                  <Count>{items.length}</Count>
                 </header>
-                {items.slice(0, MAX).map((r) => {
-                  const mine = isMine ? isMine(r) : true;
-                  const tone = stageToneFor(r.stage, mine);
-                  return (
-                    <Link
-                      key={r.id}
-                      href={`/pipeline/requests/${r.id}`}
-                      className={cn(
-                        "flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-shadow outline-none focus-visible:outline-2 focus-visible:outline-ring",
-                        r.stage === "returned"
-                          ? "bg-door-madder-soft shadow-[inset_0_0_0_1px_var(--door-madder-ink)]"
-                          : (r.stage === "draft" || r.stage === "ready") && mine
-                            ? "bg-card shadow-[inset_0_0_0_1.5px_var(--door-ochre)] hover:shadow-[inset_0_0_0_1.5px_var(--door-ochre),var(--shadow-lift)]"
-                            : "bg-card shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--adobe),var(--shadow-lift)]",
-                      )}
-                    >
-                      <span className={cn("flex items-center gap-1.5 text-xs font-bold", INK[tone])}>
-                        <Mark tone={tone} className="size-2" />
-                        {t(`stage.${r.stage}`)}
-                      </span>
-                      <b className="text-[14px] leading-snug font-bold"><bdi>{r.title || t("requests.untitled")}</bdi></b>
-                      <span className="text-ink-2 text-xs">
-                        {departmentName(r.department)} ·{" "}
-                        <span className="tabular">{r.start_date ? formatRange(r.start_date, r.end_date) : t("requests.noDates")}</span>
-                      </span>
-                    </Link>
-                  );
-                })}
+                {items.slice(0, MAX).map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/pipeline/requests/${r.id}`}
+                    className="bg-card dark:bg-surface-2 hover:bg-background dark:hover:bg-surface-3 focus-visible:outline-ring flex flex-col items-start gap-0.5 rounded-lg px-3 py-2.5 transition-colors outline-none focus-visible:outline-2"
+                  >
+                    <b className="line-clamp-2 w-full text-[14px] leading-snug font-bold"><bdi>{r.title || t("requests.untitled")}</bdi></b>
+                    <span className="text-ink-2 w-full truncate text-[13px]"><bdi>{departmentName(r.department)}</bdi></span>
+                    <span className="text-ink-2 tabular text-[13px]">{r.start_date ? formatRange(r.start_date, r.end_date) : t("requests.noDates")}</span>
+                    {r.stage === "returned" ? <StageBadge stage="returned" className="mt-1.5" /> : null}
+                    {r.stage === "in_review" ? <TeamsLine request={r} className="mt-1 text-[13px]" /> : null}
+                  </Link>
+                ))}
                 {items.length > MAX ? (
-                  <Link href="/pipeline" className="text-ink-2 hover:text-foreground px-1 text-xs font-bold">
+                  <Link href="/pipeline" className="text-ink-2 hover:text-foreground px-1.5 py-1 text-[13px] font-bold">
                     {td("moreInStep", { count: items.length - MAX })}
                   </Link>
                 ) : null}
               </div>
             );
           })}
-        </Mortar>
-      )}
+        </div>
     </section>
   );
 }
 
-/** What is waiting on the caller's teams: a plate per team, newest task last. */
-export function TeamInbox({ items, isPending, panel = false }: { items: InboxItem[] | undefined; isPending: boolean; panel?: boolean }) {
+/** What is waiting on the caller's teams, oldest first. */
+export function TeamInbox({ items, title }: { items: InboxItem[]; title: string }) {
   const t = useTranslations("pipeline");
   const td = useTranslations("dashboard");
+  const departmentName = useDepartmentName();
+  const formatRange = useFormatDateRange();
   const timeAgo = useTimeAgo();
 
   return (
-    <section
-      aria-labelledby="team-inbox"
-      className={cn("flex flex-col gap-1", panel && "bg-card ring-rule rounded-xl px-5 pt-4 pb-2 ring-1")}
-    >
+    <section aria-labelledby="team-inbox">
       <SectionHead
         id="team-inbox"
-        title={t("inbox.title")}
-        count={items?.length || undefined}
-        countTone="ochre"
-        action={<Link href="/pipeline" className={LINK}>{td("openInbox")}</Link>}
+        title={title}
+        count={items.length}
+        countTone="yellow"
+        action={<SectionLink href={`/pipeline?view=${items[0].team}`}>{td("openInbox")}</SectionLink>}
       />
-      {isPending ? (
-        <Skeleton className="my-2 h-14 w-full" />
-      ) : !items?.length ? (
-        <p className="text-ink-2 py-4 text-sm">{t("inbox.none")}</p>
-      ) : (
-        <ul className="flex flex-col">
-          {items.map((item) => (
-            <li key={`${item.request.id}-${item.team}`}>
-              <Link
-                href={`/pipeline/requests/${item.request.id}`}
-                className="border-rule group hover:bg-card active:bg-sunk flex min-h-14 items-center gap-3 border-b px-1 py-2 outline-none last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-              >
-                <Plate tone="ochre" icon={TEAM_ICON[item.team]} />
+      <ListCard>
+        <ul>
+          {items.map(({ request, team, opened_at }) => (
+            <li key={`${request.id}-${team}`} className="last:*:border-b-0">
+              <Link href={`/pipeline/requests/${request.id}`} className={LIST_ROW}>
+                <IconTile tone="yellow" icon={TEAM_ICON[team]} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <b className="truncate text-[15px] font-bold"><bdi>{item.request.title || t("requests.untitled")}</bdi></b>
+                  <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
                   <span className="text-ink-2 truncate text-[13px]">
-                    {t(`teams.${item.team}`)} · {timeAgo(item.opened_at)}
+                    <bdi>{departmentName(request.department)}</bdi> ·{" "}
+                    <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
                   </span>
                 </span>
-                <ChevronRight className="text-ink-3 group-hover:text-foreground size-[18px] shrink-0 rtl:-scale-x-100" />
+                <span className="text-ink-2 shrink-0 text-[13px] @max-md:hidden">{t("views.arrived", { ago: timeAgo(opened_at) })}</span>
+                <RowChevron />
               </Link>
             </li>
           ))}
         </ul>
-      )}
+      </ListCard>
     </section>
   );
 }
 
-
 /** Published events that are live or upcoming, each with the one step it is waiting for. */
-export function EventsNow({ events, isPending, panel = false }: { events: Event[] | undefined; isPending: boolean; panel?: boolean }) {
+export function EventsNow({ events, isPending }: { events: Event[] | undefined; isPending: boolean }) {
   const t = useTranslations("dashboard");
-  const te = useTranslations("events");
   const locale = useLocale();
   const when = React.useMemo(
     () => new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
     [locale],
   );
-  const now = React.useMemo(() => new Date(), []);
-  const nowMs = now.getTime();
+  const [nowMs] = React.useState(() => Date.now());
   const list = (events ?? [])
-    .filter((e) => !isCustomEvent(e) && (isEventLive(e, nowMs) || isEventUpcoming(e, nowMs)))
+    .filter((e) => isEventLive(e, nowMs) || isEventUpcoming(e, nowMs))
     .sort((a, b) => {
       const aLive = isEventLive(a, nowMs);
       const bLive = isEventLive(b, nowMs);
@@ -249,45 +154,44 @@ export function EventsNow({ events, isPending, panel = false }: { events: Event[
     .slice(0, 5);
 
   return (
-    <section aria-labelledby="events-now" className={cn("flex flex-col gap-1", panel && "bg-card ring-rule rounded-xl px-5 pt-4 pb-2 ring-1")}>
-      <SectionHead id="events-now" title={t("events")} action={<Link href="/events" className={LINK}>{t("allEvents")}</Link>} />
+    <section aria-labelledby="events-now">
+      <SectionHead id="events-now" title={t("events")} action={<SectionLink href="/events">{t("allEvents")}</SectionLink>} />
       {isPending ? (
-        <Skeleton className="my-2 h-14 w-full" />
+        <ListSkeleton />
       ) : !list.length ? (
-        <p className="text-ink-2 py-4 text-sm">{t("noEvents")}</p>
+        <ListCard><ListEmpty>{t("noEvents")}</ListEmpty></ListCard>
       ) : (
-        <ul className="flex flex-col">
-          {list.map((e) => {
-            const state = resolveLifecycleState(e, nowMs);
-            const tone = EVENT_LIFECYCLE_TONE[state];
-            const step = nextStepFor(e, now);
-            const regOpen = isEventRegistrationOpen(e, nowMs);
-            return (
-              <li key={e.id} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2 last:border-b-0">
-                <Mark tone={tone} />
-                <Link href={`/events/${e.id}`} className="flex min-w-0 flex-1 flex-col gap-0.5 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                  <b className="truncate text-[15px] font-bold"><bdi>{e.name}</bdi></b>
-                  <span className="text-ink-2 truncate text-[13px]">
-                    <span className={cn("font-bold", INK[tone])}>{te(`lifecycle.${state}`)}</span>
-                    {regOpen ? (
-                      <>
-                        {" · "}
-                        <span className="text-door-green-ink font-medium">{te("registration.open")}</span>
-                      </>
-                    ) : null}
-                    {" · "}
-                    <span className="tabular">{when.format(parseLocalDateTime(e.start_datetime))}</span>
-                  </span>
-                </Link>
-                {step.key !== "done" && step.key !== "cancelled" ? (
-                  <Link href={step.href} className="text-ink-2 hover:text-foreground shrink-0 text-[12.5px] font-bold">
-                    {te(`nextStep.${step.key}`)}
-                  </Link>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+        <ListCard>
+          <ul>
+            {list.map((e) => {
+              const start = parseLocalDateTime(e.start_datetime);
+              return (
+                <li key={e.id} className="border-line has-[a:hover]:bg-surface-2 relative flex items-center gap-3 border-b px-4 py-2.5 transition-colors last:border-b-0">
+                  <EventThumb event={e} className="max-@lg:self-start" />
+                  <div className="flex min-w-0 flex-1 flex-col @lg:flex-row @lg:items-center @lg:gap-4">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <Link
+                        href={`/events/${e.id}`}
+                        className="focus-visible:after:outline-ring line-clamp-2 text-[15px] leading-snug font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 @lg:line-clamp-1"
+                      >
+                        <bdi>{e.name}</bdi>
+                      </Link>
+                      <span className="text-ink-2 tabular truncate text-[13px]">{when.format(start)}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 @lg:shrink-0">
+                      {isEventLive(e, nowMs) ? (
+                        <StatusBadge event={e} now={nowMs} />
+                      ) : (
+                        <span className="text-ink-2 text-[13px]"><RelativeDay date={start} now={nowMs} /></span>
+                      )}
+                      <NextStepLink event={e} now={nowMs} />
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </ListCard>
       )}
     </section>
   );
@@ -301,18 +205,16 @@ const ATTENTION_ICON: Record<AttentionKind, LucideIcon> = {
   certificates: Award,
 };
 
-/** Everything waiting on an admin, ranked by how much it hurts to leave it. */
+/** Everything waiting on an admin, ranked by how much it hurts to leave it. Each row goes to where it is done. */
 export function AttentionList({
   items,
   oldDraftsCount = 0,
   isPending,
-  panel = false,
   club = false,
 }: {
   items: AttentionItem[];
   oldDraftsCount?: number;
   isPending: boolean;
-  panel?: boolean;
   /** A super admin sees every department's events: say so, and name each event's department. */
   club?: boolean;
 }) {
@@ -321,86 +223,75 @@ export function AttentionList({
   const locale = useLocale();
 
   return (
-    <section aria-labelledby="attention" className={cn("flex flex-col gap-1", panel && "bg-card ring-rule rounded-xl px-5 pt-4 pb-2 ring-1")}>
+    <section aria-labelledby="attention">
       <SectionHead id="attention" title={club ? t("attentionClub") : t("attention")} count={items.length || undefined} />
       {isPending ? (
-        <Skeleton className="my-2 h-14 w-full" />
-      ) : !items.length ? (
-        <div className="flex items-center gap-3 py-3">
-          <span className={cn("grid size-8 shrink-0 place-items-center rounded-sm", SOFT.green)}>
-            <Award className="size-4" />
-          </span>
-          <div className="flex flex-col">
-            <b className="text-sm font-bold">{t("allClearTitle")}</b>
-            <span className="text-ink-2 text-[13px]">{t("allClearBody")}</span>
-          </div>
-        </div>
+        <ListSkeleton />
       ) : (
-        <ul className="flex flex-col">
-          {items.map((item) => (
-            <li key={item.id} className="border-rule flex min-h-14 items-center gap-3 border-b px-1 py-2 last:border-b-0">
-              <Plate tone={URGENCY_TONE[item.urgency]} icon={ATTENTION_ICON[item.kind]} size="sm" />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <b className="truncate text-[14.5px] font-bold">{tq(`${item.kind}.title`, { count: item.count ?? 0, days: item.days })}</b>
-                <span className="text-ink-2 truncate text-[13px]">
-                  <bdi>{item.event.name}</bdi>
-                  {club && (item.event.department_ar_name || item.event.department_name) ? (
-                    <>
-                      {" · "}
-                      <bdi className="font-bold">
-                        {locale === "ar" ? item.event.department_ar_name ?? item.event.department_name : item.event.department_name}
-                      </bdi>
-                    </>
-                  ) : null}{" "}
-                  · {tq(`${item.kind}.detail`, { days: item.days })}
-                </span>
-              </div>
-              <Button asChild variant="outline" size="sm" className="shrink-0">
-                <Link href={item.href}>{tq(`${item.kind}.action`)}</Link>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <ListCard>
+          <ul>
+            {!items.length ? (
+              <li className="border-line flex min-h-16 items-center gap-3 border-b px-4 py-3 last:border-b-0">
+                <IconTile tone="green" icon={CheckCircle2} />
+                <b className="text-[15px] font-bold">{t("allClearTitle")}</b>
+              </li>
+            ) : null}
+            {items.map((item) => {
+              const department = club
+                ? locale === "ar"
+                  ? item.event.department_ar_name ?? item.event.department_name
+                  : item.event.department_name
+                : null;
+              return (
+                <li key={item.id} className="last:*:border-b-0">
+                  <Link href={item.href} className={LIST_ROW}>
+                    <IconTile tone={URGENCY_TONE[item.urgency]} icon={ATTENTION_ICON[item.kind]} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <b className="line-clamp-2 text-[15px] leading-snug font-bold">
+                        {tq(`${item.kind}.title`, { count: item.count ?? 0, days: item.days })}
+                      </b>
+                      <span className="text-ink-2 truncate text-[13px]"><bdi>{item.event.name}</bdi></span>
+                      <span className="text-ink-2 text-[13px]">
+                        {department ? <><bdi>{department}</bdi> · </> : null}
+                        {tq(`${item.kind}.detail`, { days: item.days })}
+                      </span>
+                    </span>
+                    <span className="sr-only">{tq(`${item.kind}.action`)}</span>
+                    <RowChevron />
+                  </Link>
+                </li>
+              );
+            })}
+            {oldDraftsCount > 0 ? (
+              <li className="last:*:border-b-0">
+                <Link href="/events?view=drafts" className={cn(LIST_ROW, "text-ink-2 min-h-12 text-[14px]")}>
+                  <span className="min-w-0 flex-1">{tq("oldDrafts", { count: oldDraftsCount })}</span>
+                  <RowChevron />
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        </ListCard>
       )}
-      {!isPending && oldDraftsCount > 0 ? (
-        <Link
-          href="/events?view=drafts"
-          className="border-rule text-ink-2 hover:text-foreground flex min-h-11 items-center gap-2.5 border-t px-1 py-2 text-[13px] transition-colors"
-        >
-          <Mark tone="umber" />
-          <span className="min-w-0 flex-1 truncate">{tq("oldDrafts", { count: oldDraftsCount })}</span>
-          <ChevronRight aria-hidden className="text-ink-3 size-4 shrink-0 rtl:-scale-x-100" />
-        </Link>
-      ) : null}
     </section>
   );
 }
 
 export type Stat = { label: string; value: React.ReactNode; note?: string };
 
-/** The real numbers, as a labelled row on desktop and a quiet line on a phone. */
+/** The real numbers, two by two, or in one row where there is room. */
 export function Stats({ stats }: { stats: Stat[] }) {
   return (
-    <>
-      <p className="text-ink-2 text-center text-[12.5px] md:hidden">
-        {stats.map((s, i) => (
-          <React.Fragment key={s.label}>
-            {i ? " · " : ""}
-            <b className="tabular text-foreground font-bold">{s.value}</b> {s.label}
-          </React.Fragment>
-        ))}
-      </p>
-      <dl className="bg-card ring-rule hidden rounded-xl ring-1 md:grid md:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
-        {stats.map((s) => (
-          <div key={s.label} className="border-rule border-e px-5 py-3.5 last:border-e-0">
-            <dt className="text-ink-2 text-[13px] font-medium">{s.label}</dt>
-            <dd className="flex items-baseline gap-2.5 text-[21px] font-bold">
-              <span className="tabular">{s.value}</span>
-              {s.note ? <small className="text-ink-2 text-[12.5px] font-medium">{s.note}</small> : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </>
+    <div className="@container">
+    <dl className="bg-line border-line grid grid-cols-2 gap-px overflow-hidden rounded-xl border @lg:flex">
+      {stats.map((s) => (
+        <div key={s.label} className="bg-card flex flex-1 flex-col-reverse justify-end gap-0.5 px-4 py-3.5 last:odd:col-span-2">
+          {s.note ? <dd className="text-ink-3 text-[13px]">{s.note}</dd> : null}
+          <dt className="text-ink-2 text-[13px]">{s.label}</dt>
+          <dd className="tabular text-[24px] leading-tight font-bold">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+    </div>
   );
 }

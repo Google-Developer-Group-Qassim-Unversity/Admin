@@ -15,7 +15,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -44,8 +43,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-import { getCertificateEvents, sendManualCertificate } from "@/lib/api";
-import type { Event, Member, CertificateLanguage } from "@/lib/api-types";
+import { useApi } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
+import type { Event, Member, CertificateLanguage, ManualCertificateRequest } from "@/lib/api-types";
 
 import type { RecipientRow, EventFormData } from "./types";
 import { MemberSearchDialog } from "./member-search-dialog";
@@ -75,7 +75,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
   const tf = useTranslations("common.fields");
   const tDirect = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
+  const api = useApi();
 
   const [events, setEvents] = React.useState<Event[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -107,23 +107,23 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
     async function fetchEvents() {
       setIsLoading(true);
       setError(null);
-      const response = await getCertificateEvents(getToken);
-      if (response.success) {
-        setEvents(response.data);
-      } else {
-        setError(response.error.message);
+      try {
+        setEvents(await api.events.withCertificates());
+      } catch (err) {
+        setError(errorMessage(err, "An unexpected error occurred"));
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     fetchEvents();
-  }, [getToken]);
+  }, [api]);
 
   const handleSelectEvent = (event: Event) => {
     setEventForm({
       event_id: event.id,
       name: event.name,
       date: toDateString(event.start_datetime),
-      official: event.is_official,
+      official: Boolean(event.is_official),
     });
     setComboboxOpen(false);
   };
@@ -186,7 +186,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
 
     setIsSubmitting(true);
 
-    const payload: Parameters<typeof sendManualCertificate>[0] = {
+    const payload: ManualCertificateRequest = {
       language,
       members: validRecipients.map((r) =>
         r.member_id
@@ -205,16 +205,16 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       };
     }
 
-    const response = await sendManualCertificate(payload, getToken);
-    if (response.success) {
-      toast.success(response.data.message);
+    try {
+      const data = await api.certificates.sendManual(payload);
+      toast.success(data.message);
       setRecipients([{ name: "", email: "", gender: "Male" }]);
       onSent({ close: true });
-    } else {
-      toast.error(response.error.message);
+    } catch (err) {
+      toast.error(errorMessage(err, "An unexpected error occurred"));
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitting(false);
   };
 
   const sendButton = (
@@ -222,7 +222,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       type="button"
       onClick={handleSend}
       disabled={isSubmitting || validRecipientCount === 0 || !isEventValid}
-      variant="ochre"
+      variant="default"
       size="lg"
     >
       {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}
@@ -280,9 +280,9 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                   <PopoverTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="field"
                       role="combobox"
-                      className="w-full justify-between px-3 text-sm"
+                      className="w-full justify-between px-3.5"
                     >
                       {selectedEvent ? (
                         <span dir="auto" className="truncate">{selectedEvent.name}</span>
@@ -432,7 +432,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                   {recipients.map((recipient, index) => (
                     <div
                       key={index}
-                      className="relative grid grid-cols-1 md:grid-cols-12 gap-3 p-3 rounded-lg bg-sunk ring-1 ring-rule"
+                      className="relative grid grid-cols-1 md:grid-cols-12 gap-3 p-3 rounded-lg bg-surface-2 ring-1 ring-line"
                     >
                       {recipients.length > 1 && (
                         <Button
@@ -441,7 +441,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                           size="icon"
                           onClick={() => removeRecipient(index)}
                           aria-label={tc("remove")}
-                          className="absolute -end-2 -top-2 size-8 rounded-sm bg-card ring-1 ring-rule hover:text-door-madder-ink md:size-6"
+                          className="absolute -end-2 -top-2 size-8 rounded-full bg-card ring-1 ring-line hover:text-red-ink md:size-6"
                         >
                           <X className="h-3 w-3" />
                         </Button>

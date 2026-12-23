@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plate, SectionHead } from "@/components/najdi";
+import { ListCard, ListEmpty } from "@/components/list-card";
+import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -29,6 +30,7 @@ import { intlLocale, isolate } from "@/lib/format";
 
 export default function ManageSemestersPage() {
   const t = useTranslations("semestersPage");
+  const tn = useTranslations("nav");
   const tc = useTranslations("common.actions");
   const locale = useLocale();
   // The API sends plain YYYY-MM-DD; reading it as UTC keeps the day from shifting.
@@ -111,7 +113,7 @@ export default function ManageSemestersPage() {
       <Button
         variant="ghost"
         size="icon-sm"
-        className="text-door-madder-ink hover:bg-door-madder-soft"
+        className="text-red-ink hover:bg-red-soft"
         onClick={() => { setPendingDelete(semester); setDeleteOpen(true); }}
         title={t("delete")}
       >
@@ -122,8 +124,8 @@ export default function ManageSemestersPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={CalendarRange}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1200px] flex-col gap-6">
+      <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/settings", label: tn("settings") }}>
         <Button onClick={openAdd}>
           <CalendarPlus className="h-4 w-4" />
           {t("addSemester")}
@@ -141,28 +143,19 @@ export default function ManageSemestersPage() {
       )}
 
       {!isLoading && !error && (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <SectionHead title={t("allSemesters")} count={rows.length} />
-            {/* A sentence, not a heading action: it has to wrap on a phone. */}
-            <p className="text-ink-2 text-[13px] text-pretty">{t("countDescription", { count: rows.length })}</p>
-          </div>
-          <div>
+        <section aria-label={t("title")}>
+          <ListCard>
             {rows.length === 0 ? (
-              <p className="text-ink-2 py-6 text-center text-sm">
-                {t("noneYet")}
-              </p>
+              <ListEmpty>{t("noneYet")}</ListEmpty>
             ) : (
               <>
               {/* Phones: one row per semester - name, codes and dates, badges, actions. */}
-              <ul className="-mt-3 flex flex-col md:hidden">
+              <ul className="flex flex-col md:hidden">
                 {rows.map((semester) => (
-                  <li key={semester.id} className="border-rule flex items-start gap-3 border-b px-1 py-3.5">
-                    <Plate tone={semester.is_current ? "green" : "umber"} icon={CalendarRange} size="sm" />
+                  <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
+                    <IconTile tone={semester.is_current ? "green" : "gray"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="font-bold" dir="auto">
-                        {semester.name}
-                      </span>
+                      <bdi className="font-bold">{semester.name}</bdi>
                       <span className="text-ink-2 tabular text-[13px]">
                         {semester.hijri_code} · {semester.gregorian_code}
                       </span>
@@ -175,7 +168,7 @@ export default function ManageSemestersPage() {
                   </li>
                 ))}
               </ul>
-              <div className="bg-card ring-rule hidden overflow-x-auto rounded-xl ring-1 md:block">
+              <div className="hidden md:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -191,7 +184,7 @@ export default function ManageSemestersPage() {
                   <TableBody>
                     {rows.map((semester) => (
                       <TableRow key={semester.id}>
-                        <TableCell className="font-bold" dir="auto">{semester.name}</TableCell>
+                        <TableCell className="font-bold"><bdi>{semester.name}</bdi></TableCell>
                         <TableCell className="tabular">{semester.hijri_code}</TableCell>
                         <TableCell className="tabular">{semester.gregorian_code}</TableCell>
                         <TableCell className="tabular">{formatDate(semester.start_date)}</TableCell>
@@ -209,7 +202,7 @@ export default function ManageSemestersPage() {
               </div>
               </>
             )}
-          </div>
+          </ListCard>
         </section>
       )}
 
@@ -233,7 +226,7 @@ export default function ManageSemestersPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteSemester.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <AlertDialogAction variant="madder" onClick={handleDelete} disabled={deleteSemester.isPending}>
+            <AlertDialogAction variant="danger" onClick={handleDelete} disabled={deleteSemester.isPending}>
               {deleteSemester.isPending ? t("deleting") : t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

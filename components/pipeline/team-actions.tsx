@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, CornerUpLeft, Timer, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, DoorPanel } from "@/components/najdi";
+import { StateCard, CardPanel } from "@/components/gdg";
 import { Countdown } from "@/components/pipeline/countdown";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { Button } from "@/components/ui/button";
@@ -22,12 +22,12 @@ import { useCompleteTask, useReturnRequest } from "@/hooks/use-pipeline";
 import type { EventRequestDetail, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
- * A team's buttons, for a door that is already open: one green "Mark <team>
+ * A team's buttons, for a card that is already open: one green "Mark <team>
  * done" per team whose turn it is, and "Return with notes" when Design still
  * may. Design finishes with its poster (design-poster) and Logistics by
  * confirming the event (logistics-confirmation), so only Media's finish button
- * is drawn here; the doors around them are each station's (media-desk, the
- * poster's door, the dashboard's).
+ * is drawn here; the cards around them are each station's (media-desk, the
+ * poster's card, the dashboard's).
  */
 export function TeamActionButtons({
   request,
@@ -35,7 +35,7 @@ export function TeamActionButtons({
   teams: only,
 }: {
   request: EventRequestDetail;
-  /** Drawn on the wall (a super admin's frame) rather than on an ochre door. */
+  /** Drawn on the page (a super admin's frame) rather than on a dark card. */
   onWall?: boolean;
   /** Only these teams' buttons (the reader's own), when some are not theirs to press. */
   teams?: PipelineTeam[];
@@ -64,7 +64,7 @@ export function TeamActionButtons({
   return (
     <div className="grid gap-2 sm:flex sm:flex-wrap">
       {teams.map((team) => (
-        <Button key={team} variant="green" size="lg" onClick={() => onComplete(team)} disabled={complete.isPending}>
+        <Button key={team} variant="default" size="lg" onClick={() => onComplete(team)} disabled={complete.isPending}>
           <CheckCircle2 />
           {t("markTeamDone", { team: tt(team) })}
         </Button>
@@ -73,7 +73,6 @@ export function TeamActionButtons({
         <Button
           variant="outline"
           size="lg"
-          className={onWall ? undefined : "text-on-door-ochre shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-black/8"}
           onClick={() => setReturning(true)}
         >
           <CornerUpLeft />
@@ -109,7 +108,7 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
         }
       >
         {request.return_notes ? (
-          <blockquote className="bg-door-madder-soft text-door-madder-ink rounded-sm px-3.5 py-3 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+          <blockquote className="bg-red-soft text-red-ink rounded-2xl px-4 py-3 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
             {request.return_notes}
           </blockquote>
         ) : null}
@@ -118,9 +117,9 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
   }
 
   return (
-    <Door tone="madder" aria-labelledby="returned-title">
+    <StateCard tone="red" aria-labelledby="returned-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="returned-title" className="font-display text-[21px] leading-tight font-semibold">
+        <h2 id="returned-title" className="text-xl leading-snug font-extrabold">
           {t("returnedTitle")}
         </h2>
         {clock ? (
@@ -132,12 +131,12 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
         ) : null}
       </div>
       {request.return_notes ? (
-        <DoorPanel>
+        <CardPanel>
           <blockquote className="text-[15px] leading-relaxed font-medium whitespace-pre-wrap">{request.return_notes}</blockquote>
-        </DoorPanel>
+        </CardPanel>
       ) : null}
       <p className="text-sm font-medium">{t("returnedHint")}</p>
-    </Door>
+    </StateCard>
   );
 }
 
@@ -146,7 +145,7 @@ export function PenaltyNote({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.review");
   if (!request.penalty) return null;
   return (
-    <p className="bg-door-madder-soft text-door-madder-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
+    <p className="bg-red-soft text-red-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" />
       {t("penalty", { points: request.penalty.points, days: request.penalty.late_days })}
     </p>
@@ -186,14 +185,14 @@ function ReturnDialog({
         <DialogHeader>
           <DialogTitle>{t("returnTitle")}</DialogTitle>
           <DialogDescription>{t("returnHint")}</DialogDescription>
-          {onBehalf ? <p className="text-door-madder-ink text-sm font-medium">{t("returnFor")}</p> : null}
+          {onBehalf ? <p className="text-red-ink text-sm font-medium">{t("returnFor")}</p> : null}
         </DialogHeader>
         <Textarea rows={5} autoFocus value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("notesPlaceholder")} />
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
-          <Button variant="madder" onClick={onConfirm} disabled={!notes.trim() || mutation.isPending}>
+          <Button variant="danger" onClick={onConfirm} disabled={!notes.trim() || mutation.isPending}>
             <CornerUpLeft />
             {t("returnConfirm")}
           </Button>

@@ -7,7 +7,6 @@ API. The public site is [Website](https://github.com/Google-Developer-Group-Qass
 
 ```bash
 pnpm install
-pnpm fonts            # Thmanyah Sans; its licence forbids committing it
 pnpm run dev          # runs via infisical, port 3000
 pnpm run typecheck
 pnpm run lint

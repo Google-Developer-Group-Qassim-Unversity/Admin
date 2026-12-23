@@ -58,17 +58,9 @@ export function useRoleName(roles: ClubRole[]) {
   };
 }
 
-/** Whether a department colour is light enough that its plate needs dark ink. */
-function isLight(hex: string) {
-  const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex);
-  if (!match) return false;
-  const [r, g, b] = match.slice(1).map((part) => parseInt(part, 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
-}
-
 /**
- * The department's own door: its colour is its identity, so it paints the
- * plate (state colours stay on marks and pills around it).
+ * The department's own tile: its colour is its identity, so it paints the
+ * tile (state colours stay on marks and pills around it).
  */
 export function DepartmentIcon({
   icon,
@@ -82,26 +74,26 @@ export function DepartmentIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "plate-depth grid shrink-0 place-items-center rounded-t-[4px] rounded-b-[2px]",
-        size === "sm" && "h-9 w-8 [&_svg]:size-4",
-        size === "md" && "h-11 w-10 [&_svg]:size-[18px]",
-        size === "lg" && "h-[52px] w-12 [&_svg]:size-6",
+        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_16%,transparent)]",
+        size === "sm" && "size-9 rounded-[12px] [&_svg]:size-4",
+        size === "md" && "size-10 rounded-[14px] [&_svg]:size-[18px]",
+        size === "lg" && "size-14 rounded-[16px] [&_svg]:size-6",
       )}
-      style={{ backgroundColor: color, color: isLight(color) ? "#2b1c0c" : "#ffffff" }}
+      style={{ "--dept": color } as React.CSSProperties}
     >
       <Icon strokeWidth={1.75} />
     </span>
   );
 }
 
-/** A member's initials on a small square of plaster. */
+/** A member's initials in a circle. */
 export function MemberAvatar({ name, small = false }: { name: string; small?: boolean }) {
   const initials = memberInitials(name);
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "bg-sunk text-foreground flex shrink-0 items-center justify-center rounded-[3px] font-bold shadow-[inset_0_0_0_1px_var(--rule)]",
+        "bg-surface-2 text-ink-2 flex shrink-0 items-center justify-center rounded-full font-bold",
         small ? "size-6 text-[10px]" : "size-9 text-xs",
       )}
     >
@@ -112,9 +104,9 @@ export function MemberAvatar({ name, small = false }: { name: string; small?: bo
 
 export function DepartmentTypeBadge({ type }: Pick<ClubDepartment, "type">) {
   const t = useTranslations("clubStructure");
-  // Type is information, not state: specialised is informational indigo,
-  // administrative stays on the wall.
-  return <Badge variant={type === "administrative" ? "secondary" : "indigo"}>{t(`types.${type}`)}</Badge>;
+  // Type is information, not state: specialised is informational blue,
+  // administrative stays neutral.
+  return <Badge variant={type === "administrative" ? "secondary" : "blue"}>{t(`types.${type}`)}</Badge>;
 }
 
 /** Officer seats are ranks, not states: ink for the leader, an outline for a VP. */
@@ -148,8 +140,8 @@ export function ClubLoading({ overview = false }: { overview?: boolean }) {
       {overview && <Skeleton aria-hidden="true" className="h-[74px] rounded-xl" />}
       <div aria-hidden="true" className="flex flex-col gap-2">
         {Array.from({ length: overview ? 4 : 3 }, (_, index) => (
-          <div key={index} className="border-rule flex items-center gap-3 border-b py-3">
-            <Skeleton className="h-11 w-10 rounded-[4px]" />
+          <div key={index} className="border-line flex items-center gap-3 border-b py-3">
+            <Skeleton className="h-11 w-10 rounded-full" />
             <div className="flex flex-1 flex-col gap-1.5">
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="h-3 w-1/2" />

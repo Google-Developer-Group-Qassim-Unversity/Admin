@@ -1,10 +1,8 @@
 import { useAuth } from '@clerk/nextjs';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Form, GoogleFormData, FormType } from '@/lib/api-types';
-import { ApiRequestError, updateForm, attachForm, unattachForm, getFormSchema } from '@/lib/api';
 import { useApi } from '@/lib/api/client';
-
-type GetTokenFn = () => Promise<string | null>;
+import { ApiRequestError } from '@/lib/api/errors';
 
 // Query keys
 export const formKeys = {
@@ -57,20 +55,15 @@ export function useFormData(eventId: number) {
   });
 }
 
-export function useFormSchema(formId: number | null | undefined, getToken?: GetTokenFn) {
+export function useFormSchema(formId: number | null | undefined) {
+  const api = useApi();
   return useQuery({
     queryKey: formSchemaKeys.byFormId(formId ?? 0),
     queryFn: async () => {
       if (!formId) {
         throw new Error('Form ID is required');
       }
-
-      const result = await getFormSchema(formId, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-
-      return result.data;
+      return api.forms.schema(formId);
     },
     enabled: !!formId,
   });
@@ -82,17 +75,12 @@ export function useFormSchema(formId: number | null | undefined, getToken?: GetT
  * event with a different email re-invites without re-copying the form - this
  * is what "request access for a different email" uses.
  */
-export function useAttachForm(eventId: number, getToken?: GetTokenFn) {
+export function useAttachForm(eventId: number) {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (adminGoogleEmail: string) => {
-      const result = await attachForm(eventId, adminGoogleEmail, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    mutationFn: (adminGoogleEmail: string) => api.forms.attach(eventId, adminGoogleEmail),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: formKeys.byEvent(eventId) });
       queryClient.invalidateQueries({ queryKey: ['events', 'detail', String(eventId)] });
@@ -101,17 +89,12 @@ export function useAttachForm(eventId: number, getToken?: GetTokenFn) {
   });
 }
 
-export function useUnattachForm(eventId: number, getToken?: GetTokenFn) {
+export function useUnattachForm(eventId: number) {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const result = await unattachForm(eventId, getToken);
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-      return result.data;
-    },
+    mutationFn: () => api.forms.unattach(eventId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: formKeys.byEvent(eventId) });
       queryClient.invalidateQueries({ queryKey: ['events', 'detail', String(eventId)] });
@@ -125,7 +108,8 @@ export function useUnattachForm(eventId: number, getToken?: GetTokenFn) {
  * - Toggle OFF: sets form_type to "none" but preserves Google form data
  * - Toggle ON: sets form_type to "google" if Google form exists, otherwise "registration"
  */
-export function useUpdateFormType(eventId: number, getToken: () => Promise<string | null>) {
+export function useUpdateFormType(eventId: number) {
+  const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -156,7 +140,7 @@ export function useUpdateFormType(eventId: number, getToken: () => Promise<strin
         }
       }
 
-      const result = await updateForm(formData.id, {
+      return api.forms.update(formData.id, {
         event_id: eventId,
         form_type: targetFormType,
         // Preserve all Google form data regardless of toggle state
@@ -164,13 +148,7 @@ export function useUpdateFormType(eventId: number, getToken: () => Promise<strin
         google_watch_id: formData.googleWatchId ?? null,
         google_responders_url: formData.googleRespondersUrl ?? null,
         admin_google_email: formData.adminGoogleEmail ?? null,
-      }, getToken);
-
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-
-      return result.data;
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: formKeys.byEvent(eventId) });

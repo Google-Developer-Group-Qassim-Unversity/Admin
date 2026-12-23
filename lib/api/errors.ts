@@ -34,13 +34,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-/**
- * True for a failure the user cannot fix by retrying.
- *
- * Takes a thrown `ApiRequestError` or a bare `ApiError` object, because the
- * resources still on `lib/api.ts` hand back the latter. One function either
- * way, so a caller does not have to know which side of the migration it is on.
- */
+/** True for a failure the user cannot fix by retrying. */
 export function shouldContactSupport(error: unknown): boolean {
   if (error instanceof ApiRequestError) {
     return error.shouldContactSupport;

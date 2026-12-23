@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Mail, XCircle, type LucideIcon } from "lucide-react";
 
-import { Courses, INK, Plate, type DoorTone } from "@/components/najdi";
+import { PartsBar, INK, IconTile, type StateTone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { useEmailJob } from "@/hooks/use-email-jobs";
 import { useTranslations } from "next-intl";
@@ -12,7 +12,6 @@ import type { Urgency } from "@/components/status-badge";
 
 interface EmailJobStatusCardProps {
   jobId: number | null | undefined;
-  getToken: () => Promise<string | null>;
   /** What one unit of the job is called - looks up manageEmails.jobStatus.nouns.{itemKey}. */
   itemKey: "certificate" | "email";
   /** recipient_count from the initial queue response, shown before the first poll resolves. */
@@ -24,14 +23,13 @@ interface EmailJobStatusCardProps {
 
 export function EmailJobStatusCard({
   jobId,
-  getToken,
   itemKey,
   totalHint,
   description,
   onGoToLogs,
 }: EmailJobStatusCardProps) {
   const t = useTranslations("jobStatus");
-  const { data: job } = useEmailJob(jobId, getToken);
+  const { data: job } = useEmailJob(jobId);
 
   const total = job?.total ?? totalHint;
   const noun = (n: number) => t(`nouns.${itemKey}`, { count: n });
@@ -95,15 +93,15 @@ export function EmailJobStatusCard({
   );
 }
 
-// Colour = state: in flight is indigo (the server has it), done is green, a
-// partial send waits on an admin to check who was missed (ochre), failed is madder.
-const TONE: Record<Urgency, DoorTone> = { info: "indigo", done: "green", waiting: "ochre", overdue: "madder" };
+// Colour = state: in flight is blue (the server has it), done is green, a
+// partial send waits on an admin to check who was missed (yellow), failed is red.
+const TONE: Record<Urgency, StateTone> = { info: "blue", done: "green", waiting: "yellow", overdue: "red" };
 
-/** A job's progress as a course of twelve bricks. */
+/** A job's progress as twelve segments. */
 export function JobCourse({ done, total, label }: { done: number; total: number; label: string }) {
-  const BRICKS = 12;
-  const filled = total > 0 ? Math.min(BRICKS, Math.round((done / total) * BRICKS)) : 0;
-  return <Courses done={filled} total={BRICKS} label={label} className="w-full max-w-sm" />;
+  const SEGMENTS = 12;
+  const filled = total > 0 ? Math.min(SEGMENTS, Math.round((done / total) * SEGMENTS)) : 0;
+  return <PartsBar done={filled} total={SEGMENTS} label={label} className="w-full max-w-sm" />;
 }
 
 function StatusShell({
@@ -118,12 +116,12 @@ function StatusShell({
   children?: React.ReactNode;
 }) {
   const hasBody = React.Children.toArray(children).some(Boolean);
-  const door = TONE[tone];
+  const state = TONE[tone];
   return (
-    <section role="status" className="bg-card ring-rule flex items-start gap-3 rounded-xl p-4 ring-1">
-      <Plate tone={door} icon={icon} size="sm" className={tone === "info" ? "[&_svg]:motion-safe:animate-spin" : undefined} />
+    <section role="status" className="bg-card ring-line flex items-start gap-3 rounded-xl p-4 ring-1">
+      <IconTile tone={state} icon={icon} size="sm" className={tone === "info" ? "[&_svg]:motion-safe:animate-spin" : undefined} />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
-        <p className={`self-stretch text-sm font-bold ${INK[door]}`}>{title}</p>
+        <p className={`self-stretch text-sm font-bold ${INK[state]}`}>{title}</p>
         {hasBody ? children : null}
       </div>
     </section>

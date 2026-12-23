@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 import { Check, CircleCheck, ExternalLink, FileCheck2, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { Door, DoorPanel, Fact, INK, Mark, Plate, SectionHead } from "@/components/najdi";
+import { StateCard, CardPanel, Fact, INK, StateDot, IconTile, SectionHead } from "@/components/gdg";
 import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/pipeline/draft-autosave";
 import { Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { PointsTag } from "@/components/pipeline/delivery-points";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,12 +40,11 @@ import {
  * Media is done, the way the poster and the confirmation are.
  */
 
-const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
 const NO_SHARES: MediaShares = { platforms: [], other_platform: null, links: {} };
 
 /**
- * Media's turn: where it shared the event, then finishing. On a door, or for a
+ * Media's turn: where it shared the event, then finishing. On a dark card, or for a
  * super admin who is not on Media, a frame that says whose turn it is.
  */
 export function MediaJob({ request }: { request: EventRequestDetail }) {
@@ -128,38 +127,38 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
             {lastChange ? <TaskChangeDiff change={lastChange} /> : null}
           </BehalfFrame>
         ) : (
-          <Door tone="ochre" innerClassName="gap-2.5">
-            <h2 id="media-job" className="font-display text-[21px] leading-tight font-semibold">
+          <StateCard tone="yellow" innerClassName="gap-2.5">
+            <h2 id="media-job" className="text-xl leading-snug font-extrabold">
               {isReopened ? ts("reopenedTitle") : t("media.title")}
             </h2>
-            <p className="text-sm font-medium">{isReopened ? ts("reopenedHint") : t("media.door")}</p>
+            <p className="text-sm font-medium">{isReopened ? ts("reopenedHint") : t("media.intro")}</p>
             {lastChange ? (
-              <DoorPanel>
+              <CardPanel>
                 <TaskChangeDiff change={lastChange} />
-              </DoorPanel>
+              </CardPanel>
             ) : null}
-          </Door>
+          </StateCard>
         )}
 
-        <div className="bg-card ring-rule flex flex-col gap-5 rounded-xl p-4 ring-1 sm:p-6">
+        <div className="bg-card ring-line flex flex-col gap-5 rounded-xl p-4 ring-1 sm:p-6">
           <FormSection title={ts("title")} description={ts("hint")}>
             <ul className="flex flex-col">
               {MEDIA_PLATFORMS.map((platform) => {
                 const on = form.platforms.includes(platform);
                 return (
-                  <li key={platform} className="border-rule flex flex-col border-b last:border-b-0">
+                  <li key={platform} className="border-line flex flex-col border-b last:border-b-0">
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1">
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
                       {platform === "whatsapp_telegram" ? (
-                        <span className="bg-door-ochre-soft text-door-ochre-ink inline-flex h-5 items-center rounded-[2px] px-1.5 text-[11.5px] font-bold">
+                        <span className="bg-yellow-soft text-yellow-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
                           {ts("required")}
                         </span>
                       ) : null}
                       {platform === "other" ? null : <PointsTag request={request} team="media" item={platform} />}
                     </label>
                     {platform === "whatsapp_telegram" && !on ? (
-                      <p data-field="share.whatsapp_telegram" className="text-door-ochre-ink -mt-1 ps-[30px] pb-2.5 text-[12.5px] font-bold">
+                      <p data-field="share.whatsapp_telegram" className="text-yellow-ink -mt-1 ps-[30px] pb-2.5 text-[12.5px] font-bold">
                         {ts("requiredHint")}
                       </p>
                     ) : null}
@@ -200,12 +199,12 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
             </ul>
           </FormSection>
 
-          <div className="border-rule flex items-center gap-3 border-t pt-4">
+          <div className="border-line flex items-center gap-3 border-t pt-4">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              {behalf ? <span className="text-door-madder-ink text-[12.5px] font-bold">{ts("asSuperAdmin")}</span> : null}
+              {behalf ? <span className="text-red-ink text-[12.5px] font-bold">{ts("asSuperAdmin")}</span> : null}
               <DraftSaveStatus />
             </div>
-            <Button variant="green" size="lg" onClick={onFinish} disabled={busy}>
+            <Button variant="default" size="lg" onClick={onFinish} disabled={busy}>
               <CircleCheck />
               {behalf ? ts("buttonFor") : ts("button")}
             </Button>
@@ -229,7 +228,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
         id="media-shared"
         title={
           <>
-            <Mark tone="green" />
+            <StateDot tone="green" />
             {ts("summaryTitle")}
           </>
         }
@@ -285,9 +284,9 @@ function Handover({
 }) {
   const t = useTranslations("pipeline.stations.receives");
   return (
-    <li className="border-rule flex flex-col gap-3 border-b py-3.5 last:border-b-0">
+    <li className="border-line flex flex-col gap-3 border-b py-3.5 last:border-b-0">
       <div className="flex items-center gap-3">
-        <Plate tone={arrived ? "green" : "neutral"} icon={arrived ? Check : icon} size="sm" />
+        <IconTile tone={arrived ? "green" : "neutral"} icon={arrived ? Check : icon} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-[15px] font-bold">{title}</span>
           <span className="text-ink-2 text-[12.5px]">{from}</span>
@@ -306,6 +305,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
   const tp = useTranslations("pipeline.poster");
   const td = useTranslations("pipeline.details");
   const formatRange = useFormatDateRange();
+  const formatTimes = useFormatTimeRange();
   const design = request.tasks.find((x) => x.team === "design");
   const logistics = request.tasks.find((x) => x.team === "logistics");
   const posterUrl = (design?.deliverable?.poster_url as string | undefined) ?? null;
@@ -324,7 +324,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
               <img
                 src={posterUrl}
                 alt={tp("alt", { title: request.title ?? "" })}
-                className="bg-sunk max-h-64 w-auto max-w-full rounded-sm object-contain shadow-[0_0_0_1px_var(--rule)]"
+                className="bg-surface-2 max-h-64 w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_var(--line)]"
               />
               <a
                 href={posterUrl}
@@ -345,7 +345,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
                 <span className="tabular">{confirmed.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : "-"}</span>
               </Fact>
               <Fact term={tc("time")}>
-                <span className="tabular" dir="ltr">{`${hhmm(confirmed.daily_start_time)}–${hhmm(confirmed.daily_end_time)}`}</span>
+                <span className="tabular">{formatTimes(confirmed.daily_start_time, confirmed.daily_end_time)}</span>
               </Fact>
               <Fact term={tc("mode")}>{[...modes].map((m) => td(`modes.${m}`)).join(" + ") || "-"}</Fact>
               {modes.has("on_site") ? <Fact term={tc("place")}>{place ? <bdi>{place}</bdi> : "-"}</Fact> : null}

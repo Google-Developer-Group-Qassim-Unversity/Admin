@@ -91,7 +91,7 @@ export function CommandPalette({
             const Icon = action.icon;
             return (
               <CommandItem key={action.href} value={t(action.key)} onSelect={() => go(action.href)}>
-                <ItemPlate icon={Icon} ochre={action.key === "bookDates"} />
+                <ItemPlate icon={Icon} yellow={action.key === "bookDates"} />
                 <span className="font-bold">{t(action.key)}</span>
               </CommandItem>
             );
@@ -138,15 +138,15 @@ export function CommandPalette({
   );
 }
 
-/** The icon on a small plate: plaster for places, ochre for the one action waiting on everyone (booking). */
-function ItemPlate({ icon: Icon, ochre = false }: { icon: LucideIcon; ochre?: boolean }) {
+/** The icon on a small tile: grey for places, yellow for the one action waiting on everyone (booking). */
+function ItemPlate({ icon: Icon, yellow = false }: { icon: LucideIcon; yellow?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={
-        ochre
-          ? "plate-depth bg-door-ochre text-on-door-ochre grid size-8 shrink-0 place-items-center rounded-[3px]"
-          : "bg-sunk text-foreground grid size-8 shrink-0 place-items-center rounded-[3px] shadow-[inset_0_0_0_1px_var(--rule)]"
+        yellow
+          ? "bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-[12px]"
+          : "bg-surface-2 text-ink-2 grid size-9 shrink-0 place-items-center rounded-[12px]"
       }
     >
       <Icon className="size-4" strokeWidth={1.75} />

@@ -32,7 +32,6 @@ interface CreateMemberDialogProps {
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
   onCreatedMember?: (member: Member) => void;
-  getToken: () => Promise<string | null>;
 }
 
 export function CreateMemberDialog({
@@ -40,12 +39,11 @@ export function CreateMemberDialog({
   onOpenChange,
   onSuccess,
   onCreatedMember,
-  getToken,
 }: CreateMemberDialogProps) {
   const t = useTranslations("createMember");
   const tf = useTranslations("common.fields");
   const tc = useTranslations("common.actions");
-  const createMutation = useCreateMemberManual(getToken);
+  const createMutation = useCreateMemberManual();
 
   const GENDER_OPTIONS: { value: Gender; label: string }[] = [
     { value: "Male", label: tf("male") },

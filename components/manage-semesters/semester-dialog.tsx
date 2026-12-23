@@ -66,7 +66,7 @@ function DateField({ id, label, value, onChange, minDate, invalid }: DateFieldPr
           <Button
             id={id}
             type="button"
-            variant="outline"
+            variant="field"
             aria-invalid={invalid}
             className={cn("w-full justify-start text-start font-normal", !selected && "text-muted-foreground")}
           >

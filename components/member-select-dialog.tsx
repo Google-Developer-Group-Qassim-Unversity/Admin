@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Search, X, Check, UserPlus } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -65,7 +64,6 @@ export function MemberSelectDialog({
 }: MemberSelectDialogProps) {
   const t = useTranslations("memberSelectDialog");
   const tc = useTranslations("common.actions");
-  const { getToken } = useAuth();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [pendingSelectedIds, setPendingSelectedIds] = React.useState<Set<number>>(new Set());
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
@@ -166,7 +164,7 @@ export function MemberSelectDialog({
             <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-3">
               {/* Available Members Column */}
               <div className="min-h-0 min-w-0 flex-1 flex flex-col border rounded-lg">
-                <div className="shrink-0 px-3 py-2 border-b bg-sunk/60 flex flex-wrap gap-1 items-center justify-between">
+                <div className="shrink-0 px-3 py-2 border-b bg-surface-2/60 flex flex-wrap gap-1 items-center justify-between">
                   <span className="text-sm font-medium">{t("available", { count: totalAvailable })}</span>
                   {allowCreate && (
                     <Button
@@ -215,7 +213,7 @@ export function MemberSelectDialog({
                         <button
                           type="button"
                           key={member.id}
-                          className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-start hover:bg-sunk/60 focus-visible:bg-sunk focus-visible:outline-ring cursor-pointer"
+                          className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-start hover:bg-surface-2/60 focus-visible:bg-surface-2 focus-visible:outline-ring cursor-pointer"
                           onClick={() => handleAddMember(member.id)}
                         >
                           <div className="size-5 shrink-0 rounded border sm:size-4" />
@@ -236,7 +234,7 @@ export function MemberSelectDialog({
 
               {/* Selected Members Column */}
               <div className="min-h-0 min-w-0 max-h-32 shrink-0 flex flex-col border rounded-lg md:max-h-none md:flex-1">
-                <div className="shrink-0 px-3 py-2 border-b bg-sunk/60 flex flex-wrap gap-1 items-center justify-between">
+                <div className="shrink-0 px-3 py-2 border-b bg-surface-2/60 flex flex-wrap gap-1 items-center justify-between">
                   <span className="text-sm font-medium">{t("selected", { count: selectedMembers.length })}</span>
                   {selectedMembers.length > 0 && (
                     <Button
@@ -255,8 +253,8 @@ export function MemberSelectDialog({
                   ) : (
                     <div className="divide-y">
                       {selectedMembers.map((member) => (
-                        <div key={member.id} className="flex items-center gap-2 px-3 py-2 hover:bg-sunk/60">
-                          <Check className="text-door-green-ink h-4 w-4 shrink-0" />
+                        <div key={member.id} className="flex items-center gap-2 px-3 py-2 hover:bg-surface-2/60">
+                          <Check className="text-green-ink h-4 w-4 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm wrap-anywhere">
                               <bdi>{member.label}</bdi>
@@ -298,7 +296,6 @@ export function MemberSelectDialog({
           open={isCreateDialogOpen}
           onOpenChange={setIsCreateDialogOpen}
           onCreatedMember={handleMemberCreated}
-          getToken={getToken}
         />
       )}
     </>
