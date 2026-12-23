@@ -77,6 +77,7 @@ import type {
   Member,
   MemberStats,
   MembersPageParams,
+  MonthlyBestResponse,
   Paginated,
   ScanAttendanceResponse,
   Semester,
@@ -712,8 +713,19 @@ export function createApi(request: Requester) {
     resetLeaderboard: () => request.json<CacheResetResponse>("/cache/reset", { method: "POST" }),
   };
 
+  const points = {
+    monthly: (params?: { semester?: number; month?: string; top?: number }) =>
+      request.json<MonthlyBestResponse>("/points/monthly", {
+        query: {
+          semester: params?.semester,
+          month: params?.month,
+          top: params?.top,
+        },
+      }),
+  };
+
   return {
-    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
   };
 }
