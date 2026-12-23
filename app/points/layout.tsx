@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListOrdered, Plus, ScrollText, Target } from "lucide-react";
+import { ListOrdered, Plus, ScrollText, Target, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { useAccess } from "@/hooks/use-access";
 
 const TABS = [
   { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"] },
+  { key: "monthly", href: "/points/monthly", icon: Award, match: ["/points/monthly"] },
   { key: "manage", href: "/points/manage", icon: ListOrdered, match: ["/points/manage"] },
   // Monthly targets (GDG-59): only for `kpi.targets`, super admins by default.
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perm: "kpi.targets" },
