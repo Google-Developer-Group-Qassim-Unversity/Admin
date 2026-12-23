@@ -64,10 +64,10 @@ export default function DashboardPage() {
   const all = React.useMemo(() => (overview.data?.items ?? []).filter((r) => r.stage !== "cancelled"), [overview.data]);
   const mine = React.useMemo(() => all.filter((r) => ownIds.has(r.department.id)), [all, ownIds]);
   const waiting = React.useMemo(() => waitingOnYou(mine), [mine]);
-  // Oldest first, one entry per request: the card takes the task that has waited longest.
+  // Oldest first: the card takes the task that has waited longest.
   const teamTasks = React.useMemo(
     () =>
-      [...new Map(ownInbox.map((item) => [item.request.id, item])).values()].sort((a, b) =>
+      [...new Map(ownInbox.map((item) => [`${item.request.id}-${item.team}`, item])).values()].sort((a, b) =>
         (a.opened_at ?? "").localeCompare(b.opened_at ?? ""),
       ),
     [ownInbox],

@@ -2667,7 +2667,8 @@
         "withTeams": "With the teams",
         "withTeamsNone": "None of your requests is with Design, Logistics or Media right now.",
         "pastNone": "Nothing published or cancelled yet.",
-        "waitingMore": "Also waiting on you"
+        "waitingMore": "Also waiting on you",
+        "datesLost": "Lost its dates"
       },
       "desk": {
         "overseen": "These are {team}’s tasks, and they were told about each one. You can step in if they need you.",

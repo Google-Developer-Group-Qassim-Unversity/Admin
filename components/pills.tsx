@@ -32,7 +32,7 @@ export function Pills<T extends string>({
   // Keep the chosen pill in sight, for example when a link opened the last one.
   React.useEffect(() => {
     const box = row.current;
-    const pill = box?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const pill = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!box || !pill) return;
     const show = () => {
       const a = box.getBoundingClientRect();
@@ -51,7 +51,7 @@ export function Pills<T extends string>({
   return (
     <div
       ref={row}
-      role="tablist"
+      role="group"
       aria-label={label}
       className="no-scrollbar -mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"
     >
@@ -61,8 +61,7 @@ export function Pills<T extends string>({
           <button
             key={item.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             onClick={() => onChange(item.value)}
             className={cn(
               "focus-visible:outline-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-10",
@@ -74,7 +73,7 @@ export function Pills<T extends string>({
               item.mine ? (
                 <Count tone="ochre" className="-me-1.5">{item.count}</Count>
               ) : (
-                <span className="tabular text-[13px] font-medium opacity-75">{item.count}</span>
+                <span className="tabular text-[13px] font-medium">{item.count}</span>
               )
             ) : null}
           </button>
