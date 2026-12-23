@@ -223,7 +223,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}
 
-          {request.stage === "cancelled" ? <CancelledDoor request={request} /> : null}
+          {request.stage === "cancelled" ? <CancelledCard request={request} /> : null}
           {lostDates ? <Redate request={request} me={me} /> : null}
           {isReturned ? <ReturnedNotice request={request} /> : null}
           <PenaltyNote request={request} />
@@ -787,7 +787,7 @@ function RequestHeader({
 }
 
 /** A cancelled request: who dropped it and when. It holds no dates, and can be deleted for good. */
-function CancelledDoor({ request }: { request: EventRequestDetail }) {
+function CancelledCard({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.request");
   const router = useRouter();
   const fmt = useFormatters();

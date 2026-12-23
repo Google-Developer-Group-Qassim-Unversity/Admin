@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Count, INK, IconTile, type StateTone, type Tone } from "@/components/gdg";
+import { INK, IconTile, type StateTone, type Tone } from "@/components/gdg";
 import { RequestRow } from "@/components/pipeline/request-list";
 import { usePartyName, type Party, type PipelineRole } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";

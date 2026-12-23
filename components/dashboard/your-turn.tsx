@@ -8,7 +8,7 @@ import { FeatureCard } from "@/components/feature-card";
 import { IconTile, StepDots } from "@/components/gdg";
 import { Countdown } from "@/components/pipeline/countdown";
 import { useTimeAgo } from "@/lib/format";
-import { STAGE_ICON, TEAM_ICON, tarmaFor, useDepartmentName, useFormatDateRange, useStageWords } from "@/components/pipeline/shared";
+import { STAGE_ICON, TEAM_ICON, stepsFor, useDepartmentName, useFormatDateRange, useStageWords } from "@/components/pipeline/shared";
 import { TeamActionButtons } from "@/components/pipeline/team-actions";
 import { stageToneFor } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -71,7 +71,7 @@ function CardRequest({ request, note }: { request: EventRequestSummary; note?: R
       </p>
       {note ? <p className="text-[14px] font-medium text-pretty">{note}</p> : null}
       <div className="text-ink-2 mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
-        <StepDots {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
+        <StepDots {...stepsFor(request.stage)} label={stageWords(request.stage)} />
         <span aria-hidden="true">{stageWords(request.stage)}</span>
       </div>
     </>

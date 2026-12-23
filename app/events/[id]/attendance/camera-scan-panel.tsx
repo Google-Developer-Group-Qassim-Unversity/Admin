@@ -244,7 +244,7 @@ export function CameraScanPanel({ eventId, isMultiDay, selectedDay, onDayChange,
               "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-4 text-center transition-opacity duration-100",
               flash ? "opacity-100" : "opacity-0 pointer-events-none",
               flash?.status === "marked" && "bg-green text-primary-foreground",
-              flash?.status === "already_marked" && "bg-yellow text-on-yellow",
+              flash?.status === "already_marked" && "bg-yellow text-pill-ink",
               flash?.status === "error" && "bg-red text-primary-foreground"
             )}
           >

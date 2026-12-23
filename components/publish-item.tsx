@@ -188,56 +188,56 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
   // Determine step position and card tone/copy
   let currentStep = 0;
   let stateTone: StateTone = "yellow";
-  let doorTitle = t("draftTitle");
-  let doorSubtitle = t("draftDescription");
-  let doorStamp: string | null = null;
+  let cardTitle = t("draftTitle");
+  let cardSubtitle = t("draftDescription");
+  let cardStamp: string | null = null;
 
   if (event.status === "cancelled") {
     currentStep = -1;
     stateTone = "gray";
-    doorTitle = t("cancelledTitle");
-    doorSubtitle = t("cancelledDescription");
-    doorStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
+    cardTitle = t("cancelledTitle");
+    cardSubtitle = t("cancelledDescription");
+    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
   } else if (event.status === "draft") {
     currentStep = 0;
     stateTone = "yellow";
-    doorTitle = t("draftTitle");
-    doorSubtitle = t("draftDescription");
+    cardTitle = t("draftTitle");
+    cardSubtitle = t("draftDescription");
   } else if (phase === "ended") {
     currentStep = 3;
     stateTone = "gray";
-    doorTitle = t("endedTitle");
-    doorSubtitle = t("endedSubtitle");
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardTitle = t("endedTitle");
+    cardSubtitle = t("endedSubtitle");
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else if (phase === "live") {
     currentStep = 2;
     stateTone = "green";
-    doorTitle = t("liveTitle");
-    doorSubtitle = !requiresRegistration
+    cardTitle = t("liveTitle");
+    cardSubtitle = !requiresRegistration
       ? t("liveFreeSubtitle")
       : effectiveReg === "open"
         ? t("liveOpenSubtitle")
         : t("liveClosedSubtitle");
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else {
     currentStep = 1;
-    doorStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
     if (!requiresRegistration) {
       stateTone = "green";
-      doorTitle = t("publishedFreeTitle");
-      doorSubtitle = t("publishedFreeSubtitle");
+      cardTitle = t("publishedFreeTitle");
+      cardSubtitle = t("publishedFreeSubtitle");
     } else if (effectiveReg === "open") {
       stateTone = "green";
-      doorTitle = t("publishedOpenTitle");
-      doorSubtitle = t("publishedOpenSubtitle");
+      cardTitle = t("publishedOpenTitle");
+      cardSubtitle = t("publishedOpenSubtitle");
     } else if (effectiveReg === "not_open") {
       stateTone = "yellow";
-      doorTitle = t("publishedNotOpenTitle");
-      doorSubtitle = t("publishedNotOpenSubtitle");
+      cardTitle = t("publishedNotOpenTitle");
+      cardSubtitle = t("publishedNotOpenSubtitle");
     } else {
       stateTone = "gray";
-      doorTitle = t("publishedClosedTitle");
-      doorSubtitle = t("publishedClosedSubtitle");
+      cardTitle = t("publishedClosedTitle");
+      cardSubtitle = t("publishedClosedSubtitle");
     }
   }
 
@@ -482,11 +482,11 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-col gap-0.5">
               <h2 id="manage-publication" className="text-xl leading-snug font-extrabold">
-                {doorTitle}
+                {cardTitle}
               </h2>
-              <p className="text-sm font-medium opacity-90">{doorSubtitle}</p>
+              <p className="text-sm font-medium opacity-90">{cardSubtitle}</p>
             </div>
-            {doorStamp ? <span className="tabular text-xs font-medium opacity-80">{doorStamp}</span> : null}
+            {cardStamp ? <span className="tabular text-xs font-medium opacity-80">{cardStamp}</span> : null}
           </div>
   
           <div className="flex flex-col gap-3">

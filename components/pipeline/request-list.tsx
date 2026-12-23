@@ -9,7 +9,7 @@ import { IconTile, StepDots, INK } from "@/components/gdg";
 import { TeamsLine, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import {
   STAGE_ICON,
-  tarmaFor,
+  stepsFor,
   useDepartmentName,
   useFormatDateRange,
   useStageWords,
@@ -90,7 +90,7 @@ export function RequestRow({
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[240px] @xl:shrink-0">
-          <StepDots {...tarmaFor(request.stage)} tone={tone === "neutral" ? "gray" : tone} label={stageWords(request.stage)} />
+          <StepDots {...stepsFor(request.stage)} tone={tone === "neutral" ? "gray" : tone} label={stageWords(request.stage)} />
           {withTeams ? <TeamsLine request={request} /> : <StageBadge stage={request.stage} tone={tone} />}
           {note ? <span className="text-ink-2 basis-full @xl:hidden">{note}</span> : null}
         </span>

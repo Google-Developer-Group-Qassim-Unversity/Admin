@@ -132,7 +132,7 @@ export const TEAM_ICON: Record<PipelineTeam, LucideIcon> = {
 };
 
 /** Props for `<StepDots>` that show where a request at `stage` stands. */
-export function tarmaFor(stage: EventRequestStage) {
+export function stepsFor(stage: EventRequestStage) {
   return {
     current: Math.max(0, STAGE_STEP[stage]),
     tone: STAGE_TONE[stage],
