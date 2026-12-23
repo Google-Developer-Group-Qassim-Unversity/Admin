@@ -52,7 +52,7 @@ const click = args.click && args.click !== "1" ? args.click : null;
 const [fillSelector, fillText] = args.fill && args.fill !== "1" ? [args.fill.slice(0, args.fill.lastIndexOf("=")), args.fill.slice(args.fill.lastIndexOf("=") + 1)] : [null, null];
 const exercise = args.exercise ? (await import(pathToFileURL(path.resolve(args.exercise)).href)).default : null;
 let persona = personas[0];
-const SIZES = { phone: { width: 390, height: 844 }, "phone-small": { width: 360, height: 800 }, desktop: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 } };
+const SIZES = { phone: { width: 390, height: 844 }, "phone-small": { width: 360, height: 800 }, desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, tablet: { width: 820, height: 1180 } };
 
 await mkdir(out, { recursive: true });
 

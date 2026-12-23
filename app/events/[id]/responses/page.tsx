@@ -731,7 +731,7 @@ export default function EventResponsesPage() {
 
             <Pagination table={table} />
 
-            {/* Phone bulk bar - fixed above the tab bar while rows are ticked. */}
+            {/* Phone bulk bar - takes the tab bar's place while rows are ticked. */}
             <SelectedRowsActions
               variant="floating"
               className="md:hidden"

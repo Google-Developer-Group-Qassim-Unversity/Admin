@@ -418,7 +418,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
         <button
           type="button"
           onClick={onOpenSearch}
-          className="bg-surface-2 text-ink-3 hover:bg-surface-3 focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 lg:flex"
+          className="bg-surface-2 text-ink-3 hover:bg-surface-3 focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 xl:flex"
         >
           <Search className="size-[17px] shrink-0" />
           <span className="flex-1 truncate">{t("searchShort")}</span>
@@ -428,7 +428,8 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
           <span className="sr-only">{t("searchPlaceholder")}</span>
         </button>
 
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenSearch}>
+        {/* Until the bar is wide enough, search is a button so the title keeps its room. */}
+        <Button variant="ghost" size="icon" className="xl:hidden" onClick={onOpenSearch}>
           <Search className="size-5" />
           <span className="sr-only">{t("searchPlaceholder")}</span>
         </Button>
