@@ -319,41 +319,38 @@ export function createApi(request: Requester) {
   };
 
   const attendance = {
+    /** `day` is an event day's id, "all", or "exclusive_all" (came every day). */
     forEvent: (eventId: number, day: string, type: AttendanceType = "detailed") =>
-      request.json<AttendanceResponse>(`/attendance/${eventId}`, { query: { type, day } }),
+      request.json<AttendanceResponse>(`/attendance/${eventId}`, {
+        query: day === "all" || day === "exclusive_all" ? { type, day } : { type, event_day_id: day },
+      }),
 
     feedback: (eventId: number) =>
       request.json<EventFeedbackSummary>(`/attendance/${eventId}/feedback`),
 
-    markManual: (eventId: number, memberIds: number[], days?: number[]) =>
+    markManual: (eventId: number, memberIds: number[], eventDayIds: string[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {
         method: "POST",
-        body: { member_ids: memberIds, days },
+        body: { member_ids: memberIds, event_day_ids: eventDayIds },
       }),
 
-    removeManual: (eventId: number, memberIds: number[], day?: number) =>
+    removeManual: (eventId: number, memberIds: number[], eventDayIds: string[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {
         method: "DELETE",
-        body: { member_ids: memberIds, day },
+        body: { member_ids: memberIds, event_day_ids: eventDayIds },
       }),
 
-    copy: (eventId: number, sourceDay: number, targetDays: number[]) =>
-      request.json<{ copied: number; skipped: number }>(`/attendance/${eventId}/copy`, {
-        method: "POST",
-        body: { source_day: sourceDay, target_days: targetDays },
-      }),
-
-    backfill: (eventId: number, members: BackfillMember[], day: number) =>
+    backfill: (eventId: number, members: BackfillMember[], eventDayId: string) =>
       request.json<BackfillResponse>(`/attendance/${eventId}/backfill`, {
         method: "POST",
-        body: { members, day },
+        body: { members, event_day_id: eventDayId },
       }),
 
-    /** `sig` is the card QR's signature; an older backend ignores it. */
-    scan: (eventId: number, uuid: string, day?: number, sig?: string) =>
+    /** `sig` is the card QR's signature; without a day, the backend takes the day it is now. */
+    scan: (eventId: number, uuid: string, eventDayId?: string, sig?: string) =>
       request.json<ScanAttendanceResponse>(`/attendance/${eventId}/scan`, {
         method: "POST",
-        body: { uuid, day, sig },
+        body: { uuid, event_day_id: eventDayId, sig },
       }),
   };
 

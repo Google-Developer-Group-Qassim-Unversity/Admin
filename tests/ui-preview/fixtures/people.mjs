@@ -77,7 +77,6 @@ const CATALOGUE = [
   ["events.delete", "dept", "Delete events", "حذف الفعاليات"],
   ["attendance.take", "dept", "Take attendance", "تسجيل الحضور"],
   ["attendance.backfill", "dept", "Backfill attendance", "استدراك الحضور"],
-  ["attendance.copy", "club", "Copy attendance", "نسخ الحضور"],
   ["forms.manage", "dept", "Manage forms", "إدارة النماذج"],
   ["submissions.review", "dept", "Review registrations", "مراجعة التسجيلات"],
   ["emails.event", "dept", "Email an event's attendees", "مراسلة حضور الفعالية"],

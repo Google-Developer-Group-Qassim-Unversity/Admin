@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { parseLocalDateTime, isOvernightEvent, getEventDayCount, getEffectiveEndDate } from "@/lib/utils";
+import { parseLocalDateTime } from "@/lib/utils";
 import { EventHistory } from "@/components/events/event-history";
 import { NextStepCard } from "@/components/events/next-step-card";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
@@ -78,15 +78,10 @@ export default function EventInfoPage() {
   const dailyStartTime = formatTime(event.start_datetime);
   const dailyEndTime = formatTime(event.end_datetime);
 
-  const start = parseLocalDateTime(event.start_datetime);
-  const end = parseLocalDateTime(event.end_datetime);
-
-  const isSameDay = start.toDateString() === end.toDateString();
-  const overnight = isOvernightEvent(start, end);
-  const diffDays = getEventDayCount(start, end);
-  const effectiveEnd = getEffectiveEndDate(start, end);
-  const endDate = formatDate(effectiveEnd.toISOString());
-  const singleDay = isSameDay || overnight;
+  const diffDays = event.days.length;
+  // The last day's start: an evening that ends past midnight is still on the date it started.
+  const endDate = formatDate(event.days[diffDays - 1].starts_at);
+  const singleDay = diffDays === 1;
 
   const getLocationTypeLabel = () => {
     switch (event.location_type) {

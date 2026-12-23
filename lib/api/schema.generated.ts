@@ -3770,11 +3770,6 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** Action_model */
         Action_model: {
@@ -3801,11 +3796,6 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -3931,6 +3921,8 @@ export interface components {
         };
         /** AttendanceDateEntry */
         AttendanceDateEntry: {
+            /** Event Day Id */
+            event_day_id: string;
             /**
              * Date
              * Format: date-time
@@ -3938,6 +3930,19 @@ export interface components {
             date: string;
             /** Attended */
             attended: boolean;
+        };
+        /**
+         * AttendanceDay_model
+         * @description A day a member attended, and how it was recorded. Null where that was not written down.
+         */
+        AttendanceDay_model: {
+            /** Event Day Id */
+            event_day_id: string;
+            /** Recorded At */
+            recorded_at?: string | null;
+            /** Method */
+            method?: ("qr" | "card" | "manual" | "import") | null;
+            recorded_by?: components["schemas"]["EventPerson_model"] | null;
         };
         /** AttendanceFeedbackResponse */
         AttendanceFeedbackResponse: {
@@ -3965,6 +3970,8 @@ export interface components {
         /** AttendanceRecord_model */
         AttendanceRecord_model: {
             Member: components["schemas"]["Member_model"];
+            /** Days */
+            days: components["schemas"]["AttendanceDay_model"][];
             /** Dates */
             dates: string[];
         };
@@ -3981,8 +3988,10 @@ export interface components {
         BackfillAttendanceRequest: {
             /** Members */
             members: components["schemas"]["Member_model"][];
+            /** Event Day Id */
+            event_day_id?: string | null;
             /** Day */
-            day: number;
+            day?: number | null;
         };
         /** BackfillAttendanceResponse */
         BackfillAttendanceResponse: {
@@ -3999,6 +4008,28 @@ export interface components {
              * Format: date-time
              */
             attendance_date: string;
+            /** Event Day Id */
+            event_day_id: string;
+            /**
+             * Failed
+             * @default []
+             */
+            failed: components["schemas"]["BackfillFailure_model"][];
+        };
+        /**
+         * BackfillFailure_model
+         * @description A row of the import nobody was marked for.
+         */
+        BackfillFailure_model: {
+            /** Name */
+            name: string;
+            /** Uni Id */
+            uni_id?: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "email_taken" | "not_created";
         };
         /**
          * BanDaysRequest
@@ -4507,7 +4538,7 @@ export interface components {
             /** Event Id */
             event_id: number;
             /** Day */
-            day?: number | null;
+            day: number;
             /** Total Days */
             total_days: number;
             /** Points */
@@ -4679,11 +4710,6 @@ export interface components {
             action_type: "composite" | "department" | "member" | "bonus";
             /** Points */
             points: number;
-            /**
-             * Is Attendable
-             * @default false
-             */
-            is_attendable: boolean;
         };
         /** CreateBonusRequest */
         CreateBonusRequest: {
@@ -5409,6 +5435,47 @@ export interface components {
             /** Drive File Id */
             drive_file_id?: string | null;
         };
+        /**
+         * EventDayInput
+         * @description A day an event should have. ``id`` keeps a stored day, and its attendance, when its time changes.
+         */
+        EventDayInput: {
+            /** Id */
+            id?: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
+        /**
+         * EventDay_model
+         * @description One day of an event (``event_days``), Riyadh wall clock. ``date`` is the date it starts.
+         */
+        EventDay_model: {
+            /** Id */
+            id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+        };
         /** EventDeletionImpact */
         EventDeletionImpact: {
             /** Event Id */
@@ -5596,6 +5663,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /** Department Id */
             department_id?: number | null;
@@ -5883,6 +5955,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /** Attendance Dates */
             attendance_dates: components["schemas"]["AttendanceDateEntry"][];
@@ -5985,6 +6062,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /**
              * Content Links
@@ -6071,6 +6153,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
         };
         /** FeedItemResponse */
@@ -6457,6 +6544,11 @@ export interface components {
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
             /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
+            /**
              * Location Type
              * @constant
              */
@@ -6543,6 +6635,8 @@ export interface components {
         ManualAttendanceRequest: {
             /** Member Ids */
             member_ids: number[];
+            /** Event Day Ids */
+            event_day_ids?: string[] | null;
             /** Day */
             day?: number | null;
             /** Days */
@@ -7068,6 +7162,11 @@ export interface components {
             cancelled_at?: string | null;
             /** Phase */
             phase?: ("upcoming" | "live" | "ended") | null;
+            /**
+             * Days
+             * @default []
+             */
+            days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
             /**
              * Form Type
@@ -7723,6 +7822,8 @@ export interface components {
         ScanAttendanceRequest: {
             /** Uuid */
             uuid: string;
+            /** Event Day Id */
+            event_day_id?: string | null;
             /** Day */
             day?: number | null;
             /** Sig */
@@ -7741,6 +7842,8 @@ export interface components {
             member_name: string;
             /** Uni Id */
             uni_id?: string | null;
+            /** Event Day Id */
+            event_day_id: string;
         };
         /** SemesterInput_model */
         SemesterInput_model: {
@@ -8330,8 +8433,6 @@ export interface components {
             points?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
-            /** Is Attendable */
-            is_attendable?: boolean | null;
         };
         /** UpdateBonusRequest */
         UpdateBonusRequest: {
@@ -8440,6 +8541,8 @@ export interface components {
             attendance_points?: number | null;
             /** Actions */
             actions: components["schemas"]["event_actions_model"][];
+            /** Days */
+            days?: components["schemas"]["EventDayInput"][] | null;
         };
         /** UpdateEventPoints */
         UpdateEventPoints: {
@@ -8780,6 +8883,8 @@ export interface components {
             member_action_id: number;
             /** Department Id */
             department_id: number;
+            /** Days */
+            days?: components["schemas"]["EventDayInput"][] | null;
             /** Registration Status */
             registration_status?: ("not_open" | "open" | "closed") | null;
         };
@@ -10801,8 +10906,10 @@ export interface operations {
             query?: {
                 /** @description Type of attendance data: 'count' (public), 'detailed' (admin), 'me' (authenticated user) */
                 type?: "count" | "detailed" | "me";
-                /** @description Filter by event day: 'all' (all days), 'exclusive_all' (only those atteded all days), int (specific day number 1-based index) */
+                /** @description 'all' (any day), 'exclusive_all' (only those who attended every day), or the Nth calendar date from the first day (shipped iOS builds; use event_day_id) */
                 day?: number | ("all" | "exclusive_all");
+                /** @description Only this day of the event */
+                event_day_id?: string | null;
             };
             header?: never;
             path: {

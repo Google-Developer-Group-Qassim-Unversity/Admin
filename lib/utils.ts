@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { differenceInHours, isSameDay, addDays } from "date-fns"
+import { addDays } from "date-fns"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -39,18 +39,6 @@ export function formatLocalDateTime(date: Date): string {
 }
 
 /**
- * Check if an event is an overnight event (< 24 hours but spans 2 calendar days)
- * @param start - Start date
- * @param end - End date
- * @returns true if the event spans 2 calendar days but is less than 24 hours
- */
-export function isOvernightEvent(start: Date | undefined, end: Date | undefined): boolean {
-  if (!start || !end) return false;
-  if (isSameDay(start, end)) return false;
-  return differenceInHours(end, start) < 24;
-}
-
-/**
  * Get the actual number of days for an event
  * Uses floor of time difference (like Python's timedelta.days)
  * Example: Mar 2 22:00 to Mar 4 00:00 = 26 hours = 1 day + 1 = 2 days
@@ -75,17 +63,6 @@ export function getEventDayCount(start: Date, end: Date): number {
 export function getEffectiveEndDate(start: Date, end: Date): Date {
   const dayCount = getEventDayCount(start, end);
   return addDays(start, dayCount - 1);
-}
-
-const ATTENDANCE_EARLY_HOURS_THRESHOLD = 6;
-
-export function getEffectiveDate(dt: Date, threshold: number = ATTENDANCE_EARLY_HOURS_THRESHOLD): Date {
-  if (dt.getHours() < threshold) {
-    const effectiveDate = new Date(dt);
-    effectiveDate.setDate(effectiveDate.getDate() - 1);
-    return effectiveDate;
-  }
-  return dt;
 }
 
 export function formatBytes(bytes: number, decimals: number = 1): string {

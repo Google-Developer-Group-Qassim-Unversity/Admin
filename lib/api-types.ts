@@ -53,9 +53,12 @@ export type Event = EventBase & {
   attendance_count?: number;
 };
 
+/** One day of an event, in order. An event can skip dates, so never count days from its start and end. */
+export type EventDay = Schema<"EventDay_model">;
+
 export type EventApiPayload = Omit<
   Schema<"Events_model">,
-  "id" | "description" | "image_url" | "is_official" | "meeting_url" | "meeting_url_visibility" | "semester_id"
+  "id" | "description" | "image_url" | "is_official" | "meeting_url" | "meeting_url_visibility" | "semester_id" | "days"
 > & {
   id: number;
   description: string | null;
@@ -255,9 +258,7 @@ export type Action = Schema<"Action_model"> & {
   action_description?: string;
 };
 export type ActionWithUsage = Schema<"ActionWithUsage_model">;
-export type CreateActionPayload = Omit<Schema<"CreateAction_model">, "is_attendable"> & {
-  is_attendable?: boolean;
-};
+export type CreateActionPayload = Schema<"CreateAction_model">;
 export type UpdateActionPayload = Schema<"UpdateAction_model">;
 export type MonthlyBestMember = Schema<"Member_points_model">;
 export type MonthlyBestDepartment = Schema<"Department_points_model">;

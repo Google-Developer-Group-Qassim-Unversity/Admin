@@ -903,18 +903,6 @@
       "allDays": "All {count} days",
       "markAttendance": "Mark Attendance"
     },
-    "copyTab": {
-      "multiDayTitle": "Multi-day Event Required",
-      "multiDayDescription": "Copying attendance requires an event with at least 2 days.",
-      "superAdminTitle": "Super Admin Access Required",
-      "superAdminDescription": "Only super admins can copy attendance between days.",
-      "sourceDay": "Source Day:",
-      "targetDay": "Target Day:",
-      "day": "Day {number}",
-      "preview": "Preview",
-      "previewCount": "{count, plural, one {# member attended Day {day}} other {# members attended Day {day}}}",
-      "skipHint": "Members who already have attendance on the target day will be skipped."
-    },
     "memberSelection": {
       "selectDay": "Select day",
       "day": "Day {number}",
@@ -994,17 +982,9 @@
       "selectExpirationTime": "Select expiration time",
       "expirationHint": "The QR code will expire after the selected duration.",
       "advancedRules": "Advanced",
-      "timeWindow": {
-        "label": "Require attendance within event time window",
-        "help": "When on, members can only mark attendance while the event is in progress. When off, attendance can be marked at any time, regardless of the event's start/end dates."
-      },
       "registration": {
         "label": "Require prior event registration",
         "help": "When on, members must have a submitted and accepted form before they can mark attendance (only applies to registration/Google-form events). When off, anyone can mark attendance regardless of registration status."
-      },
-      "duplicate": {
-        "label": "Prevent duplicate same-day attendance",
-        "help": "When on, members can only mark attendance once per day. When off, members can mark attendance multiple times on the same day."
       },
       "generating": "Generating...",
       "regenerate": "Regenerate QR Code",
@@ -1030,15 +1010,9 @@
       "removeDescription": "{count, plural, one {You are about to remove attendance for # member on Day {day}. This action cannot be undone.} other {You are about to remove attendance for # members on Day {day}. This action cannot be undone.}}",
       "removedSuccess": "{count, plural, one {Removed attendance for # member} other {Removed attendance for # members}}",
       "removedFailedWarning": "{count, plural, one {# member had no attendance to remove} other {# members had no attendance to remove}}",
-      "copyTitle": "Copy Attendance",
-      "copyDescription": "Copy attendance from Day {source} to Day {target}. Members who already have attendance on the target day will be skipped.",
-      "copyPreviewItem": "{count, plural, one {# member from Day {day}} other {# members from Day {day}}}",
-      "copiedSuccess": "{count, plural, one {Copied # attendance record} other {Copied # attendance records}}",
-      "copiedSkipped": "{count, plural, one {# already had attendance and was skipped} other {# already had attendance and were skipped}}",
       "tabs": {
         "mark": "Mark",
         "remove": "Remove",
-        "copy": "Copy",
         "backfill": "Backfill",
         "emails": "Emails"
       },
@@ -1046,8 +1020,7 @@
       "description": "Mark, remove, or copy attendance for this event",
       "markButton": "{count, plural, =0 {Mark Members} one {Mark # Member} other {Mark # Members}}",
       "removeButton": "{count, plural, =0 {Remove Members} one {Remove # Member} other {Remove # Members}}",
-      "forDay": " for Day {day}",
-      "copyAttendance": "Copy Attendance"
+      "forDay": " for Day {day}"
     },
     "scan": {
       "hint": "Point the camera at a member's wallet QR code",
@@ -1072,7 +1045,6 @@
       "verifiedCount": "{count, plural, one {Verified # member} other {Verified # members}}",
       "verificationFailed": "Verification failed",
       "noVerifiedData": "No verified data to submit",
-      "invalidDaySelected": "Invalid day selected",
       "backfillFailed": "Backfill failed",
       "intro": "Import attendance data from Sheet Processor. Get your export token from the link below, then paste it here to verify and submit.",
       "getExportToken": "Get Export Token",
@@ -1110,7 +1082,8 @@
       "skipped": "Skipped (already marked)",
       "date": "Date",
       "done": "Done",
-      "dayLabel": "Day"
+      "dayLabel": "Day",
+      "rowsNotAdded": "{count, plural, one {# row was not added} other {# rows were not added}}"
     },
     "feedback": {
       "title": "Member feedback",
@@ -1407,12 +1380,6 @@
     "editDescription": "Update the action details",
     "hideThisAction": "Hide this action",
     "bonusAlwaysHidden": "(Bonus actions are always hidden)",
-    "takesAttendance": "Takes attendance",
-    "takesAttendanceHint": "Set this on the action members earn for attending an event, not the department's organizing action.",
-    "takesAttendanceBlockedDepartment": "Department actions cannot take attendance. Set this on the member action instead.",
-    "takesAttendanceBlockedPairHalf": "This is the department half of an event pair. Set Takes attendance on the paired member action instead.",
-    "takesAttendanceDisableWarning": "Warning: turning this off breaks attendance for existing events using this action ({count} uses).",
-    "takesAttendanceBadge": "Attendance",
     "updating": "Updating...",
     "updateAction": "Update Action",
     "deleteTitle": "Delete Action",
@@ -3685,7 +3652,8 @@
       "google_responders_url": "Form link",
       "admin_google_email": "Form editor",
       "level": "Level",
-      "meeting_url_visibility": "Who sees the meeting link"
+      "meeting_url_visibility": "Who sees the meeting link",
+      "separate_days": "Days"
     },
     "actions": {
       "created": "created the event",
@@ -3780,13 +3748,12 @@
     "deleteFailed": "Could not delete the event",
     "resources": {
       "submissions": "Submissions, including cancellations",
-      "members_logs": "Attendance records",
+      "attendances": "Attendance records",
+      "event_days": "Event days",
+      "event_points": "Event points",
       "attendance_feedback": "Attendance feedback",
-      "departments_logs": "Department point records",
       "forms": "Registration forms",
       "form_access_grants": "Form access records",
-      "logs": "Point actions attached to this event",
-      "modifications": "Point adjustments",
       "email_logs": "Email delivery records",
       "email_jobs": "Email jobs",
       "event_content_links": "Content links",

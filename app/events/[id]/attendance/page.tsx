@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useAccess } from "@/hooks/use-access";
 import { useEventAttendance } from "@/hooks/use-event";
 import { useEventContext } from "@/contexts/event-context";
-import { parseLocalDateTime, getEventDayCount } from "@/lib/utils";
 
 import { QRCodeCard } from "./qr-code-card";
 import { EventStatusItem } from "./event-status-item";
@@ -35,10 +34,6 @@ export default function EventAttendancePage() {
 
   const canRecordAttendance = event.status === "published";
   const canViewFeedback = can("attendance.feedback_view", event.department_id);
-  const eventStart = parseLocalDateTime(event.start_datetime);
-  const eventEnd = parseLocalDateTime(event.end_datetime);
-  const dayCount = getEventDayCount(eventStart, eventEnd);
-  const isMultiDay = dayCount > 1;
 
   const openManageDialog = (tab: Tab) => {
     setManageInitialTab(tab);
@@ -56,15 +51,12 @@ export default function EventAttendancePage() {
 
       <QRCodeCard
         eventId={event.id}
-        isMultiDay={isMultiDay}
-        dayCount={dayCount}
+        days={event.days}
         disabled={!canRecordAttendance}
       />
 
       <AttendanceListCard
-        eventStart={eventStart}
-        isMultiDay={isMultiDay}
-        dayCount={dayCount}
+        days={event.days}
         attendanceCount={attendanceData?.attendance_count ?? 0}
         attendanceData={attendanceData?.attendance}
         isLoading={isLoadingAttendance}
@@ -89,9 +81,7 @@ export default function EventAttendancePage() {
         onOpenChange={setIsMarkAttendanceOpen}
         initialTab={manageInitialTab}
         eventId={event.id}
-        dayCount={dayCount}
-        isMultiDay={isMultiDay}
-        eventStart={eventStart}
+        days={event.days}
         attendanceData={attendanceData?.attendance}
       />
     </div>

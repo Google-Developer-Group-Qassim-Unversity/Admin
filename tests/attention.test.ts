@@ -57,6 +57,7 @@ function makeEvent(overrides: Partial<Event> = {}): Event {
     location: "Online",
     start_datetime: "2026-12-09T09:30:00",
     end_datetime: "2026-12-09T11:00:00",
+    days: [{ id: "day-1", date: "2026-12-09", starts_at: "2026-12-09T09:30:00", ends_at: "2026-12-09T11:00:00" }],
     status: "draft",
     level: "beginner",
     image_url: null,

@@ -42,13 +42,13 @@ import {
 } from "@/lib/export-token";
 import { useAuth } from "@clerk/nextjs";
 import { useApi } from "@/lib/api/client";
-import type { BackfillMember } from "@/lib/api-types";
+import type { BackfillMember, EventDay } from "@/lib/api-types";
 import type { BackfillSummary } from "./types";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/lib/format";
 
 interface BackfillTabProps {
-  dayCount: number;
+  days: EventDay[];
   selectedDay: string;
   onDayChange: (day: string) => void;
   onBackfillComplete: () => void;
@@ -68,7 +68,7 @@ function transformRowToMember(row: ExportTokenRow): BackfillMember {
 }
 
 export function BackfillTab({
-  dayCount,
+  days,
   selectedDay,
   onDayChange,
   onBackfillComplete,
@@ -167,17 +167,11 @@ export function BackfillTab({
       return;
     }
 
-    const day = parseInt(selectedDay, 10);
-    if (isNaN(day) || day < 1 || day > dayCount) {
-      toast.error(t("invalidDaySelected"));
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
       const members = verifiedRows.map(transformRowToMember);
-      const summary = await api.attendance.backfill(eventId, members, day);
+      const summary = await api.attendance.backfill(eventId, members, selectedDay);
 
       setSummaryOpen(true);
       setSummaryDialog({
@@ -187,6 +181,13 @@ export function BackfillTab({
         already_attended_count: summary.already_attended_count,
         attendance_date: summary.attendance_date,
       });
+      if (summary.failed.length > 0) {
+        toast.warning(t("rowsNotAdded", { count: summary.failed.length }), {
+          description: summary.failed.map((row) => row.name).join(", "),
+          duration: Infinity,
+          closeButton: true,
+        });
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("backfillFailed"));
     } finally {
@@ -395,13 +396,11 @@ export function BackfillTab({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Array.from({ length: dayCount }, (_, i) => i + 1).map(
-                    (day) => (
-                      <SelectItem key={day} value={String(day)}>
-                        {t("day", { number: day })}
-                      </SelectItem>
-                    ),
-                  )}
+                  {days.map((day, index) => (
+                    <SelectItem key={day.id} value={day.id}>
+                      {t("day", { number: index + 1 })}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -427,7 +426,7 @@ export function BackfillTab({
                 ) : (
                   <>
                     <Upload />
-                    {t("backfillButton", { count: verifiedRows?.length ?? 0, day: selectedDay })}
+                    {t("backfillButton", { count: verifiedRows?.length ?? 0, day: days.findIndex((day) => day.id === selectedDay) + 1 })}
                   </>
                 )}
               </Button>

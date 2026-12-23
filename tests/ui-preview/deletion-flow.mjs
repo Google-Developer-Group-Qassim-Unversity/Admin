@@ -116,8 +116,8 @@ export default async function ({ page, locale, theme, viewport, out }) {
         retained_notifications: 0,
         resources: [
           { key: "submissions", count: 0 },
-          { key: "members_logs", count: 0 },
-          { key: "logs", count: 2 },
+          { key: "attendances", count: 0 },
+          { key: "event_points", count: 2 },
           { key: "forms", count: 1 },
         ],
       },

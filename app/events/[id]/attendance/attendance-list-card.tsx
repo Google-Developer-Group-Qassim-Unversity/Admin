@@ -17,8 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-import type { AttendanceRecord } from '@/lib/api-types';
-import { getDayNumberFromEffectiveDate } from './utils';
+import type { AttendanceRecord, EventDay } from '@/lib/api-types';
 import { useFuzzySearch } from '@/lib/search-utils';
 import { useTranslations } from 'next-intl';
 import { useFormatters } from '@/lib/format';
@@ -27,9 +26,7 @@ import { parseLocalDateTime } from '@/lib/utils';
 const emptyAttendance: AttendanceRecord[] = [];
 
 interface AttendanceListCardProps {
-  eventStart: Date;
-  isMultiDay: boolean;
-  dayCount: number;
+  days: EventDay[];
   attendanceCount: number;
   attendanceData: AttendanceRecord[] | undefined;
   isLoading: boolean;
@@ -44,9 +41,7 @@ interface AttendanceListCardProps {
 }
 
 export function AttendanceListCard({
-  eventStart,
-  isMultiDay,
-  dayCount,
+  days,
   attendanceCount,
   attendanceData,
   isLoading,
@@ -61,19 +56,18 @@ export function AttendanceListCard({
 }: AttendanceListCardProps) {
   const t = useTranslations('attendance.listCard');
   const format = useFormatters();
+  const isMultiDay = days.length > 1;
   const dayOptions = useMemo(() => {
     const options: { value: string; label: string }[] = [];
     if (isMultiDay) {
-      for (let i = 1; i <= dayCount; i++) {
-        options.push({ value: String(i), label: t('day', { number: i }) });
-      }
+      days.forEach((day, index) => options.push({ value: day.id, label: t('day', { number: index + 1 }) }));
     }
     options.push({ value: 'all', label: t('allDays') });
     if (isMultiDay) {
       options.push({ value: 'exclusive_all', label: t('attendedAllDays') });
     }
     return options;
-  }, [dayCount, isMultiDay, t]);
+  }, [days, isMultiDay, t]);
 
   const filteredAttendance = useFuzzySearch(
     attendanceData ?? emptyAttendance,
@@ -177,14 +171,11 @@ export function AttendanceListCard({
             <ul className="flex flex-col">
               {filteredAttendance.map((record) => {
                 const member = record.Member;
-                const dayNumbers = record.dates
-                  .map((d) => getDayNumberFromEffectiveDate(d, eventStart))
-                  .sort((a, b) => a - b);
-                const latest = record.dates.length
-                  ? record.dates
-                      .map((d) => parseLocalDateTime(d))
-                      .reduce((a, b) => (b.getTime() > a.getTime() ? b : a))
-                  : null;
+                const attended = new Set(record.days.map((day) => day.event_day_id));
+                const dayNumbers = days.flatMap((day, index) => (attended.has(day.id) ? [index + 1] : []));
+                // Null: nobody knows when (rows from before the time was recorded).
+                const latestAt = record.days.map((day) => day.recorded_at ?? '').sort().at(-1);
+                const latest = latestAt ? parseLocalDateTime(latestAt) : null;
 
                 return (
                   <li key={member.id} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">

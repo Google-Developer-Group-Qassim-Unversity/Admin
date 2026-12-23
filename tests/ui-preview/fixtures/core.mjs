@@ -24,7 +24,7 @@ export const DEPARTMENTS = {
 
 export const ALL_PERMS = [
   "admin.access", "events.view", "members.view", "club_structure.view", "events.create", "events.edit", "events.media_upload", "events.delete",
-  "attendance.take", "attendance.backfill", "attendance.copy", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
+  "attendance.take", "attendance.backfill", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "points.catalogue", "points.custom", "points.request", "points.request_review",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
   "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
@@ -341,6 +341,20 @@ export const notifications = [
 ];
 
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
+// One day every 24 hours from the start, as Backend fills them.
+const withDays = (event) => {
+  const start = Date.parse(`${event.start_datetime}Z`);
+  const end = Date.parse(`${event.end_datetime}Z`);
+  const count = Math.floor((end - start) / DAY) + 1;
+  const wall = (ms) => new Date(ms).toISOString().slice(0, 19);
+  const days = Array.from({ length: count }, (_, i) => ({
+    id: `day-${event.id}-${i + 1}`,
+    date: wall(start + i * DAY).slice(0, 10),
+    starts_at: wall(start + i * DAY),
+    ends_at: wall(end - (count - 1 - i) * DAY),
+  }));
+  return { ...event, days };
+};
 export const EVENTS = [
   // r5's draft event, held by the events pipeline until it is published (GDG-56).
   { id: 220, name: "معسكر تحليل البيانات", description: "وصف الفعالية.", location_type: "on-site", location: "التيك فالي (60) · قاعة 2", start_datetime: dt(23, 18), end_datetime: dt(27, 20), status: "draft", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: "https://meet.google.com/abc-defg-hij", meeting_url_visibility: "accepted", level: "intermediate", is_official: true, created_at: at(-2 * DAY), published_at: null, department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0, in_pipeline_request_id: "r5" },
@@ -352,7 +366,7 @@ export const EVENTS = [
   // A past manual draft: tucked into the AttentionList collapsed footer link.
   { id: 195, name: "ورشة التصميم القديمة", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(-25, 18), end_datetime: dt(-25, 20), status: "draft", phase: "ended", form_type: "none", registration_status: "not_open", effective_registration_status: "none", is_registration_open: false, image_url: null, meeting_url: null, is_official: true, created_at: at(-30 * DAY), published_at: null, department_id: 14, department_name: "Web Development", department_ar_name: "تطوير الويب", attendance_count: 0 },
   { id: 198, name: "دورة بايثون", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(-12, 18), end_datetime: dt(-2, 20), status: "cancelled", phase: "ended", form_type: "registration", registration_status: "closed", effective_registration_status: "closed", is_registration_open: false, image_url: null, meeting_url: null, is_official: true, created_at: at(-40 * DAY), cancelled_at: at(-5 * DAY), department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 48 },
-];
+].map(withDays);
 
 export default [
   { path: /^\/access\/me$/, body: access },
