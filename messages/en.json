@@ -1109,6 +1109,15 @@
       "date": "Date",
       "done": "Done",
       "dayLabel": "Day"
+    },
+    "feedback": {
+      "title": "Member feedback",
+      "refresh": "Refresh feedback",
+      "loadFailed": "Could not load feedback.",
+      "loadFailedDescription": "Check your connection and try again.",
+      "empty": "No member feedback for this event yet.",
+      "responsesCount": "{count, plural, one {# response} other {# responses}}",
+      "ratingAria": "Rated {rating} out of 5"
     }
   },
   "eventManage": {
@@ -3680,6 +3689,7 @@
     "resources": {
       "submissions": "Submissions, including cancellations",
       "members_logs": "Attendance records",
+      "attendance_feedback": "Attendance feedback",
       "departments_logs": "Department point records",
       "forms": "Registration forms",
       "form_access_grants": "Form access records",
@@ -3902,9 +3912,12 @@
       "titlePlaceholder": "GDG Magazine - October 2026",
       "slug": "Slug (optional)",
       "slugHint": "Lowercase letters, numbers, and hyphens. Leave blank to generate automatically.",
+      "slugEditHint": "Changing the slug breaks links that have already been shared.",
       "publishDate": "Publish date",
       "pages": "Pages",
       "pdfUrl": "PDF or reader URL",
+      "downloadUrl": "Direct PDF download URL (optional)",
+      "downloadUrlHint": "Direct PDF file link for the Website download button. Leave blank to hide Download.",
       "coverImage": "Cover image URL",
       "uploadCover": "Upload image",
       "description": "Description (optional)",
@@ -3912,12 +3925,14 @@
       "isHidden": "Hide from the public website"
     },
     "errors": {
-      "title": "Enter a title for this issue.",
-      "slug": "Use lowercase letters, numbers, and hyphens only.",
-      "pdfUrl": "Enter a full link starting with https:// or http://.",
-      "coverImage": "Enter a link starting with https://, http://, or /.",
+      "title": "Enter a title (up to 200 characters).",
+      "slug": "Use lowercase letters, numbers, and hyphens only (up to 120 characters).",
+      "description": "Keep the description within 5,000 characters.",
+      "pdfUrl": "Enter a full link starting with https:// or http:// (up to 500 characters).",
+      "downloadUrl": "Enter a full PDF link starting with https:// or http:// (up to 500 characters).",
+      "coverImage": "Enter a link starting with https://, http://, or / (up to 500 characters).",
       "publishDate": "Choose a valid date (YYYY-MM-DD).",
-      "pages": "Enter a page count of at least 1."
+      "pages": "Enter a page count between 1 and 5,000."
     },
     "saving": "Saving...",
     "createIssue": "Create issue",

@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  MAX_MAGAZINE_PAGES,
+  MAX_MAGAZINE_TITLE,
+  resolveCoverPreviewUrl,
+  toCreateMagazinePayload,
+  toUpdateMagazinePayload,
+  validateMagazineForm,
 // @ts-expect-error Node's strip-types runner requires the source extension.
-import { resolveCoverPreviewUrl, toCreateMagazinePayload, validateMagazineForm } from "../lib/magazines.ts";
+} from "../lib/magazines.ts";
 // @ts-expect-error Node's strip-types runner requires the source extension.
 import { canOpen, DEPARTMENT_SCOPED } from "../lib/access.ts";
 
@@ -10,42 +17,61 @@ const VALID_FORM = {
   slug: "gdg-volume-7",
   description: "إصدار جديد",
   pdf_url: "https://heyzine.com/flip-book/example.html",
+  download_url: "https://cdnm.heyzine.com/files/uploaded/example.pdf",
   cover_image: "/magazine/picV7.jpg",
   publish_date: "2026-10-20",
   pages: "14",
   is_hidden: false,
 };
 
-test("validateMagazineForm accepts valid input with optional slug and relative cover image", () => {
+test("validateMagazineForm accepts valid input with optional slug, download_url, and relative cover", () => {
   assert.deepEqual(validateMagazineForm(VALID_FORM), []);
-  assert.deepEqual(validateMagazineForm({ ...VALID_FORM, slug: "" }), []);
+  assert.deepEqual(validateMagazineForm({ ...VALID_FORM, slug: "", download_url: "" }), []);
   assert.deepEqual(
     validateMagazineForm({ ...VALID_FORM, cover_image: "https://cdn.example.com/cover.png" }),
     [],
   );
 });
 
-test("validateMagazineForm rejects invalid URLs, slugs, dates, and page counts", () => {
+test("validateMagazineForm rejects invalid URLs, slugs, dates, page counts, and upper limits", () => {
   assert.deepEqual(
     validateMagazineForm({
       title: "   ",
       slug: "Bad Slug!",
       description: "",
       pdf_url: "ftp://example.com/file.pdf",
+      download_url: "/not-absolute.pdf",
       cover_image: "relative/no-slash.jpg",
       publish_date: "20-10-2026",
       pages: "0",
       is_hidden: false,
     }),
-    ["title", "slug", "pdf_url", "cover_image", "publish_date", "pages"],
+    ["title", "slug", "pdf_url", "download_url", "cover_image", "publish_date", "pages"],
+  );
+
+  assert.deepEqual(
+    validateMagazineForm({
+      ...VALID_FORM,
+      title: "x".repeat(MAX_MAGAZINE_TITLE + 1),
+      pages: String(MAX_MAGAZINE_PAGES + 1),
+    }),
+    ["title", "pages"],
   );
 });
 
-test("toCreateMagazinePayload omits blank slug and trims strings", () => {
-  const payload = toCreateMagazinePayload({ ...VALID_FORM, slug: "  ", title: "  Issue 7  " });
-  assert.equal("slug" in payload, false);
-  assert.equal(payload.title, "Issue 7");
-  assert.equal(payload.pages, 14);
+test("toCreateMagazinePayload and toUpdateMagazinePayload handle blank slug and download_url", () => {
+  const created = toCreateMagazinePayload({
+    ...VALID_FORM,
+    slug: "  ",
+    download_url: "   ",
+    title: "  Issue 7  ",
+  });
+  assert.equal("slug" in created, false);
+  assert.equal("download_url" in created, false);
+  assert.equal(created.title, "Issue 7");
+
+  const updated = toUpdateMagazinePayload({ ...VALID_FORM, download_url: "  " });
+  assert.equal(updated.download_url, "");
 });
 
 test("resolveCoverPreviewUrl resolves relative paths against the public site URL", () => {
