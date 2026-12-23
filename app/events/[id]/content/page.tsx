@@ -54,7 +54,7 @@ export default function EventContentPage() {
   }
 
   return (
-    <section aria-labelledby="content-title" className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-6">
+    <section aria-labelledby="content-title" className="mx-auto flex w-full lg:mx-0 max-w-4xl flex-col gap-6">
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="content-title" className="text-base font-bold">
@@ -132,7 +132,7 @@ export default function EventContentPage() {
               title={t('recordingsSection')}
               count={recordings.length}
               action={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <RecordingPickerDialog eventId={event.id} />
                   <ContentLinkAddDialog
                     eventId={event.id}

@@ -121,7 +121,7 @@ export function ContentLinkItem({ eventId, link }: ContentLinkItemProps) {
   };
 
   return (
-    <li className="border-rule flex items-start gap-3 border-b px-1 py-3">
+    <li className="border-line flex items-start gap-3 border-b py-4 last:border-b-0">
       <Plate tone={tone} icon={Icon} className="mt-0.5" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">

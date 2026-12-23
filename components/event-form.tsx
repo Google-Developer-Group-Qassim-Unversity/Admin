@@ -12,7 +12,6 @@ import { FormActions } from "@/components/form-actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { LocationToggle } from "@/components/ui/location-toggle";
 import { RegistrationToggle } from "@/components/ui/registration-toggle";
@@ -205,7 +204,11 @@ export function EventForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-[18px]"
+    >
+      <div className="flex min-w-0 flex-col gap-4 xl:gap-[18px]">
       <section aria-labelledby="event-form-details" className="panel space-y-5">
         <SectionHead id="event-form-details" title={t("sections.details")} />
         {/* Event Name */}
@@ -233,7 +236,7 @@ export function EventForm({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Label htmlFor="description">{tc("description")}</Label>
-            <Badge variant="secondary">{tc("optional")}</Badge>
+            <span className="text-ink-3 text-[14px]">{tc("optional")}</span>
           </div>
           <Textarea
             id="description"
@@ -457,7 +460,9 @@ export function EventForm({
         </div>
 
       </section>
-      <section aria-labelledby="event-form-poster" className="panel space-y-5">
+      </div>
+      {/* The poster beside the fields, where there is room for it. */}
+      <section aria-labelledby="event-form-poster" className="panel space-y-3 xl:sticky xl:top-24">
         <SectionHead id="event-form-poster" title={t("sections.poster")} />
         {/* Image Upload */}
         <Controller
@@ -474,8 +479,8 @@ export function EventForm({
 
       </section>
 
-      {/* Keep the save action outside the panels so it can stick above phone navigation. */}
-      <FormActions className="sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+      {/* Outside the panels, so it can stick to the bottom of the page. */}
+      <FormActions className="sm:-mx-6 sm:px-6 xl:col-span-2">
         <Button
           type="submit"
           className="md:min-w-40"

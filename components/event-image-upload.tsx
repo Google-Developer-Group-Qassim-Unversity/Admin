@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   FileUpload,
   FileUploadDropzone,
@@ -74,7 +73,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Label>{t("label")}</Label>
-        <Badge variant="secondary">{tf("optional")}</Badge>
+        <span className="text-ink-3 text-[14px]">{tf("optional")}</span>
       </div>
 
       {/* Show existing image preview if no new file uploaded */}

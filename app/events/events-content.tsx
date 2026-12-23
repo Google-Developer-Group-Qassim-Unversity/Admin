@@ -107,9 +107,37 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
     lifecycleView !== "all" ||
     registrationFilter !== "all";
 
+  // The stages an event goes through: one row that scrolls sideways on phones.
+  const stages = (
+    <div
+      role="tablist"
+      aria-label={t("views.label")}
+      className="no-scrollbar -mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"
+    >
+      {LIFECYCLE_VIEWS.map((item) => {
+        const active = lifecycleView === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setLifecycleView(item.id)}
+            className={`focus-visible:outline-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-10 ${
+              active ? "bg-primary text-primary-foreground" : "bg-surface-2 text-ink-2 hover:bg-surface-3"
+            }`}
+          >
+            {t(`views.${item.id}`)}
+            {active && total > 0 ? <span className="tabular text-[13px] font-medium opacity-75">{total}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-4">
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader title={t("title")} description={stages}>
         <Button asChild>
           <Link href="/events/create">
             <CalendarPlus />
@@ -117,32 +145,6 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
           </Link>
         </Button>
       </PageHeader>
-
-      {/* The stages an event goes through: one row that scrolls sideways on phones. */}
-      <div
-        role="tablist"
-        aria-label={t("views.label")}
-        className="no-scrollbar -mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"
-      >
-        {LIFECYCLE_VIEWS.map((item) => {
-          const active = lifecycleView === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setLifecycleView(item.id)}
-              className={`focus-visible:outline-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-10 ${
-                active ? "bg-primary text-primary-foreground" : "bg-surface-2 text-ink-2 hover:bg-surface-3"
-              }`}
-            >
-              {t(`views.${item.id}`)}
-              {active && total > 0 ? <span className="tabular text-[13px] font-medium opacity-75">{total}</span> : null}
-            </button>
-          );
-        })}
-      </div>
 
       <section className="bg-card border-line overflow-hidden rounded-xl border">
       <FilterBar

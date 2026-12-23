@@ -122,7 +122,8 @@ export function EventPosterTile({ event, now }: { event: Event; now: number }) {
       <EventPoster
         event={event}
         sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 100vw"
-        iconClassName="size-9"
+        iconClassName="size-7"
+        titled
         className="w-full rounded-[18px] transition-shadow group-hover:shadow-[var(--shadow-lift)]"
       />
       <div className="flex flex-col gap-1 px-0.5">

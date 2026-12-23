@@ -30,7 +30,7 @@ export default function EventPointsPage() {
   const { event } = useEventContext();
   const query = useEventPoints(event?.id ?? 0);
   if (query.isPending) return (
-    <div className="mx-auto w-full lg:mx-0 max-w-3xl space-y-4" aria-busy="true" aria-label={t("loading")}>
+    <div className="mx-auto w-full lg:mx-0 max-w-4xl space-y-4" aria-busy="true" aria-label={t("loading")}>
       <Skeleton className="h-10 w-1/2" /><Skeleton className="h-64 w-full" /><Skeleton className="h-64 w-full" />
     </div>
   );
@@ -39,7 +39,7 @@ export default function EventPointsPage() {
   );
   if (!event || !query.data) return null;
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-3xl flex-col gap-8">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-4xl flex-col gap-8">
       <PointsForm key={event.id} eventId={event.id} initial={query.data} />
       <ExtraPoints event={event} />
     </div>

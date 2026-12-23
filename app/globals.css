@@ -322,6 +322,12 @@
   scale: -1 1;
 }
 
+/* `dir="auto"` reads an empty field as left to right. Until something is typed,
+   a field follows the page, so its placeholder starts where its label does. */
+[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+  direction: rtl;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

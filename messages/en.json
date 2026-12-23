@@ -290,7 +290,7 @@
     "title": "Admin Dashboard",
     "subtitle": "Manage events, participants, and scores",
     "events": {
-      "title": "Manage Events",
+      "title": "Events",
       "description": "Create and manage events for participants to join and compete",
       "button": "Manage Events"
     },
@@ -340,7 +340,7 @@
     }
   },
   "events": {
-    "title": "Manage Events",
+    "title": "Events",
     "create": "Create Event",
     "createNew": "Create New Event",
     "loadFailed": "Failed to Load Events",
@@ -988,7 +988,7 @@
       "expirationTime": "Expiration Time",
       "selectExpirationTime": "Select expiration time",
       "expirationHint": "The QR code will expire after the selected duration.",
-      "advancedRules": "Advanced: Attendance Rules",
+      "advancedRules": "Advanced",
       "timeWindow": {
         "label": "Require attendance within event time window",
         "help": "When on, members can only mark attendance while the event is in progress. When off, attendance can be marked at any time, regardless of the event's start/end dates."
@@ -1202,13 +1202,13 @@
     "openPoster": "Open the full poster",
     "tabsLabel": "Event sections",
     "tabs": {
-      "info": "Event Info",
+      "info": "Info",
       "content": "Content",
       "manage": "Publish & Registration",
       "responses": "Responses",
       "points": "Points",
       "attendance": "Attendance",
-      "edit": "Edit Event"
+      "edit": "Edit"
     }
   },
   "editEvent": {

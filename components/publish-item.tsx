@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
-import { Door, DoorPanel, Plate, type DoorTone } from "@/components/najdi";
+import { Door, Plate, type DoorTone } from "@/components/najdi";
 import {
   useCancelEvent,
   usePublishEvent,
@@ -490,7 +490,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
             {doorStamp ? <span className="tabular text-xs font-medium opacity-80">{doorStamp}</span> : null}
           </div>
   
-          <DoorPanel className="gap-3 p-3.5">
+          <div className="flex flex-col gap-3">
             {isDraftPastDate ? (
               <div className="bg-door-madder-soft text-door-madder-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
@@ -555,7 +555,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                 </DropdownMenu>
               ) : null}
             </div>
-          </DoorPanel>
+          </div>
         </Door>
       )}
 
@@ -642,7 +642,7 @@ export function InPipelineNotice({ requestId }: { requestId: string }) {
   return (
     <section
       aria-labelledby="manage-publication"
-      className="bg-sunk ring-rule flex flex-col gap-3 rounded-xl px-4 py-4 ring-1 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      className="bg-surface-2 mb-4 flex flex-col gap-3 rounded-xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
     >
       <div className="flex flex-col gap-0.5">
         <h2 id="manage-publication" className="text-[16px] font-bold">

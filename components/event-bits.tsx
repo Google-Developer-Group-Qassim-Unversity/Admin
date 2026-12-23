@@ -69,6 +69,8 @@ export function useEventDates() {
     const time = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit" });
     const weekday = new Intl.DateTimeFormat(loc, { weekday: "short" });
     const span = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    const dayLongNoYear = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long" });
+    const spanNoYear = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "long" });
     return {
       /** "14 Oct" */
       day: (iso: string) => day.format(parseLocalDateTime(iso)),
@@ -76,8 +78,12 @@ export function useEventDates() {
       dayLong: (d: Date) => dayLong.format(d),
       /** "6:00 pm" */
       time: (iso: string) => time.format(parseLocalDateTime(iso)),
-      /** "Thu 8 – Fri 9 October 2026", or one day when both fall on it. */
-      range: (from: Date, to: Date) => (from.toDateString() === to.toDateString() ? dayLong.format(from) : span.formatRange(from, to)),
+      /** "Thu 8 – Fri 9 October", or one day when both fall on it. The year shows when it isn't this one. */
+      range: (from: Date, to: Date) => {
+        const thisYear = from.getFullYear() === to.getFullYear() && to.getFullYear() === new Date().getFullYear();
+        if (from.toDateString() === to.toDateString()) return (thisYear ? dayLongNoYear : dayLong).format(from);
+        return (thisYear ? spanNoYear : span).formatRange(from, to);
+      },
       /** "Tue" */
       weekday: (iso: string) => weekday.format(parseLocalDateTime(iso)),
     };
@@ -101,11 +107,14 @@ export function EventPoster({
   event,
   sizes,
   iconClassName = "size-6",
+  titled = false,
   className,
 }: {
-  event: Pick<Event, "image_url" | "department_id">;
+  event: Pick<Event, "image_url" | "department_id" | "name">;
   sizes: string;
   iconClassName?: string;
+  /** At full size, the tile for a missing picture carries the event's name. */
+  titled?: boolean;
   className?: string;
 }) {
   const url = posterUrl(event);
@@ -122,6 +131,13 @@ export function EventPoster({
           <Image src={url} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
           <Image src={url} alt="" fill sizes={sizes} className="object-contain" />
         </>
+      ) : titled ? (
+        <span className="flex h-full w-full flex-col justify-between p-4">
+          <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
+          <span className="line-clamp-4 text-[21px] leading-snug font-extrabold text-balance" dir="auto" aria-hidden="true">
+            {event.name}
+          </span>
+        </span>
       ) : (
         <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
       )}
