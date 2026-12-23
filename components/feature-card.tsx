@@ -1,33 +1,7 @@
 import * as React from "react";
 
-import { RibbonBand } from "@/components/najdi";
+import { RibbonBand, RibbonLoop } from "@/components/ribbon";
 import { cn } from "@/lib/utils";
-
-/** Google's ribbon in one loop, for a wide feature card. It has a column of its own, so it never runs behind text. */
-function RibbonLoop({ className }: { className?: string }) {
-  const id = React.useId();
-  return (
-    <span aria-hidden="true" className={cn("pointer-events-none relative shrink-0 ltr:-scale-x-100", className)}>
-    <svg viewBox="0 0 120 158" preserveAspectRatio="xMidYMid slice" fill="none" className="absolute inset-0 size-full overflow-visible">
-      <defs>
-        <linearGradient id={id} x1="120" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--r1)" />
-          <stop offset=".3" stopColor="var(--r2)" />
-          <stop offset=".52" stopColor="var(--r3)" />
-          <stop offset=".7" stopColor="var(--r4)" />
-          <stop offset=".86" stopColor="var(--r5)" />
-          <stop offset="1" stopColor="var(--r6)" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M106 -40 C 116 40, 80 46, 58 52 C 24 62, 24 104, 52 104 C 82 104, 80 60, 48 66 C 18 72, 8 130, 0 210"
-        stroke={`url(#${id})`}
-        strokeWidth="13"
-      />
-    </svg>
-    </span>
-  );
-}
 
 /**
  * The one thing on a page that waits on the reader, on the dark card, in both

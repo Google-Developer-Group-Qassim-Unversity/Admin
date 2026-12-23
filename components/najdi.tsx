@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
+import { RibbonBand } from "@/components/ribbon";
 import { cn } from "@/lib/utils";
 
 /**
@@ -90,32 +91,6 @@ export function Plate({
 /** A small state dot. */
 export function Mark({ tone, className }: { tone: Tone; className?: string }) {
   return <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", FILL[tone], className)} />;
-}
-
-/** Google's ribbon, in a strip of its own so it never runs behind text. */
-export function RibbonBand() {
-  const id = React.useId();
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 640 40"
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-      className="pointer-events-none block h-9 w-full ltr:-scale-x-100"
-    >
-      <defs>
-        <linearGradient id={id} x1="640" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--r1)" />
-          <stop offset=".3" stopColor="var(--r2)" />
-          <stop offset=".52" stopColor="var(--r3)" />
-          <stop offset=".7" stopColor="var(--r4)" />
-          <stop offset=".86" stopColor="var(--r5)" />
-          <stop offset="1" stopColor="var(--r6)" />
-        </linearGradient>
-      </defs>
-      <path d="M660 -14 C 580 34, 500 36, 410 20 S 250 2, 170 20 S 40 38, -20 6" stroke={`url(#${id})`} strokeWidth="11" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 /**

@@ -82,6 +82,7 @@ const bundle = await build({
   logLevel: "error",
   alias: {
     "@": frontend,
+    "@clerk/nextjs/legacy": path.join(here, "stubs/clerk.jsx"),
     "@clerk/nextjs": path.join(here, "stubs/clerk.jsx"),
     "next/link": path.join(here, "stubs/navigation.jsx"),
     "next/navigation": path.join(here, "stubs/navigation.jsx"),

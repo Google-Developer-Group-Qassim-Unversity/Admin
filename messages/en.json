@@ -278,8 +278,9 @@
     "backToMainApp": "Back to Main App"
   },
   "signIn": {
-    "title": "Sign in to the admin console",
-    "subtitle": "For club staff. Use the account you use on the GDG Qassim app."
+    "title": "Sign in",
+    "subtitle": "Use the same account as the GDG Qassim app.",
+    "staffOnly": "For club staff only."
   },
   "home": {
     "clubStructure": {
@@ -320,18 +321,17 @@
     "fallbackDescription": "You don't have permission to access this feature.",
     "signInButton": "Sign in",
     "default": {
-      "title": "Sign in required",
-      "description": "Sign in to continue."
+      "title": "Sign in first",
+      "description": "The admin console needs your account."
     },
     "notStaff": {
-      "title": "No access",
-      "description": "You don't have access to this app.",
-      "switchAccount": "Wrong account? Sign out and sign in with another one.",
+      "title": "This account has no access here",
+      "switchAccount": "Have another account? Sign out and use that one.",
       "signOut": "Sign out"
     },
     "unavailable": {
       "title": "Couldn't check your access",
-      "description": "Something went wrong while checking your access. Try again in a moment.",
+      "description": "The problem is on our side. Try again in a moment.",
       "retry": "Try again"
     },
     "noPermission": {

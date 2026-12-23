@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SignOutButton } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
-import { LogIn, LogOut, RotateCcw } from "lucide-react";
+import { CloudOff, LogIn, LogOut, RotateCcw, ShieldX, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { AccessDenied } from "@/components/ui/access-denied";
-import { GdgLogo } from "@/components/brand-mark";
+import { EntryShell } from "@/components/entry-shell";
+import { Plate } from "@/components/najdi";
 
 /**
  * Where the middleware sends anyone it will not let in.
@@ -26,67 +25,53 @@ export default function AccessDeniedPage() {
 
   if (reason === "not_staff") {
     return (
-      <Shell>
-        <AccessDenied title={t("notStaff.title")} description={t("notStaff.description")} />
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-ink-2 text-center text-sm">{t("notStaff.switchAccount")}</p>
-          <SignOutButton redirectUrl="/sign-in">
-            <Button variant="outline" className="w-full gap-2">
-              <LogOut className="h-4 w-4" />
-              {t("notStaff.signOut")}
-            </Button>
-          </SignOutButton>
-        </CardContent>
-      </Shell>
+      <Message icon={ShieldX} title={t("notStaff.title")} description={t("notStaff.switchAccount")}>
+        <SignOutButton redirectUrl="/sign-in">
+          <Button variant="outline" size="lg" className="w-full">
+            <LogOut aria-hidden />
+            {t("notStaff.signOut")}
+          </Button>
+        </SignOutButton>
+      </Message>
     );
   }
 
   if (reason === "unavailable") {
     return (
-      <Shell>
-        <AccessDenied title={t("unavailable.title")} description={t("unavailable.description")} />
-        <CardContent>
-          <Button asChild variant="outline" className="w-full gap-2">
-            <Link href="/">
-              <RotateCcw className="h-4 w-4" />
-              {t("unavailable.retry")}
-            </Link>
-          </Button>
-        </CardContent>
-      </Shell>
+      <Message icon={CloudOff} title={t("unavailable.title")} description={t("unavailable.description")}>
+        <Button asChild size="lg" className="w-full">
+          <Link href="/">
+            <RotateCcw aria-hidden />
+            {t("unavailable.retry")}
+          </Link>
+        </Button>
+      </Message>
     );
   }
 
   return (
-    <Shell>
-      <AccessDenied title={t("default.title")} description={t("default.description")} />
-      <CardContent>
-        <Button asChild className="w-full gap-2">
-          <Link href="/sign-in">
-            <LogIn className="h-4 w-4" />
-            {t("signInButton")}
-          </Link>
-        </Button>
-      </CardContent>
-    </Shell>
+    <Message icon={LogIn} title={t("default.title")} description={t("default.description")}>
+      <Button asChild size="lg" className="w-full">
+        <Link href="/sign-in">{t("signInButton")}</Link>
+      </Button>
+    </Message>
   );
 }
 
-/** One card in the middle of the page, with the logo above it. */
-function Shell({ children }: { children: React.ReactNode }) {
-  const tNav = useTranslations("nav");
+/** What happened and the one way on, where the sign-in form would be. */
+function Message({ icon, title, description, children }: { icon: LucideIcon; title: string; description: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
-      <div className="flex items-center gap-3">
-        <GdgLogo height={26} priority />
-        <div className="flex flex-col">
-          <span className="text-[19px] leading-tight font-extrabold">{tNav("brand")}</span>
-          <span className="text-ink-2 text-[12.5px] leading-tight">{tNav("consoleLabel")}</span>
+    <EntryShell>
+      <div className="flex flex-col gap-7 px-6 py-8 sm:px-10">
+        <div className="flex flex-col gap-4">
+          <Plate tone="neutral" icon={icon} size="lg" />
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-2xl leading-tight font-extrabold text-balance">{title}</h1>
+            <p className="text-ink-2">{description}</p>
+          </div>
         </div>
+        {children}
       </div>
-      <div className="w-full max-w-md">
-        <Card>{children}</Card>
-      </div>
-    </div>
+    </EntryShell>
   );
 }

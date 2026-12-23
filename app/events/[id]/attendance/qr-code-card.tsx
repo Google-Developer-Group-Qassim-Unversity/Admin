@@ -47,6 +47,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useEventContext } from '@/contexts/event-context';
 
 import { CameraScanPanel } from './camera-scan-panel';
 
@@ -87,6 +88,11 @@ function saveToken(eventId: number, tokenData: TokenResponse): void {
   } catch (error) {
     console.error('Error saving token to localStorage:', error);
   }
+}
+
+/** The projector page; it shows whatever name it is given. */
+function qrDisplayUrl(url: string, name = '') {
+  return `/qr-display?${new URLSearchParams({ url, name })}`;
 }
 
 interface QRCodeCardProps {
@@ -139,6 +145,7 @@ function GuardToggleRow({ id, icon: Icon, label, helpText, checked, onCheckedCha
 }
 
 export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, children }: QRCodeCardProps) {
+  const { event } = useEventContext();
   const t = useTranslations("attendance.qrCode");
   const { getToken } = useAuth();
   const [mode, setMode] = useState<'qr' | 'camera'>('qr');
@@ -228,8 +235,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
       saveToken(eventId, data);
       toast.success(t('tokenGenerated'));
 
-      const qrDisplayUrl = `/qr-display?url=${encodeURIComponent(data.attendanceUrl)}`;
-      window.open(qrDisplayUrl, '_blank');
+      window.open(qrDisplayUrl(data.attendanceUrl, event?.name), '_blank');
     } catch (error) {
       console.error('Error generating token:', error);
       toast.error(t('generateFailed'), {
@@ -257,8 +263,7 @@ export function QRCodeCard({ eventId, isMultiDay, dayCount, disabled = false, ch
   const handleOpenFullscreen = () => {
     if (!tokenData?.attendanceUrl) return;
 
-    const qrDisplayUrl = `/qr-display?url=${encodeURIComponent(tokenData.attendanceUrl)}`;
-    window.open(qrDisplayUrl, '_blank');
+    window.open(qrDisplayUrl(tokenData.attendanceUrl, event?.name), '_blank');
   };
 
   const isExpired = timeRemaining === t('expired');

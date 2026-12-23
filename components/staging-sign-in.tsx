@@ -17,10 +17,6 @@ import { cn } from "@/lib/utils";
 const CODE_LENGTH = 4;
 /** What Clerk's code step names: the Clerk application, as on the real page. */
 const APPLICATION_NAME = "GDG-Authentication";
-/** The Clerk application's logo, as Clerk's own page shows it. */
-const LOGO_URL =
-  "https://img.clerk.com/eyJ0eXBlIjoicHJveHkiLCJzcmMiOiJodHRwczovL2ltYWdlcy5jbGVyay5kZXYvdXBsb2FkZWQvaW1nXzM1cDkwWklZV2Zic2VGWndEUllhMTJmV29jRyJ9?width=400";
-
 /** Only same-origin paths, as in middleware.ts. */
 function safeRedirectPath(value: string | null): string {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
@@ -82,8 +78,7 @@ function ClerkWordmark() {
   );
 }
 
-// Clerk's card as the provider themes it (clerk-provider-wrapper.tsx): the
-// house's limewash and mud ink, Reem Kufi title, 4px corners.
+// Clerk's card as the provider themes it (clerk-provider-wrapper.tsx), inside EntryShell.
 const card = "flex flex-col gap-8 px-6 py-8 sm:px-10";
 const subtle = "text-ink-2 text-[13px] leading-[18px]";
 
@@ -201,7 +196,7 @@ function StagingSignInFlow() {
   if (step === "code") {
     return (
       <div className={card}>
-        <div className="flex flex-col items-center gap-1 text-center">
+        <div className="flex flex-col gap-1">
           <h1 className="text-2xl leading-tight font-extrabold">{copy.codeTitle}</h1>
           <p className={subtle}>{copy.codeSubtitle}</p>
           <p className={`${subtle} flex items-center gap-1`}>
@@ -213,7 +208,7 @@ function StagingSignInFlow() {
                 setStep("email");
                 setError(null);
               }}
-              className="text-foreground hover:bg-sunk inline-flex size-8 items-center justify-center rounded-full"
+              className="text-foreground hover:bg-surface-2 inline-flex size-8 items-center justify-center rounded-full"
             >
               <Pencil className="size-3.5" aria-hidden />
             </button>
@@ -247,10 +242,10 @@ function StagingSignInFlow() {
                 className={cn(
                   "bg-card tabular flex size-12 items-center justify-center rounded-lg text-xl font-bold",
                   error
-                    ? "ring-door-madder ring-2"
+                    ? "ring-red ring-2"
                     : i === Math.min(code.length, CODE_LENGTH - 1) && !pending
                       ? "ring-foreground ring-2"
-                      : "ring-rule ring-1",
+                      : "ring-input ring-1",
                 )}
               >
                 {code[i] ?? ""}
@@ -258,7 +253,7 @@ function StagingSignInFlow() {
             ))}
           </label>
           {error ? (
-            <p role="alert" className="text-door-madder-ink text-[13px] leading-[18px] font-bold">
+            <p role="alert" className="text-red-ink text-[13px] leading-[18px] font-bold">
               {error}
             </p>
           ) : (
@@ -296,13 +291,9 @@ function StagingSignInFlow() {
 
   return (
     <div className={card}>
-      <div className="flex flex-col items-center gap-4 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- Clerk's hosted logo, as its own page loads it */}
-        <img src={LOGO_URL} alt="" className="size-12" />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-tight font-extrabold">{t("title")}</h1>
-          <p className={subtle}>{t("subtitle")}</p>
-        </div>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl leading-tight font-extrabold">{t("title")}</h1>
+        <p className={subtle}>{t("subtitle")}</p>
       </div>
 
       <div className="flex flex-col gap-6">
@@ -312,9 +303,9 @@ function StagingSignInFlow() {
         </Button>
 
         <div className="flex items-center gap-4">
-          <span className="bg-rule h-px flex-1" />
+          <span className="bg-line h-px flex-1" />
           <span className={subtle}>{copy.or}</span>
-          <span className="bg-rule h-px flex-1" />
+          <span className="bg-line h-px flex-1" />
         </div>
 
         <form onSubmit={submitEmail} className="flex flex-col gap-6">
@@ -337,7 +328,7 @@ function StagingSignInFlow() {
               }}
             />
             {error && (
-              <p role="alert" className="text-door-madder-ink text-[13px] leading-[18px] font-bold">
+              <p role="alert" className="text-red-ink text-[13px] leading-[18px] font-bold">
                 {error}
               </p>
             )}
@@ -356,7 +347,7 @@ function StagingSignInFlow() {
 export function StagingSignInFooter() {
   const copy = useClerkCopy();
   return (
-    <div className="bg-sunk text-ink-2 flex items-center justify-center gap-1.5 py-4 text-xs font-medium">
+    <div className="text-ink-3 flex items-center justify-center gap-1.5 pb-6 text-xs font-medium">
       {copy.securedBy}
       <ClerkWordmark />
     </div>
