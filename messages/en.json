@@ -1604,7 +1604,10 @@
       "testHint": "Emails will be sent to these addresses for testing. Submissions will NOT be marked as invited.",
       "sendTestCount": "{count, plural, one {Send Test (# email)} other {Send Test (# emails)}}",
       "noRecipientsButton": "No Recipients",
-      "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}"
+      "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}",
+      "resetDraft": "Reset template",
+      "draftSaved": "Draft saved for this event.",
+      "bodyRefreshedNotice": "Event details changed, so the email template was refreshed with the latest details."
     },
     "answers": "Answers",
     "clearSelection": "Clear selection",
