@@ -250,8 +250,14 @@ export type Action = Schema<"Action_model"> & {
   action_description?: string;
 };
 export type ActionWithUsage = Schema<"ActionWithUsage_model">;
-export type CreateActionPayload = Schema<"CreateAction_model">;
+export type CreateActionPayload = Omit<Schema<"CreateAction_model">, "is_attendable"> & {
+  is_attendable?: boolean;
+};
 export type UpdateActionPayload = Schema<"UpdateAction_model">;
+export type MonthlyBestMember = Schema<"Member_points_model">;
+export type MonthlyBestDepartment = Schema<"Department_points_model">;
+export type MonthlyBestEntry = Schema<"MonthlyBestEntry_model">;
+export type MonthlyBestResponse = Schema<"MonthlyBestResponse_model">;
 export type ReorderActionsPayload = Schema<"ReorderActions_model">;
 export type ActionsResponse = Omit<
   Schema<"Categorized_action">,

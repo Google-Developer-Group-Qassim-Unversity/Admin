@@ -1241,10 +1241,28 @@
     "give": "منح نقاط",
     "tabs": {
       "log": "السجل",
+      "monthly": "الأفضل شهريًا",
       "manage": "قيم النقاط",
       "targets": "الهدف الشهري"
     },
     "sectionsLabel": "أقسام النقاط"
+  },
+  "monthlyBest": {
+    "hint": "أعلى الأعضاء والأقسام نقاطًا في كل شهر من الفصل.",
+    "semester": "الفصل",
+    "month": "الشهر",
+    "showTop": "عدد الأوائل",
+    "topOption": "أعلى {count}",
+    "current": "الحالي",
+    "topMembers": "أفضل الأعضاء",
+    "practicalDepartments": "الأقسام العملية",
+    "administrativeDepartments": "الأقسام الإدارية",
+    "pointsCount": "{points} نقطة",
+    "noMemberPoints": "ما فيه نقاط مسجلة للأعضاء في هذا الشهر.",
+    "noDepartmentPoints": "ما فيه نقاط مسجلة للأقسام في هذا الشهر.",
+    "noMonths": "ما فيه شهور مسجلة لهذا الفصل.",
+    "loadFailed": "تعذر تحميل النقاط الشهرية.",
+    "loadFailedDescription": "تأكد من اتصالك وجرب مرة ثانية."
   },
   "manageActions": {
     "types": {
@@ -1297,6 +1315,12 @@
     "editDescription": "حدّث بيانات الإجراء",
     "hideThisAction": "إخفاء هذا الإجراء",
     "bonusAlwaysHidden": "(الإجراءات الإضافية دايمًا مخفية)",
+    "takesAttendance": "يشمل تحضير",
+    "takesAttendanceHint": "فعّل هذا الخيار على الإجراء اللي ياخذه العضو عند الحضور، مو على إجراء تنظيم القسم.",
+    "takesAttendanceBlockedDepartment": "إجراءات الأقسام ما تشمل تحضير. فعّله على إجراء العضو بداله.",
+    "takesAttendanceBlockedPairHalf": "هذا طرف القسم في زوج الفعالية. فعّل «يشمل تحضير» على إجراء العضو المقابل له.",
+    "takesAttendanceDisableWarning": "تنبيه: إلغاء هذا الخيار يوقف التحضير للفعاليات الموجودة اللي تستخدم هذا الإجراء ({count} استخدام).",
+    "takesAttendanceBadge": "تحضير",
     "updating": "جاري التحديث...",
     "updateAction": "تحديث الإجراء",
     "deleteTitle": "حذف الإجراء",
