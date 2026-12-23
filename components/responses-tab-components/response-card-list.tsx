@@ -40,7 +40,7 @@ export function ResponseCardList({ table, questionKeys, emptyLabel }: ResponseCa
 
   return (
     <div className="flex flex-col">
-      <label className="border-foreground text-ink-2 flex min-h-12 cursor-pointer items-center gap-3 border-b px-1 text-sm font-bold">
+      <label className="border-line text-ink-2 flex min-h-12 cursor-pointer items-center gap-3 border-b px-1 text-sm font-bold">
         <Checkbox
           className="size-5"
           checked={allPageSelected || (somePageSelected && "indeterminate")}

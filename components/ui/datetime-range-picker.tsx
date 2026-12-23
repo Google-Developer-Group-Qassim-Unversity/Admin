@@ -295,7 +295,7 @@ export function DateTimeRangePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="field"
           disabled={disabled}
           className={cn(
             "w-full justify-start text-start font-normal",

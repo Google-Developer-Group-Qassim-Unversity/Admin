@@ -118,9 +118,9 @@ function AccessCard({
 
   return (
     <div className="flex max-h-[min(36rem,80dvh)] flex-col">
-      <header className="border-foreground flex items-center justify-between gap-3 border-b px-4 py-3">
+      <header className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex min-w-0 flex-col">
-          <h2 className="font-display text-[17px] font-semibold">{t("access.title")}</h2>
+          <h2 className="text-[17px] font-extrabold">{t("access.title")}</h2>
           {semester ? <span className="text-ink-2 truncate text-[12.5px]">{t("access.semester", { semester })}</span> : null}
         </div>
         {superAdmin ? <SuperAdminSeal /> : null}

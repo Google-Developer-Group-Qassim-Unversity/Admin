@@ -183,6 +183,8 @@
   --gold: #f9ab00;
   --silver: #c9d1dd;
   --bronze: #e8a36b;
+  /* The dark "waiting on you" card. In dark it is a raised grey, since the app's white card glares at this size. */
+  --feature: #101114;
   --scrim: rgba(16, 17, 20, .55);
   --e1: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 6px rgba(16, 24, 40, .04);
   --e2: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px rgba(16, 24, 40, .08);
@@ -229,6 +231,7 @@
   --gold: #fdd663;
   --silver: #aeb7c4;
   --bronze: #f0b184;
+  --feature: #232832;
   --scrim: rgba(0, 0, 0, .6);
   --e1: 0 1px 2px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .04);
   --e2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .05);
@@ -285,7 +288,6 @@
   --rule: var(--line);
   --mortar: var(--surface-3);
   --adobe: var(--line-strong);
-  --shadow-door: var(--e2);
   --shadow-lift: var(--e2);
   --shadow-float: var(--e3);
   --door-green: var(--green);
@@ -305,18 +307,6 @@
   --door-umber-ink: var(--ink-2);
   --on-door-ochre: var(--pill-ink);
   --on-door: var(--on-inverse);
-  --door-carve: rgb(16 17 20 / 0.18);
-  --door-panel: rgb(255 255 255 / 0.92);
-  --door-panel-ink: #101114;
-  --door-panel-rule: rgb(16 17 20 / 0.1);
-}
-
-/* After the shared block on purpose: same specificity, so order decides. The
-   panel holds theme-coloured text, so it has to go dark with the theme. */
-.dark {
-  --door-panel: #171a20;
-  --door-panel-ink: #f4f6fa;
-  --door-panel-rule: rgb(255 255 255 / 0.12);
 }
 
 @layer base {
@@ -375,20 +365,8 @@
   }
 }
 
-/* The carved band on a painted door: triangles and diamonds, as a mask. */
-@utility door-band {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M0 10L4 4L8 10Z M8 0L12 6L16 0Z M7 4.2L8 3L9 4.2L8 5.4Z M15 4.2L16 3L17 4.2L16 5.4Z M-1 4.2L0 3L1 4.2L0 5.4Z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M0 10L4 4L8 10Z M8 0L12 6L16 0Z M7 4.2L8 3L9 4.2L8 5.4Z M15 4.2L16 3L17 4.2L16 5.4Z M-1 4.2L0 3L1 4.2L0 5.4Z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
-}
-
-/* A door plate's edge: a hairline, and a faint lower rail where the paint
-   meets the frame. Kept quiet on purpose: paint, not a bevel. */
-@utility plate-depth {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), inset 0 -2px 0 rgb(0 0 0 / 0.08);
-}
-
-/* The one authored motion: a request's tarma openings fill in order when
-   they first appear (each polygon sets --i, its index). */
+/* The one authored motion: a request's step dots fill in order when
+   they first appear (each sets --i, its index). */
 @keyframes tarma-fill {
   from {
     opacity: 0;

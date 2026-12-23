@@ -79,7 +79,7 @@ export function RequestRow({
           <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold">
-          <Tarma {...tarmaFor(request.stage)} size={11} label={stageWords(request.stage)} />
+          <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
           {teamsSay ? null : <span className={INK[tone]}>{t(`stage.${request.stage}`)}</span>}
           {role ? (
             <>

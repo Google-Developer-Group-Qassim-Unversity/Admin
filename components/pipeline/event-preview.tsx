@@ -239,7 +239,7 @@ export function EventPreview({
           <span className="bg-secondary text-ink-2 inline-flex h-6 items-center self-start rounded-sm px-2 text-[12.5px] font-bold">
             {tl(event.level)}
           </span>
-          <h4 className="font-display text-[19px] leading-snug font-semibold text-balance">
+          <h4 className="text-[19px] leading-snug font-extrabold text-balance">
             <bdi>{event.name}</bdi>
           </h4>
           <dl className="flex flex-col gap-1.5 text-[14px]">

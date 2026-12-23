@@ -42,7 +42,7 @@ export function GrantsPanel() {
 
   return (
     <section className="panel flex flex-col gap-4">
-      <div className="border-foreground flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="border-line flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-bold">{t("title")}</h2>
           <p className="text-ink-2 max-w-[70ch] text-[13px]">{t("hint")}</p>

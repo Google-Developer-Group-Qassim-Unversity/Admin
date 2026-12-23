@@ -90,7 +90,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           <Skeleton className="h-9 w-2/3 max-w-lg" />
           <Skeleton className="h-6 w-80 max-w-full" />
         </div>
-        <div className="border-foreground flex gap-6 border-b pb-3">
+        <div className="border-line flex gap-6 border-b pb-3">
           {["w-24", "w-36", "w-28", "w-20", "w-24"].map((w, i) => (
             <TabSkeleton key={i} w={w} />
           ))}
@@ -166,7 +166,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
         <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <h1 className="font-display line-clamp-3 text-[26px] leading-relaxed font-semibold text-balance sm:text-[30px]">
+            <h1 className="line-clamp-3 text-[26px] leading-relaxed font-extrabold text-balance sm:text-[30px]">
               <bdi>{event.name}</bdi>
             </h1>
             <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px]">
@@ -268,7 +268,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-[2px]"
+                      className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full"
                     />
                   )}
                 </Link>

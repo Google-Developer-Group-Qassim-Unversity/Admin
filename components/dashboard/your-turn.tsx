@@ -110,7 +110,7 @@ function TurnDoor({
   const href = `/pipeline/requests/${request.id}`;
   const missing = detail?.missing.filter((f) => f !== "dates") ?? [];
 
-  // The first missing field of each form, for the desktop door.
+  // The first missing field of each form, for the desktop card.
   const firstMissing = (["details", "design", "logistics"] as FormTab[])
     .map((tab) => ({ tab, field: missing.find((f) => (tabOf(f) ?? "details") === tab) }))
     .filter((x): x is { tab: FormTab; field: string } => !!x.field);
@@ -148,7 +148,7 @@ function TurnDoor({
   return (
     <Door tone={returned || why === "lost" ? "madder" : "ochre"} aria-labelledby="your-turn">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="your-turn" className="font-display text-[21px] leading-tight font-semibold">
+        <h2 id="your-turn" className="text-xl leading-snug font-extrabold">
           {t("title")}
         </h2>
         {clock}
@@ -162,11 +162,11 @@ function TurnDoor({
           <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : tp("requests.noDates")}</span>
         </p>
         <div className="mt-1.5 flex items-center gap-2.5 text-[13px] font-bold">
-          <Tarma {...tarmaFor(request.stage)} size={15} label={stageWords(request.stage)} />
+          <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
           <span>{stageWords(request.stage)}</span>
         </div>
         {big && why === "hold" && firstMissing.length ? (
-          <ul className="mt-2 flex flex-col gap-1.5 border-t border-[var(--door-panel-rule)] pt-2.5">
+          <ul className="mt-2 flex flex-col gap-1.5 border-t border-line-strong pt-2.5">
             {firstMissing.map(({ tab, field }) => (
               <li key={tab} className="flex justify-between gap-3 text-[13.5px]">
                 <span>{tp(`request.tabs.${tab}`)}</span>
@@ -176,7 +176,7 @@ function TurnDoor({
           </ul>
         ) : null}
         {returned && detail?.return_notes ? (
-          <p className="mt-1.5 line-clamp-3 border-t border-[var(--door-panel-rule)] pt-2 text-[13.5px] font-medium">
+          <p className="mt-1.5 line-clamp-3 border-t border-line-strong pt-2 text-[13.5px] font-medium">
             {detail.return_notes}
           </p>
         ) : null}
@@ -185,11 +185,6 @@ function TurnDoor({
         <Button
           asChild
           size="lg"
-          className={
-            returned || why === "lost"
-              ? "bg-card text-foreground hover:bg-card/90"
-              : "bg-on-door-ochre text-white hover:bg-on-door-ochre/85"
-          }
         >
           <Link href={href}>
             {t(`action.${why}`)}
@@ -208,7 +203,7 @@ function TurnDoor({
 }
 
 /**
- * A team's task in the dashboard's door: the oldest request waiting on one of
+ * A team's task in the dashboard's feature card: the oldest request waiting on one of
  * the caller's teams, with the buttons that finish it right here.
  */
 function TeamTaskDoor({ item, more, big }: { item: InboxItem; more: number; big: boolean }) {
@@ -226,10 +221,10 @@ function TeamTaskDoor({ item, more, big }: { item: InboxItem; more: number; big:
   return (
     <Door tone="ochre" aria-labelledby="team-task">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="team-task" className="font-display text-[21px] leading-tight font-semibold">
+        <h2 id="team-task" className="text-xl leading-snug font-extrabold">
           {t("teamTitle")}
         </h2>
-        <span className="bg-on-door-ochre inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold text-white">
+        <span className="bg-surface-3 text-foreground inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold">
           <TeamIcon className="size-4" aria-hidden="true" />
           {tp(`teams.${item.team}`)}
         </span>
@@ -243,7 +238,7 @@ function TeamTaskDoor({ item, more, big }: { item: InboxItem; more: number; big:
           <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : tp("requests.noDates")}</span>
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-bold">
-          <Tarma {...tarmaFor(request.stage)} size={15} label={stageWords(request.stage)} />
+          <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
           <span>{stageWords(request.stage)}</span>
           {item.opened_at ? <span className="ms-auto font-medium opacity-80">{t("teamArrived", { ago: timeAgo(item.opened_at) })}</span> : null}
         </div>
@@ -254,11 +249,11 @@ function TeamTaskDoor({ item, more, big }: { item: InboxItem; more: number; big:
         detail ? (
           <TeamActionButtons request={detail} />
         ) : (
-          <Skeleton className="h-11 w-full rounded-lg bg-black/10" />
+          <Skeleton className="h-11 w-full rounded-full" />
         )
       ) : (
         <div className="grid gap-2 sm:flex sm:flex-wrap">
-          <Button asChild size="lg" className="bg-on-door-ochre hover:bg-on-door-ochre/85 text-white">
+          <Button asChild size="lg">
             <Link href={`/pipeline/requests/${request.id}`}>
               {t(`teamDo.${item.team}`)}
               <ArrowLeft className="ltr:-scale-x-100" />

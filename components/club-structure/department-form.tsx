@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useFormDirty } from "@/lib/use-form-dirty";
 
 const TYPE_OPTION =
-  "bg-card text-ink-2 h-10 flex-1 gap-2 rounded-sm border-0 px-4 font-bold shadow-none hover:bg-card hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background sm:flex-none";
+  "text-ink-2 h-10 flex-1 gap-2 rounded-lg border-0 bg-transparent px-4 font-bold shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground data-[state=on]:shadow-[var(--e1)] sm:flex-none";
 
 const EMPTY_SETTINGS: DepartmentSettings = {
   name: "",
@@ -122,7 +122,7 @@ export function DepartmentForm({
             value={values.type}
             disabled={pending || readOnly || disabled}
             spacing={1}
-            className="bg-mortar w-full justify-start gap-1 rounded-lg p-1 sm:w-fit"
+            className="bg-surface-3 dark:bg-surface-2 w-full justify-start gap-0.5 rounded-2xl p-1 sm:w-fit"
             onValueChange={(type) => {
               // Like the event location toggle, keep one option selected.
               if (type === "administrative" || type === "practical") setValues({ ...values, type });
@@ -161,7 +161,7 @@ export function DepartmentForm({
                 aria-pressed={values.color.toLowerCase() === color}
                 onClick={() => setValues({ ...values, color })}
                 className={cn(
-                  "plate-depth h-11 w-10 rounded-t-[4px] rounded-b-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "size-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   values.color.toLowerCase() === color && "ring-foreground ring-offset-background ring-2 ring-offset-2",
                 )}
                 style={{ backgroundColor: color }}

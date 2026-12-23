@@ -47,7 +47,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "cancelled") {
     return (
       <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="madder" icon={Ban} />
+        <Plate tone="umber" icon={Ban} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h2 className="text-base font-bold">{t("cancelledTitle")}</h2>
@@ -81,7 +81,7 @@ export function EventStatusItem({ event, onOpenCertificates }: EventStatusItemPr
   if (state === "live") {
     return (
       <section className="border-rule flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:gap-6">
-        <Plate tone="green" icon={Radio} />
+        <Plate tone="madder" icon={Radio} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h2 className="text-base font-bold">{t("liveTitle")}</h2>

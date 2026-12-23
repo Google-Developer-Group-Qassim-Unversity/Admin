@@ -71,7 +71,7 @@ export function RoleSeatCard({
 
   return (
     <section aria-label={label} className="min-w-0">
-      <h3 className="border-foreground flex items-center gap-2 border-b pb-2 text-base font-bold">
+      <h3 className="border-line flex items-center gap-2 border-b pb-2 text-base font-bold">
         {maxHolders === null ? label : t("seatCount", { role: label, count: holders.length, max: maxHolders })}
       </h3>
       <ul className="flex flex-col">

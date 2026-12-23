@@ -5,7 +5,6 @@ import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseIS
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 
-import { Mortar } from "@/components/najdi";
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { PIPELINE_DAY_STYLES, type PipelineDayStatus } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +18,7 @@ const ISO = "yyyy-MM-dd";
 const LEGEND: PipelineDayStatus[] = ["open", "locked", "held", "booked", "published", "banned"];
 
 /**
- * A month of the booking calendar, laid as a course of bricks in mortar. Each
+ * A month of the booking calendar, as a grid of days. Each
  * brick wears its day's state (DESIGN.md §1): sunk when it is too soon, madder
  * when Logistics closed it, ochre while a draft holds it, an indigo plate when
  * booked, a green one when its event is published. Today is ringed in ink and
@@ -71,7 +70,7 @@ export function BookingCalendar({
   React.useEffect(() => {
     if (!flash || !grid.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // A painted layer, not background-color: picked days hold their ochre with !important.
+    // A painted layer, not background-color: picked days hold their fill with !important.
     const red = { backgroundImage: "linear-gradient(var(--door-madder), var(--door-madder))", color: "var(--on-door)" };
     const frames = still
       ? [red, red, {}]
@@ -110,7 +109,7 @@ export function BookingCalendar({
           <Button variant="ghost" size="icon" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t("previous")}>
             <ChevronLeft className="size-5 rtl:-scale-x-100" />
           </Button>
-          <h3 className="min-w-36 text-center text-[19px] leading-relaxed font-semibold" aria-live="polite">
+          <h3 className="min-w-36 text-center text-[17px] leading-relaxed font-extrabold" aria-live="polite">
             {monthLabel}
           </h3>
           <Button variant="ghost" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={t("next")}>
@@ -131,12 +130,12 @@ export function BookingCalendar({
             </span>
           ))}
         </div>
-        <Mortar className="grid-cols-7 gap-px bg-rule p-px">
+        <div className="grid grid-cols-7 gap-1">
           {cells.map((cell) => {
             const iso = format(cell, ISO);
             const day = byDate.get(iso);
-            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="bg-background h-12 sm:h-[88px]" />;
-            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-[2px] sm:h-[88px]" />;
+            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="h-12 sm:h-[72px]" />;
+            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-lg sm:h-[72px]" />;
             const clickable = !!onDayClick && (isSelectable ? isSelectable(day) : true);
             const isSelected = selected?.has(iso) ?? false;
             const isEnd = isSelected && !!range && (range.start === iso || range.end === iso);
@@ -174,13 +173,12 @@ export function BookingCalendar({
                 title={words}
                 onClick={() => onDayClick?.(day, byDate)}
                 className={cn(
-                  "relative flex h-12 flex-col items-center justify-center rounded-[2px] text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:h-[88px] sm:items-start sm:justify-between sm:px-2 sm:pt-1.5 sm:pb-1.5",
-                  "shadow-[inset_0_-2px_0_rgb(58_42_31/0.08)]",
+                  "relative flex h-12 flex-col items-center justify-center rounded-lg text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:h-[72px] sm:items-start sm:justify-between sm:px-2 sm:pt-1.5 sm:pb-1.5",
                   PIPELINE_DAY_STYLES[day.status].cell,
-                  clickable ? "cursor-pointer active:translate-y-px" : "cursor-default",
-                  clickable && day.status === "open" && !isSelected && "hover:bg-door-ochre-soft",
-                  clickable && (day.status === "booked" || day.status === "published") && "hover:brightness-110",
-                  isSelected && "bg-door-ochre! text-on-door-ochre! shadow-[inset_0_-3px_0_rgb(0_0_0/0.18)]!",
+                  clickable ? "cursor-pointer active:scale-[.97]" : "cursor-default",
+                  clickable && day.status === "open" && !isSelected && "hover:bg-surface-2",
+                  clickable && (day.status === "booked" || day.status === "published") && "hover:brightness-95 dark:hover:brightness-110",
+                  isSelected && "bg-primary! text-primary-foreground! shadow-none!",
                   day.date === data?.today && !isSelected && "shadow-[inset_0_0_0_2px_var(--foreground)]",
                 )}
               >
@@ -191,27 +189,27 @@ export function BookingCalendar({
                   <small className="max-w-full line-clamp-2 text-start text-[12.5px] leading-snug font-medium max-sm:hidden"><bdi>{label}</bdi></small>
                 ) : null}
                 {day.status === "banned" ? (
-                  <i aria-hidden="true" className="bg-door-madder absolute top-1 end-1 size-1.5 rounded-[1px] sm:hidden" />
+                  <i aria-hidden="true" className="bg-door-madder absolute top-1 end-1 size-1.5 rounded-full sm:hidden" />
                 ) : null}
                 {isEnd ? (
-                  <i aria-hidden="true" className="bg-on-door-ochre absolute bottom-1.5 h-0.5 w-3.5 rounded-[1px] sm:end-2" />
+                  <i aria-hidden="true" className="bg-primary-foreground absolute bottom-1.5 h-0.5 w-3.5 rounded-full sm:end-2" />
                 ) : null}
               </button>
             );
           })}
-        </Mortar>
+        </div>
       </div>
 
       <ul className="text-ink-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
         {LEGEND.map((status) => (
           <li key={status} className="inline-flex items-center gap-1.5">
-            <span className={cn("inline-block h-3 w-4 rounded-[1px]", PIPELINE_DAY_STYLES[status].dot)} aria-hidden="true" />
+            <span className={cn("inline-block size-3.5 rounded-[5px]", PIPELINE_DAY_STYLES[status].dot)} aria-hidden="true" />
             {t(`status.${status}`)}
           </li>
         ))}
         {onDayClick && selected ? (
           <li className="inline-flex items-center gap-1.5">
-            <span className="bg-door-ochre inline-block h-3 w-4 rounded-[1px]" aria-hidden="true" />
+            <span className="bg-primary inline-block size-3.5 rounded-[5px]" aria-hidden="true" />
             {t("yourPick")}
           </li>
         ) : null}

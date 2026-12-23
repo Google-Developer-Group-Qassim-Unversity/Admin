@@ -80,7 +80,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex items-center gap-3">
         <GdgLogo height={26} priority />
         <div className="flex flex-col">
-          <span className="font-display text-[19px] leading-tight font-semibold">{tNav("brand")}</span>
+          <span className="text-[19px] leading-tight font-extrabold">{tNav("brand")}</span>
           <span className="text-ink-2 text-[12.5px] leading-tight">{tNav("consoleLabel")}</span>
         </div>
       </div>

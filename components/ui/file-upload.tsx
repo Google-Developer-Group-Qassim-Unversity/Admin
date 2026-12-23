@@ -1291,7 +1291,7 @@ function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           data-slot="file-upload-progress"
           {...progressProps}
           className={cn(
-            "relative h-1.5 w-full overflow-hidden rounded-[1px] bg-sunk",
+            "relative h-1.5 w-full overflow-hidden rounded-full bg-surface-3",
             className,
           )}
         >

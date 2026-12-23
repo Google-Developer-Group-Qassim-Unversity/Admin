@@ -48,11 +48,11 @@ export function SummaryStatistics({
           </span>
         ))}
       </p>
-      {/* Wider: bricks in mortar. */}
+      {/* Wider: one card split into cells. */}
       <Mortar className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5">
         <dl className="contents">
           {tiles.map((tile) => (
-            <div key={tile.key} className={cn("bg-card flex flex-col-reverse gap-1 rounded-sm px-3.5 py-3", tile.className)}>
+            <div key={tile.key} className={cn("bg-card flex flex-col-reverse gap-1.5 px-4 py-3.5", tile.className)}>
               <dt className="text-ink-2 truncate text-[12.5px] font-medium">{tile.label}</dt>
               <dd className={cn("tabular text-[21px] leading-none font-bold", tile.ink)}>{tile.value}</dd>
             </div>

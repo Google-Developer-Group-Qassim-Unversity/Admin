@@ -449,7 +449,7 @@ export default function EventResponsesPage() {
     event.status === "published" && phase !== "ended" && (formData?.formType ?? event.form_type) !== "none";
   const toggleResponsesButton = canToggleRegistration ? (
     <Button
-      variant={isRegistrationOpen ? "default" : "outline"}
+      variant="outline"
       size="sm"
       onClick={handleToggleResponsesClick}
       disabled={updateRegistrationMutation.isPending}

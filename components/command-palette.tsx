@@ -145,8 +145,8 @@ function ItemPlate({ icon: Icon, ochre = false }: { icon: LucideIcon; ochre?: bo
       aria-hidden="true"
       className={
         ochre
-          ? "plate-depth bg-door-ochre text-on-door-ochre grid size-8 shrink-0 place-items-center rounded-[3px]"
-          : "bg-sunk text-foreground grid size-8 shrink-0 place-items-center rounded-[3px] shadow-[inset_0_0_0_1px_var(--rule)]"
+          ? "bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-[12px]"
+          : "bg-surface-2 text-ink-2 grid size-9 shrink-0 place-items-center rounded-[12px]"
       }
     >
       <Icon className="size-4" strokeWidth={1.75} />

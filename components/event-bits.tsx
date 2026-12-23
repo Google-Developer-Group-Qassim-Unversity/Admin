@@ -14,11 +14,10 @@ import { cn } from "@/lib/utils";
 import { intlLocale } from "@/lib/format";
 
 /**
- * An event's door colour, bound strictly to its lifecycle state:
- *   - draft / ended: umber
- *   - upcoming: indigo
- *   - live: green
- *   - cancelled: madder
+ * An event's colour, bound strictly to its lifecycle state:
+ *   - draft / ended / cancelled: grey
+ *   - upcoming: blue
+ *   - live: red, as in every live indicator
  */
 export function eventTone(
   event: Pick<Event, "status" | "phase" | "start_datetime" | "end_datetime">,
@@ -27,7 +26,7 @@ export function eventTone(
   return EVENT_LIFECYCLE_TONE[resolveLifecycleState(event, now)];
 }
 
-/** The tone an urgency reads as; a step with no urgency is plain mud. */
+/** The tone an urgency reads as; a step with no urgency is grey. */
 export function urgencyTone(urgency: Urgency | null): DoorTone {
   switch (urgency) {
     case "waiting":
@@ -91,7 +90,7 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
 }
 
 /**
- * The event's poster as a small square, or - with no poster - a plate in the
+ * The event's poster as a small square, or - with no poster - a tile in the
  * event's state colour, so a list row is always led by something.
  */
 export function EventThumb({ event, size = 56, className }: { event: Event; size?: number; className?: string }) {
@@ -101,7 +100,7 @@ export function EventThumb({ event, size = 56, className }: { event: Event; size
   }
   return (
     <span
-      className={cn("bg-sunk relative block shrink-0 overflow-hidden rounded-lg ring-1 ring-rule", className)}
+      className={cn("bg-sunk relative block shrink-0 overflow-hidden rounded-[12px]", className)}
       style={{ width: size, height: size }}
     >
       <Image src={url} alt="" fill sizes={`${size}px`} className="object-cover" />

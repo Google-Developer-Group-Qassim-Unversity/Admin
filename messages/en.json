@@ -711,7 +711,7 @@
         "count": "Members are selected in your chosen order, up to this number. Gmail caps the member pool at the remaining capacity across both addresses. Everyone uses the smaller of the pool and that capacity.",
         "order": "Latest activity sorts by the most recent member activity log, not total points. Alphabetical sorts by the saved member name.",
         "always": "These people are added on top of the member count, including addresses outside the club. Members picked here are excluded from the pool; repeated addresses receive one copy. This list is not capped by the remaining capacity.",
-        "capacity": "This is the combined Gmail allowance left across both sending addresses. Usage is counted over the last 24 hours, so capacity returns gradually as older sends leave that window. The ochre tick marks this limit on the slider.",
+        "capacity": "This is the combined Gmail allowance left across both sending addresses. Usage is counted over the last 24 hours, so capacity returns gradually as older sends leave that window. The yellow tick marks this limit on the slider.",
         "previewText": "This is the grey line inbox apps can show after the subject. It goes with club member messages and test emails.",
         "attachments": "Files upload before you send and are included with the message and test. Wait for every upload to finish; remove or re-add any failed file.",
         "test": "Sends the current subject, message and ready attachments to your signed-in email address. It does not send to the selected recipients."
@@ -2885,7 +2885,7 @@
       "toc": "On this page",
       "path": {
         "title": "The path of a request",
-        "intro": "Every event goes through the same five steps. The triangles on each request in the lists show where it is: green ones are done, the outlined one is the step it is on now.",
+        "intro": "Every event goes through the same five steps. The dots on each request in the lists show where it is: green dots are done, and the long one is the step it is on now.",
         "steps": {
           "draft": {
             "who": "Your department",

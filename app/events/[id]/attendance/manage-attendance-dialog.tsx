@@ -278,7 +278,7 @@ export function ManageAttendanceDialog({
 
           {/* Five tabs never fit a phone: the strip scrolls sideways instead of squashing. */}
           <div className="no-scrollbar -mx-5 shrink-0 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-            <div role="tablist" className="bg-mortar flex w-max min-w-full gap-1 rounded-lg p-1">
+            <div role="tablist" className="bg-surface-3 dark:bg-surface-2 flex w-max min-w-full gap-0.5 rounded-2xl p-1">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -291,7 +291,7 @@ export function ManageAttendanceDialog({
                   setSearchQuery("");
                 }}
                 className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
-                  activeTab === tab.id ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground"
+                  activeTab === tab.id ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                 }`}
               >
                 {tab.icon}

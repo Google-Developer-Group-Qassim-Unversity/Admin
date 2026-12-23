@@ -48,7 +48,7 @@ export function SelectedRowsActions({
       className={cn(
         "flex flex-wrap items-center gap-2",
         floating &&
-          "bg-card border-foreground fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t px-4 py-3",
+          "bg-card border-line fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t px-4 py-3",
         className
       )}
     >

@@ -70,7 +70,7 @@ export default function PointsLayout({
               >
                 <tab.icon className="size-[18px] max-[400px]:hidden" strokeWidth={1.75} />
                 {t(`tabs.${tab.key}`)}
-                {isActive && <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-[2px]" />}
+                {isActive && <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full" />}
               </Link>
             );
           })}

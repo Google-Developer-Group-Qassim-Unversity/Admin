@@ -37,7 +37,7 @@ export function EventsTable({ events, now }: { events: Event[]; now: number }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] border-collapse text-start">
           <thead>
-            <tr className="border-foreground border-b">
+            <tr className="border-line border-b">
               {(["event", "status", "when", "where", "next"] as const).map((col) => (
                 <th key={col} scope="col" className="text-ink-2 px-4 py-3 text-start text-[12.5px] font-bold">
                   {t(`columns.${col}`)}

@@ -35,11 +35,11 @@ Admin is the quiet member of the family. It's a work tool, so it is denser and h
 
 | Colour | Means | Examples |
 | --- | --- | --- |
-| **green** | done, live for members, open | published, registration open, a switch that's on |
+| **green** | done, open | published, registration open, a switch that's on |
 | **yellow** | waiting on someone, usually the reader | your turn, a held date |
-| **red** | sent back, overdue, failed, closed | a returned request, a closed day, delete |
+| **red** | sent back, overdue, failed, closed, or live right now | a returned request, a closed day, delete, "live now" |
 | **blue** | with a team, upcoming, informational | in review, a booked day, links |
-| grey | no state, a draft, or finished | a member, a setting, an ended event |
+| grey | no state, a draft, or finished | a member, a setting, an ended or cancelled event |
 
 Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colour for that ground
 (`text-green-ink`). Use soft and ink together. Yellow is never text on white.
@@ -88,7 +88,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
 - **Forms.** A task with many fields is a page with `FormActions`. A short one is a `Dialog` or `Sheet`,
   which becomes a bottom sheet on phones. Labels sit above fields. Errors sit under the field and say
   what's needed.
-- **One main button per area.** The rest are `outline` or `ghost`. Deleting asks first, with
+- **One main button per area.** The rest are `outline` or `ghost`. A button that opens a picker inside a
+  form is `variant="field"`, so it looks like the fields around it. Deleting asks first, with
   `AlertDialog`.
 - **Posters** always sit in a 4:5 frame. An upload with another shape is shown whole on a blurred copy of
   itself. With no upload, show a tile in the department's colour.
@@ -130,7 +131,7 @@ Admins run the club from their phones, so every page works at 360px with a thumb
 | `door-green`, `door-ochre`, `door-madder`, `door-indigo` | `green`, `yellow`, `red`, `blue`, same `-soft` and `-ink` endings |
 | `door-umber` | `ink-3` (text) or `surface-2` (ground) |
 | `sunk`, `mortar`, `rule`, `adobe` | `surface-2`, `surface-3`, `line`, `line-strong` |
-| `Door`, `DoorPanel` | The dark "waiting on you" card |
+| `Door`, `DoorPanel` | The dark "waiting on you" card. The names stay until every page is done; they already draw the new look |
 | `Tarma`, `Courses` | Step dots |
 | `Plate` | A poster, a department tile, or a plain round-cornered icon tile |
 | `Mark` (a square) | A round dot |

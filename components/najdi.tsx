@@ -4,26 +4,25 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * The Mud & Doors vocabulary (DESIGN.md). Limewash walls are the ground and
- * colour lives only on painted doors, so every piece here takes a `tone`, and
- * a tone is always a state:
+ * The shared pieces of the GDG look (DESIGN.md). The names are left from the
+ * previous design; what they draw is the new one. Every piece takes a `tone`,
+ * and a tone is always a state:
  *
- *   green  done, live, published        ochre  waiting on someone (often you)
- *   madder returned, overdue, failed    indigo with a team, open, informational
+ *   green  done, open, published         ochre  waiting on someone (often you)
+ *   madder returned, overdue, failed     indigo with a team, upcoming, informational
  *   umber  draft, inactive
  */
 export type DoorTone = "green" | "ochre" | "madder" | "indigo" | "umber";
 
 /**
- * `neutral` is the wall itself: a plate or chip with no state (a page icon, a
- * member, a setting). Use it whenever the honest answer to "which state is
- * this?" is "none"; umber means draft or inactive, not "no colour".
+ * `neutral` has no state (a page icon, a member, a setting). Use it whenever
+ * the honest answer to "which state is this?" is "none".
  */
 export type Tone = DoorTone | "neutral";
 
-/** A solid painted plate and the text that sits on it. */
+/** A solid fill and the text that sits on it. Small marks only. */
 export const PLATE: Record<Tone, string> = {
-  neutral: "bg-sunk text-foreground shadow-[inset_0_0_0_1px_var(--rule)]",
+  neutral: "bg-surface-2 text-ink-2",
   green: "bg-door-green text-on-door",
   ochre: "bg-door-ochre text-on-door-ochre",
   madder: "bg-door-madder text-on-door",
@@ -41,7 +40,7 @@ export const SOFT: Record<Tone, string> = {
   umber: "bg-door-umber-soft text-door-umber-ink",
 };
 
-/** Just the ink, for text sitting on the wall. */
+/** Just the ink, for text on the page or a card. */
 export const INK: Record<Tone, string> = {
   neutral: "text-ink-2",
   green: "text-door-green-ink",
@@ -62,12 +61,12 @@ export const FILL: Record<Tone, string> = {
 };
 
 const PLATE_SIZE = {
-  sm: "h-9 w-8 [&_svg]:size-4",
-  md: "h-11 w-10 [&_svg]:size-[18px]",
-  lg: "h-[52px] w-14 [&_svg]:size-6",
+  sm: "size-9 rounded-[12px] [&_svg]:size-4",
+  md: "size-10 rounded-[14px] [&_svg]:size-[18px]",
+  lg: "size-14 rounded-[16px] [&_svg]:size-6",
 } as const;
 
-/** An icon on a small painted door. Decorative: the row it sits in carries the words. */
+/** An icon on a soft tile in its state's colour. Decorative: the row it sits in carries the words. */
 export function Plate({
   tone,
   icon: Icon,
@@ -82,40 +81,48 @@ export function Plate({
   children?: React.ReactNode;
 }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid shrink-0 place-items-center rounded-t-[4px] rounded-b-[2px]",
-        tone !== "neutral" && "plate-depth",
-        PLATE[tone],
-        PLATE_SIZE[size],
-        className,
-      )}
-    >
-      {Icon ? <Icon strokeWidth={1.75} /> : children}
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center", SOFT[tone], PLATE_SIZE[size], className)}>
+      {Icon ? <Icon strokeWidth={2} /> : children}
     </span>
   );
 }
 
-/** A small square state mark: the house's replacement for a round status dot. */
+/** A small state dot. */
 export function Mark({ tone, className }: { tone: Tone; className?: string }) {
-  return <span aria-hidden="true" className={cn("inline-block size-2.5 shrink-0 rounded-[1px]", FILL[tone], className)} />;
+  return <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", FILL[tone], className)} />;
 }
 
-/** The carved triangle-and-diamond band across a door. */
-export function DoorBand({ tone = "ochre", className }: { tone?: DoorTone; className?: string }) {
+/** Google's ribbon, in a strip of its own so it never runs behind text. */
+function RibbonBand() {
+  const id = React.useId();
   return (
-    <div
+    <svg
       aria-hidden="true"
-      className={cn("door-band h-2.5 shrink-0", tone === "ochre" ? "bg-[var(--door-carve)]" : "bg-white/22", className)}
-    />
+      viewBox="0 0 640 40"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      className="pointer-events-none block h-9 w-full ltr:-scale-x-100"
+    >
+      <defs>
+        <linearGradient id={id} x1="640" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="var(--r1)" />
+          <stop offset=".3" stopColor="var(--r2)" />
+          <stop offset=".52" stopColor="var(--r3)" />
+          <stop offset=".7" stopColor="var(--r4)" />
+          <stop offset=".86" stopColor="var(--r5)" />
+          <stop offset="1" stopColor="var(--r6)" />
+        </linearGradient>
+      </defs>
+      <path d="M660 -14 C 580 34, 500 36, 410 20 S 250 2, 170 20 S 40 38, -20 6" stroke={`url(#${id})`} strokeWidth="11" strokeLinecap="round" />
+    </svg>
   );
 }
 
 /**
- * A painted door: the one big coloured surface a screen may have, for the one
- * thing that is waiting on the reader (your turn, a task, a hold). Carved bands
- * run across the top and bottom.
+ * The one feature card a screen may have. For something waiting on the reader
+ * (`ochre`, `madder`) it's the dark card with the ribbon across its top;
+ * everything inside it uses the dark palette, in both themes. A state that asks
+ * for nothing (`green`, `indigo`, `umber`) is an ordinary card.
  */
 export function Door({
   tone = "ochre",
@@ -124,39 +131,31 @@ export function Door({
   children,
   ...props
 }: React.ComponentProps<"section"> & { tone?: DoorTone; innerClassName?: string }) {
+  if (tone !== "ochre" && tone !== "madder") {
+    return (
+      <section className={cn("bg-card border-line overflow-hidden rounded-xl border", className)} {...props}>
+        <div className={cn("flex flex-col gap-3 p-4 sm:p-5", innerClassName)}>{children}</div>
+      </section>
+    );
+  }
   return (
-    <section
-      className={cn(
-        "overflow-hidden rounded-xl shadow-[var(--shadow-door)]",
-        PLATE[tone],
-        className,
-      )}
-      {...props}
-    >
-      <DoorBand tone={tone} className="mt-2" />
-      <div className={cn("flex flex-col gap-3 px-4 pt-3 pb-4", innerClassName)}>{children}</div>
-      <DoorBand tone={tone} className="mb-2 -scale-y-100" />
+    <section className={cn("overflow-hidden rounded-4xl bg-[var(--feature)]", className)} {...props}>
+      <div className="dark text-foreground">
+        <RibbonBand />
+        <div className={cn("flex flex-col gap-3 px-5 pt-2 pb-5 sm:px-6 sm:pb-6", innerClassName)}>{children}</div>
+      </div>
     </section>
   );
 }
 
-/** The light panel set into a door, where the details sit. */
+/** A quieter area inside a feature card, where the details sit. */
 export function DoorPanel({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-sm bg-[var(--door-panel)] px-3.5 py-3 text-[var(--door-panel-ink)] shadow-[inset_0_0_0_1px_var(--door-panel-rule)]",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <div className={cn("bg-surface-2 flex flex-col gap-1 rounded-2xl px-4 py-3.5", className)} {...props} />;
 }
 
 /**
- * Five triangular tarma openings, the window shape of a Najdi wall: how far a
- * request has come. Filled green is done, the outlined one in colour is where
- * it is now, madder is a step that was sent back.
+ * How far a request has come: a green dot for each finished step, a longer bar
+ * for the one it is on now, grey for what is left.
  */
 export function Tarma({
   current,
@@ -164,9 +163,7 @@ export function Tarma({
   tone = "ochre",
   returned = false,
   done = false,
-  size = 12,
   label,
-  onDoor = false,
   className,
 }: {
   /** Zero-based index of the step the thing is on. */
@@ -178,78 +175,28 @@ export function Tarma({
   returned?: boolean;
   /** Every step is done. */
   done?: boolean;
-  size?: number;
   /** Words for screen readers, e.g. "Step 2 of 5: With Design & Logistics". */
   label?: string;
-  /** Drawn on a painted door: future steps take the door's ink. */
-  onDoor?: boolean;
   className?: string;
 }) {
-  const gap = Math.round(size * 0.42);
-  const h = Math.round(size * 0.9);
-  const w = size * total + gap * (total - 1);
-  return (
-    <svg
-      viewBox={`-1 -1 ${w + 2} ${h + 2}`}
-      width={w + 2}
-      height={h + 2}
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      // Progress runs in reading order: right to left in Arabic.
-      className={cn("shrink-0 overflow-visible rtl:-scale-x-100", className)}
-    >
-      {Array.from({ length: total }, (_, i) => {
-        const x = i * (size + gap);
-        const points = `${x},${h} ${x + size},${h} ${x + size / 2},0.5`;
-        const state = done || i < current ? "done" : i === current ? (returned ? "returned" : "current") : "future";
-        return (
-          <polygon
-            key={i}
-            points={points}
-            strokeLinejoin="round"
-            strokeWidth={state === "current" ? 2 : 1.4}
-            style={{ "--i": i } as React.CSSProperties}
-            className={cn(
-              "animate-tarma",
-              state === "done" && "fill-door-green stroke-door-green",
-              state === "returned" && "fill-door-madder stroke-door-madder",
-              state === "current" &&
-                (onDoor
-                  ? "fill-current/30 stroke-current"
-                  : cn("fill-none", TARMA_STROKE[tone])),
-              state === "future" && (onDoor ? "fill-none stroke-current opacity-45" : "stroke-adobe fill-none opacity-75"),
-            )}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-const TARMA_STROKE: Record<DoorTone, string> = {
-  green: "stroke-door-green-ink",
-  ochre: "stroke-door-ochre-ink",
-  madder: "stroke-door-madder-ink",
-  indigo: "stroke-door-indigo-ink",
-  umber: "stroke-door-umber-ink",
-};
-
-/** Bricks laid in a course: how much of something is filled in. */
-export function Courses({ done, total, className, label }: { done: number; total: number; className?: string; label?: string }) {
   return (
     <span
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn("flex gap-0.5", className)}
+      className={cn("inline-flex shrink-0 items-center gap-[5px]", className)}
     >
       {Array.from({ length: total }, (_, i) => (
         <i
           key={i}
+          style={{ "--i": i } as React.CSSProperties}
           className={cn(
-            "h-2 flex-1 rounded-[1px]",
-            i < done ? "bg-door-green" : "bg-sunk shadow-[inset_0_0_0_1px_var(--rule)]",
+            "animate-tarma h-2 rounded-full",
+            done || i < current
+              ? "w-2 bg-[var(--green-brand)]"
+              : i === current
+                ? cn("w-6", FILL[returned ? "madder" : tone])
+                : "bg-line-strong w-2",
           )}
         />
       ))}
@@ -257,7 +204,29 @@ export function Courses({ done, total, className, label }: { done: number; total
   );
 }
 
-/** A square counter: ink by default, ochre when it is waiting on the reader. */
+/** A bar in equal parts: how much of something is filled in. */
+export function Courses({ done, total, className, label }: { done: number; total: number; className?: string; label?: string }) {
+  return (
+    <span
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cn("flex gap-1", className)}
+    >
+      {Array.from({ length: total }, (_, i) => (
+        <i
+          key={i}
+          className={cn(
+            "h-2 flex-1 rounded-full",
+            i < done ? "bg-[var(--green-brand)]" : "bg-surface-3",
+          )}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** A counter: grey by default, the yellow pill when it is waiting on the reader. */
 export function Count({
   children,
   tone,
@@ -270,8 +239,8 @@ export function Count({
   return (
     <span
       className={cn(
-        "tabular inline-grid h-[22px] min-w-[22px] place-items-center rounded-sm px-1.5 text-[12.5px] font-bold",
-        tone ? PLATE[tone] : "bg-foreground text-background",
+        "tabular inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] leading-none font-bold",
+        tone === "ochre" ? "text-pill-ink [background:var(--pill)]" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
         className,
       )}
     >
@@ -281,8 +250,7 @@ export function Count({
 }
 
 /**
- * A section heading: rank by weight, not size, with a one-pixel ink rule under
- * it. `action` sits on the trailing side (a link, a button, a filter).
+ * A section heading. `action` sits on the trailing side (a link, a button, a filter).
  */
 export function SectionHead({
   title,
@@ -302,8 +270,8 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={cn("border-foreground flex min-h-10 items-end justify-between gap-3 border-b pb-2", className)}>
-      <Tag id={id} className="inline-flex items-center gap-2 text-base leading-snug font-bold">
+    <div className={cn("flex min-h-10 items-center justify-between gap-3 pb-2", className)}>
+      <Tag id={id} className="inline-flex items-center gap-2.5 text-[17px] leading-snug font-extrabold">
         {title}
         {count != null ? <Count tone={countTone}>{count}</Count> : null}
       </Tag>
@@ -312,9 +280,9 @@ export function SectionHead({
   );
 }
 
-/** Bricks in mortar: a grid whose gaps read as mortar joints. Children are the bricks. */
+/** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
 export function Mortar({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-mortar grid gap-1 rounded-lg p-1", className)} {...props} />;
+  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border", className)} {...props} />;
 }
 
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */
@@ -336,7 +304,7 @@ export function RowsSkeleton({ rows = 3, className }: { rows?: number; className
     <div aria-hidden="true" className={cn("flex flex-col", className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="border-rule flex min-h-16 items-center gap-3 border-b px-1 py-3">
-          <span className="bg-sunk h-11 w-10 shrink-0 animate-pulse rounded-t-[4px] rounded-b-[2px] motion-reduce:animate-none" />
+          <span className="bg-sunk size-10 shrink-0 animate-pulse rounded-[14px] motion-reduce:animate-none" />
           <span className="flex flex-1 flex-col gap-2">
             <span className="bg-sunk h-3.5 w-1/2 animate-pulse rounded-sm motion-reduce:animate-none" />
             <span className="bg-sunk h-3 w-2/3 animate-pulse rounded-sm motion-reduce:animate-none" />

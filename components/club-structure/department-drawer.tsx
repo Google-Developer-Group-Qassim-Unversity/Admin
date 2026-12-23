@@ -124,7 +124,7 @@ function DepartmentRoster({
           {t("addingMember")}
         </p>
       )}
-      <p className="border-foreground border-b pb-2 text-sm font-bold tabular">{t("memberCount", { count: entries.length })}</p>
+      <p className="border-line border-b pb-2 text-sm font-bold tabular">{t("memberCount", { count: entries.length })}</p>
       {visible.length ? (
         <ul className="-mt-2 flex flex-col">
           {visible.map((entry) => (
@@ -268,7 +268,7 @@ function DepartmentSettingsPanel({
       />
       {canEdit && (
         <div className="space-y-3 pt-2">
-          <h3 className="border-foreground border-b pb-2 text-base font-bold">{t("departmentStatus")}</h3>
+          <h3 className="border-line border-b pb-2 text-base font-bold">{t("departmentStatus")}</h3>
           <Button
             className="w-full"
             variant="outline"

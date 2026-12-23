@@ -211,7 +211,7 @@ export function AttendanceListCard({
                             <span
                               key={dayNum}
                               title={t('day', { number: dayNum })}
-                              className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-sm bg-door-green px-1 text-xs font-bold text-on-door"
+                              className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-green-soft px-1.5 text-xs font-bold text-green-ink"
                             >
                               {dayNum}
                             </span>

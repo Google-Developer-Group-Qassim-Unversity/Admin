@@ -56,11 +56,11 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
       <Door tone="green" aria-label={t("published")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2.5 text-[15px] font-bold">
-            <PartyPopper className="size-5 shrink-0" />
+            <PartyPopper className="text-green size-5 shrink-0" />
             {t("done", { id: request.event_id })}
           </span>
           {can("events.view") ? (
-            <Button asChild variant="outline" className="text-on-door shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-white/12">
+            <Button asChild variant="outline">
               <Link href={`/events/${request.event_id}`}>
                 <ExternalLink />
                 {t("open")}
@@ -201,7 +201,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
 
   return (
     <Door tone="ochre" aria-labelledby="publish-title">
-      <h2 id="publish-title" className="font-display text-[21px] leading-tight font-semibold">
+      <h2 id="publish-title" className="text-xl leading-snug font-extrabold">
         {early ? t("titleEarly") : t("title")}
       </h2>
       <p className="text-sm font-medium">{early ? t("hintEarly") : t("hint")}</p>

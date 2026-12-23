@@ -17,7 +17,7 @@ export function MemberStatePill({ authenticated, className }: { authenticated: b
     >
       <span
         aria-hidden="true"
-        className={`inline-block size-2 shrink-0 rounded-[1px] ${authenticated ? "bg-door-green" : "bg-door-umber"}`}
+        className={`inline-block size-2 shrink-0 rounded-full ${authenticated ? "bg-door-green" : "bg-door-umber"}`}
       />
       {authenticated ? t("authenticated") : t("manual")}
     </span>

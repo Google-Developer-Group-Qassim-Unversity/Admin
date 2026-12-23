@@ -142,7 +142,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
                 {item.tone ? <Mark tone={item.tone} className="size-2" /> : null}
                 {t(`views.${item.id}`)}
                 {active ? (
-                  <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-[2px]" />
+                  <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full" />
                 ) : null}
               </button>
             );
@@ -157,7 +157,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
         trailing={
           <>
             <span className="tabular">{t("showingRange", { from, to, count: total })}</span>
-            <div role="radiogroup" aria-label={t("view.label")} className="bg-mortar hidden gap-1 rounded-lg p-1 md:flex">
+            <div role="radiogroup" aria-label={t("view.label")} className="bg-surface-3 dark:bg-surface-2 hidden gap-0.5 rounded-2xl p-1 md:flex">
               {(
                 [
                   ["table", Rows3],
@@ -171,7 +171,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
                   aria-checked={view === value}
                   onClick={() => setView(value)}
                   className={`focus-visible:outline-ring flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold outline-none focus-visible:outline-2 ${
-                    view === value ? "bg-foreground text-background" : "bg-card text-ink-2 hover:text-foreground"
+                    view === value ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                   }`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
         <ul className="flex flex-col" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
             <li key={i} className="border-rule flex items-start gap-3 border-b px-1 py-3">
-              <Skeleton className="h-[52px] w-14 rounded-t-[4px] rounded-b-[2px]" />
+              <Skeleton className="size-14 rounded-[16px]" />
               <div className="flex flex-1 flex-col gap-2 pt-1">
                 <Skeleton className="h-4 w-3/5" />
                 <Skeleton className="h-3 w-2/5" />

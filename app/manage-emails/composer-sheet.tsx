@@ -543,7 +543,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           </section>
         </div>
 
-        <div className="bg-card border-foreground shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="bg-card border-line shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           {canBlast && myEmail && (
             <div className="flex items-center max-sm:flex-1"><Button
               type="button"

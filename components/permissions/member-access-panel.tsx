@@ -150,14 +150,14 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
         <div className="flex items-start gap-3.5">
           <span
             aria-hidden="true"
-            className="bg-foreground text-background flex size-14 shrink-0 items-center justify-center rounded-[4px] text-base font-bold max-sm:size-12 max-sm:text-sm"
+            className="bg-blue-soft text-blue-ink flex size-14 shrink-0 items-center justify-center rounded-full text-base font-bold max-sm:size-12 max-sm:text-sm"
           >
             {memberInitials(data.member.name)}
           </span>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
             <MemberDetailsTrigger
               member={{ id: data.member.member_id, name: data.member.name }}
-              className="font-display text-[22px] leading-tight font-semibold wrap-anywhere max-sm:text-xl"
+              className="text-[22px] leading-tight font-extrabold wrap-anywhere max-sm:text-xl"
             />
             <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-xs font-bold", pill)}>
               <StatusIcon className="h-3.5 w-3.5" />
@@ -178,7 +178,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
             <span className="tabular font-bold">{t("heldValue", { held, total })}</span>
           </div>
           <div
-            className="bg-sunk h-2 overflow-hidden rounded-[1px] shadow-[inset_0_0_0_1px_var(--rule)]"
+            className="bg-sunk h-2 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_var(--rule)]"
             role="meter"
             aria-label={t("heldLabel")}
             aria-valuemin={0}
@@ -186,7 +186,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
             aria-valuenow={held}
           >
             <div
-              className={cn("h-full rounded-[1px]", meter)}
+              className={cn("h-full rounded-full", meter)}
               style={{ width: `${total ? Math.max((held / total) * 100, held ? 2 : 0) : 0}%` }}
             />
           </div>
@@ -223,7 +223,7 @@ function DepartmentRole({ department }: { department: MemberDepartmentAccess }) 
     >
       <span
         aria-hidden="true"
-        className="plate-depth flex h-8 w-7 items-center justify-center rounded-t-[3px] rounded-b-[2px] text-white"
+        className="flex size-8 items-center justify-center rounded-[10px] text-white"
         style={{ backgroundColor: department.color }}
       >
         <Icon className="h-4 w-4" />
@@ -324,7 +324,7 @@ function PermissionList({ data }: { data: MemberAccess }) {
       ) : (
         groups.map(({ group, rows, held, total }) => (
           <div key={group} className="flex flex-col gap-2.5">
-            <div className="border-foreground flex items-baseline justify-between gap-3 border-b pb-2">
+            <div className="border-line flex items-baseline justify-between gap-3 border-b pb-2">
               <h3 className="text-[15px] font-bold">{t(`groups.${group}`)}</h3>
               <span className="text-ink-2 tabular text-[12.5px] font-bold">{t("groupCount", { held, total })}</span>
             </div>

@@ -192,7 +192,7 @@ function BrandBlock({ size = "md" }: { size?: "md" | "lg" }) {
     <div className="flex min-w-0 items-center gap-3">
       <GdgLogo height={size === "lg" ? 26 : 22} priority />
       <div className="flex min-w-0 flex-col">
-        <span className="font-display truncate text-[19px] leading-relaxed font-semibold">{t("brand")}</span>
+        <span className="truncate text-[19px] leading-relaxed font-extrabold">{t("brand")}</span>
         <span className="text-ink-2 truncate text-[12.5px] leading-tight">{t("consoleLabel")}</span>
       </div>
     </div>
@@ -301,7 +301,7 @@ function BottomNav() {
   return (
     <nav
       aria-label={t("menu")}
-      className="bg-card border-foreground fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="bg-card border-line fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {canBook ? (
@@ -313,7 +313,7 @@ function BottomNav() {
                 prefetch
                 className="flex h-full flex-col items-center justify-end gap-1 pb-2 outline-none select-none focus-visible:[&>span:first-child]:outline-2 focus-visible:[&>span:first-child]:outline-offset-2 focus-visible:[&>span:first-child]:outline-ring active:[&>span:first-child]:translate-y-px"
               >
-                <span className="plate-depth bg-door-ochre text-on-door-ochre -mt-5 grid h-[50px] w-14 place-items-center rounded-t-[6px] rounded-b-[3px] shadow-[0_6px_14px_-6px_rgb(140_94_8/0.7)]">
+                <span className="bg-door-ochre text-on-door-ochre -mt-5 grid h-[50px] w-14 place-items-center rounded-t-[6px] rounded-b-[3px] shadow-[0_6px_14px_-6px_rgb(140_94_8/0.7)]">
                   <CalendarPlus className="size-6" strokeWidth={1.9} />
                 </span>
                 <span className="text-foreground max-w-full truncate px-1 text-[11.5px] leading-none font-bold">
@@ -413,7 +413,7 @@ function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
           <GdgLogo height={22} priority />
         </Link>
 
-        <h2 className="font-display truncate text-[19px] leading-relaxed font-semibold">
+        <h2 className="truncate text-[19px] leading-relaxed font-extrabold">
           {current ? t(current.key) : t("brand")}
         </h2>
 

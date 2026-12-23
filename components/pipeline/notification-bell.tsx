@@ -96,8 +96,8 @@ function NotificationPopover() {
         collisionPadding={8}
         className="w-[calc(100vw-1rem)] gap-0 overflow-hidden rounded-xl p-0 sm:w-[400px]"
       >
-        <div className="border-foreground flex min-h-12 items-center justify-between gap-2 border-b py-1.5 ps-4 pe-2">
-          <h2 className="font-display text-[17px] font-semibold">{t("title")}</h2>
+        <div className="border-line flex min-h-12 items-center justify-between gap-2 border-b py-1.5 ps-4 pe-2">
+          <h2 className="text-[17px] font-extrabold">{t("title")}</h2>
           {shownUnread > 0 ? (
             <Button variant="link" size="sm" onClick={() => read.mutate("all")} disabled={read.isPending}>
               <CheckCheck />
@@ -162,7 +162,7 @@ function NotificationPopover() {
                   </div>
                   {n.read ? null : (
                     <span
-                      className={`size-2 shrink-0 rounded-[1px] ${scope === "club" ? "bg-adobe" : "bg-door-ochre"}`}
+                      className={`size-2 shrink-0 rounded-full ${scope === "club" ? "bg-adobe" : "bg-door-ochre"}`}
                       aria-hidden="true"
                     />
                   )}

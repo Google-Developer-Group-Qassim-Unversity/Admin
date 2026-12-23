@@ -101,7 +101,7 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
           <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden="true"
-              className="bg-foreground text-background flex size-12 shrink-0 items-center justify-center rounded-[4px] text-sm font-bold"
+              className="bg-blue-soft text-blue-ink flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold"
             >
               {memberInitials(details?.name ?? member.name)}
             </span>
@@ -132,7 +132,7 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
         )}
         {details && (
           <>
-            <dl className="border-foreground flex flex-col border-t">
+            <dl className="border-line flex flex-col border-t">
               <Field label={t("email")} value={details.email} copy ltr />
               <Field label={t("universityId")} value={details.uni_id} copy ltr />
               <Field label={t("phone")} value={details.phone_number} copy ltr />
