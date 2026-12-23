@@ -59,7 +59,10 @@ function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.
 
 /** Brings the active tab into view when the strip is scrolled sideways. */
 function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  el?.scrollIntoView({ block: "nearest", inline: "center" });
+  const scroll = () => el?.scrollIntoView({ block: "nearest", inline: "center" });
+  scroll();
+  // Tabs change width when the web font arrives, which can push the last one off again.
+  void document.fonts?.ready.then(scroll);
 }
 
 function TabSkeleton({ w }: { w: string }) {
