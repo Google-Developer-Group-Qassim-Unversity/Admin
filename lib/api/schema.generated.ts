@@ -670,6 +670,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/points/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Monthly Best Points
+         * @description Best members and departments per calendar month inside a semester (GDG-42).
+         */
+        get: operations["get_monthly_best_points_points_monthly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/points/members/total": {
         parameters: {
             query?: never;
@@ -3669,6 +3689,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** Action_model */
         Action_model: {
@@ -3695,6 +3720,11 @@ export interface components {
              * @default false
              */
             is_hidden: boolean;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -4521,6 +4551,11 @@ export interface components {
             action_type: "composite" | "department" | "member" | "bonus";
             /** Points */
             points: number;
+            /**
+             * Is Attendable
+             * @default false
+             */
+            is_attendable: boolean;
         };
         /** CreateBonusRequest */
         CreateBonusRequest: {
@@ -6606,6 +6641,23 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** MonthlyBestEntry_model */
+        MonthlyBestEntry_model: {
+            /** Month */
+            month: string;
+            /** Top Members */
+            top_members: components["schemas"]["Member_points_model"][];
+            top_departments: components["schemas"]["Response_department_points_model"];
+        };
+        /** MonthlyBestResponse_model */
+        MonthlyBestResponse_model: {
+            /** Semester */
+            semester: number;
+            /** Months */
+            months: string[];
+            /** Breakdown */
+            breakdown: components["schemas"]["MonthlyBestEntry_model"][];
+        };
         /** MonthlyTargetsResponse */
         MonthlyTargetsResponse: {
             /** Month */
@@ -7926,6 +7978,8 @@ export interface components {
             points?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
+            /** Is Attendable */
+            is_attendable?: boolean | null;
         };
         /** UpdateBonusRequest */
         UpdateBonusRequest: {
@@ -9884,10 +9938,44 @@ export interface operations {
             };
         };
     };
+    get_monthly_best_points_points_monthly_get: {
+        parameters: {
+            query?: {
+                semester?: number | null;
+                month?: string | null;
+                top?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyBestResponse_model"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_all_members_points_points_members_total_get: {
         parameters: {
             query?: {
                 semester?: number | null;
+                month?: string | null;
             };
             header?: never;
             path?: never;
@@ -9952,6 +10040,7 @@ export interface operations {
         parameters: {
             query?: {
                 semester?: number | null;
+                month?: string | null;
             };
             header?: never;
             path?: never;

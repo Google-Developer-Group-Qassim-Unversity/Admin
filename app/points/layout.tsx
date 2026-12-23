@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListOrdered, Plus, ScrollText, Target } from "lucide-react";
+import { ListOrdered, Plus, ScrollText, Target, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { useAccess } from "@/hooks/use-access";
 
 const TABS = [
   { key: "log", href: "/points", icon: ScrollText, match: ["/points", "/points/"] },
+  { key: "monthly", href: "/points/monthly", icon: Award, match: ["/points/monthly"] },
   { key: "manage", href: "/points/manage", icon: ListOrdered, match: ["/points/manage"] },
   // Monthly targets (GDG-59): only for `kpi.targets`, super admins by default.
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perm: "kpi.targets" },
@@ -34,12 +35,12 @@ export default function PointsLayout({
   // to the two list views.
   const isListView = TABS.some((tab) => (tab.match as readonly string[]).includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full lg:mx-0 max-w-[1100px]">{children}</div>;
+    return <div className="mx-auto w-full max-w-[1100px]">{children}</div>;
   }
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
-      <PageHeader title={t("title")} description={t("subtitle")}>
+    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
+      <PageHeader title={t("title")} description={t("subtitle")} icon={Trophy}>
         <Button asChild>
           {/* The log opens its Give points sheet from ?give=1. */}
           <Link href="/points?give=1" scroll={false}>
@@ -53,7 +54,7 @@ export default function PointsLayout({
           and scroll sideways instead of squashing. */}
       <nav
         aria-label={t("sectionsLabel")}
-        className="bg-background border-line sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-30 -mx-4 -mt-2 border-b px-2 sm:static sm:mx-0 sm:px-0"
+        className="bg-card border-rule rounded-t-xl sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-30 -mx-4 -mt-2 border-b px-2 sm:static sm:mx-0 sm:px-2"
       >
         <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
           {tabs.map((tab) => {
