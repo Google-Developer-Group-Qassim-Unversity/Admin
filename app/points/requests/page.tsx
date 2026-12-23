@@ -353,7 +353,7 @@ function PointRequestsContent() {
                       ) : null}
 
                       {req.status !== "pending" && (req.reviewed_by_name || req.review_note) ? (
-                        <div className="bg-surface-2 border-line mt-1 rounded-lg border px-3 py-2 text-xs space-y-1">
+                        <div className="bg-surface-2 mt-1 space-y-1 rounded-xl px-3 py-2 text-xs">
                           {req.reviewed_by_name ? (
                             <p className="text-ink-2 font-medium">
                               {t(req.status === "approved" ? "approvedBy" : "rejectedBy", {
@@ -379,12 +379,13 @@ function PointRequestsContent() {
                   </div>
 
                   {req.status === "pending" && (canReview || canWithdraw) ? (
-                    <div className="flex flex-wrap items-center justify-end gap-2 ps-13">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 sm:ps-13">
                       {canReview ? (
                         <>
                           <Button
                             type="button"
                             size="sm"
+                            className="max-sm:px-3"
                             onClick={() => openReview(req, "approve")}
                           >
                             <Check />
@@ -394,6 +395,7 @@ function PointRequestsContent() {
                             type="button"
                             size="sm"
                             variant="outline"
+                            className="max-sm:px-3"
                             onClick={() => openReview(req, "reject")}
                           >
                             <X />
@@ -406,6 +408,7 @@ function PointRequestsContent() {
                           type="button"
                           size="sm"
                           variant="ghost"
+                          className="max-sm:px-3"
                           onClick={() => setWithdrawTarget(req)}
                         >
                           <Trash2 />
