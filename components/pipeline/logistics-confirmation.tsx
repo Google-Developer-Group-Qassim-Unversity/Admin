@@ -27,6 +27,7 @@ import {
   type LogisticsConfirmation as Confirmation,
 } from "@/lib/pipeline-types";
 import { intlLocale, isolate } from "@/lib/format";
+import { isOfficialAllOnlineConflict } from "@/lib/official-event";
 
 // A typo in a date field must not render a year of day rows.
 const MAX_DAY_ROWS = 14;
@@ -102,6 +103,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 
   const days = daysBetween(form.start_date, form.end_date);
   const modes = new Set(days.map((day) => form.day_modes?.[day]).filter(Boolean));
+  const officialAllOnline = isOfficialAllOnlineConflict(request.details.is_official, form.day_modes, days);
   const venueIsListed = !form.venue || VENUES.includes(form.venue);
   const [otherVenue, setOtherVenue] = React.useState(!venueIsListed);
   const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
@@ -231,6 +233,12 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               ) : (
                 <p className="text-ink-2 text-sm">{t("pickDates")}</p>
               )}
+              {officialAllOnline ? (
+                <p role="alert" className="bg-red-soft text-red-ink mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-medium">
+                  <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>{td("officialNeedsOnSiteDay")}</span>
+                </p>
+              ) : null}
             </Field>
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={td("startTime")} name="confirm.daily_start_time">
@@ -361,7 +369,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               {behalf ? <span className="text-red-ink text-[12.5px] font-bold">{t("asSuperAdmin")}</span> : null}
               <DraftSaveStatus />
             </div>
-            <Button variant="default" size="lg" onClick={onConfirm} disabled={busy}>
+            <Button variant="default" size="lg" onClick={onConfirm} disabled={busy || officialAllOnline}>
               <CircleCheck />
               {behalf ? t("buttonFor") : t("button")}
             </Button>

@@ -487,7 +487,8 @@
       "startDateRequired": "تاريخ البداية مطلوب",
       "endDateRequired": "تاريخ النهاية مطلوب",
       "departmentRequired": "القسم مطلوب",
-      "compositeActionRequired": "إجراء القسم مطلوب"
+      "compositeActionRequired": "إجراء القسم مطلوب",
+      "officialOnSiteOnly": "الفعاليات الرسمية لازم تكون حضورية داخل الجامعة."
     },
     "submit": {
       "create": "أنشئ الفعالية",
@@ -514,6 +515,7 @@
       "attendancePointsHint": "النقاط لكل تسجيل حضور في هذه الفعالية. يُطبّق المبلغ عند الحفظ على سجلات الحضور السابقة والقادمة.",
       "attendancePoints": "نقاط الحضور",
       "official": "فعالية رسمية",
+      "officialOnlineBlocked": "الفعاليات عن بُعد ما تقدر تكون رسمية. الفعاليات الرسمية للحضوري داخل الجامعة بس.",
       "department": "القسم *",
       "departmentPlaceholder": "اختر القسم...",
       "departmentArchived": "{name} (غير نشط)",
@@ -2260,6 +2262,10 @@
       },
       "isOfficial": "رسمي / غير رسمي",
       "isOfficialLabel": "فعالية رسمية",
+      "isOfficialHint": "متاحة للفعاليات الحضورية داخل الجامعة (ويشمل الهجينة).",
+      "officialBlockedOutside": "الفعاليات خارج الجامعة ما تقدر تكون رسمية.",
+      "officialBlockedOnline": "الفعاليات عن بُعد بالكامل ما تقدر تكون رسمية. خلّ يوم واحد على الأقل حضوري عشان تصير رسمية.",
+      "officialNeedsOnSiteDay": "هذه الفعالية رسمية، فلازم يبقى يوم واحد على الأقل حضوري داخل الجامعة.",
       "expectedAccepted": "كم طالب بتقبلون؟",
       "partners": "شراكة مع قسم آخر",
       "helpNeeded": "هل تحتاجون مساعدة من أقسام أخرى؟",
