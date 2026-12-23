@@ -27,7 +27,7 @@ export const ALL_PERMS = [
   "attendance.take", "attendance.backfill", "attendance.copy", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "points.catalogue", "points.custom",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
-  "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media",
+  "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
   "kpi.view", "kpi.targets",
 ];
 
