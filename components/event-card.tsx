@@ -73,10 +73,12 @@ export function EventRow({ event, now }: { event: Event; now: number }) {
           </span>
           <span className="tabular shrink-0">{dates.day(event.start_datetime)}</span>
           {event.location ? (
-            <span className="truncate" dir="auto">
-              <span className="sr-only">{t("card.location")} </span>
-              {event.location}
-            </span>
+            <>
+              <span className="sr-only">{t("card.location")}</span>
+              <span className="truncate" dir="auto">
+                {event.location}
+              </span>
+            </>
           ) : dept ? (
             <span className="truncate" dir="auto">
               {dept}

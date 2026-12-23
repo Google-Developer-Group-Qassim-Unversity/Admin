@@ -1814,8 +1814,8 @@
     "remoteAria": "Online/Remote"
   },
   "registrationToggle": {
-    "required": "Registration Required",
-    "open": "Open to Everyone",
+    "required": "Registered only",
+    "open": "Open to everyone",
     "requiredAria": "Registration required",
     "openAria": "Open to everyone"
   },

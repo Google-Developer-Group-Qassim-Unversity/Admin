@@ -16,6 +16,7 @@ export function NextStepCard({ event, className }: { event: Event; className?: s
   const t = useTranslations("events");
   const [now] = React.useState(() => Date.now());
   const step = nextStepFor(event, new Date(now));
+  const start = parseLocalDateTime(event.start_datetime);
   if (step.key === "done" || step.key === "cancelled") return null;
 
   return (
@@ -24,9 +25,11 @@ export function NextStepCard({ event, className }: { event: Event; className?: s
         <h2 id="next-step" className="text-xl leading-snug font-extrabold">
           {t(`nextCard.${step.key}`)}
         </h2>
-        <p className="text-ink-2 text-[14px]">
-          {t("nextCard.starts")} <RelativeDay date={parseLocalDateTime(event.start_datetime)} now={now} />
-        </p>
+        {start.getTime() > now ? (
+          <p className="text-ink-2 text-[14px]">
+            {t("nextCard.starts")} <RelativeDay date={start} now={now} />
+          </p>
+        ) : null}
       </div>
       <Button asChild className="self-start">
         <Link href={step.href}>{t(`nextStep.${step.key}`)}</Link>
