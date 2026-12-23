@@ -73,6 +73,7 @@ const CATALOGUE = [
   ["uploads", "club", "Upload files", "رفع الملفات"],
   ["events.create", "dept", "Create events", "إنشاء الفعاليات"],
   ["events.edit", "dept", "Edit events", "تعديل الفعاليات"],
+  ["events.media_upload", "club", "Upload and manage event reports and photos", "رفع وإدارة تقارير وصور الفعاليات"],
   ["events.delete", "dept", "Delete events", "حذف الفعاليات"],
   ["attendance.take", "dept", "Take attendance", "تسجيل الحضور"],
   ["attendance.backfill", "dept", "Backfill attendance", "استدراك الحضور"],
@@ -107,7 +108,7 @@ const assignments = {
   shared: SHARED,
   departments: CARDS.filter((c) => !c.is_club_leadership).map((c) => ({
     department_id: c.id, name: c.name, ar_name: c.ar_name,
-    permissions: [...SHARED, ...(c.id === 22 ? ["pipeline.bans", "pipeline.logistics"] : c.id === 21 ? ["pipeline.design"] : [])],
+    permissions: [...SHARED, ...(c.id === 22 ? ["pipeline.bans", "pipeline.logistics"] : c.id === 21 ? ["pipeline.design"] : c.id === 23 ? ["pipeline.media", "events.media_upload"] : [])],
   })),
 };
 

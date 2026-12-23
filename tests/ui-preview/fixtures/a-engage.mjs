@@ -143,6 +143,8 @@ const eventDetails = (id) => {
       { id: "cl1", label: "شرائح اليوم الأول", url: "https://docs.google.com/presentation/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit", kind: "slides", published: true, created_at: "2026-10-08T10:00:00" },
       { id: "cl2", label: "ملف التمارين", url: "https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDcBa/view", kind: "slides", published: false, created_at: "2026-10-09T12:30:00" },
       { id: "cl3", label: "تسجيل اليوم الأول", url: "https://youtu.be/dQw4w9WgXcQ", kind: "recording", published: true, created_at: "2026-10-10T09:15:00" },
+      { id: "cl4", label: "تقرير الفعالية الختامي", url: "https://media.gdg-q.com/events/209/report.pdf", kind: "report", published: true, created_at: "2026-10-11T14:20:00" },
+      { id: "cl5", label: "صورة جماعية للمشاركين", url: "https://media.gdg-q.com/events/209/group-photo.jpg", kind: "photo", published: false, created_at: "2026-10-11T15:05:00" },
     ],
     responsible: { member_id: 1, name: "Ibrahim" },
     created_by: { member_id: 9, name: "Abdullah" },

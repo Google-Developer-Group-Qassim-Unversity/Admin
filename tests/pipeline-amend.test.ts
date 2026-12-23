@@ -46,6 +46,7 @@ function makeRequest(overrides: Partial<EventRequestDetail> = {}): EventRequestD
     submitted_at: "2026-07-10T10:00:00Z",
     updated_at: "2026-07-10T10:00:00Z",
     event_id: 10,
+    event_url: null,
     event: null,
     can_edit: false,
     tasks: [

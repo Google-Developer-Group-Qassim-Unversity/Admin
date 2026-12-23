@@ -14,6 +14,7 @@ import type {
   EventsPageParams,
 } from '@/lib/api-types';
 import type { Api, EventsFilters } from '@/lib/api/resources';
+import type { EventMediaKind } from '@/lib/event-media';
 import { pipelineKeys } from './use-pipeline';
 import { formKeys } from './use-form-data';
 
@@ -199,6 +200,29 @@ export function useUploadDriveSlides(id: number) {
   return useMutation({
     mutationFn: ({ file, onProgress }: { file: File; onProgress?: (progress: number) => void }) =>
       api.events.uploadDriveSlides(id, file, onProgress),
+    onSuccess: onLinkChanged,
+  });
+}
+
+/** Upload an event report or photo via multipart upload (`POST /upload/event-media/`). */
+export function useUploadEventMedia(id: number) {
+  const api = useApi();
+  const onLinkChanged = useContentLinkCacheInvalidation(id);
+
+  return useMutation({
+    mutationFn: ({
+      file,
+      kind,
+      label,
+      published,
+      onProgress,
+    }: {
+      file: File;
+      kind: EventMediaKind;
+      label?: string;
+      published?: boolean;
+      onProgress?: (progress: number) => void;
+    }) => api.events.uploadEventMedia(id, file, { kind, label, published }, onProgress),
     onSuccess: onLinkChanged,
   });
 }
