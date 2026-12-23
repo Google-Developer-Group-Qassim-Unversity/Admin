@@ -27,7 +27,7 @@ export function PageHeader({
       ) : null}
       {children ? (
         // One action sits beside the title; several take a row of their own on a phone.
-        <div className="ms-auto flex flex-wrap items-center gap-2 max-sm:has-[>:nth-child(2)]:order-2 max-sm:has-[>:nth-child(2)]:w-full max-sm:has-[>:nth-child(2)]:*:flex-1">
+        <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:has-[>:nth-child(2)]:order-2 max-sm:has-[>:nth-child(2)]:w-full max-sm:has-[>:nth-child(2)]:*:flex-1">
           {children}
         </div>
       ) : null}
