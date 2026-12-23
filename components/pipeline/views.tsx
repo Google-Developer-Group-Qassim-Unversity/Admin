@@ -226,7 +226,7 @@ export function DeskView({ team, role }: { team: PipelineTeam; role: PipelineRol
         tone={own && waiting.length ? "ochre" : "indigo"}
         title={t("desk.title", { team: name })}
         description={t(`desk.about.${team}`)}
-        aside={own ? <span className="bg-sunk text-ink-2 rounded-sm px-2 py-1 text-[12px] font-bold">{t("desk.yours")}</span> : null}
+        aside={own ? <span className="bg-sunk text-ink-2 rounded-full px-2 py-1 text-[12px] font-bold">{t("desk.yours")}</span> : null}
       >
         {!own ? <BehalfNote>{t("desk.overseen", { team: isolate(name) })}</BehalfNote> : null}
       </ViewHead>

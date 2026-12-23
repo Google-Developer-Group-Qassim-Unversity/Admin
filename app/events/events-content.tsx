@@ -109,8 +109,8 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
     registrationFilter !== "all";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 sm:gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} icon={CalendarDays}>
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-5 sm:gap-6">
+      <PageHeader title={t("title")} description={t("subtitle")}>
         <Button asChild>
           <Link href="/events/create">
             <CalendarPlus />
@@ -170,7 +170,7 @@ export function EventsContent({ initialView = "all" }: { initialView?: Lifecycle
                   role="radio"
                   aria-checked={view === value}
                   onClick={() => setView(value)}
-                  className={`focus-visible:outline-ring flex h-8 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-bold outline-none focus-visible:outline-2 ${
+                  className={`focus-visible:outline-ring flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold outline-none focus-visible:outline-2 ${
                     view === value ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
                   }`}
                 >

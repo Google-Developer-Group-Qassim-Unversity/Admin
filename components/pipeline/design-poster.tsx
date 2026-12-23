@@ -73,7 +73,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         src={posterUrl}
         alt={t("alt", { title: request.title ?? "" })}
         className={cn(
-          "bg-sunk w-auto max-w-full rounded-sm object-contain shadow-[0_0_0_1px_var(--rule)]",
+          "bg-sunk w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_var(--rule)]",
           canUpload ? "max-h-80" : "max-h-56",
         )}
       />

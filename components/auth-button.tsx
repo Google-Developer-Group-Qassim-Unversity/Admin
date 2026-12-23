@@ -14,7 +14,7 @@ export function AuthButton() {
 
   // Loading state
   if (!isLoaded) {
-    return <Skeleton className="h-9 w-9 rounded-[4px]" />;
+    return <Skeleton className="size-10 rounded-full" />;
   }
 
   // Signed in state - show user button
@@ -23,7 +23,7 @@ export function AuthButton() {
       <UserButton
         appearance={{
           elements: {
-            avatarBox: "h-9 w-9 rounded-[4px]",
+            avatarBox: "size-10 rounded-full",
           },
         }}
       >

@@ -159,7 +159,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
               member={{ id: data.member.member_id, name: data.member.name }}
               className="text-[22px] leading-tight font-extrabold wrap-anywhere max-sm:text-xl"
             />
-            <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-xs font-bold", pill)}>
+            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-bold", pill)}>
               <StatusIcon className="h-3.5 w-3.5" />
               {status === "staff" && data.semester
                 ? t("status.staff", { semester: data.semester.name })
@@ -374,7 +374,7 @@ function PermissionTile({
             {t("notHeld")}
           </span>
         ) : superAdmin ? (
-          <span className="bg-door-indigo-soft text-door-indigo-ink inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-bold">
+          <span className="bg-door-indigo-soft text-door-indigo-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
             <Crown className="h-3.5 w-3.5" />
             {t("why.superAdmin")}
           </span>
@@ -393,7 +393,7 @@ function ReasonChips({ reason }: { reason: Reason }) {
 
   if (!reason) {
     return (
-      <span className="bg-sunk text-ink-2 inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium">
+      <span className="bg-sunk text-ink-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
         <BadgeCheck className="h-3.5 w-3.5" />
         {t("why.staff")}
       </span>
@@ -416,7 +416,7 @@ function ReasonChips({ reason }: { reason: Reason }) {
           <span
             key={source}
             title={granter ? `${granter.name} · ${date}` : undefined}
-            className="inline-flex max-w-full items-center gap-1 rounded-sm px-2 py-0.5 text-xs"
+            className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs"
             style={{ boxShadow: `inset 0 0 0 1px ${department.color}55`, backgroundColor: `${department.color}14` }}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: department.color }} />

@@ -12,7 +12,7 @@ export default function PipelineRequestPage() {
   const id = params.id;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
       <PipelineGate>
         {(me) => (
           // The station showing lives in the URL (?step=), read with useSearchParams.

@@ -781,7 +781,7 @@ export function AmendSheet({
                           ) : (
                             <span
                               className={cn(
-                                "w-fit rounded-sm px-2.5 py-1 text-[12.5px] font-bold",
+                                "w-fit rounded-full px-2.5 py-1 text-[12.5px] font-bold",
                                 currentAction === "reopen"
                                   ? "bg-door-ochre-soft text-door-ochre-ink"
                                   : "bg-card text-ink-2 ring-rule ring-1",

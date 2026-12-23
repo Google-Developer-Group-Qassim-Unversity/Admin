@@ -309,6 +309,11 @@
   --on-door: var(--on-inverse);
 }
 
+/* "Opens elsewhere" points away from the text, so it turns with the direction. */
+[dir="rtl"] .lucide-external-link {
+  scale: -1 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -425,5 +430,12 @@
   @apply bg-card ring-rule rounded-xl p-4 ring-1;
   @media (width >= 40rem) {
     padding: 1.5rem;
+  }
+}
+
+/* A page's own sticky action bar takes the tab bar's place on phones. */
+@media (width < 48rem) {
+  body:has([data-action-bar]) [data-tab-bar] {
+    display: none;
   }
 }

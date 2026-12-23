@@ -239,6 +239,8 @@
     }
   },
   "nav": {
+    "bookShort": "Book",
+    "searchShort": "Search",
     "clubStructure": "Club Structure",
     "home": "Home",
     "events": "Events",
@@ -377,7 +379,7 @@
       "cancelled": "Cancelled"
     },
     "registrationFilter": "Registration",
-    "allRegistration": "All registration",
+    "allRegistration": "Registration: all",
     "filters": {
       "search": "Search events...",
       "semester": "Semester",
@@ -1390,7 +1392,7 @@
       "female": "Female",
       "summary": "{total} members · {authenticated} verified · {manual} manual"
     },
-    "searchPlaceholder": "Search by name, email, uni ID, phone...",
+    "searchPlaceholder": "Search name, email or number...",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "filteredFromTotal": " (filtered from {total} total)",
     "noneMatchSearch": "No members match your search",
@@ -1673,6 +1675,8 @@
     "filterStatus": "Filter status",
     "filters": {
       "all": "All",
+      "recommended": "Recommended",
+      "admin": "Admins",
       "accepted": "Accepted",
       "notAccepted": "Not Accepted",
       "acceptedInvited": "Accepted & Emailed",
@@ -3670,6 +3674,7 @@
       "email_logs": "Email delivery records",
       "email_jobs": "Email jobs",
       "event_content_links": "Content links",
+      "event_recommendations": "Recommendations",
       "event_requests": "Pipeline requests",
       "event_request_tasks": "Team tasks and deliverables",
       "event_request_partners": "Partner links",
@@ -3915,5 +3920,36 @@
     "deleteTitle": "Delete magazine issue?",
     "deleteDescription": "This permanently removes \"{title}\" from the website.",
     "deleting": "Deleting..."
+  },
+  "recommendations": {
+    "sectionTitle": "Recommendations",
+    "recommendMember": "Recommend a member",
+    "adminBadge": "Admin",
+    "superAdminLabel": "Super admin",
+    "recommendedBadge": "Recommended",
+    "recommendedBy": "Recommended by {name} {when}",
+    "recommendedByShort": "Recommended by {name}",
+    "empty": "No recommendations for this event yet.",
+    "crossDepartmentHint": "Recommend a member for the organizing team to see when reviewing applications.",
+    "loadFailed": "Could not load recommendations.",
+    "dialogTitle": "Recommend a member",
+    "dialogDescription": "Add a recommendation for the team reviewing applications for this event.",
+    "memberLabel": "Member",
+    "chooseMember": "Choose a member...",
+    "pickMemberTitle": "Choose a member to recommend",
+    "pickMemberDescription": "Search by name, university ID, or email.",
+    "loadMembersFailed": "Could not load members.",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Why are you recommending this member?",
+    "saving": "Saving...",
+    "submit": "Recommend",
+    "recommendedSuccess": "Recommended {name}.",
+    "alreadyRecommended": "You already recommended this member for this event.",
+    "recommendFailed": "Could not save recommendation.",
+    "removedSuccess": "Removed your recommendation for {name}.",
+    "removeFailed": "Could not remove recommendation.",
+    "recommendApplicantAria": "Recommend {name}",
+    "removeMyRecommendationAria": "Remove your recommendation for {name}",
+    "removeMyRecommendation": "Remove my recommendation"
   }
 }

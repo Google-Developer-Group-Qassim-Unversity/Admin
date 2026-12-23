@@ -32,6 +32,7 @@ import {
 
 const RESOURCE_ORDER = [
   "submissions",
+  "event_recommendations",
   "members_logs",
   "departments_logs",
   "event_content_links",
@@ -41,6 +42,7 @@ const RESOURCE_ORDER = [
 
 const DESTINATIONS: Record<string, string> = {
   submissions: "responses",
+  event_recommendations: "responses",
   members_logs: "attendance",
   forms: "manage",
   form_access_grants: "manage",

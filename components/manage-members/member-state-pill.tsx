@@ -11,7 +11,7 @@ export function MemberStatePill({ authenticated, className }: { authenticated: b
   const t = useTranslations("manageMembersPage");
   return (
     <span
-      className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-[12px] leading-none font-bold ${
+      className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[12px] leading-none font-bold ${
         authenticated ? "bg-door-green-soft text-door-green-ink" : "bg-door-umber-soft text-door-umber-ink"
       } ${className ?? ""}`}
     >

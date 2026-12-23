@@ -208,7 +208,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
         ) : null}
       </Facts>
       {request.within_official_hours === false ? (
-        <p className="bg-door-ochre-soft text-door-ochre-ink flex w-fit items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-bold">
+        <p className="bg-door-ochre-soft text-door-ochre-ink flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
           <Info className="size-3.5" aria-hidden="true" />
           {t("officialHoursOutside")}
         </p>

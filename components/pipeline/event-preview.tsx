@@ -236,7 +236,7 @@ export function EventPreview({
           )}
         </div>
         <div className="flex flex-col gap-2.5 p-4">
-          <span className="bg-secondary text-ink-2 inline-flex h-6 items-center self-start rounded-sm px-2 text-[12.5px] font-bold">
+          <span className="bg-secondary text-ink-2 inline-flex h-6 items-center self-start rounded-full px-2 text-[12.5px] font-bold">
             {tl(event.level)}
           </span>
           <h4 className="text-[19px] leading-snug font-extrabold text-balance">

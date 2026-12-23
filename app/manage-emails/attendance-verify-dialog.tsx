@@ -45,7 +45,7 @@ export function AttendanceVerifyDialog({
       <DialogContent className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0 sm:max-h-[80vh] sm:max-w-3xl">
         <DialogHeader className="px-5 pt-7 pb-3 sm:p-6 sm:pb-2">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-            <span className="bg-door-ochre-soft text-door-ochre-ink flex size-8 shrink-0 items-center justify-center rounded-sm">
+            <span className="bg-door-ochre-soft text-door-ochre-ink flex size-8 shrink-0 items-center justify-center rounded-lg">
               <AlertCircle className="h-4 w-4" />
             </span>
             {t("title")}
@@ -73,7 +73,7 @@ export function AttendanceVerifyDialog({
               </div>
               <span
                 dir="auto"
-                className={`inline-flex max-w-full rounded-sm px-2.5 py-0.5 text-xs font-medium ${SOFT.ochre}`}
+                className={`inline-flex max-w-full rounded-full px-2.5 py-0.5 text-xs font-medium ${SOFT.ochre}`}
               >
                 <span className="truncate">{row.eventName}</span>
               </span>

@@ -167,7 +167,7 @@ function Bumped({
       </p>
 
       {choice && choice !== "keep" ? (
-        <div className="bg-sunk flex flex-col gap-1.5 rounded-md p-2.5 text-[13px]">
+        <div className="bg-sunk flex flex-col gap-1.5 rounded-lg p-2.5 text-[13px]">
           <span className="flex items-start gap-2">
             <Mail className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>{t("email", { count: recipients.length, department })}</span>

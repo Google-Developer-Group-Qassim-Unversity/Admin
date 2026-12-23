@@ -52,6 +52,7 @@ import type {
   CreateBonusPayload,
   CreateContentLinkPayload,
   CreateEventPayload,
+  CreateEventRecommendationPayload,
   CreateMagazinePayload,
   Department,
   DirectEmailRequest,
@@ -65,6 +66,7 @@ import type {
   MeetingUrlVisibility,
   EventDetails,
   EventPoints,
+  EventRecommendation,
   UpdateEventPoints,
   EventHistory,
   EventDeletionImpact,
@@ -203,6 +205,20 @@ export function createApi(request: Requester) {
 
     /** Who did what to the event from /events, oldest first. Never cached: it changes with every edit. */
     history: (id: number | string) => request.json<EventHistory>(`/events/${id}/history`),
+
+    recommendations: (eventId: number) =>
+      request.json<EventRecommendation[]>(`/events/${eventId}/recommendations`),
+
+    recommend: (eventId: number, payload: CreateEventRecommendationPayload) =>
+      request.json<EventRecommendation>(`/events/${eventId}/recommendations`, {
+        method: "POST",
+        body: payload,
+      }),
+
+    removeRecommendation: (eventId: number, memberId: number) =>
+      request.json<{ message: string }>(`/events/${eventId}/recommendations/${memberId}`, {
+        method: "DELETE",
+      }),
 
     create: (payload: CreateEventPayload) => request.json<Event>("/events", { method: "POST", body: payload }),
 

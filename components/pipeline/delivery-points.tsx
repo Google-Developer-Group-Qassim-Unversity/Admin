@@ -112,7 +112,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
           <PointsRow key={item.item} request={request} team={team} item={item} />
         ))}
       </ul>
-      <p className="bg-sunk text-ink-2 rounded-[4px] px-[11px] py-[9px] text-[12.5px] leading-relaxed">
+      <p className="bg-sunk text-ink-2 rounded-lg px-[11px] py-[9px] text-[12.5px] leading-relaxed">
         {request.stage === "cancelled"
           ? t("note.cancelled")
           : kpi.counted
@@ -351,7 +351,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
       {canEdit ? <p className="text-ink-2 text-[13px]">{t("hint")}</p> : null}
 
       {url ? (
-        <div className="bg-card flex items-center gap-3 rounded-[4px] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)]">
+        <div className="bg-card flex items-center gap-3 rounded-lg px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)]">
           <span className="bg-sunk text-ink-2 grid size-10 shrink-0 place-items-center rounded-[14px]">
             {name ? <FileText className="size-5" /> : <Link2 className="size-5" />}
           </span>
@@ -393,7 +393,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
           </Button>
         </form>
       ) : (
-        <div className="border-input grid gap-3 rounded-[4px] border-[1.5px] border-dashed p-3.5 sm:flex sm:flex-wrap sm:items-center">
+        <div className="border-input grid gap-3 rounded-lg border-[1.5px] border-dashed p-3.5 sm:flex sm:flex-wrap sm:items-center">
           <span className="flex flex-col gap-0.5 sm:flex-[1_1_200px]">
             <b className="text-[14px]">{t("empty")}</b>
             <span className="text-ink-2 text-[12.5px]">{t("types")}</span>

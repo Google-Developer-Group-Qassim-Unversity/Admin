@@ -239,6 +239,8 @@
     }
   },
   "nav": {
+    "bookShort": "احجز",
+    "searchShort": "ابحث",
     "clubStructure": "هيكلة النادي",
     "home": "الرئيسية",
     "events": "الفعاليات",
@@ -377,7 +379,7 @@
       "cancelled": "الملغاة"
     },
     "registrationFilter": "التسجيل",
-    "allRegistration": "كل حالات التسجيل",
+    "allRegistration": "التسجيل: الكل",
     "filters": {
       "search": "ابحث في الفعاليات...",
       "semester": "الفصل الدراسي",
@@ -1390,7 +1392,7 @@
       "female": "إناث",
       "summary": "{total} عضو · {authenticated} موثّق · {manual} يدوي"
     },
-    "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم الجامعي أو الجوال...",
+    "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم...",
     "memberCount": "{count, plural, =0 {لا يوجد أعضاء} one {عضو وحد} two {عضوان} few {# أعضاء} many {# عضو} other {# عضو}}",
     "filteredFromTotal": " (مصفّى من {total} إجمالي)",
     "noneMatchSearch": "ما فيه أعضاء يطابقون بحثك",
@@ -1673,6 +1675,8 @@
     "filterStatus": "تصفية الحالة",
     "filters": {
       "all": "الكل",
+      "recommended": "مُوصى بهم",
+      "admin": "إداريون",
       "accepted": "مقبول",
       "notAccepted": "غير مقبول",
       "acceptedInvited": "مقبول ومُرسل له بريد",
@@ -3670,6 +3674,7 @@
       "email_logs": "سجلات إرسال البريد",
       "email_jobs": "مهام إرسال البريد",
       "event_content_links": "روابط المحتوى",
+      "event_recommendations": "التوصيات",
       "event_requests": "طلبات الفعالية",
       "event_request_tasks": "مهام الفرق وتسليماتها",
       "event_request_partners": "ارتباطات الشركاء",
@@ -3915,5 +3920,36 @@
     "deleteTitle": "حذف العدد؟",
     "deleteDescription": "راح ينحذف العدد «{title}» بشكل نهائي من الموقع.",
     "deleting": "جاري الحذف..."
+  },
+  "recommendations": {
+    "sectionTitle": "التوصيات",
+    "recommendMember": "توصية عضو",
+    "adminBadge": "إداري",
+    "superAdminLabel": "مشرف عام",
+    "recommendedBadge": "مُوصى به",
+    "recommendedBy": "وصّى به {name} {when}",
+    "recommendedByShort": "توصية {name}",
+    "empty": "ما فيه توصيات لهذي الفعالية للحين.",
+    "crossDepartmentHint": "وصّ بعضو عشان يظهر لفريق التنظيم وقت مراجعة الطلبات.",
+    "loadFailed": "تعذر تحميل التوصيات.",
+    "dialogTitle": "توصية عضو",
+    "dialogDescription": "أضف توصية لفريق التنظيم وقت مراجعة المتقدمين لهذي الفعالية.",
+    "memberLabel": "العضو",
+    "chooseMember": "اختر عضو...",
+    "pickMemberTitle": "اختر العضو للتوصية",
+    "pickMemberDescription": "ابحث بالاسم أو الرقم الجامعي أو البريد.",
+    "loadMembersFailed": "تعذر تحميل الأعضاء.",
+    "noteLabel": "ملاحظة (اختياري)",
+    "notePlaceholder": "ليش توصي بهذا العضو؟",
+    "saving": "جاري الحفظ...",
+    "submit": "توصية",
+    "recommendedSuccess": "تمت التوصية بـ {name}.",
+    "alreadyRecommended": "سبق ووصّيت بهذا العضو لهذي الفعالية.",
+    "recommendFailed": "تعذر حفظ التوصية.",
+    "removedSuccess": "تم حذف توصيتك لـ {name}.",
+    "removeFailed": "تعذر حذف التوصية.",
+    "recommendApplicantAria": "توصية {name}",
+    "removeMyRecommendationAria": "حذف توصيتك لـ {name}",
+    "removeMyRecommendation": "حذف توصيتي"
   }
 }

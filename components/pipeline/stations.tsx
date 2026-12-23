@@ -534,7 +534,7 @@ export function Handoff({
         type="button"
         onClick={onDismiss}
         aria-label={t("dismiss")}
-        className="-me-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-sm opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+        className="-me-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-full opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
       >
         <X className="size-4" />
       </button>

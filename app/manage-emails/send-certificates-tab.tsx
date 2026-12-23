@@ -441,7 +441,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                           size="icon"
                           onClick={() => removeRecipient(index)}
                           aria-label={tc("remove")}
-                          className="absolute -end-2 -top-2 size-8 rounded-sm bg-card ring-1 ring-rule hover:text-door-madder-ink md:size-6"
+                          className="absolute -end-2 -top-2 size-8 rounded-full bg-card ring-1 ring-rule hover:text-door-madder-ink md:size-6"
                         >
                           <X className="h-3 w-3" />
                         </Button>

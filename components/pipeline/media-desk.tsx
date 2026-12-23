@@ -324,7 +324,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
               <img
                 src={posterUrl}
                 alt={tp("alt", { title: request.title ?? "" })}
-                className="bg-sunk max-h-64 w-auto max-w-full rounded-sm object-contain shadow-[0_0_0_1px_var(--rule)]"
+                className="bg-sunk max-h-64 w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_var(--rule)]"
               />
               <a
                 href={posterUrl}
