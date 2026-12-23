@@ -53,6 +53,7 @@ import type {
   CreateContentLinkPayload,
   CreateEventPayload,
   CreateEventRecommendationPayload,
+  CreateMagazinePayload,
   Department,
   DirectEmailRequest,
   EmailAttachmentInfo,
@@ -76,6 +77,7 @@ import type {
   GoogleFormsAuthStartResponse,
   GoogleFormsAuthStatus,
   MakeRecordingCandidatePublicResponse,
+  Magazine,
   Member,
   MemberStats,
   MembersPageParams,
@@ -93,6 +95,7 @@ import type {
   UpdateEventPayload,
   UpdateEventRegistrationPayload,
   UpdateFormPayload,
+  UpdateMagazinePayload,
   UpsertEventBonusPayload,
 } from "@/lib/api-types";
 import type {
@@ -740,8 +743,21 @@ export function createApi(request: Requester) {
       }),
   };
 
+  const magazines = {
+    list: (includeHidden = true) =>
+      request.json<Magazine[]>("/magazines", {
+        query: { include_hidden: includeHidden ? true : undefined },
+      }),
+    create: (body: CreateMagazinePayload) =>
+      request.json<Magazine>("/magazines", { method: "POST", body }),
+    update: (id: string, body: UpdateMagazinePayload) =>
+      request.json<Magazine>(`/magazines/${id}`, { method: "PATCH", body }),
+    remove: (id: string) =>
+      request.json<{ message: string }>(`/magazines/${id}`, { method: "DELETE" }),
+  };
+
   return {
-    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
   };
 }
