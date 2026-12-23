@@ -9,6 +9,7 @@ export interface AcceptanceEventSnapshot {
   start_datetime: string;
   end_datetime: string;
   location: string;
+  meeting_url?: string | null;
 }
 
 export interface AcceptanceDraft {
@@ -46,6 +47,26 @@ export function defaultAcceptanceSubject(eventName?: string): string {
   return eventName ? `قبول ${eventName}` : "";
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Builds the optional meeting link row injected into `acceptance-template.html`
+ * when an event has a valid `http://` or `https://` meeting URL.
+ */
+export function buildAcceptanceMeetingRow(meetingUrl?: string | null): string {
+  const trimmed = meetingUrl?.trim();
+  if (!trimmed || !/^https?:\/\/\S+$/i.test(trimmed)) return "";
+  const safe = escapeHtml(trimmed);
+  return `<p class="detail-row" dir="rtl"><strong>&#8207;رابط اللقاء:</strong> <a href="${safe}" class="link" dir="ltr">${safe}</a></p>`;
+}
+
 export function toEventSnapshot(
   event?: AcceptanceEventSnapshot,
 ): AcceptanceEventSnapshot | undefined {
@@ -55,6 +76,7 @@ export function toEventSnapshot(
     start_datetime: event.start_datetime,
     end_datetime: event.end_datetime,
     location: event.location,
+    meeting_url: event.meeting_url?.trim() || null,
   };
 }
 
@@ -67,7 +89,8 @@ export function eventSnapshotsEqual(
     a.name === b.name &&
     a.start_datetime === b.start_datetime &&
     a.end_datetime === b.end_datetime &&
-    a.location === b.location
+    a.location === b.location &&
+    (a.meeting_url?.trim() || null) === (b.meeting_url?.trim() || null)
   );
 }
 
@@ -128,7 +151,8 @@ function isValidEventSnapshot(value: unknown): value is AcceptanceEventSnapshot 
     typeof r.name === "string" &&
     typeof r.start_datetime === "string" &&
     typeof r.end_datetime === "string" &&
-    typeof r.location === "string"
+    typeof r.location === "string" &&
+    (r.meeting_url === undefined || r.meeting_url === null || typeof r.meeting_url === "string")
   );
 }
 
