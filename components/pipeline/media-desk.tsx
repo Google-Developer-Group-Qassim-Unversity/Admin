@@ -11,7 +11,7 @@ import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/p
 import { Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { PointsTag } from "@/components/pipeline/delivery-points";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -40,7 +40,6 @@ import {
  * Media is done, the way the poster and the confirmation are.
  */
 
-const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
 const NO_SHARES: MediaShares = { platforms: [], other_platform: null, links: {} };
 
@@ -306,6 +305,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
   const tp = useTranslations("pipeline.poster");
   const td = useTranslations("pipeline.details");
   const formatRange = useFormatDateRange();
+  const formatTimes = useFormatTimeRange();
   const design = request.tasks.find((x) => x.team === "design");
   const logistics = request.tasks.find((x) => x.team === "logistics");
   const posterUrl = (design?.deliverable?.poster_url as string | undefined) ?? null;
@@ -345,7 +345,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
                 <span className="tabular">{confirmed.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : "-"}</span>
               </Fact>
               <Fact term={tc("time")}>
-                <span className="tabular" dir="ltr">{`${hhmm(confirmed.daily_start_time)}–${hhmm(confirmed.daily_end_time)}`}</span>
+                <span className="tabular">{formatTimes(confirmed.daily_start_time, confirmed.daily_end_time)}</span>
               </Fact>
               <Fact term={tc("mode")}>{[...modes].map((m) => td(`modes.${m}`)).join(" + ") || "-"}</Fact>
               {modes.has("on_site") ? <Fact term={tc("place")}>{place ? <bdi>{place}</bdi> : "-"}</Fact> : null}

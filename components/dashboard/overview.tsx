@@ -48,7 +48,7 @@ export function StageBoard({
   const td = useTranslations("dashboard.stages");
   const departmentName = useDepartmentName();
   const formatRange = useFormatDateRange();
-  const MAX = 4;
+  const MAX = 3;
 
   return (
     <section aria-labelledby="stage-board">
@@ -251,7 +251,7 @@ export function AttentionList({
                         {tq(`${item.kind}.title`, { count: item.count ?? 0, days: item.days })}
                       </b>
                       <span className="text-ink-2 truncate text-[13px]"><bdi>{item.event.name}</bdi></span>
-                      <span className="text-ink-2 truncate text-[13px]">
+                      <span className="text-ink-2 text-[13px]">
                         {department ? <><bdi>{department}</bdi> · </> : null}
                         {tq(`${item.kind}.detail`, { days: item.days })}
                       </span>

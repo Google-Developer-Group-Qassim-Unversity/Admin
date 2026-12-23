@@ -12,7 +12,7 @@ import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/p
 import { Choice, ChoiceSelect, Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { MeetMark } from "@/components/pipeline/meet-mark";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,7 +109,8 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
     !!form.start_date &&
     !!form.end_date &&
     (form.start_date !== request.start_date || form.end_date !== request.end_date);
-  const requestedTime = `${hhmm(request.details.daily_start_time)}–${hhmm(request.details.daily_end_time)}`;
+  const formatTimes = useFormatTimeRange();
+  const requestedTime = formatTimes(request.details.daily_start_time, request.details.daily_end_time);
   const timeChanged =
     hhmm(form.daily_start_time) !== hhmm(request.details.daily_start_time) ||
     hhmm(form.daily_end_time) !== hhmm(request.details.daily_end_time);
@@ -376,6 +377,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.confirm");
   const td = useTranslations("pipeline.details");
   const formatRange = useFormatDateRange();
+  const formatTimes = useFormatTimeRange();
   const task = request.tasks.find((x) => x.team === "logistics")!;
   const confirmed = task.deliverable as unknown as Confirmation;
   const modes = new Set(Object.values(confirmed.day_modes ?? {}));
@@ -383,7 +385,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
 
   const rows: [string, React.ReactNode][] = [
     [t("summary.dates"), <span key="dates" className="tabular">{confirmed.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : "-"}</span>],
-    [t("summary.time"), <span key="time" className="tabular" dir="ltr">{`${hhmm(confirmed.daily_start_time)}–${hhmm(confirmed.daily_end_time)}`}</span>],
+    [t("summary.time"), <span key="time" className="tabular">{formatTimes(confirmed.daily_start_time, confirmed.daily_end_time)}</span>],
     [t("summary.mode"), [...modes].map((m) => td(`modes.${m}`)).join(" + ") || "-"],
   ];
   if (modes.has("on_site")) rows.push([t("summary.place"), place ? <bdi key="place">{place}</bdi> : "-"]);

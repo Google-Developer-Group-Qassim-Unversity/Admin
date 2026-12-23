@@ -74,6 +74,17 @@ export function useFormatDateRange() {
   }, [locale]);
 }
 
+/** "6:00 – 8:00 pm" from two "HH:MM[:SS]" times, in the reader's language. A dash for a missing one. */
+export function useFormatTimeRange() {
+  const locale = useLocale();
+  return React.useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(intlLocale(locale), { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" });
+    const at = (time: string) => new Date(`1970-01-01T${time.slice(0, 5)}:00Z`);
+    return (start: string | null | undefined, end: string | null | undefined) =>
+      start && end ? formatter.formatRange(at(start), at(end)) : start ? formatter.format(at(start)) : "-";
+  }, [locale]);
+}
+
 /**
  * Whether the caller can pick this day to book: an open one, their own request's
  * existing days when redating/amending, a locked day with `pipeline.override_lockout`,

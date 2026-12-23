@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, ExternalLink, Info } from "lucide-react";
 
 import { Fact } from "@/components/najdi";
-import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { useDepartmentName, useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
 import { intlLocale } from "@/lib/format";
@@ -20,7 +20,6 @@ import type { DesignBrief, EventRequestDetail, LogisticsBrief } from "@/lib/pipe
  * can copy, not a form with every control greyed out.
  */
 
-const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
 function daysOf(start: string | null, end: string | null): string[] {
   if (!start || !end || end < start) return [];
@@ -137,6 +136,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
   const ts = useTranslations("pipeline.stations");
   const locale = useLocale();
   const formatRange = useFormatDateRange();
+  const formatTimes = useFormatTimeRange();
   const departmentName = useDepartmentName();
   const api = useApi();
   const d = request.details;
@@ -153,7 +153,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
     : null;
 
   const time = d.daily_start_time ? (
-    <span className="tabular" dir="ltr">{`${hhmm(d.daily_start_time)}–${hhmm(d.daily_end_time)}`}</span>
+    <span className="tabular">{formatTimes(d.daily_start_time, d.daily_end_time)}</span>
   ) : null;
 
   return (
@@ -171,7 +171,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
             ) : null
           }
         />
-        <Row term={t("startTime")} value={time} />
+        <Row term={t("time")} value={time} />
         <Row term={t("eventType")} value={d.event_type ? t(`eventTypes.${d.event_type}`) : null} />
         <Row term={t("presenterName")} value={d.presenter_name ? <bdi>{d.presenter_name}</bdi> : null} />
         {full || d.presenter_email ? (

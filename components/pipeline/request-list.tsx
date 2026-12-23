@@ -79,17 +79,22 @@ export function RequestRow({
       <span className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
-          <span className="text-ink-2 truncate text-[13px]">
-            {showDepartment ? <><bdi>{departmentName(request.department)}</bdi> · </> : null}
-            <span className="tabular">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
+          <span className="text-ink-2 flex min-w-0 gap-1 text-[13px]">
+            {showDepartment ? (
+              <>
+                <bdi className="truncate">{departmentName(request.department)}</bdi>
+                <span aria-hidden="true">·</span>
+              </>
+            ) : null}
+            <span className="tabular shrink-0">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
           </span>
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[264px] @xl:shrink-0">
-          <Tarma {...tarmaFor(request.stage)} label={stageWords(request.stage)} />
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[240px] @xl:shrink-0">
+          <Tarma {...tarmaFor(request.stage)} tone={tone === "neutral" ? "umber" : tone} label={stageWords(request.stage)} />
           {withTeams ? <TeamsLine request={request} /> : <StageBadge stage={request.stage} tone={tone} />}
-          {note ? <span className="text-ink-2 @xl:hidden">{note}</span> : null}
+          {note ? <span className="text-ink-2 basis-full @xl:hidden">{note}</span> : null}
         </span>
-        <span className="text-ink-2 hidden w-26 shrink-0 text-[13px] @xl:block">{note}</span>
+        <span className="text-ink-2 hidden w-29 shrink-0 text-[13px] @xl:block">{note}</span>
       </span>
       <RowChevron />
     </Link>

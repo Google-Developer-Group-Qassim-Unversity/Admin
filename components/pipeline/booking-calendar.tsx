@@ -58,7 +58,8 @@ export function BookingCalendar({
   const t = useTranslations("pipeline.calendar");
   const locale = useLocale();
   const departmentName = useDepartmentName();
-  const [month, setMonth] = React.useState(() => startOfMonth(new Date()));
+  // In the last days of a month the days worth looking at are in the next one: the coming few are too soon to book.
+  const [month, setMonth] = React.useState(() => startOfMonth(addDays(new Date(), 10)));
 
   const gridStart = startOfWeek(startOfMonth(month));
   const gridEnd = endOfWeek(endOfMonth(month));

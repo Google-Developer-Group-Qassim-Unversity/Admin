@@ -2249,7 +2249,8 @@
       },
       "pointsTier": "Points tier",
       "pointsTierHint": "The kind of event, for points: what the department and each attendee earn.",
-      "pointsTierOption": "{name} · {points} points per attendee"
+      "pointsTierOption": "{name} · {points} points per attendee",
+      "time": "Time"
     },
     "submit": {
       "title": "Submit to Design and Logistics",

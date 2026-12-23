@@ -27,15 +27,26 @@ export function Pills<T extends string>({
   label: string;
 }) {
   const row = React.useRef<HTMLDivElement>(null);
+  // Counts that arrive later push the pills along.
+  const widths = items.map((item) => item.count ?? 0).join();
   // Keep the chosen pill in sight, for example when a link opened the last one.
   React.useEffect(() => {
     const box = row.current;
     const pill = box?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!box || !pill || box.scrollWidth <= box.clientWidth) return;
-    const a = box.getBoundingClientRect();
-    const b = pill.getBoundingClientRect();
-    if (b.left < a.left || b.right > a.right) box.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2) });
-  }, [value]);
+    if (!box || !pill) return;
+    const show = () => {
+      const a = box.getBoundingClientRect();
+      const b = pill.getBoundingClientRect();
+      if (b.left < a.left + 16 || b.right > a.right - 16) box.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2) });
+    };
+    show();
+    // The pills change width when the web font arrives.
+    let live = true;
+    void document.fonts?.ready.then(() => live && show());
+    return () => {
+      live = false;
+    };
+  }, [value, widths]);
 
   return (
     <div
