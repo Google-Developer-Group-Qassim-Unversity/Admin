@@ -216,7 +216,14 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      <div data-action-bar="" className="bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24">
+      {/* Takes the tab bar's place on a phone only while there is something to save. */}
+      <div
+        data-action-bar={dirty ? "" : undefined}
+        className={cn(
+          "bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24",
+          !dirty && "max-md:static",
+        )}
+      >
         <Button onClick={onSave} disabled={!dirty || pending}>
           {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
         </Button>

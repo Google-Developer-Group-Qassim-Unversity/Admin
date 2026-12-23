@@ -43,6 +43,7 @@ export function SelectedRowsActions({
 
   return (
     <div
+      data-action-bar={floating ? "" : undefined}
       role={floating ? "region" : undefined}
       aria-label={floating ? t("selectedCount", { count: selectedCount }) : undefined}
       className={cn(

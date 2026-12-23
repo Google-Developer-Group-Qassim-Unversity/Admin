@@ -66,12 +66,12 @@ export function IdentityBadge() {
           )}
         >
           {superAdmin ? (
-            <SuperAdminSeal compact className="bg-surface-2 text-ink-2 sm:hidden" />
+            <SuperAdminSeal compact className="bg-surface-2 text-ink-2 sm:max-lg:hidden xl:hidden" />
           ) : (
-            <Plate tone="neutral" icon={Building2} size="sm" className="size-8 sm:hidden" />
+            <Plate tone="neutral" icon={Building2} size="sm" className="size-8 sm:max-lg:hidden xl:hidden" />
           )}
           {departmentName ? (
-            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden">
+            <span className="flex min-w-0 flex-col text-start leading-tight max-sm:hidden lg:max-xl:hidden">
               <bdi className="max-w-44 truncate text-sm font-bold">{departmentName}</bdi>
               <span className="text-ink-3 truncate text-[13px] font-medium">
                 {superAdmin ? t("superAdmin") : tr(topRole(primary!.roles))}
@@ -79,7 +79,7 @@ export function IdentityBadge() {
               </span>
             </span>
           ) : null}
-          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
+          <ChevronDown className="text-ink-3 group-hover:text-foreground size-4 shrink-0 max-sm:hidden lg:max-xl:hidden" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent
