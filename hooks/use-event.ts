@@ -470,6 +470,15 @@ export function useDeleteEvent() {
   });
 }
 
+export function useEventAttendanceFeedback(eventId: number, enabled = true) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...eventKeys.detail(eventId), "attendanceFeedback"],
+    queryFn: () => api.attendance.feedback(eventId),
+    enabled: enabled && eventId > 0,
+  });
+}
+
 export function useEventDeletionImpact(id: number, enabled: boolean) {
   const api = useApi();
   return useQuery({

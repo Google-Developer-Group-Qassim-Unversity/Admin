@@ -17,7 +17,7 @@ const SEMESTER = { id: "0192f0aa-0000-7000-8000-000000000001", name: "الفصل
 
 const LEADER_PERMS = [
   "admin.access", "events.view", "club_structure.view", "uploads", "members.view", "events.create", "events.edit",
-  "attendance.take", "forms.manage", "submissions.review", "submissions.recommend", "emails.event", "pipeline.request",
+  "attendance.take", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event", "pipeline.request",
 ];
 
 const PERSONAS = {
@@ -47,7 +47,7 @@ function access(as) {
     is_super_admin: p.super,
     semester: SEMESTER,
     departments: [
-      { id: d.id, name: d.name, ar_name: d.ar_name, roles: ["leader", "member"], permissions: ["events.create", "events.edit", "attendance.take", "pipeline.request"] },
+      { id: d.id, name: d.name, ar_name: d.ar_name, roles: ["leader", "member"], permissions: ["events.create", "events.edit", "attendance.take", "attendance.feedback_view", "pipeline.request"] },
       ...(as === "super" ? [{ id: DEPARTMENTS.ai.id, name: DEPARTMENTS.ai.name, ar_name: DEPARTMENTS.ai.ar_name, roles: ["member"], permissions: [] }] : []),
     ],
     permissions: permsOf(p),

@@ -69,6 +69,7 @@ import type {
   UpdateEventPoints,
   EventHistory,
   EventDeletionImpact,
+  EventFeedbackSummary,
   DeletionResourcePage,
   EventStatus,
   EventsPageParams,
@@ -298,6 +299,9 @@ export function createApi(request: Requester) {
   const attendance = {
     forEvent: (eventId: number, day: string, type: AttendanceType = "detailed") =>
       request.json<AttendanceResponse>(`/attendance/${eventId}`, { query: { type, day } }),
+
+    feedback: (eventId: number) =>
+      request.json<EventFeedbackSummary>(`/attendance/${eventId}/feedback`),
 
     markManual: (eventId: number, memberIds: number[], days?: number[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {

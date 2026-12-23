@@ -1097,6 +1097,15 @@
       "date": "Date",
       "done": "Done",
       "dayLabel": "Day"
+    },
+    "feedback": {
+      "title": "Member feedback",
+      "refresh": "Refresh feedback",
+      "loadFailed": "Could not load feedback.",
+      "loadFailedDescription": "Check your connection and try again.",
+      "empty": "No member feedback for this event yet.",
+      "responsesCount": "{count, plural, one {# response} other {# responses}}",
+      "ratingAria": "Rated {rating} out of 5"
     }
   },
   "eventManage": {
@@ -3665,6 +3674,7 @@
     "resources": {
       "submissions": "Submissions, including cancellations",
       "members_logs": "Attendance records",
+      "attendance_feedback": "Attendance feedback",
       "departments_logs": "Department point records",
       "forms": "Registration forms",
       "form_access_grants": "Form access records",
