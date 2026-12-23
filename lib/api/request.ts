@@ -249,8 +249,10 @@ export function createRequester(getToken: GetToken): Requester {
               }
             } else {
               let message = "Upload failed";
+              let code: string | undefined;
               try {
                 const body = JSON.parse(xhr.responseText);
+                if (typeof body?.code === "string" && body.code) code = body.code;
                 if (Array.isArray(body?.detail)) {
                   message = body.detail.map((i: { msg?: string }) => i?.msg).filter(Boolean).join(", ") || message;
                 } else if (typeof body?.detail === "string") {
@@ -264,6 +266,7 @@ export function createRequester(getToken: GetToken): Requester {
               reject(
                 new ApiRequestError({
                   message,
+                  code,
                   status: xhr.status,
                   isValidationError: xhr.status === 422,
                   isServerError: xhr.status >= 500,

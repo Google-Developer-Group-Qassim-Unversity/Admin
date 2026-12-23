@@ -3544,6 +3544,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/magazines/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Magazine File
+         * @description Take a magazine PDF. Its pages are made after the response: poll ``GET /magazines/files/{file_id}``.
+         */
+        post: operations["upload_magazine_file_magazines_files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magazines/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Magazine File */
+        get: operations["get_magazine_file_magazines_files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/magazines/{magazine_id}": {
         parameters: {
             query?: never;
@@ -4146,6 +4183,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_magazine_file_magazines_files_post */
+        Body_upload_magazine_file_magazines_files_post: {
+            /** File */
+            file: string;
+        };
         /** BonusDetailResponse */
         BonusDetailResponse: {
             /** Id */
@@ -4679,8 +4721,16 @@ export interface components {
             /** Drive File Id */
             drive_file_id?: string | null;
         };
-        /** CreateMagazineRequest */
+        /**
+         * CreateMagazineRequest
+         * @description Either ``file_id``, an uploaded PDF that fills in the rest, or the links and page count by hand.
+         */
         CreateMagazineRequest: {
+            /** File Id */
+            file_id?: string | null;
+            /** Cover Page */
+            cover_page?: number | null;
+            direction?: components["schemas"]["MagazineDirection"] | null;
             /** Slug */
             slug?: string | null;
             /** Title */
@@ -4691,18 +4741,18 @@ export interface components {
              */
             description: string;
             /** Pdf Url */
-            pdf_url: string;
+            pdf_url?: string | null;
             /** Download Url */
             download_url?: string | null;
             /** Cover Image */
-            cover_image: string;
+            cover_image?: string | null;
             /**
              * Publish Date
              * Format: date
              */
             publish_date: string;
             /** Pages */
-            pages: number;
+            pages?: number | null;
             /**
              * Is Hidden
              * @default false
@@ -6412,6 +6462,42 @@ export interface components {
              */
             location_type: "none";
         };
+        /**
+         * MagazineDirection
+         * @description Which way the pages turn. ``rtl`` puts page 3 to the left of page 2, as in an Arabic book.
+         * @enum {string}
+         */
+        MagazineDirection: "rtl" | "ltr";
+        /**
+         * MagazineFileResponse
+         * @description An uploaded PDF and its pages. ``page_images`` and ``thumbnails`` list the pages that are ready so far.
+         */
+        MagazineFileResponse: {
+            /** Id */
+            id: string;
+            /** File Name */
+            file_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "processing" | "ready" | "failed";
+            /** Page Count */
+            page_count: number;
+            /** Pages Ready */
+            pages_ready: number;
+            /** Page Width */
+            page_width: number;
+            /** Page Height */
+            page_height: number;
+            direction: components["schemas"]["MagazineDirection"];
+            /** Pdf Url */
+            pdf_url: string;
+            /** Page Images */
+            page_images: string[];
+            /** Thumbnails */
+            thumbnails: string[];
+        };
         /** MagazineResponse */
         MagazineResponse: {
             /** Id */
@@ -6437,6 +6523,9 @@ export interface components {
             pages: number;
             /** Is Hidden */
             is_hidden: boolean;
+            file?: components["schemas"]["MagazineFileResponse"] | null;
+            /** Cover Page */
+            cover_page?: number | null;
             /** Created By */
             created_by?: number | null;
             /**
@@ -8379,6 +8468,11 @@ export interface components {
         };
         /** UpdateMagazineRequest */
         UpdateMagazineRequest: {
+            /** File Id */
+            file_id?: string | null;
+            /** Cover Page */
+            cover_page?: number | null;
+            direction?: components["schemas"]["MagazineDirection"] | null;
             /** Slug */
             slug?: string | null;
             /** Title */
@@ -16041,6 +16135,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MagazineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_magazine_file_magazines_files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_magazine_file_magazines_files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineFileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_magazine_file_magazines_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagazineFileResponse"];
                 };
             };
             /** @description Validation Error */

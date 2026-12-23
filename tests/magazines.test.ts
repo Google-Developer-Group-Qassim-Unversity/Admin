@@ -1,88 +1,110 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  MAX_MAGAZINE_PAGES,
+  checkMagazineFile,
+  emptyMagazineForm,
+  magazineCoverUrl,
+  magazineToForm,
+  MAX_MAGAZINE_FILE_BYTES,
   MAX_MAGAZINE_TITLE,
-  resolveCoverPreviewUrl,
   toCreateMagazinePayload,
   toUpdateMagazinePayload,
+  uploadErrorFrom,
   validateMagazineForm,
 // @ts-expect-error Node's strip-types runner requires the source extension.
 } from "../lib/magazines.ts";
+import type { Magazine } from "../lib/api-types";
 // @ts-expect-error Node's strip-types runner requires the source extension.
 import { canOpen, DEPARTMENT_SCOPED } from "../lib/access.ts";
 
-const VALID_FORM = {
-  title: "مجلة قوقل لشهر أكتوبر 2026",
-  slug: "gdg-volume-7",
-  description: "إصدار جديد",
+const LINKED: Magazine = {
+  id: "m6",
+  slug: "gdg-volume-6",
+  title: "مجلة قوقل لشهر سبتمبر 2026",
+  description: "",
   pdf_url: "https://heyzine.com/flip-book/example.html",
-  download_url: "https://cdnm.heyzine.com/files/uploaded/example.pdf",
-  cover_image: "/magazine/picV7.jpg",
-  publish_date: "2026-10-20",
-  pages: "14",
+  download_url: null,
+  cover_image: "/magazine/picV6.jpg",
+  publish_date: "2026-10-10",
+  pages: 16,
   is_hidden: false,
+  created_at: "2026-10-10T10:00:00",
+  updated_at: "2026-10-10T10:00:00",
 };
 
-test("validateMagazineForm accepts valid input with optional slug, download_url, and relative cover", () => {
-  assert.deepEqual(validateMagazineForm(VALID_FORM), []);
-  assert.deepEqual(validateMagazineForm({ ...VALID_FORM, slug: "", download_url: "" }), []);
+const UPLOADED: Magazine = {
+  ...LINKED,
+  id: "m7",
+  cover_image: "https://cdn.example.com/f7/page-002.webp",
+  cover_page: 2,
+  file: {
+    id: "f7",
+    file_name: "december.pdf",
+    status: "ready",
+    page_count: 2,
+    pages_ready: 2,
+    page_width: 1600,
+    page_height: 2264,
+    direction: "ltr",
+    pdf_url: "https://cdn.example.com/f7/magazine.pdf",
+    page_images: ["https://cdn.example.com/f7/page-001.webp", "https://cdn.example.com/f7/page-002.webp"],
+    thumbnails: ["https://cdn.example.com/f7/thumb-001.webp", "https://cdn.example.com/f7/thumb-002.webp"],
+  },
+};
+
+test("only a title and a date are needed", () => {
+  const blank = emptyMagazineForm("2026-12-23");
+  assert.deepEqual(validateMagazineForm(blank), ["title"]);
+  assert.deepEqual(validateMagazineForm({ ...blank, title: "عدد ديسمبر" }), []);
   assert.deepEqual(
-    validateMagazineForm({ ...VALID_FORM, cover_image: "https://cdn.example.com/cover.png" }),
-    [],
+    validateMagazineForm({ ...blank, title: "x".repeat(MAX_MAGAZINE_TITLE + 1), publish_date: "" }),
+    ["title", "publish_date"],
   );
 });
 
-test("validateMagazineForm rejects invalid URLs, slugs, dates, page counts, and upper limits", () => {
-  assert.deepEqual(
-    validateMagazineForm({
-      title: "   ",
-      slug: "Bad Slug!",
-      description: "",
-      pdf_url: "ftp://example.com/file.pdf",
-      download_url: "/not-absolute.pdf",
-      cover_image: "relative/no-slash.jpg",
-      publish_date: "20-10-2026",
-      pages: "0",
-      is_hidden: false,
-    }),
-    ["title", "slug", "pdf_url", "download_url", "cover_image", "publish_date", "pages"],
-  );
-
-  assert.deepEqual(
-    validateMagazineForm({
-      ...VALID_FORM,
-      title: "x".repeat(MAX_MAGAZINE_TITLE + 1),
-      pages: String(MAX_MAGAZINE_PAGES + 1),
-    }),
-    ["title", "pages"],
-  );
-});
-
-test("toCreateMagazinePayload and toUpdateMagazinePayload handle blank slug and download_url", () => {
-  const created = toCreateMagazinePayload({
-    ...VALID_FORM,
-    slug: "  ",
-    download_url: "   ",
-    title: "  Issue 7  ",
+test("a new issue is its details and the uploaded file, with the first page as cover", () => {
+  assert.deepEqual(toCreateMagazinePayload({ ...emptyMagazineForm("2026-12-23"), title: "  عدد ديسمبر " }, "f7"), {
+    title: "عدد ديسمبر",
+    description: "",
+    publish_date: "2026-12-23",
+    is_hidden: false,
+    cover_page: 1,
+    file_id: "f7",
   });
-  assert.equal("slug" in created, false);
-  assert.equal("download_url" in created, false);
-  assert.equal(created.title, "Issue 7");
-
-  const updated = toUpdateMagazinePayload({ ...VALID_FORM, download_url: "  " });
-  assert.equal(updated.download_url, "");
 });
 
-test("resolveCoverPreviewUrl resolves relative paths against the public site URL", () => {
-  assert.equal(
-    resolveCoverPreviewUrl("/magazine/picV6.jpg", "https://gdg-q.com/"),
-    "https://gdg-q.com/magazine/picV6.jpg",
-  );
-  assert.equal(
-    resolveCoverPreviewUrl("https://cdn.example.com/v7.png", "https://gdg-q.com"),
-    "https://cdn.example.com/v7.png",
-  );
+test("editing a linked issue leaves its link, cover and page count alone", () => {
+  assert.deepEqual(toUpdateMagazinePayload(magazineToForm(LINKED)), {
+    title: LINKED.title,
+    description: "",
+    publish_date: "2026-10-10",
+    is_hidden: false,
+  });
+});
+
+test("editing an uploaded issue sends the direction only when someone chose one", () => {
+  const form = magazineToForm(UPLOADED);
+  assert.equal(toUpdateMagazinePayload(form).cover_page, 2);
+  assert.equal("direction" in toUpdateMagazinePayload(form), false);
+  assert.equal(toUpdateMagazinePayload({ ...form, direction: "rtl" }).direction, "rtl");
+  assert.equal(toUpdateMagazinePayload(form, "f8").file_id, "f8");
+});
+
+test("a file is refused before it is sent when it cannot work", () => {
+  const pdf = { name: "عدد.PDF", size: 1000, type: "" };
+  assert.equal(checkMagazineFile(pdf), null);
+  assert.equal(checkMagazineFile({ ...pdf, name: "cover.png", type: "image/png" }), "not_a_pdf");
+  assert.equal(checkMagazineFile({ ...pdf, size: MAX_MAGAZINE_FILE_BYTES + 1 }), "file_too_large");
+  assert.equal(uploadErrorFrom("pdf_locked"), "pdf_locked");
+  assert.equal(uploadErrorFrom("something_new"), "upload_failed");
+  assert.equal(uploadErrorFrom(undefined), "upload_failed");
+});
+
+test("the list shows the cover page's thumbnail, or a linked issue's own cover", () => {
+  assert.equal(magazineCoverUrl(UPLOADED, "https://gdg-q.com"), "https://cdn.example.com/f7/thumb-002.webp");
+  assert.equal(magazineCoverUrl(LINKED, "https://gdg-q.com/"), "https://gdg-q.com/magazine/picV6.jpg");
+  const elsewhere = { ...LINKED, cover_image: "https://cdn.example.com/v7.png" };
+  assert.equal(magazineCoverUrl(elsewhere, "https://gdg-q.com"), "https://cdn.example.com/v7.png");
 });
 
 test("magazines.manage is club-scoped and gates /magazines", () => {

@@ -81,6 +81,7 @@ import type {
   GoogleFormsAuthStatus,
   MakeRecordingCandidatePublicResponse,
   Magazine,
+  MagazineFile,
   Member,
   MemberStats,
   MembersPageParams,
@@ -772,6 +773,10 @@ export function createApi(request: Requester) {
       request.json<Magazine[]>("/magazines", {
         query: { include_hidden: includeHidden ? true : undefined },
       }),
+    /** Send a PDF. Its pages are made afterwards: ask `file` how far they got. */
+    uploadFile: (file: File, onProgress?: (percent: number) => void) =>
+      request.file<MagazineFile>("/magazines/files", file, onProgress),
+    file: (id: string) => request.json<MagazineFile>(`/magazines/files/${id}`),
     create: (body: CreateMagazinePayload) =>
       request.json<Magazine>("/magazines", { method: "POST", body }),
     update: (id: string, body: UpdateMagazinePayload) =>
