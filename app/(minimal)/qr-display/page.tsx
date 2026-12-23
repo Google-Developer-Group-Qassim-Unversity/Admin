@@ -51,7 +51,7 @@ function QRDisplayContent() {
         <h1 className="mt-3 text-[clamp(30px,4.4vw,72px)] leading-tight font-extrabold text-balance">{t('title')}</h1>
         <p className="text-ink-2 mt-3 text-[clamp(17px,2vw,34px)] leading-normal text-balance">{t('hint')}</p>
       </section>
-      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 shadow-[var(--e3)] landscape:w-[min(80vh,46vw)] landscape:rounded-[36px] landscape:p-2 dark:shadow-none">
+      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 shadow-[var(--e3)] landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2 dark:shadow-none">
         <QRCodeSVG
           value={url}
           size={560}
