@@ -1,5 +1,6 @@
 "use client";
 
+import { Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { FILL, SOFT, type DoorTone, type Tone } from "@/components/najdi";
@@ -191,7 +192,7 @@ export const PIPELINE_DAY_STYLES: Record<PipelineDayStatus, { dot: string; cell:
   banned: { dot: "bg-red-soft", cell: "bg-red-soft text-red-ink" },
   open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]", cell: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]" },
   held: { dot: "bg-yellow-soft shadow-[inset_0_0_0_1.5px_var(--yellow)]", cell: "bg-yellow-soft text-yellow-ink shadow-[inset_0_0_0_1.5px_var(--yellow)]" },
-  booked: { dot: "bg-blue-soft", cell: "bg-blue-soft text-blue-ink" },
+  booked: { dot: "bg-blue-soft shadow-[inset_0_0_0_1.5px_var(--blue)]", cell: "bg-blue-soft text-blue-ink shadow-[inset_0_0_0_1.5px_var(--blue)]" },
   published: { dot: "bg-green-soft", cell: "bg-green-soft text-green-ink" },
 };
 
@@ -251,7 +252,11 @@ export function StageBadge({ stage, className }: { stage: RequestStage; classNam
   const tone = STAGE_TONE[stage];
   return (
     <span className={`${PILL} ${stage === "cancelled" ? "bg-sunk text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
-      <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      {stage === "returned" ? (
+        <Undo2 className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      ) : (
+        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      )}
       {t(stage)}
     </span>
   );
