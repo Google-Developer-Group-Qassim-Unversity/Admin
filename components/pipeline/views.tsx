@@ -105,6 +105,7 @@ export function DepartmentView({ role }: { role: PipelineRole }) {
   const waiting = waitingOnYou(items);
   const waitingIds = new Set(waiting.map((w) => w.request.id));
   const withTeams = items.filter((r) => !waitingIds.has(r.id));
+  const lost = new Set(waiting.filter((w) => w.why === "lost").map((w) => w.request.id));
   const more = waiting.slice(1).map((w) => w.request);
 
   return (
@@ -114,7 +115,15 @@ export function DepartmentView({ role }: { role: PipelineRole }) {
       {more.length ? (
         <section aria-labelledby="dept-waiting">
           <SectionHead id="dept-waiting" title={t("department.waitingMore")} count={more.length} countTone="ochre" />
-          <RequestList items={more} isPending={false} empty="" role={role} showDepartment={several} />
+          <RequestList
+            items={more}
+            isPending={false}
+            empty=""
+            role={role}
+            showDepartment={several}
+            // Its chip only says draft.
+            extra={(r) => (lost.has(r.id) ? <span className={cn("font-bold", INK.madder)}>{t("department.datesLost")}</span> : null)}
+          />
         </section>
       ) : null}
 

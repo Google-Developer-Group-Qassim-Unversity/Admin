@@ -377,17 +377,17 @@ export function StationRail({
               </span>
               <span
                 className={cn(
-                  "w-full truncate text-[11px] leading-tight min-[380px]:text-[11.5px] sm:text-sm",
-                  selected ? "text-foreground font-bold" : "text-ink-2 font-bold group-hover:text-foreground",
+                  "w-full truncate text-[12px] leading-tight sm:text-sm",
+                  selected ? "text-foreground font-bold" : "text-ink-2 font-medium group-hover:text-foreground sm:font-bold",
                 )}
               >
                 {t(`names.${s.key}`)}
               </span>
-              <span className={cn("w-full truncate text-[11px] leading-tight font-bold sm:text-[12px]", STATUS_INK[s.state](s.tone, s.mine))}>
+              <span className={cn("w-full truncate text-[12px] leading-tight font-bold", STATUS_INK[s.state](s.tone, s.mine))}>
                 {s.status}
               </span>
               {points?.[s.key] ? (
-                <span className="text-ink-2 tabular text-[11px] leading-tight font-bold" dir="ltr">
+                <span className="text-ink-2 tabular text-[12px] leading-tight font-bold" dir="ltr">
                   <span className="sr-only">{t("points")} </span>
                   {points[s.key]}
                 </span>
