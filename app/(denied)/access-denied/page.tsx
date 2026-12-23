@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AccessDenied } from "@/components/ui/access-denied";
 import { GdgLogo } from "@/components/brand-mark";
-import { Shurfa } from "@/components/najdi";
 
 /**
  * Where the middleware sends anyone it will not let in.
@@ -73,7 +72,7 @@ export default function AccessDeniedPage() {
   );
 }
 
-/** A single door on the limewash wall: the logo above, the parapet on top of the card. */
+/** One card in the middle of the page, with the logo above it. */
 function Shell({ children }: { children: React.ReactNode }) {
   const tNav = useTranslations("nav");
   return (
@@ -86,8 +85,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <div className="w-full max-w-md">
-        <Shurfa />
-        <Card className="rounded-t-none pt-2">{children}</Card>
+        <Card>{children}</Card>
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import { SignIn } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 
 import { GdgLogo } from "@/components/brand-mark";
-import { Shurfa } from "@/components/najdi";
 import { StagingSignIn, StagingSignInFooter } from "@/components/staging-sign-in";
 
 /**
@@ -36,10 +35,9 @@ export function SignInView({ staging }: { staging: boolean }) {
           </div>
         </div>
 
-        {/* One door on the wall: the parapet on top, the sign-in form inside. */}
+        {/* The sign-in form's card. */}
         <div>
-          <Shurfa />
-          <div className="bg-card ring-rule overflow-hidden rounded-b-xl ring-1">
+          <div className="bg-card ring-rule overflow-hidden rounded-xl ring-1">
             {staging ? (
               <>
                 <StagingSignIn />

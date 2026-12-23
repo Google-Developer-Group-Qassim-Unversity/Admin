@@ -20,7 +20,6 @@ Secrets come from Infisical (`--path=/admin-frontend`); `pnpm run dev` wraps `in
 
 ```bash
 pnpm install              # a fresh worktree has no node_modules
-pnpm fonts                # Thmanyah Sans; its licence forbids committing it
 pnpm run dev              # port 3000; Website uses it too, Next moves to the next free port
 pnpm run typecheck        # CI runs typecheck and lint
 pnpm run lint             # 0 errors expected; existing warnings are fine
@@ -35,9 +34,8 @@ this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.
 
 ## UI work follows DESIGN.md
 
-The design ("Mud & Doors") is settled: read `DESIGN.md` §0, §8 and §10 before touching UI, and finish
-with §10, its definition of done. Use the `impeccable` skill in refine/extend mode if it's installed.
-Never redesign, and edit `DESIGN.md` or `PRODUCT.md` only when asked for a design-system change.
+Admin shares one look with the Website and the iOS app. Read `DESIGN.md` before touching UI, and finish
+with its §7 checklist. Extend that look; don't invent another one.
 Screenshot UI changes with `node tests/ui-preview/shoot.mjs` (`tests/ui-preview/README.md`). It needs
 no backend and no Clerk session.
 

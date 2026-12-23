@@ -357,7 +357,7 @@ function GiveForm({
             <AlertDialogFooter>
               <AlertDialogCancel disabled={remove.isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-door-madder hover:bg-door-madder/90 text-white"
+                className="bg-door-madder hover:bg-door-madder/90 text-on-door"
                 disabled={remove.isPending}
                 onClick={async () => {
                   try {

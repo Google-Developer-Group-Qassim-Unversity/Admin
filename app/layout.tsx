@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Reem_Kufi, Tajawal } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import "./globals.css";
 
@@ -11,29 +10,6 @@ import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { getDirection } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
-
-// Thmanyah Sans carries the interface in both scripts. Its licence forbids
-// re-hosting it, so it is fetched from Thmanyah's site into public/fonts
-// (scripts/fetch-thmanyah.mjs) and declared in globals.css; Tajawal stands in
-// wherever it is missing.
-const tajawal = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "700", "800"],
-  variable: "--font-tajawal",
-});
-
-// Reem Kufi is for display headings only: kufic geometry, like the carving on
-// a Najdi door.
-const reemKufi = Reem_Kufi({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-reem-kufi",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "GDG Qassim · Admin",
@@ -50,8 +26,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf6" },
-    { media: "(prefers-color-scheme: dark)", color: "#241d18" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1014" },
   ],
 };
 
@@ -64,12 +40,12 @@ export default async function RootLayout({
   const dir = getDirection(locale);
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      className={`${tajawal.variable} ${reemKufi.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} dir={dir} suppressHydrationWarning>
+      <head>
+        {["GoogleSans-400-700", "Tajawal-500", "Tajawal-700", "Tajawal-800"].map((font) => (
+          <link key={font} rel="preload" as="font" type="font/woff2" href={`/fonts/${font}.woff2`} crossOrigin="anonymous" />
+        ))}
+      </head>
       <body className="antialiased">
         <NextIntlClientProvider>
           <ThemeProvider
