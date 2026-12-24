@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 
 import { useFormatDays } from "@/components/pipeline/shared";
+import { daysBetween } from "@/lib/days";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DayMode, EventType, FieldDiff, TaskChange } from "@/lib/pipeline-types";
@@ -14,10 +15,18 @@ const DAY_MODE_KEYS: Record<DayMode, string> = {
   online: "online",
 };
 
-/** Days that are apart come as a list; the first and last beside it would say less than it does. */
+/**
+ * The days moving is one change. The backend lists every day when some are apart, and otherwise only names
+ * whichever of the first and last day moved.
+ */
 function shownChanges(changes: FieldDiff[]): FieldDiff[] {
-  if (!changes.some((c) => c.field === "dates")) return changes;
-  return changes.filter((c) => c.field !== "start_date" && c.field !== "end_date");
+  const of = (field: string) => changes.find((c) => c.field === field);
+  const [first, last] = [of("start_date"), of("end_date")];
+  const between = (from: unknown, to: unknown) => (typeof from === "string" && typeof to === "string" ? daysBetween(from, to) : null);
+  const days =
+    of("dates") ?? (first && last ? { field: "dates", from: between(first.from, last.from), to: between(first.to, last.to) } : undefined);
+  if (!days) return changes;
+  return [days, ...changes.filter((c) => !["dates", "start_date", "end_date"].includes(c.field))];
 }
 
 /** Format a single amendment diff value into localized, human-readable text. */
@@ -174,7 +183,7 @@ export function FieldChangedTag({
   const t = useTranslations("pipeline.amend");
   const formatValue = useFormatDiffValue();
   if (!change?.changes?.length) return null;
-  const hit = change.changes.find((c) => c.field === field);
+  const hit = shownChanges(change.changes).find((c) => c.field === field);
   if (!hit) return null;
 
   return (

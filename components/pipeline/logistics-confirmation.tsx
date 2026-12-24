@@ -185,7 +185,10 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
         <div className="bg-card ring-line flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
           <FormSection title={t("sections.when")}>
             <Field label={t("summary.dates")} name="confirm.start_date">
-              <FieldChangedTag change={lastChange} field="dates" />
+              {/* Only the first or only the last day moving is said on its own. */}
+              {["dates", "start_date", "end_date"].map((field) => (
+                <FieldChangedTag key={field} change={lastChange} field={field} />
+              ))}
               <DatesField
                 value={days}
                 onChange={(dates) =>

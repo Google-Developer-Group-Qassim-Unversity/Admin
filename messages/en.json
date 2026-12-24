@@ -2764,6 +2764,8 @@
       },
       "fields": {
         "dates": "Days",
+        "start_date": "Start date",
+        "end_date": "End date",
         "title": "Event title",
         "description": "Description",
         "event_type": "Event type",
