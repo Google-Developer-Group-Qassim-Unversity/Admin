@@ -82,7 +82,7 @@ export function Field({
   const t = useTranslations("pipeline.form");
   const invalid = useIsMissing(name);
   return (
-    <div id={name ? fieldId(name) : undefined} className={cn("flex scroll-mt-24 flex-col gap-1.5", invalid && INVALID, className)}>
+    <div id={name ? fieldId(name) : undefined} className={cn("flex min-w-0 scroll-mt-24 flex-col gap-1.5", invalid && INVALID, className)}>
       <Label className={cn("flex items-baseline gap-1.5 text-sm font-bold", invalid && "text-red-ink")}>
         {label}
         {optional ? <span className="text-ink-2 text-xs font-medium">{t("optional")}</span> : null}
