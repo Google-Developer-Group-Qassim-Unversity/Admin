@@ -172,7 +172,7 @@ export function DraftBar({
         {left ? (
           <p className="text-yellow-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
             <ListTodo className="size-[18px] shrink-0" />
-            <span className="md:hidden">{t("leftShort", { count: left })}</span>
+            <span className="whitespace-nowrap md:hidden">{t("leftShort", { count: left })}</span>
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (

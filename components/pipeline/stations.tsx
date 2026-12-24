@@ -87,9 +87,10 @@ interface Snapshot {
   tasks: Partial<Record<PipelineTeam, string>>;
 }
 
+/** Without briefs: a form being written is no hand-over, and saving one must not move the page. */
 const snapshotOf = (request: EventRequestDetail): Snapshot => ({
   stage: request.stage,
-  tasks: Object.fromEntries(request.tasks.map((t) => [t.team, t.status])),
+  tasks: Object.fromEntries(request.tasks.filter((t) => t.status !== "brief").map((t) => [t.team, t.status])),
 });
 
 /** What just happened between two versions of a request, as the one line worth saying about it. */
