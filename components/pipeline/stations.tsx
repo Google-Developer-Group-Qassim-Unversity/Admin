@@ -4,23 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CornerUpLeft,
-  CalendarDays,
-  ChevronDown,
-  CircleCheck,
-  Megaphone,
-  Palette,
-  Rocket,
-  Truck,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, CircleCheck, X, type LucideIcon } from "lucide-react";
 
-import { INK, IconTile, type StateTone, type Tone } from "@/components/gdg";
+import { STEP_ICON } from "@/components/event-line";
+import { INK, IconTile, type Tone } from "@/components/gdg";
 import { RequestRow } from "@/components/pipeline/request-list";
 import { usePartyName, type Party, type PipelineRole } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
@@ -28,143 +15,56 @@ import { tabOf } from "@/components/pipeline/submit-bar";
 import { Button } from "@/components/ui/button";
 import { useRequestSlice } from "@/hooks/use-pipeline";
 import { isolate, useTimeAgo } from "@/lib/format";
+import { FORMS, REQUEST_STEPS, TEAM_STEPS, isTeamStep, type FormStep, type StepState } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
- * A request is a walk through five stations: the Event the department
- * describes, Design and Logistics (side by side, each with the brief it was
- * given and what it hands back), Media, and Publish. The request page shows
- * one station at a time, so every party has a place of its own instead of
- * everyone's work stacked on one long page, and when a station hands over the
- * page moves on with it: forward, never back up the page to find what is next.
+ * A request is walked one step at a time, along the line at the top of its
+ * page: the three forms the department writes, sending them, each team's own
+ * work, and publishing. The request page shows one step at a time, so every
+ * party has a place of its own, and when a step is finished the page moves on
+ * with it. What the department writes for a team and what that team then does
+ * are two steps, never one: that is what says whose job it is.
  *
- * Where a reader lands depends on who they are (`landingStation`): a team on
- * its own station, the department on whatever it still has to do, a super
- * admin on whatever the request is waiting on.
+ * Where a reader lands depends on who they are (`landingStep`): a team on its
+ * own step, the department on whatever it still has to do, a super admin on
+ * whatever the request is waiting on.
  */
 
-export type StationKey = "event" | "design" | "logistics" | "media" | "publish";
-export const STATIONS: StationKey[] = ["event", "design", "logistics", "media", "publish"];
+export type RequestStep = (typeof REQUEST_STEPS)[number];
 
-export const STATION_ICON: Record<StationKey, LucideIcon> = {
-  event: CalendarDays,
-  design: Palette,
-  logistics: Truck,
-  media: Megaphone,
-  publish: Rocket,
-};
+const isRequestStep = (value: string | null): value is RequestStep => (REQUEST_STEPS as readonly string[]).includes(value ?? "");
 
-/** The stations whose forms the department fills in before it sends the request. */
-export const FORM_STATIONS = ["event", "design", "logistics"] as const;
-export type FormStation = (typeof FORM_STATIONS)[number];
-
-export function isStation(value: string | null | undefined): value is StationKey {
-  return !!value && (STATIONS as string[]).includes(value);
-}
-
-/** The station a missing field is filled in on. Dates have none: they live on the event. */
-export function stationOfField(field: string): FormStation {
-  const tab = tabOf(field);
-  return tab === "details" || !tab ? "event" : tab;
-}
-
-const TEAM_STATIONS: PipelineTeam[] = ["design", "logistics", "media"];
-const isTeam = (key: StationKey): key is PipelineTeam => (TEAM_STATIONS as string[]).includes(key);
-
-/* ------------------------------------------------------------------ the model */
-
-export type StationState = "done" | "active" | "returned" | "later";
-
-export interface Station {
-  key: StationKey;
-  state: StationState;
-  /** The colour of its mark: green done, yellow the reader's turn, blue with a team, gray a draft, red sent back. */
-  tone: StateTone;
-  /** Waiting on the reader as themselves (never on someone a super admin only oversees). */
-  mine: boolean;
-  /** A word or two under its name. */
-  status: string;
-  /** Fields the department still has to fill in here before it can send. */
-  missing: number;
+/** The step a missing field is filled in on. Dates have none: they live on the event. */
+export function stepOfField(field: string): FormStep {
+  return FORMS.find((f) => f.form === tabOf(field))?.step ?? "event";
 }
 
 const task = (request: EventRequestDetail, team: PipelineTeam) => request.tasks.find((t) => t.team === team);
 
-/** Who a station belongs to right now: the department while it writes or publishes, otherwise the team. */
-export function stationParty(request: EventRequestDetail, key: StationKey): Party {
-  if (isTeam(key)) {
-    const status = task(request, key)?.status;
-    if (key !== "media" && (!status || status === "brief")) return { kind: "department", department: request.department };
-    return { kind: "team", team: key };
-  }
-  return { kind: "department", department: request.department };
-}
-
-export function useStations(
-  request: EventRequestDetail,
-  role: PipelineRole,
-  missingBy: Record<FormStation, number>,
-): Station[] {
-  const t = useTranslations("pipeline.stations.status");
-  const stage = request.stage;
-  const ownsDepartment = role.ownsDepartment(request.department.id);
-
-  return STATIONS.map((key): Station => {
-    const missing = (FORM_STATIONS as readonly string[]).includes(key) ? missingBy[key as FormStation] : 0;
-    if (stage === "cancelled") {
-      return { key, state: key === "event" ? "active" : "later", tone: "gray", mine: false, status: key === "event" ? t("cancelled") : t("later"), missing: 0 };
-    }
-
-    if (key === "event") {
-      if (stage === "draft") {
-        return { key, state: "active", tone: ownsDepartment ? "yellow" : "gray", mine: ownsDepartment, status: missing ? t("left", { count: missing }) : t(ownsDepartment ? "yourTurn" : "filling"), missing };
-      }
-      if (stage === "returned") return { key, state: "returned", tone: "red", mine: ownsDepartment, status: t("fixIt"), missing };
-      return { key, state: "done", tone: "green", mine: false, status: t("sent"), missing: 0 };
-    }
-
-    if (key === "publish") {
-      if (stage === "published") return { key, state: "done", tone: "green", mine: false, status: t("published"), missing: 0 };
-      if (stage === "ready") return { key, state: "active", tone: ownsDepartment ? "yellow" : "blue", mine: ownsDepartment, status: t(ownsDepartment ? "yourTurn" : "waiting"), missing: 0 };
-      return { key, state: "later", tone: "gray", mine: false, status: t("later"), missing: 0 };
-    }
-
-    const teamTask = task(request, key);
-    const status = teamTask?.status;
-    const ownsTeam = role.ownsTeam(key);
-    if (status === "done") return { key, state: "done", tone: "green", mine: false, status: t("done"), missing: 0 };
-    if (status === "open") {
-      const statusLabel = teamTask?.reopened_at ? t("reopened") : t(ownsTeam ? "yourTurn" : "working");
-      return { key, state: "active", tone: ownsTeam ? "yellow" : "blue", mine: ownsTeam, status: statusLabel, missing: 0 };
-    }
-    if (status === "returned") return { key, state: "returned", tone: "red", mine: false, status: t("sentBack"), missing };
-    if (key === "media") return { key, state: "later", tone: "gray", mine: false, status: t("later"), missing: 0 };
-    // A brief the department is still writing: part of the draft.
-    if (stage === "draft") {
-      return { key, state: "active", tone: ownsDepartment ? "yellow" : "gray", mine: false, status: missing ? t("left", { count: missing }) : t("notSent"), missing };
-    }
-    return { key, state: "later", tone: "gray", mine: false, status: t("notSent"), missing };
-  });
+/** Who a step belongs to, always: a team's work is the team's, everything else the department's. */
+export function stepParty(request: EventRequestDetail, step: RequestStep): Party {
+  return isTeamStep(step) ? { kind: "team", team: step } : { kind: "department", department: request.department };
 }
 
 /**
  * Where a reader lands, by who they are:
- *  1. a team whose turn it is: its own station;
+ *  1. a team whose turn it is: its own step;
  *  2. the requesting department on its turn: the first form with something
- *     missing (a returned request: Design's brief, which the notes are about),
- *     or Publish once it is ready;
- *  3. a team that is not on turn: its own station, once the request reached it;
+ *     missing, then sending; after Design returned it, the brief its notes are
+ *     about; publishing once it is ready;
+ *  3. a team that is not on turn: its own step, once the request reached it;
  *  4. anyone else (a super admin, a partner): whatever the request waits on.
  */
-export function landingStation(request: EventRequestDetail, role: PipelineRole, firstMissing: FormStation | null): StationKey {
+export function landingStep(request: EventRequestDetail, role: PipelineRole, firstMissing: FormStep | null): RequestStep {
   const stage = request.stage;
   if (stage === "cancelled") return "event";
   const status = (team: PipelineTeam) => task(request, team)?.status;
-  // Even on a published event, a team whose task was reopened lands on its own station.
-  for (const team of TEAM_STATIONS) if (role.ownsTeam(team) && status(team) === "open") return team;
+  // Even on a published event, a team whose task was reopened lands on its own step.
+  for (const team of TEAM_STEPS) if (role.ownsTeam(team) && status(team) === "open") return team;
   if (stage === "published") return "publish";
-  const writing: StationKey = stage === "returned" ? (firstMissing ?? "design") : (firstMissing ?? "event");
+  const writing: RequestStep = firstMissing ?? (stage === "returned" ? "design_brief" : "send");
 
   if (role.ownsDepartment(request.department.id)) {
     if (stage === "draft" || stage === "returned") return writing;
@@ -206,43 +106,43 @@ function handoffBetween(before: Snapshot, after: Snapshot): HandoffKind | null {
 }
 
 /**
- * Which station is showing, kept in the URL (`?step=design`) so a reload or a
+ * Which step is showing, kept in the URL (`?step=design`) so a reload or a
  * shared link keeps the place. When the request moves on (someone sends it,
  * a team finishes) the page goes with it to wherever the reader would now
  * land, and says what just happened there.
  */
-export function useStationNav(request: EventRequestDetail, role: PipelineRole, firstMissing: FormStation | null) {
+export function useStepNav(request: EventRequestDetail, role: PipelineRole, firstMissing: FormStep | null) {
   const searchParams = useSearchParams();
-  const landing = landingStation(request, role, firstMissing);
+  const landing = landingStep(request, role, firstMissing);
   const asked = searchParams.get("step");
-  const [station, setStation] = React.useState<StationKey>(() => (isStation(asked) ? asked : landing));
+  const [step, setStep] = React.useState<RequestStep>(() => (isRequestStep(asked) ? asked : landing));
   const [direction, setDirection] = React.useState<"forward" | "back" | null>(null);
-  const [handoff, setHandoff] = React.useState<{ kind: HandoffKind; at: StationKey } | null>(null);
-  const railRef = React.useRef<HTMLDivElement>(null);
-  const stationRef = React.useRef(station);
-  stationRef.current = station;
+  const [handoff, setHandoff] = React.useState<{ kind: HandoffKind; at: RequestStep } | null>(null);
+  const lineRef = React.useRef<HTMLElement>(null);
+  const stepRef = React.useRef(step);
+  stepRef.current = step;
 
   const show = React.useCallback(
-    (next: StationKey, { scroll = true }: { scroll?: boolean } = {}) => {
-      const from = stationRef.current;
-      setDirection(STATIONS.indexOf(next) >= STATIONS.indexOf(from) ? "forward" : "back");
-      setStation(next);
+    (next: RequestStep, { scroll = true }: { scroll?: boolean } = {}) => {
+      const from = stepRef.current;
+      setDirection(REQUEST_STEPS.indexOf(next) >= REQUEST_STEPS.indexOf(from) ? "forward" : "back");
+      setStep(next);
       // The native history API keeps Next's router in step without a navigation.
       const url = new URL(window.location.href);
       url.searchParams.set("step", next);
       window.history.replaceState(window.history.state, "", url);
       if (scroll) {
-        const rail = railRef.current;
-        // Only scroll when the rail is out of sight: switching stations at the top of the page must not jump.
-        if (rail && rail.getBoundingClientRect().top < 64) rail.scrollIntoView({ behavior: "smooth", block: "start" });
+        const line = lineRef.current;
+        // Only scroll when the line is out of sight: changing step at the top of the page must not jump.
+        if (line && line.getBoundingClientRect().top < 64) line.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     },
     [],
   );
 
-  /** A station picked by the reader: whatever was just said about another station is old news. */
+  /** A step picked by the reader: whatever was just said about another one is old news. */
   const go = React.useCallback(
-    (next: StationKey) => {
+    (next: RequestStep) => {
       setHandoff((current) => (current && current.at === next ? current : null));
       show(next);
     },
@@ -250,218 +150,102 @@ export function useStationNav(request: EventRequestDetail, role: PipelineRole, f
   );
 
   const snapshot = snapshotOf(request);
-  const key = `${snapshot.stage}|${TEAM_STATIONS.map((team) => snapshot.tasks[team] ?? "-").join(",")}`;
+  const key = `${snapshot.stage}|${TEAM_STEPS.map((team) => snapshot.tasks[team] ?? "-").join(",")}`;
   const previous = React.useRef({ key, snapshot, landing });
   React.useEffect(() => {
     const before = previous.current;
     previous.current = { key, snapshot, landing };
     if (before.key === key) return;
     const kind = handoffBetween(before.snapshot, snapshot);
-    const next = before.landing !== landing ? landing : stationRef.current;
+    const next = before.landing !== landing ? landing : stepRef.current;
     if (kind) setHandoff({ kind, at: next });
-    if (next !== stationRef.current) show(next);
+    if (next !== stepRef.current) show(next);
     // `snapshot` and `landing` are read through `key`, which changes exactly when they do.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return {
-    station,
+    step,
     go,
     direction,
-    railRef,
-    handoff: handoff && handoff.at === station ? handoff.kind : null,
+    lineRef,
+    handoff: handoff && handoff.at === step ? handoff.kind : null,
     dismissHandoff: () => setHandoff(null),
   };
 }
 
-/* ------------------------------------------------------------------ the rail */
+/* ------------------------------------------------------------------ inside a step */
 
-const MARK_FILL: Record<StationState, (tone: StateTone) => string> = {
-  done: () => "bg-green-soft text-green-ink",
-  returned: () => "bg-red-soft text-red-ink",
-  active: (tone) =>
-    ({
-      yellow: "bg-yellow",
-      blue: "bg-blue",
-      gray: "bg-line-strong",
-      green: "bg-green",
-      red: "bg-red",
-    })[tone],
-  later: () => "shadow-[inset_0_0_0_2px_var(--line-strong)]",
-};
-
-const STATUS_INK: Record<StationState, (tone: StateTone, mine: boolean) => string> = {
-  done: () => INK.green,
-  returned: () => INK.red,
-  active: (tone, mine) => (mine ? INK.yellow : tone === "gray" ? "text-ink-2" : INK[tone]),
-  later: () => "text-ink-3",
-};
-
-/**
- * The five stations as one row. Each is a tab: its mark
- * says how far that station has got (filled green done, outlined in the
- * colour of whoever has it, red sent back), its name, a word on where it
- * stands, which counts what is still missing there. The one showing is
- * raised. Design and Logistics share a joint: they run together.
- */
-export function StationRail({
-  stations,
-  current,
-  onSelect,
-  railRef,
-  points,
-}: {
-  stations: Station[];
-  current: StationKey;
-  onSelect: (key: StationKey) => void;
-  railRef: React.Ref<HTMLDivElement>;
-  /** Each team's delivery points ("30/40"), for whoever sees them (GDG-59). */
-  points?: Partial<Record<StationKey, string>>;
-}) {
-  const t = useTranslations("pipeline.stations");
-  const buttons = React.useRef<(HTMLButtonElement | null)[]>([]);
-
-  // Arrow keys walk the stations in reading order (right to left in Arabic).
-  const onKeyDown = (event: React.KeyboardEvent, index: number) => {
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
-    let next: number | null = step ? (index + step + STATIONS.length) % STATIONS.length : null;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = STATIONS.length - 1;
-    if (next === null) return;
-    event.preventDefault();
-    buttons.current[next]?.focus();
-    onSelect(STATIONS[next]);
-  };
-
-  return (
-    <div ref={railRef} className="scroll-mt-24">
-      <div role="tablist" aria-label={t("label")} className="bg-card border-line grid grid-cols-5 gap-1 rounded-xl border p-1.5 shadow-[var(--e1)]">
-        {stations.map((s, i) => {
-          const selected = s.key === current;
-          return (
-            <button
-              key={s.key}
-              ref={(el) => {
-                buttons.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`station-tab-${s.key}`}
-              aria-selected={selected}
-              aria-controls="station-panel"
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onSelect(s.key)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              className={cn(
-                "group relative flex min-h-[82px] min-w-0 flex-col items-center gap-1 rounded-[14px] px-0 pt-2 pb-2.5 sm:px-1 text-center transition-colors duration-150 outline-none",
-                "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
-                selected ? "bg-surface-3" : "hover:bg-surface-2",
-                // Design and Logistics run side by side: a wider joint before Design and after Logistics groups them.
-                s.key === "design" && "ms-0.5",
-                s.key === "media" && "ms-0.5",
-              )}
-            >
-              <span className="relative flex h-[22px] items-end">
-                <span
-                  key={`${s.state}-${s.tone}`}
-                  aria-hidden="true"
-                  className={cn(
-                    "animate-step-dot grid place-items-center rounded-full",
-                    s.state === "active" ? "my-[7px] h-2 w-7" : s.state === "later" ? "my-1 size-3.5" : "size-[22px]",
-                    MARK_FILL[s.state](s.tone),
-                  )}
-                >
-                  {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : s.state === "returned" ? <CornerUpLeft className="size-3.5" strokeWidth={2.5} /> : null}
-                </span>
-              </span>
-              <span
-                className={cn(
-                  "w-full truncate text-[12px] leading-tight sm:text-sm",
-                  selected ? "text-foreground font-bold" : "text-ink-2 font-medium group-hover:text-foreground sm:font-bold",
-                )}
-              >
-                {t(`names.${s.key}`)}
-              </span>
-              <span className={cn("w-full truncate text-[12px] leading-tight font-bold", STATUS_INK[s.state](s.tone, s.mine))}>
-                {s.status}
-              </span>
-              {points?.[s.key] ? (
-                <span className="text-ink-2 tabular text-[12px] leading-tight font-bold" dir="ltr">
-                  <span className="sr-only">{t("points")} </span>
-                  {points[s.key]}
-                </span>
-              ) : null}
-              {selected ? <span className="sr-only">{t("you")}</span> : null}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ inside a station */
-
-/** The station panel: one at a time, sliding in from the side it was reached from. */
-export function StationPanel({
-  station,
+/** The step showing: one at a time, sliding in from the side it was reached from. */
+export function StepPanel({
+  step,
   direction,
   children,
 }: {
-  station: StationKey;
+  step: RequestStep;
   direction: "forward" | "back" | null;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      key={station}
-      id="station-panel"
-      role="tabpanel"
-      aria-labelledby={`station-tab-${station}`}
-      data-direction={direction ?? undefined}
-      className="animate-station flex min-w-0 flex-col gap-6 outline-none"
-      tabIndex={-1}
-    >
+    <div key={step} data-direction={direction ?? undefined} className="animate-station flex min-w-0 flex-col gap-6">
       {children}
     </div>
   );
 }
 
+const TURN: Record<StepState, string> = {
+  mine: "bg-yellow text-pill-ink",
+  live: "bg-yellow text-pill-ink",
+  back: "bg-red-soft text-red-ink",
+  theirs: "bg-blue-soft text-blue-ink",
+  done: "bg-green-soft text-green-ink",
+  later: "bg-surface-3 text-ink-2",
+};
+
 /**
- * The top of a station: its icon, its name, whose part it is, and one line
- * saying where it stands and what happens here.
+ * The top of a step: its name, whose job it is, and one line on what happens
+ * here. The badge says one of four things and never mixes them: it is on you
+ * now, it is with someone, it is done, or it comes to someone later.
  */
-export function StationHead({
-  station,
+export function StepHead({
+  step,
   request,
-  line,
-  tone,
+  state,
   mine,
+  line,
 }: {
-  station: StationKey;
+  step: RequestStep;
   request: EventRequestDetail;
-  line: React.ReactNode;
-  tone: Tone;
+  state: StepState;
+  /** Whether the step's party is the reader's own department or team. */
   mine: boolean;
+  line: React.ReactNode;
 }) {
-  const t = useTranslations("pipeline.stations");
+  const t = useTranslations("pipeline.stations.turn");
+  const tj = useTranslations("journey.steps");
   const partyName = usePartyName();
-  const party = stationParty(request, station);
-  const owner = mine
-    ? t(party.kind === "team" ? "owner.yourTeam" : "owner.yours")
-    : t("owner.theirs", { name: isolate(partyName(party)) });
+  const party = stepParty(request, step);
+  const name = isolate(partyName(party));
+  const Icon = STEP_ICON[step];
+  const said =
+    request.stage === "cancelled"
+      ? t("cancelled")
+      : state === "done"
+        ? t("done")
+        : state === "later"
+          ? t(mine ? "laterYours" : "later", { name })
+          : t(mine ? (party.kind === "team" ? "yourTeam" : "yours") : "theirs", { name });
 
   return (
-    <header className="flex items-start gap-3 pt-1">
-      <IconTile tone={tone} icon={STATION_ICON[station]} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 className="text-[19px] leading-tight font-bold">{t(`names.${station}`)}</h2>
-          <span className={cn("text-[12.5px] font-bold", mine ? INK.yellow : "text-ink-2")}>{owner}</span>
-        </div>
-        <p className="text-ink-2 max-w-[68ch] text-[14px] text-pretty">{line}</p>
+    <header className="flex flex-col gap-1.5 pt-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="inline-flex items-center gap-2.5 text-[21px] leading-tight font-bold">
+          <Icon className="text-ink-2 size-[22px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          {tj(step)}
+        </h2>
+        <span className={cn("inline-flex min-h-7 items-center rounded-full px-3 text-[13.5px] font-bold", request.stage === "cancelled" ? TURN.later : TURN[state === "theirs" && mine ? "mine" : state])}>{said}</span>
       </div>
+      <p className="text-ink-2 max-w-[68ch] text-[14.5px] text-pretty">{line}</p>
     </header>
   );
 }
@@ -535,7 +319,7 @@ export function Handoff({
 }
 
 /**
- * A station's job beside what it was given. On a desktop the brief sits in a
+ * A step's job beside what it was given. On a desktop the brief sits in a
  * column of its own next to the job; on a phone it follows the job, or, where
  * the job is a long form (Logistics), folds into a line above it.
  */
@@ -557,7 +341,7 @@ export function StationColumns({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       {foldOnPhone ? (
-        <details className="group bg-card shadow-[var(--e1)] ring-line rounded-xl ring-1 lg:hidden">
+        <details className="group bg-card ring-line rounded-xl ring-1 lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             {t("show")}
             <ChevronDown className="text-ink-2 size-[18px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
@@ -571,7 +355,7 @@ export function StationColumns({
         <aside
           aria-label={asideTitle}
           className={cn(
-            "bg-card shadow-[var(--e1)] ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            "bg-card ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
             foldOnPhone && "max-lg:hidden",
           )}
         >
@@ -583,35 +367,36 @@ export function StationColumns({
   );
 }
 
-/** A quiet note inside a station for when there is nothing to do there (yet). */
+/** A quiet note inside a step for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card shadow-[var(--e1)] ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
       {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
     </div>
   );
 }
 
-/** Back and on along the stations, at the foot of one. */
-export function StationSteps({ station, onGo }: { station: StationKey; onGo: (key: StationKey) => void }) {
+/** Back and on along the steps, at the foot of one. */
+export function StepNav({ step, onGo }: { step: RequestStep; onGo: (step: RequestStep) => void }) {
   const t = useTranslations("pipeline.stations");
-  const i = STATIONS.indexOf(station);
-  const prev = STATIONS[i - 1];
-  const next = STATIONS[i + 1];
+  const tj = useTranslations("journey.steps");
+  const i = REQUEST_STEPS.indexOf(step);
+  const prev = REQUEST_STEPS[i - 1];
+  const next = REQUEST_STEPS[i + 1];
   return (
     <nav className="border-line flex flex-wrap items-center justify-between gap-2 border-t pt-4">
       {prev ? (
         <Button variant="ghost" onClick={() => onGo(prev)} className="text-ink-2 hover:text-foreground">
           <ArrowLeft className="rtl:-scale-x-100" />
-          {t("nav.prev", { station: t(`names.${prev}`) })}
+          {t("nav.prev", { station: tj(prev) })}
         </Button>
       ) : (
         <span />
       )}
       {next ? (
         <Button variant="outline" onClick={() => onGo(next)}>
-          {t("nav.next", { station: t(`names.${next}`) })}
+          {t("nav.next", { station: tj(next) })}
           <ArrowRight className="rtl:-scale-x-100" />
         </Button>
       ) : null}

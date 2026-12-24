@@ -84,7 +84,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/pipeline/logistics", key: "tasks.logistics", icon: Truck, team: "logistics" },
       { href: "/pipeline/media", key: "tasks.media", icon: Megaphone, team: "media" },
       { href: "/events", key: "events", icon: CalendarDays },
-      { href: "/pipeline", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"] },
+      { href: "/pipeline/days", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"] },
     ],
   },
   {

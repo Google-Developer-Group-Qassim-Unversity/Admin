@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-type Option = { value: string; label: React.ReactNode; icon?: LucideIcon };
+type Option = { value: string; label: React.ReactNode; icon?: LucideIcon; disabled?: boolean };
 
 /**
  * A row of mutually exclusive choices that are all visible at once - the
@@ -33,11 +33,12 @@ export function SegmentedControl({
     const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
     const back = rtl ? "ArrowRight" : "ArrowLeft";
-    let next = -1;
-    if (e.key === forward || e.key === "ArrowDown") next = (index + 1) % options.length;
-    if (e.key === back || e.key === "ArrowUp") next = (index - 1 + options.length) % options.length;
-    if (next < 0) return;
+    const step = e.key === forward || e.key === "ArrowDown" ? 1 : e.key === back || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
     e.preventDefault();
+    let next = index;
+    do next = (next + step + options.length) % options.length;
+    while (options[next].disabled && next !== index);
     onValueChange(options[next].value);
     refs.current[next]?.focus();
   }
@@ -60,14 +61,15 @@ export function SegmentedControl({
             type="button"
             role="radio"
             aria-checked={selected}
-            // With nothing chosen yet, the first option takes the tab stop.
-            tabIndex={selected || (index === 0 && !options.some((o) => o.value === value)) ? 0 : -1}
-            disabled={disabled}
+            // With nothing chosen yet, the first option that can be takes the tab stop.
+            tabIndex={selected || (index === options.findIndex((o) => !o.disabled) && !options.some((o) => o.value === value)) ? 0 : -1}
+            disabled={disabled || option.disabled}
             onClick={() => onValueChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
               "focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-[background-color,color] outline-none focus-visible:outline-2 focus-visible:outline-offset-2",
-              selected ? "bg-card dark:bg-surface-3 text-foreground" : "text-ink-2 hover:text-foreground",
+              selected ? "bg-card dark:bg-surface-3 text-foreground" : "text-ink-2 enabled:hover:text-foreground",
+              option.disabled && "cursor-not-allowed line-through opacity-50",
             )}
           >
             {Icon ? <Icon className="size-4 shrink-0" /> : null}

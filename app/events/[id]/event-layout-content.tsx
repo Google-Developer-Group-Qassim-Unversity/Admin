@@ -7,19 +7,22 @@ import { CalendarX, Pencil } from "lucide-react";
 
 import { EventActionSlotContext } from "@/components/event-action";
 import { EventHeader } from "@/components/event-header";
+import type { LineStep } from "@/components/event-line";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useAccess } from "@/hooks/use-access";
 import { useOwedCertificatesOf, useReader } from "@/hooks/use-journeys";
-import { STOPS, journeyOfEvent, type Stop } from "@/lib/journey";
+import { REQUEST_STEPS, journeyOfEvent, journeyOfRequest, stopped, type Step } from "@/lib/journey";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventProvider } from "@/contexts/event-context";
 import { useEvent } from "@/hooks/use-event";
+import { usePipelineRequest } from "@/hooks/use-pipeline";
 import { ApiRequestError } from "@/lib/api/errors";
 import { useTranslations } from "next-intl";
 
-const PATHS: Record<Stop, string> = { prep: "", applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" };
+/** The steps with a page of the event's own. */
+const PATHS = { applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" } as const;
 
 export function EventLayoutContent({ eventId, children }: { eventId: string; children: React.ReactNode }) {
   const t = useTranslations("eventLayout");
@@ -28,10 +31,13 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   const { data: event, isLoading, error, refetch } = useEvent(eventId);
   const [slot, setSlot] = React.useState<HTMLElement | null>(null);
-  const { can } = useAccess();
+  const { can, canOpen } = useAccess();
   const { reader } = useReader();
   const [now] = React.useState(() => Date.now());
   const owed = useOwedCertificatesOf(event, now);
+  // A draft the pipeline holds is prepared on its request, which knows whose turn it is.
+  const held = event?.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+  const { data: heldBy } = usePipelineRequest(held ?? "", { enabled: !!held && canOpen("/pipeline") });
 
   const fromPoints = searchParams.get("from") === "points";
   const backHref = fromPoints ? "/points" : "/events";
@@ -74,17 +80,25 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   const cancelled = event.status === "cancelled";
   // A cancelled event keeps its place on the line; the line under its name says it was cancelled.
-  const found = journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
-  // A draft whose day passed is over, but it never left preparation.
-  const journey = found.say.key === "oldDraft" ? { ...found, at: 0 } : found;
-  // A draft the pipeline holds is prepared on its request.
-  const held = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+  const standing =
+    (heldBy && journeyOfRequest(heldBy, reader, now)) ||
+    journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
+  const journey = cancelled ? { ...standing, line: stopped(standing.line) } : standing;
   const root = `/events/${eventId}`;
-  const looking = STOPS.find((stop) => pathname.replace(/\/$/, "") === `${root}${PATHS[stop]}`);
-  const notes: Partial<Record<Stop, string>> = {
-    attendance: event.attendance_count ? t("attended", { count: event.attendance_count }) : undefined,
-    wrap: owed ? t("certificatesLeft", { count: owed }) : undefined,
+  const here = pathname.replace(/\/$/, "");
+  // Its overview is the event's own details, but the line stays open on what is happening now.
+  const looking =
+    (Object.keys(PATHS) as (keyof typeof PATHS)[]).find((step) => here === `${root}${PATHS[step]}`) ??
+    (event.status === "draft" && here === root ? "event" : undefined);
+  const request = event.pipeline_request_id && canOpen("/pipeline") ? `/pipeline/requests/${event.pipeline_request_id}` : null;
+  const steps: Partial<Record<Step, LineStep>> = {
+    ...Object.fromEntries(REQUEST_STEPS.map((step) => [step, { href: request ? `${request}?step=${step}` : null }])),
+    ...Object.fromEntries(Object.entries(PATHS).map(([step, path]) => [step, { href: `${root}${path}` }])),
   };
+  steps.event = { href: root };
+  if (!event.pipeline_request_id) steps.publish = { href: root };
+  if (event.attendance_count) steps.attendance!.note = t("attended", { count: event.attendance_count });
+  if (owed) steps.wrap!.note = t("certificatesLeft", { count: owed });
 
   return (
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
@@ -94,11 +108,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           journey={journey}
           back={{ href: backHref, label: backLabel }}
           looking={looking}
-          stops={STOPS.map((stop) => ({
-            key: stop,
-            href: stop === "prep" && held ? `/pipeline/requests/${held}` : `${root}${PATHS[stop]}`,
-            note: notes[stop],
-          }))}
+          steps={steps}
           place={event.location}
           online={event.location_type === "online"}
           link={held ? null : { id: event.id, open: event.status === "published" }}

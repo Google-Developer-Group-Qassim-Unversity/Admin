@@ -3,7 +3,7 @@
 import * as React from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { Ban, ChevronLeft, ChevronRight, Hourglass, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, Lock } from "lucide-react";
 
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
@@ -19,16 +19,17 @@ const ISO = "yyyy-MM-dd";
 type DayLook = "open" | "mine" | "taken" | "banned" | "locked";
 const LOOK: Record<DayLook, { cell: string; dot: string }> = {
   open: { cell: "bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--line-strong)]", dot: "bg-card shadow-[inset_0_0_0_1.5px_var(--line-strong)]" },
-  mine: { cell: "text-pill-ink [background:var(--pill)]", dot: "[background:var(--pill)]" },
-  taken: { cell: "bg-blue-soft text-blue-ink", dot: "bg-blue-soft" },
-  banned: { cell: "bg-surface-3 text-ink-2", dot: "bg-surface-3" },
+  mine: { cell: "bg-yellow text-pill-ink", dot: "bg-yellow" },
+  taken: { cell: "bg-[var(--block-blue)] text-foreground", dot: "bg-[var(--block-blue)]" },
+  banned: { cell: "bg-surface-2 text-ink-3 border-line-strong border border-dashed", dot: "bg-surface-2 border-line-strong border border-dashed" },
   locked: { cell: "text-ink-3", dot: "bg-surface-2" },
 };
 
 /**
  * A month of the booking calendar, as a grid of days: white can be booked,
- * yellow has one of the reader's own events, blue someone else's, grey is
- * closed. Today is ringed and picked days turn solid.
+ * yellow has one of the reader's own events, blue someone else's, and a dashed
+ * one with a lock is closed. An event always shows over the closing: a day can
+ * be closed after an event is already on it. Today is ringed and picked days turn solid.
  *
  * What a tap means (days to close, a range to book, why a day is
  * taken) is the parent's business: `onDayClick`, `isSelectable`.
@@ -149,19 +150,19 @@ export function BookingCalendar({
             const first = day.requests?.[0];
             const look: DayLook = first ? ((day.requests ?? []).some((r) => ownIds?.has(r.department.id)) ? "mine" : "taken") : day.status === "banned" || day.status === "locked" ? day.status : "open";
             const label =
-              day.status === "banned" && day.reason
-                ? day.reason
-                : first
-                  ? `${first.title || departmentName(first.department)}${day.requests && day.requests.length > 1 ? ` +${day.requests.length - 1}` : ""}`
+              first
+                ? `${first.title || departmentName(first.department)}${day.requests && day.requests.length > 1 ? ` +${day.requests.length - 1}` : ""}`
+                : day.status === "banned" && day.reason
+                  ? day.reason
                   : isSelected
                     ? t("yourPick")
                     : null;
             const Icon =
-              day.status === "banned" ? Ban : day.status === "held" ? Hourglass : first ? DEPARTMENT_ICON_COMPONENTS[first.department.icon] : null;
+              day.status === "held" ? Hourglass : first ? DEPARTMENT_ICON_COMPONENTS[first.department.icon] : null;
             const previous = byDate.get(format(addDays(cell, -1), ISO));
             // Name a closure once per week or when a new block starts.
             // Every day keeps the full reason in its accessible label.
-            const showLabel = day.status !== "banned" || cell.getDay() === 0 || cell.getDate() === 1
+            const showLabel = look !== "banned" || cell.getDay() === 0 || cell.getDate() === 1
               || previous?.status !== "banned" || previous.block_id !== day.block_id || previous.reason !== day.reason;
             const words = [
               longDay.format(new Date(`${iso}T00:00:00Z`)),
@@ -198,6 +199,9 @@ export function BookingCalendar({
                 {label && showLabel ? (
                   <small className="max-w-full line-clamp-2 text-start text-[12.5px] leading-snug font-medium @max-xl:hidden"><bdi>{label}</bdi></small>
                 ) : null}
+                {day.status === "banned" ? (
+                  <Lock className={cn("size-3.5 @xl:absolute @xl:end-2 @xl:top-2", first && "@max-xl:hidden")} strokeWidth={2.4} aria-hidden="true" />
+                ) : null}
                 {Icon ? <Icon className="size-3.5 @xl:hidden" strokeWidth={2.2} aria-hidden="true" /> : null}
                 {isEnd ? (
                   <i aria-hidden="true" className="bg-primary-foreground absolute bottom-1.5 h-0.5 w-3.5 rounded-full @xl:end-2" />
@@ -211,36 +215,26 @@ export function BookingCalendar({
       <ul className="text-ink-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
         {(ownIds?.size ? (["open", "mine", "taken", "banned"] as const) : (["open", "taken", "banned"] as const)).map((look) => (
           <li key={look} className="inline-flex items-center gap-1.5">
-            <span className={cn("inline-block size-3.5 rounded-[5px]", LOOK[look].dot)} aria-hidden="true" />
+            <span className={cn("inline-grid size-[18px] place-items-center rounded-[5px]", LOOK[look].dot)} aria-hidden="true">
+              {look === "banned" ? <Lock className="size-2.5" strokeWidth={3} /> : null}
+            </span>
             {t(`look.${look}`)}
           </li>
         ))}
         {onDayClick && selected ? (
           <li className="inline-flex items-center gap-1.5">
-            <span className="bg-primary inline-block size-3.5 rounded-[5px]" aria-hidden="true" />
+            <span className="bg-primary inline-block size-[18px] rounded-[5px]" aria-hidden="true" />
             {t("yourPick")}
           </li>
         ) : null}
       </ul>
 
-      {showNotes && data ? (
-        <div className="text-ink-2 flex flex-col gap-1 text-[13px]">
-          <p className="flex items-start gap-2">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {t("firstBookable", {
-              date: new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(
-                new Date(`${data.first_bookable_date}T00:00:00Z`),
-              ),
-            })}
-          </p>
-          {closed.length ? (
-            <ul className="flex flex-col gap-1.5 ps-6">
-              {closed.map((block) => (
-                <ClosedBlockLine key={block.id} block={block} />
-              ))}
-            </ul>
-          ) : null}
-        </div>
+      {showNotes && closed.length ? (
+        <ul className="text-ink-2 flex flex-col gap-1.5 text-[13px]">
+          {closed.map((block) => (
+            <ClosedBlockLine key={block.id} block={block} />
+          ))}
+        </ul>
       ) : null}
     </div>
   );

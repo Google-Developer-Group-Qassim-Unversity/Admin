@@ -281,7 +281,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
               </div>
             ) : null}
             {modes.has("online") ? (
-              <Field label={t("meetLink")} name="confirm.meet_link" hint={t("meetLinkHint")} className="md:max-w-xl">
+              <Field label={t("meetLink")} name="confirm.meet_link" className="md:max-w-xl">
                 <FieldChangedTag change={lastChange} field="meet_link" />
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <Input
@@ -299,7 +299,6 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                       type="button"
                       onClick={onGenerateMeet}
                       disabled={!canGenerate}
-                      title={canGenerate || busy ? undefined : t("generateMeetNeeds")}
                       className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] outline-none transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {generateMeet.isPending ? <Loader2 className="size-[18px] animate-spin text-black/55" /> : <MeetMark />}
@@ -307,7 +306,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                     </button>
                   ) : null}
                 </div>
-                {request.actions.can_generate_meet ? (
+                {request.actions.can_generate_meet && (form.meet_event_id || !canGenerate) && !busy ? (
                   <p className="text-ink-2 text-[13px]">
                     {form.meet_event_id ? (
                       <span className="text-green-ink inline-flex items-center gap-1 font-medium">
@@ -315,7 +314,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
                         {t("meetOnCalendar")}
                       </span>
                     ) : (
-                      t("generateMeetHint")
+                      t("generateMeetNeeds")
                     )}
                   </p>
                 ) : null}

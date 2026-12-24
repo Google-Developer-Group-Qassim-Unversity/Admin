@@ -12,11 +12,9 @@ import { useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { pipelineKeys, useResubmit, useSubmitRequest } from "@/hooks/use-pipeline";
-import { isolate } from "@/lib/format";
+import { isolate, useListFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
-
-const COLLAPSED = 8;
 
 export type FormTab = "details" | "design" | "logistics";
 
@@ -35,65 +33,88 @@ export function useFieldLabel() {
 }
 
 /**
- * What submit still needs, as chips that jump to the field. Yellow while it is
- * just "to do"; red once submit was tried.
+ * Sending, or resending after Design returned it: what is still typed goes in
+ * first, then a check that nothing is missing. `onIncomplete` gets what is.
  */
-export function MissingList({
-  missing,
-  shown,
-  onJump,
-}: {
-  missing: string[];
-  shown: boolean;
-  onJump: (field: string) => void;
-}) {
+export function useSend(request: EventRequestDetail, onIncomplete: (missing: string[]) => void) {
   const t = useTranslations("pipeline.submit");
-  const label = useFieldLabel();
-  const [expanded, setExpanded] = React.useState(false);
-  const visible = expanded ? missing : missing.slice(0, COLLAPSED);
+  const tr = useTranslations("pipeline.review");
+  const queryClient = useQueryClient();
+  const submit = useSubmitRequest(request.id);
+  const resubmit = useResubmit(request.id);
+  const { flushAll, state } = useDraftSave();
 
-  if (!missing.length) {
-    return (
-      <p className="text-green-ink flex items-center gap-1.5 text-sm font-bold">
-        <CircleCheck className="size-4" />
-        {t("complete")}
-      </p>
-    );
-  }
+  const send = async () => {
+    // Anything still waiting to autosave goes in first, so submit checks what is on screen.
+    if (!(await flushAll())) return;
+    // The saves just refreshed the request; this render's copy may be older.
+    const fresh = queryClient.getQueryData<EventRequestDetail>(pipelineKeys.request(request.id)) ?? request;
+    if (fresh.missing.length) {
+      onIncomplete(fresh.missing);
+      toast.error(t("incomplete", { count: fresh.missing.length }));
+      return;
+    }
+    try {
+      if (request.stage === "returned") {
+        await resubmit.mutateAsync();
+        toast.success(tr("resubmitted"));
+      } else {
+        await submit.mutateAsync();
+        toast.success(t("sent"));
+      }
+    } catch (error) {
+      onIncomplete(request.missing);
+      toast.error(error instanceof Error ? error.message : t("failed"));
+    }
+  };
+  return { send, busy: state === "saving" || submit.isPending || resubmit.isPending };
+}
 
+/** Good news where the missing fields were, and the one thing to do next. */
+function FilledCard({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  const id = React.useId();
   return (
-    <div className="flex flex-col gap-2">
-      <span className={cn("text-sm font-bold", shown ? "text-red-ink" : "text-yellow-ink")}>
-        {t("stillMissing", { count: missing.length })}
-      </span>
-      <ul className="flex flex-wrap gap-1.5">
-        {visible.map((field) => (
-          <li key={field}>
-            <button
-              type="button"
-              onClick={() => onJump(field)}
-              className={cn(
-                "inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold transition-colors outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-10",
-                shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
-              )}
-            >
-              {label(field)}
-            </button>
-          </li>
-        ))}
-        {missing.length > visible.length ? (
-          <li>
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-bold underline-offset-2 hover:underline pointer-coarse:min-h-10"
-            >
-              {t("more", { count: missing.length - visible.length })}
-            </button>
-          </li>
-        ) : null}
-      </ul>
-    </div>
+    <section aria-labelledby={id} className="bg-green-soft animate-handoff flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:px-5">
+      <CircleCheck className="text-green-ink size-8 shrink-0 max-sm:hidden" strokeWidth={2.2} aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h3 id={id} className="text-[19px] leading-snug font-bold">
+          {title}
+        </h3>
+        <p className="text-[14.5px] text-pretty">{body}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Every form is filled in, so the request can go from whichever step the reader is on. */
+export function AllFilled({ request, onIncomplete }: { request: EventRequestDetail; onIncomplete: (missing: string[]) => void }) {
+  const t = useTranslations("pipeline.submit");
+  const { send, busy } = useSend(request, onIncomplete);
+  return (
+    <FilledCard title={t("allFilled")} body={t("allFilledBody")}>
+      <Button size="xl" className="shrink-0" onClick={send} disabled={busy}>
+        <Send className="rtl:-scale-x-100" />
+        {t("button")}
+      </Button>
+    </FilledCard>
+  );
+}
+
+/**
+ * This form is filled in and something else isn't: `left` names
+ * what does and `next` the one to open, or none when only the dates are gone.
+ */
+export function PartFilled({ part, left, next, onGo }: { part: string; left: string[]; next: string | null; onGo: () => void }) {
+  const t = useTranslations("pipeline.submit");
+  const list = useListFormat();
+  return (
+    <FilledCard title={t("partFilled", { part })} body={next ? t("partFilledBody", { left: list(left) }) : t("partFilledDates")}>
+      <Button size="xl" className="shrink-0" onClick={onGo}>
+        {next ? t("partFilledGo", { next }) : t("partFilledPick")}
+        <ArrowRight className="rtl:-scale-x-100" />
+      </Button>
+    </FilledCard>
   );
 }
 
@@ -102,8 +123,8 @@ export function MissingList({
  * everything is saved, "Finish later", and Submit. Submit stays pressable when
  * something is missing - pressing it shows what, instead of a dead button.
  *
- * A draft is filled in one station at a time, so until the last form the bar
- * walks forward ("Next: Design") instead; once nothing is missing it offers
+ * A draft is filled in one form at a time, so until the last form the bar
+ * walks forward ("Next: Design brief") instead; once nothing is missing it offers
  * Submit from anywhere.
  */
 export function DraftBar({
@@ -119,38 +140,11 @@ export function DraftBar({
   const t = useTranslations("pipeline.submit");
   const tr = useTranslations("pipeline.review");
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const submit = useSubmitRequest(request.id);
-  const resubmit = useResubmit(request.id);
-  const { flushAll, state } = useDraftSave();
+  const { flushAll } = useDraftSave();
   const isReturned = request.stage === "returned";
-  const busy = state === "saving" || submit.isPending || resubmit.isPending;
+  const { send, busy } = useSend(request, onIncomplete);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const departmentName = useDepartmentName();
-
-  const onSubmit = async () => {
-    // Anything still waiting to autosave goes in first, so submit checks what is on screen.
-    if (!(await flushAll())) return;
-    // The saves just refreshed the request; this render's copy may be older.
-    const fresh = queryClient.getQueryData<EventRequestDetail>(pipelineKeys.request(request.id)) ?? request;
-    if (fresh.missing.length) {
-      onIncomplete(fresh.missing);
-      toast.error(t("incomplete", { count: fresh.missing.length }));
-      return;
-    }
-    try {
-      if (isReturned) {
-        await resubmit.mutateAsync();
-        toast.success(tr("resubmitted"));
-      } else {
-        await submit.mutateAsync();
-        toast.success(t("sent"));
-      }
-    } catch (error) {
-      onIncomplete(request.missing);
-      toast.error(error instanceof Error ? error.message : t("failed"));
-    }
-  };
 
   const onFinishLater = async () => {
     if (!(await flushAll())) {
@@ -182,9 +176,9 @@ export function DraftBar({
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (
-          <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm", !isReturned && "text-green-ink")}>
+          <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm", !isReturned && "text-green-ink max-md:hidden")}>
             {isReturned ? <PencilLine className="size-[18px] shrink-0" /> : <CircleCheck className="size-[18px] shrink-0" />}
-            <span className="md:hidden">{t(isReturned ? "returnedShort" : "readyShort")}</span>
+            {isReturned ? <span className="md:hidden">{t("returnedShort")}</span> : null}
             <span className="max-md:hidden">{t(isReturned ? "returnedReady" : "complete")}</span>
           </p>
         )}
@@ -206,7 +200,7 @@ export function DraftBar({
             <ArrowRight className="rtl:-scale-x-100" />
           </Button>
         ) : (
-          <Button variant="default" size="lg" className="max-md:h-11 max-md:px-4" onClick={onSubmit} disabled={busy}>
+          <Button variant="default" size="lg" className="max-md:h-11 max-md:px-4" onClick={send} disabled={busy}>
             <Send className="rtl:-scale-x-100" />
             {isReturned ? tr("resubmit") : t("button")}
           </Button>

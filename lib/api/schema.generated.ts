@@ -288,7 +288,7 @@ export interface paths {
         put?: never;
         /**
          * Create Event
-         * @description An event made directly, on any day, without a request or the teams.
+         * @description An event made directly, on any day but a closed one still to come, without a request or the teams.
          *
          *     Shipped app builds offer it to whoever holds ``events.create``: docs/DIRECT_EVENTS_COMPAT.md.
          */
@@ -5946,6 +5946,11 @@ export interface components {
             submitted_at?: string | null;
             /** Return Due At */
             return_due_at?: string | null;
+            /**
+             * Forms Left
+             * @default []
+             */
+            forms_left: ("event" | "design" | "logistics")[];
             requested_by: components["schemas"]["PersonRef"];
             submitted_by: components["schemas"]["PersonRef"] | null;
             returned_by: components["schemas"]["PersonRef"] | null;
@@ -6041,6 +6046,11 @@ export interface components {
             submitted_at?: string | null;
             /** Return Due At */
             return_due_at?: string | null;
+            /**
+             * Forms Left
+             * @default []
+             */
+            forms_left: ("event" | "design" | "logistics")[];
         };
         /**
          * EventRequestTaskStatus
@@ -6277,6 +6287,8 @@ export interface components {
             in_pipeline_request_id?: string | null;
             /** Pipeline Request Id */
             pipeline_request_id?: string | null;
+            /** Attendance Count */
+            attendance_count?: number | null;
         };
         /** Events_model */
         Events_model: {

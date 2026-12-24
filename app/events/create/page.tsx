@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { EventForm, eventDaysPayload, type EventFormData } from "@/components/event-form";
 import { useApi } from "@/lib/api/client";
-import { shouldContactSupport } from "@/lib/api/errors";
+import { ApiRequestError, shouldContactSupport } from "@/lib/api/errors";
 import { newEventDay } from "@/components/event-days-field";
 import { parseLocalDateTime } from "@/lib/utils";
 import type { LocationType } from "@/lib/api-types";
@@ -62,7 +62,9 @@ export default function CreateEventPage() {
       router.push(`/events/${created.id}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : tc("unexpectedError");
-      if (shouldContactSupport(error)) {
+      if (error instanceof ApiRequestError && error.code === "day_banned") {
+        toast.error(tc("dayClosed"));
+      } else if (shouldContactSupport(error)) {
         toast.error(t("createFailedContactSupport"), {
           description: tc("errorDetail", { message }),
           duration: 10000,

@@ -86,9 +86,10 @@ export function useFormatTimeRange() {
 }
 
 /**
- * Whether the caller can pick this day to book: an open one, their own request's
- * existing days when redating/amending, a locked day with `pipeline.override_lockout`,
- * or an occupied/banned day with `pipeline.override_bookings` (or super admin).
+ * Whether the caller can pick this day to book: an open one, the days their own
+ * request already has when it moves, a locked day with `pipeline.override_lockout`,
+ * or a taken one with `pipeline.override_bookings`. A closed day is closed for
+ * everyone, super admins too, until someone with `pipeline.bans` opens it.
  */
 export function isBookable(
   day: CalendarDay,
@@ -99,12 +100,12 @@ export function isBookable(
   if (
     options?.ownRequestId &&
     day.status !== "locked" &&
-    day.status !== "banned" &&
     day.requests?.length &&
     day.requests.every((r) => r.id === options.ownRequestId)
   ) {
     return true;
   }
+  if (day.status === "banned") return false;
   if (day.status === "locked") return Boolean(options?.overrideLockout);
   return Boolean(options?.overrideBookings ?? me.is_super_admin);
 }

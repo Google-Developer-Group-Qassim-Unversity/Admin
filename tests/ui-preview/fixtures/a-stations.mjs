@@ -83,6 +83,7 @@ function base(id) {
     tasks,
     task_states: tasks.map((t) => ({ team: t.team, status: t.status, opened_at: t.opened_at, done_at: null })),
     missing: [],
+    forms_left: [],
     history: d.history.slice(0, 1),
   };
 }

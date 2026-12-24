@@ -492,7 +492,6 @@ export function EventForm({
                 {errors.composite_action.message}
               </p>
             )}
-            <p className="text-ink-2 text-[14px] text-pretty">{t("fields.departmentActionHint")}</p>
           </div>
         </div>
 

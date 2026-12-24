@@ -135,7 +135,6 @@ export function ReturnedNotice({ request }: { request: EventRequestDetail }) {
           <blockquote className="text-[15px] leading-relaxed font-medium whitespace-pre-wrap">{request.return_notes}</blockquote>
         </CardPanel>
       ) : null}
-      <p className="text-sm font-medium">{t("returnedHint")}</p>
     </StateCard>
   );
 }

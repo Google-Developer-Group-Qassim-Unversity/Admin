@@ -6,12 +6,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
 
 import { Poster } from "@/components/event-bits";
-import { RowRibbon, STOP_ICON } from "@/components/event-ribbon";
+import { RowLine, STEP_ICON } from "@/components/event-line";
 import { FloodCard } from "@/components/flood-card";
 import { Button } from "@/components/ui/button";
 import { intlLocale, isolate, useListFormat, useTimeAgo } from "@/lib/format";
 import { inARow } from "@/lib/utils";
-import { STOPS, type Journey } from "@/lib/journey";
+import { stepNow, type Journey } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 
 const DAY = 86_400_000;
@@ -70,7 +70,7 @@ export function useJourneyWords() {
           const today = new Date().toISOString().slice(0, 10);
           return t(expected < today ? "late" : "expected", { day: day.format(utc(expected)) });
         }
-        return j.since && !j.action && j.at === 0 ? t("since", { ago: timeAgo(j.since) }) : null;
+        return j.since && !j.action && j.request ? t("since", { ago: timeAgo(j.since) }) : null;
       },
     };
   }, [t, teams, locale, list, timeAgo]);
@@ -83,15 +83,15 @@ export function SayDot({ tone }: { tone: Journey["tone"] }) {
   return <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: `var(--st-${tone})` }} />;
 }
 
-/** The names of the five stops over a list of rows. Wide screens only. */
+/** The names of the three groups of steps over a list of rows. Wide screens only. */
 export function JourneyHead({ className, children }: { className?: string; children?: React.ReactNode }) {
-  const t = useTranslations("journey.stops");
+  const t = useTranslations("journey.chapters");
   return (
     <div aria-hidden="true" className={cn(ROW_GRID, "text-ink-3 hidden px-5 pt-3.5 text-[13px] font-bold @min-[860px]:grid", className)}>
       <span>{children}</span>
-      <span className="grid grid-cols-5 text-center">
-        {STOPS.map((stop) => (
-          <span key={stop}>{t(stop)}</span>
+      <span className="grid grid-cols-3 gap-4">
+        {(["request", "teams", "event"] as const).map((chapter) => (
+          <span key={chapter}>{t(chapter)}</span>
         ))}
       </span>
     </div>
@@ -121,7 +121,7 @@ export function JourneyRow({ journey: j, showDepartment = false, plain = false }
           </span>
         </div>
       </div>
-      <RowRibbon at={j.at} tone={j.tone} />
+      <RowLine line={j.line} />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 @min-[860px]:flex-col @min-[860px]:items-start @min-[860px]:justify-center">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 @min-[860px]:flex-none">
           <span className={cn("min-w-0 text-[15px] leading-snug", j.action ? "font-semibold" : cn("font-medium", SAY_INK[j.tone]))}>{words.say(j)}</span>
@@ -150,7 +150,7 @@ export function JourneyRow({ journey: j, showDepartment = false, plain = false }
 export function JourneyHero({ journey: j }: { journey: Journey }) {
   const words = useJourneyWords();
   const t = useTranslations("home");
-  const Icon = STOP_ICON[STOPS[Math.min(j.at, STOPS.length - 1)]];
+  const Icon = STEP_ICON[stepNow(j.line) ?? "wrap"];
   return (
     <FloodCard tone={j.tone} aria-labelledby="your-turn" className="flex @min-[640px]:min-h-[290px]">
       <div className="flex min-w-0 flex-1 flex-col p-5 @min-[640px]:p-8">
@@ -160,7 +160,7 @@ export function JourneyHero({ journey: j }: { journey: Journey }) {
           </span>
           {t("next")}
         </h2>
-        <p className="mt-3 line-clamp-2 text-[27px] leading-[1.25] font-black text-balance @min-[640px]:text-[36px]">
+        <p className="mt-3 line-clamp-2 text-[27px] leading-[1.25] font-bold text-balance @min-[640px]:text-[36px]">
           <bdi>{words.title(j)}</bdi>
         </p>
         <p className="mt-1.5 text-[17px] font-bold">{words.say(j)}</p>

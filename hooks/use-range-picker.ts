@@ -73,5 +73,10 @@ export function useRangePicker(maxDays: number | null, isSelectable?: (day: Cale
     setEnd(null);
   };
 
-  return { start, end, selected, flash, onDayClick, reset };
+  const pick = (date: string) => {
+    setStart(date);
+    setEnd(date);
+  };
+
+  return { start, end, selected, flash, onDayClick, pick, reset };
 }

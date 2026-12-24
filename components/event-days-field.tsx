@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { addDays, format, isSameDay, set, startOfDay } from "date-fns";
+import { addDays, endOfMonth, format, isSameDay, set, startOfDay, startOfMonth } from "date-fns";
 import { ar, enGB } from "date-fns/locale";
 import { CalendarIcon, ClockIcon, Plus, X } from "lucide-react";
 
+import { usePipelineCalendar } from "@/hooks/use-pipeline";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -112,6 +113,30 @@ export const newEventDay = (date: Date): EventDayDraft => ({
   end: set(startOfDay(date), { hours: 20 }),
 });
 
+/** One month to pick a date from, with the days the club closed off the table. */
+function DayCalendar({ day, others, onPick }: { day: Date; others: Date[]; onPick: (date: Date) => void }) {
+  const t = useTranslations("eventForm.days");
+  const [month, setMonth] = React.useState(() => startOfMonth(day));
+  const key = (date: Date) => format(date, "yyyy-MM-dd");
+  const { data } = usePipelineCalendar(key(month), key(endOfMonth(month)));
+  const closed = new Set((data?.days ?? []).filter((d) => d.status === "banned" && d.date !== key(day)).map((d) => d.date));
+  return (
+    <>
+      <Calendar
+        mode="single"
+        required
+        selected={day}
+        month={month}
+        onMonthChange={setMonth}
+        disabled={[...others, (date: Date) => closed.has(key(date))]}
+        onSelect={onPick}
+        className="p-3 max-sm:[--cell-size:--spacing(10)]"
+      />
+      {closed.size ? <p className="text-ink-2 border-line border-t px-4 py-2.5 text-[13px]">{t("closed", { count: closed.size })}</p> : null}
+    </>
+  );
+}
+
 /**
  * The event's days, one row each: its date and its hours. Days need not follow
  * each other, so a Sunday and a Wednesday are two rows and nothing in between.
@@ -169,18 +194,14 @@ export function EventDaysField({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start" collisionPadding={16}>
-                  <Calendar
-                    mode="single"
-                    required
-                    selected={day.start}
-                    defaultMonth={day.start}
+                  <DayCalendar
+                    day={day.start}
                     // Two rows on one date would be one day.
-                    disabled={value.filter((_, i) => i !== index).map((other) => other.start)}
-                    onSelect={(date) => {
+                    others={value.filter((_, i) => i !== index).map((other) => other.start)}
+                    onPick={(date) => {
                       replace(index, onDate(date, day.start, day.end));
                       setOpenRow(null);
                     }}
-                    className="p-3 max-sm:[--cell-size:--spacing(10)]"
                   />
                 </PopoverContent>
               </Popover>

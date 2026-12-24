@@ -43,13 +43,6 @@ export function PointsTag({ request, team, item }: { request: EventRequestDetail
   );
 }
 
-/** Each team's points for the station rail, as "30/40". */
-export function railPoints(request: EventRequestDetail): Partial<Record<PipelineTeam, string>> {
-  const out: Partial<Record<PipelineTeam, string>> = {};
-  for (const t of request.kpi?.teams ?? []) out[t.team] = `${t.earned}/${t.max}`;
-  return out;
-}
-
 const STATE_ICON: Record<KpiState, React.ComponentType<{ className?: string }> | null> = {
   on: Check,
   open: null,
