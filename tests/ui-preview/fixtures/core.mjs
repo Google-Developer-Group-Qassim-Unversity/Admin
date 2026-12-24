@@ -264,7 +264,7 @@ export function detail(id) {
     event: ev,
     can_edit: draft || s.stage === "returned",
     tasks: (TASKS[id] ?? []).map((t) => ({
-      brief: t.team === "design" ? { design_type: "poster", size: "square", file_type: "png", content_status: draft ? undefined : "final", idea: "ألوان التطبيق، ونفس روح شعار GDG." } : t.team === "logistics" ? { venue: draft ? null : "التيك فالي (60)", services: ["organizing", "volunteers"], venue_needs: ["devices", "internet"], buses_needed: false } : null,
+      brief: t.team === "design" ? { design_type: "poster", size: "square", file_type: "png", content_status: "final", content: "ورشة Flutter", idea: "ألوان التطبيق، ونفس روح شعار GDG." } : t.team === "logistics" ? { venue: draft ? null : "التيك فالي (60)", services: ["organizing", "volunteers"], venue_needs: ["devices", "internet"], buses_needed: false } : null,
       brief_version: 1,
       taken_by: t.taken_by ?? null,
     expected_on: t.expected_on ?? null,
@@ -276,7 +276,9 @@ export function detail(id) {
       confirmation_changes: [],
       ...t,
     })),
-    missing: draft ? ["details.presenter_email", "design.content", "logistics.venue"] : [],
+    missing: draft ? ["details.presenter_email", "logistics.venue"] : [],
+    // Design's form is filled in, so the page can say so while the other two aren't.
+    forms_left: draft ? ["event", "logistics"] : [],
     returned_at: s.stage === "returned" ? at(-6 * H) : null,
     return_count: s.stage === "returned" ? 1 : 0,
     return_notes: s.stage === "returned" ? "المحتوى ناقص: أضيفوا أسماء الحكّام وجدول الأيام الثلاثة." : null,
@@ -314,12 +316,15 @@ function calendar({ from, to }) {
   const midterms = { block_id: "b1", reason: "اختبارات منتصف الفصل", blocked_by: { member_id: 12, name: "Lama Alotaibi" } };
   const holiday = { block_id: "b2", reason: "إجازة رسمية", blocked_by: { member_id: 13, name: "Saad Alqahtani" } };
   const banned = { [iso(8)]: midterms, [iso(9)]: midterms, [iso(15)]: midterms, [iso(16)]: holiday };
+  // Closed after an event was already on it: the event stays, and shows first.
+  const kept = REQUESTS.find((r) => r.stage === "published" && r.start_date)?.start_date;
+  if (kept) banned[kept] = holiday;
   for (let d = start; d <= end; d = new Date(d.getTime() + DAY)) {
     const date = d.toISOString().slice(0, 10);
     const r = bookings[date];
     let status = date < iso(4) ? "locked" : "open";
     if (banned[date]) status = "banned";
-    if (r) status = r.stage === "published" ? "published" : r.stage === "draft" ? "held" : "booked";
+    else if (r) status = r.stage === "published" ? "published" : r.stage === "draft" ? "held" : "booked";
     days.push({
       date,
       status,

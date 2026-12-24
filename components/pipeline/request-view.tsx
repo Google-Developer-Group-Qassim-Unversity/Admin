@@ -62,7 +62,7 @@ import {
   useStepNav,
   type RequestStep,
 } from "@/components/pipeline/stations";
-import { AllFilled, DraftBar, useFieldLabel } from "@/components/pipeline/submit-bar";
+import { AllFilled, DraftBar, PartFilled, useFieldLabel } from "@/components/pipeline/submit-bar";
 import { PenaltyNote, ReturnedNotice } from "@/components/pipeline/team-actions";
 import {
   AlertDialog,
@@ -220,6 +220,11 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   const formIndex = FORMS.findIndex((f) => f.step === nav.step);
   const nextForm = isDraft && formIndex >= 0 ? (FORMS[formIndex + 1]?.step ?? null) : null;
 
+  // What stands where the missing fields were once a form has none: the form that
+  // still needs something (the next one, else an earlier one), or sending.
+  const partDone = isDraft && showBar && formIndex >= 0 && !formsLeft.includes(FORMS[formIndex].step);
+  const goNext = FORMS.slice(formIndex + 1).concat(FORMS.slice(0, Math.max(formIndex, 0))).find((f) => formsLeft.includes(f.step))?.step ?? null;
+
   const context: StepContext = {
     request,
     role,
@@ -230,6 +235,8 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
     status:
       isDraft && showBar && !request.missing.length ? (
         <AllFilled request={request} onIncomplete={onIncomplete} />
+      ) : partDone ? (
+        <PartFilled part={tj(nav.step)} next={goNext && tj(goNext)} onGo={() => (goNext ? nav.go(goNext) : jump("dates"))} />
       ) : isFormStep(nav.step) ? (
         <MissingHere missing={left[nav.step]} shown={shown} onJump={jump} />
       ) : null,
@@ -1018,7 +1025,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
             <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
               {range.start && range.end
                 ? formatRange(range.start, range.end)
-                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: me.rules.max_booking_days })}
+                : tb("hint", { max: me.rules.max_booking_days })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>

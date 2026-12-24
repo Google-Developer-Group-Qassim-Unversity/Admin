@@ -17,6 +17,7 @@ function makeRequest(overrides: Partial<EventRequestDetail> = {}): EventRequestD
     requested_at: "2026-07-10T10:00:00Z",
     published_at: null,
     task_states: [],
+    forms_left: [],
     poster_url: null,
     daily_start_time: "10:00:00",
     requested_by: { member_id: 1, name: "Leader" },

@@ -49,13 +49,17 @@ export interface LineStep {
   note?: string | null;
 }
 
-/** Each state's circle. Soft green behind, a solid colour now, an empty ring ahead. */
+/**
+ * Each state's circle: solid once it is behind or now, an empty ring ahead. The
+ * line lives on a painted block, where the softer tokens change meaning, so
+ * these are the plain state colours.
+ */
 const CIRCLE: Record<StepState, string> = {
-  done: "bg-green-soft text-green-ink",
-  mine: "bg-yellow text-pill-ink",
-  theirs: "bg-blue text-white",
-  back: "bg-red text-white",
-  live: "bg-green text-white",
+  done: "bg-[var(--st-green)] text-white dark:text-pill-ink",
+  mine: "bg-[var(--st-yellow)] text-pill-ink",
+  theirs: "bg-[var(--st-blue)] text-white dark:text-pill-ink",
+  back: "bg-[var(--st-red)] text-white dark:text-pill-ink",
+  live: "bg-[var(--st-green)] text-white dark:text-pill-ink",
   later: "bg-card text-ink-3 shadow-[inset_0_0_0_2px_var(--line-strong)]",
 };
 const WORD: Record<StepState, string> = {
@@ -68,11 +72,11 @@ const WORD: Record<StepState, string> = {
 };
 /** A small mark on a row or a closed chapter. */
 const MARK: Record<StepState, string> = {
-  done: "bg-green",
-  mine: "bg-yellow",
-  theirs: "bg-blue",
-  back: "bg-red",
-  live: "bg-green",
+  done: "bg-[var(--st-green)]",
+  mine: "bg-[var(--st-yellow)]",
+  theirs: "bg-[var(--st-blue)]",
+  back: "bg-[var(--st-red)]",
+  live: "bg-[var(--st-green)]",
   later: "bg-line-strong",
 };
 
@@ -165,13 +169,13 @@ export function EventLine({
 
 /** The line from the middle of the step before to the middle of this one. */
 function Join({ done }: { done: boolean }) {
-  return <span aria-hidden="true" className={cn("absolute end-1/2 top-[19px] h-[3px] w-full", done ? "bg-green" : "bg-line-strong")} />;
+  return <span aria-hidden="true" className={cn("absolute end-1/2 top-[19px] h-[3px] w-full", done ? "bg-[var(--st-green)]" : "bg-line-strong")} />;
 }
 
 /** Two tracks at once: Design then Media, over Logistics. Both lead into publishing. */
 function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: Partial<Record<Step, LineStep>> }) {
   const circle = (step: Step) => <StepCircle step={step} state={line[step] ?? "later"} selected={looking === step} {...steps[step]} />;
-  const paint = (step: Step) => (line[step] === "done" ? "border-green" : "border-line-strong");
+  const paint = (step: Step) => (line[step] === "done" ? "border-[var(--st-green)]" : "border-line-strong");
   return (
     <ol className="grid grid-cols-3 grid-rows-[repeat(2,var(--track-row))] [--track-row:100px]">
       <li className="relative min-w-0">{circle("design")}</li>
@@ -183,7 +187,7 @@ function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: P
         {/* Each track turns into the middle at the edge of this column. */}
         <span aria-hidden="true" className={cn("absolute start-[-50%] top-[19px] h-[calc(var(--track-row)/2+1.5px)] w-1/2 border-t-[3px] border-e-[3px]", paint("media"))} style={{ borderStartEndRadius: 14 }} />
         <span aria-hidden="true" className={cn("absolute start-[-150%] top-[calc(var(--track-row)/2+19px)] h-[calc(var(--track-row)/2+3px)] w-[150%] border-e-[3px] border-b-[3px]", paint("logistics"))} style={{ borderEndEndRadius: 14 }} />
-        <span aria-hidden="true" className={cn("absolute start-0 top-[calc(var(--track-row)/2+19px)] h-[3px] w-1/2", line.media === "done" && line.logistics === "done" ? "bg-green" : "bg-line-strong")} />
+        <span aria-hidden="true" className={cn("absolute start-0 top-[calc(var(--track-row)/2+19px)] h-[3px] w-1/2", line.media === "done" && line.logistics === "done" ? "bg-[var(--st-green)]" : "bg-line-strong")} />
         {circle("publish")}
       </li>
       <li className="relative col-start-1 row-start-2 min-w-0">{circle("logistics")}</li>
@@ -256,7 +260,8 @@ function Marks({ line, steps }: { line: Line; steps: readonly Step[] }) {
 
 /**
  * The same line in a list: a mark a step in its three groups, longer where it
- * is now. The words beside it say the rest, so it carries none.
+ * is now. The words beside it say the rest, so it carries none. On a painted
+ * row the colour of now is the ground, so now is drawn in ink.
  */
 export function RowLine({ line, className }: { line: Line; className?: string }) {
   const t = useTranslations("journey");
@@ -271,7 +276,7 @@ export function RowLine({ line, className }: { line: Line; className?: string })
             line[step] ? (
               <i
                 key={step}
-                className={cn("block h-2 rounded-full @min-[860px]:h-2.5", isNow(line[step]) ? "w-3.5 @min-[860px]:w-auto @min-[860px]:grow-[2.4]" : "w-1.5 @min-[860px]:w-auto @min-[860px]:grow", "@min-[860px]:basis-0", MARK[line[step]!])}
+                className={cn("block h-2 rounded-full @min-[860px]:h-2.5", isNow(line[step]) ? "w-3.5 @min-[860px]:w-auto @min-[860px]:grow-[2.4]" : "w-1.5 @min-[860px]:w-auto @min-[860px]:grow", "@min-[860px]:basis-0", MARK[line[step]!], isNow(line[step]) && "[.flood_&]:bg-foreground")}
               />
             ) : null,
           )}

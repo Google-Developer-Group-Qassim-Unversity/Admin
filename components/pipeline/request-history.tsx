@@ -29,7 +29,6 @@ export function RequestHistory({ request }: { request: EventRequestDetail }) {
     <HistoryList
       id="request-history"
       title={t("title")}
-      hint={t("hint")}
       entries={entries}
       showAll={(count) => t("showAll", { count })}
     />

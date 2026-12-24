@@ -67,7 +67,7 @@ export function EventsContent() {
       <PageHeader title={t("title")}>
         {can("events.create_direct") ? (
           <Button asChild variant="outline">
-            <Link href="/pipeline?mode=direct">
+            <Link href="/events/create">
               <CalendarPlus />
               {t("createDirect")}
             </Link>

@@ -70,24 +70,50 @@ export function useSend(request: EventRequestDetail, onIncomplete: (missing: str
   return { send, busy: state === "saving" || submit.isPending || resubmit.isPending };
 }
 
-/** Everything is filled in: said where the missing fields were, with the button that sends it. */
+/** Good news where the missing fields were, and the one thing to do next. */
+function FilledCard({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  const id = React.useId();
+  return (
+    <section aria-labelledby={id} className="bg-green-soft animate-handoff flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:px-5">
+      <CircleCheck className="text-green-ink size-8 shrink-0 max-sm:hidden" strokeWidth={2.2} aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h3 id={id} className="text-[19px] leading-snug font-bold">
+          {title}
+        </h3>
+        <p className="text-[14.5px] text-pretty">{body}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Every form is filled in, so the request can go from whichever step the reader is on. */
 export function AllFilled({ request, onIncomplete }: { request: EventRequestDetail; onIncomplete: (missing: string[]) => void }) {
   const t = useTranslations("pipeline.submit");
   const { send, busy } = useSend(request, onIncomplete);
   return (
-    <section aria-labelledby="all-filled" className="bg-green-soft animate-handoff flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:px-5">
-      <CircleCheck className="text-green-ink size-8 shrink-0 max-sm:hidden" strokeWidth={2.2} aria-hidden="true" />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h3 id="all-filled" className="text-[19px] leading-snug font-bold">
-          {t("allFilled")}
-        </h3>
-        <p className="text-[14.5px] text-pretty">{t("allFilledBody")}</p>
-      </div>
+    <FilledCard title={t("allFilled")} body={t("allFilledBody")}>
       <Button size="xl" className="shrink-0" onClick={send} disabled={busy}>
         <Send className="rtl:-scale-x-100" />
         {t("button")}
       </Button>
-    </section>
+    </FilledCard>
+  );
+}
+
+/**
+ * This form is filled in and something else isn't: `next` is the form that
+ * still needs something, or none when only the dates are gone.
+ */
+export function PartFilled({ part, next, onGo }: { part: string; next: string | null; onGo: () => void }) {
+  const t = useTranslations("pipeline.submit");
+  return (
+    <FilledCard title={t("partFilled", { part })} body={next ? t("partFilledBody", { next }) : t("partFilledDates")}>
+      <Button size="xl" className="shrink-0" onClick={onGo}>
+        {next ? t("partFilledGo", { next }) : t("partFilledPick")}
+        <ArrowRight className="rtl:-scale-x-100" />
+      </Button>
+    </FilledCard>
   );
 }
 

@@ -13,6 +13,7 @@ import ar from "@/messages/ar.json";
 
 import DashboardPage from "@/app/page";
 import PipelinePage from "@/app/pipeline/page";
+import BookingDaysPage from "@/app/pipeline/days/page";
 import TeamTasksPage from "@/app/pipeline/[team]/page";
 import GuidePage from "@/app/guide/page";
 import PipelineRequestPage from "@/app/pipeline/requests/[id]/page";
@@ -74,6 +75,7 @@ const BARE = {
 const ROUTES = [
   ["/", DashboardPage],
   ["/pipeline", PipelinePage],
+  ["/pipeline/days", BookingDaysPage],
   ["/guide", GuidePage],
   ["/pipeline/requests/:id", PipelineRequestPage],
   ["/pipeline/:team", TeamTasksPage],

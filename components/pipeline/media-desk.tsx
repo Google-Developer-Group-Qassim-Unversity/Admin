@@ -141,7 +141,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
         )}
 
         <div className="bg-card ring-line flex flex-col gap-5 rounded-xl p-4 ring-1 sm:p-6">
-          <FormSection title={ts("title")} description={ts("hint")}>
+          <FormSection title={ts("title")}>
             <ul className="flex flex-col">
               {MEDIA_PLATFORMS.map((platform) => {
                 const on = form.platforms.includes(platform);
@@ -157,8 +157,8 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                       ) : null}
                       {platform === "other" ? null : <PointsTag request={request} team="media" item={platform} />}
                     </label>
-                    {platform === "whatsapp_telegram" && !on ? (
-                      <p data-field="share.whatsapp_telegram" className="text-yellow-ink -mt-1 ps-[30px] pb-2.5 text-[12.5px] font-bold">
+                    {platform === "whatsapp_telegram" && !on && shown ? (
+                      <p data-field="share.whatsapp_telegram" className="text-red-ink -mt-1 ps-[30px] pb-2.5 text-[12.5px] font-bold">
                         {ts("requiredHint")}
                       </p>
                     ) : null}

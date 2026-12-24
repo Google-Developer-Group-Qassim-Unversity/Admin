@@ -301,19 +301,6 @@
   --under: var(--surface);
 }
 
-/* TEMP until event-flow lands: names its files still use. */
-:root {
-  --e1: 0 0 #0000;
-  --e2: 0 0 #0000;
-  --e3: var(--shadow-float);
-  --card-light: none;
-  --pill: var(--yellow);
-  --green-brand: var(--st-green);
-}
-.event-sky {
-  background: var(--surface);
-}
-
 /* shadcn's variables, on top of the palette. */
 :root,
 .dark,

@@ -53,7 +53,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
       <PageHeader title={t(`title.${team}`)}>
         {team === "logistics" && can("pipeline.bans") ? (
           <Button asChild variant="outline">
-            <Link href="/pipeline?mode=close">
+            <Link href="/pipeline/days">
               <CalendarX2 />
               {t("closeDays")}
             </Link>
@@ -79,7 +79,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
       ) : first ? (
         <NextTask key={first.id} summary={first} team={team} mine={mine} />
       ) : (
-        <section className="event-sky border-line flex items-center gap-8 rounded-4xl border px-6 py-8 shadow-[var(--e1)] max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
+        <section className="bg-card border-line flex items-center gap-8 rounded-4xl border px-6 py-8 max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
           <div className="flex-1">
             <h2 className="text-[27px] leading-tight font-black">{t(who === "all" ? "clear.title" : "clear.mine")}</h2>
             <p className="text-ink-2 mt-2 text-[16px]">{t("clear.body")}</p>
@@ -172,13 +172,13 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
   const poster = summary.poster_url ?? (request?.tasks.find((x) => x.team === "design")?.deliverable?.poster_url as string | undefined) ?? null;
 
   return (
-    <section aria-labelledby="next-task" className="bg-card border-line overflow-hidden rounded-4xl border shadow-[var(--e2)] [background-image:var(--card-light)]">
+    <section aria-labelledby="next-task" className="bg-card border-line overflow-hidden rounded-4xl border">
       <FloodCard as="div" tone={late ? "red" : "yellow"} className="flex items-center gap-2.5 rounded-none px-5 py-3 text-[16px] font-extrabold sm:px-7">
         <Hourglass className="size-[18px]" aria-hidden="true" />
         {state?.expected_on ? t(late ? "lateBy" : "due", { day: words.day(state.expected_on) }) : summary.start_date ? t("eventOn", { day: words.day(summary.start_date) }) : t("next")}
       </FloodCard>
       <div className="flex gap-6 p-5 max-sm:flex-col sm:p-7">
-        <Poster src={poster} seed={summary.department.id} sizes="190px" label={poster ? undefined : tj("noPoster")} className="w-28 self-start rounded-[20px] shadow-[var(--e2)] sm:w-[190px]" />
+        <Poster src={poster} seed={summary.department.id} sizes="190px" label={poster ? undefined : tj("noPoster")} className="w-28 self-start rounded-[20px] sm:w-[190px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div>
             <h2 id="next-task" className="text-[25px] leading-tight font-black text-balance sm:text-[30px]">
@@ -210,7 +210,7 @@ function DateTile({ date, icon: Icon, tone }: { date: string | null; icon?: type
   const fmt = useFormatters();
   const at = date ? new Date(`${date}T12:00:00`) : null;
   return (
-    <span className={cn("tabular grid size-[54px] shrink-0 place-content-center rounded-[16px] text-center leading-none", tone ? "text-pill-ink [background:var(--pill)]" : "bg-surface-3")}>
+    <span className={cn("tabular grid size-[54px] shrink-0 place-content-center rounded-[16px] text-center leading-none", tone ? "bg-yellow text-pill-ink" : "bg-surface-3")}>
       {Icon || !at ? (
         Icon ? <Icon className="size-5" aria-hidden="true" /> : null
       ) : (
@@ -277,7 +277,7 @@ function Done({ team }: { team: PipelineTeam }) {
   const { data, isFetching } = useRequestSlice({ team, teamStatuses: ["done"], page: 1, pageSize: size });
   if (!data?.total) return null;
   return (
-    <details className="group/done bg-card border-line overflow-hidden rounded-xl border shadow-[var(--e1)] [background-image:var(--card-light)]">
+    <details className="group/done bg-card border-line overflow-hidden rounded-xl border">
       <summary className="hover:bg-surface-2 flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="bg-green-soft text-green-ink grid size-8 place-items-center rounded-full">
           <Check className="size-4" strokeWidth={3} aria-hidden="true" />

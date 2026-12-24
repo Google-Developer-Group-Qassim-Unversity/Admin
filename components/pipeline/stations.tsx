@@ -341,7 +341,7 @@ export function StationColumns({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       {foldOnPhone ? (
-        <details className="group bg-card shadow-[var(--e1)] ring-line rounded-xl ring-1 lg:hidden">
+        <details className="group bg-card ring-line rounded-xl ring-1 lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             {t("show")}
             <ChevronDown className="text-ink-2 size-[18px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
@@ -355,7 +355,7 @@ export function StationColumns({
         <aside
           aria-label={asideTitle}
           className={cn(
-            "bg-card shadow-[var(--e1)] ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            "bg-card ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
             foldOnPhone && "max-lg:hidden",
           )}
         >
@@ -370,7 +370,7 @@ export function StationColumns({
 /** A quiet note inside a step for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card shadow-[var(--e1)] ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
       {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
     </div>

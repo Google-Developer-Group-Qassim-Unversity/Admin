@@ -45,11 +45,11 @@ function Desk({ calendar, panel, answered }: { calendar: React.ReactNode; panel:
 function Panel({ tone, title, children }: { tone?: FloodTone; title: React.ReactNode; children: React.ReactNode }) {
   const body = (
     <div className="flex flex-col gap-4 p-5 sm:p-6">
-      <h2 className="text-[25px] leading-tight font-black text-balance">{title}</h2>
+      <h2 className="text-[25px] leading-tight font-bold text-balance">{title}</h2>
       {children}
     </div>
   );
-  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <section className="bg-card border-line rounded-4xl border shadow-[var(--e1)] [background-image:var(--card-light)]">{body}</section>;
+  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <section className="bg-card border-line rounded-4xl border">{body}</section>;
 }
 
 /** The picked days as they'd be torn off a wall calendar. */
@@ -153,12 +153,31 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
       </div>
     ) : null;
 
+  // For an event the teams have no part in: made and published by hand, on any day that isn't closed.
+  const byHand = can("events.create_direct") ? (
+    <p className="text-ink-2 px-1 text-[15px] text-pretty">
+      {t("byHand.when")}{" "}
+      <Link href={days.length ? `/events/create?days=${days.join(",")}` : "/events/create"} className="text-foreground font-bold underline underline-offset-4">
+        {t("byHand.link")}
+      </Link>
+    </p>
+  ) : null;
+
   const until = words.when(new Date(now + hours * 3_600_000).toISOString());
   const panel = refused ? (
     asking && departmentId ? (
       <AskPanel day={refused} departmentId={Number(departmentId)} department={pickDepartment} onDone={() => { setAsking(false); setRefused(null); }} />
     ) : (
-      <Refused day={refused} lockout={lockout} canAsk={canBook} onAsk={() => setAsking(true)} />
+      <Refused
+        day={refused}
+        lockout={lockout}
+        canAsk={canBook}
+        onAsk={() => setAsking(true)}
+        onReopened={() => {
+          setRefused(null);
+          range.pick(refused.date);
+        }}
+      />
     )
   ) : days.length ? (
     <Panel tone="yellow" title={t("days", { count: days.length })}>
@@ -191,14 +210,31 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
             ownIds={ownIds}
           />
         }
-        panel={panel}
+        panel={
+          <div className="flex flex-col gap-4">
+            {panel}
+            {byHand}
+          </div>
+        }
       />
     </>
   );
 }
 
 /** Why this day can't be booked, whose it is, and the way around it when there is one. */
-function Refused({ day, lockout, canAsk, onAsk }: { day: CalendarDay; lockout: number; canAsk: boolean; onAsk: () => void }) {
+function Refused({
+  day,
+  lockout,
+  canAsk,
+  onAsk,
+  onReopened,
+}: {
+  day: CalendarDay;
+  lockout: number;
+  canAsk: boolean;
+  onAsk: () => void;
+  onReopened: () => void;
+}) {
   const t = useTranslations("booking.no");
   const words = useJourneyWords();
   const departmentName = useDepartmentName();
@@ -206,6 +242,16 @@ function Refused({ day, lockout, canAsk, onAsk }: { day: CalendarDay; lockout: n
   const today = new Date().toLocaleDateString("en-CA");
   const event = day.requests?.[0];
   const past = day.date < today;
+  const ban = useBanDays();
+  const reopen = async () => {
+    try {
+      await ban.mutateAsync({ dates: [day.date], unban: true });
+      toast.success(t("reopened"));
+      onReopened();
+    } catch (error) {
+      toast.error(message(error, t("reopenFailed")));
+    }
+  };
 
   if (event) {
     const department = isolate(departmentName(event.department));
@@ -235,7 +281,13 @@ function Refused({ day, lockout, canAsk, onAsk }: { day: CalendarDay; lockout: n
             : t("soonWhy", { lockout })}
         </p>
       )}
-      {!past && canAsk ? (
+      {!past && closed && can("pipeline.bans") ? (
+        // Nobody books over a closed day, whoever they are: whoever may open it does that first.
+        <Button size="xl" onClick={reopen} disabled={ban.isPending}>
+          {ban.isPending ? <Loader2 className="animate-spin" /> : <CalendarCheck />}
+          {t("reopen")}
+        </Button>
+      ) : !past && canAsk ? (
         <>
           <p className="text-[15px]">{t("askHint")}</p>
           <Button size="xl" onClick={onAsk}>
@@ -288,43 +340,6 @@ function AskPanel({ day, departmentId, department, onDone }: { day: CalendarDay;
         </div>
       </form>
     </Panel>
-  );
-}
-
-/** An event the teams don't work on: any days at all, past, closed or taken, next to each other or not. */
-export function DirectDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
-  const t = useTranslations("booking");
-  const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());
-  const days = [...picked].sort();
-  const toggle = (day: CalendarDay) =>
-    setPicked((current) => {
-      const next = new Set(current);
-      if (!next.delete(day.date)) next.add(day.date);
-      return next;
-    });
-  return (
-    <Desk
-      answered={days.join()}
-      calendar={<BookingCalendar selected={new Set(picked)} onDayClick={toggle} showNotes={false} ownIds={ownIds} />}
-      panel={
-        days.length ? (
-          <Panel tone="yellow" title={t("days", { count: days.length })}>
-            <DayTiles days={days} />
-            <p className="text-[16px] leading-relaxed font-medium text-pretty">{t("direct.means")}</p>
-            <Button asChild size="xl">
-              <Link href={`/events/create?days=${days.join(",")}`}>
-                {t("direct.button")}
-                <ArrowLeft className="ltr:-scale-x-100" />
-              </Link>
-            </Button>
-          </Panel>
-        ) : (
-          <Panel title={t("direct.start")}>
-            <p className="text-ink-2 text-[16px] leading-relaxed text-pretty">{t("direct.hint")}</p>
-          </Panel>
-        )
-      }
-    />
   );
 }
 

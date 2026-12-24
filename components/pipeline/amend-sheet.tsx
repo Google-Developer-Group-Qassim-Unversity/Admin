@@ -725,7 +725,7 @@ export function AmendSheet({
 
             {/* 4. Live diff & Team impact */}
             {diffs.length > 0 || (canReopen && reachedTeams.length > 0) ? (
-              <FormSection title={t("sections.impact")} description={t("impactHint")}>
+              <FormSection title={t("sections.impact")}>
                 {diffs.length > 0 ? (
                   <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
                     {diffs.map((diff) => (

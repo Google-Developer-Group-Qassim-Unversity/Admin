@@ -205,6 +205,7 @@ const ROUTE_PERMS: [prefix: string, needs: Perm[] | "super_admin"][] = [
   ["/settings/semesters", ["semesters.manage"]],
   ["/events/create", ["events.create_direct"]],
   ["/events", ["events.view"]],
+  ["/pipeline/days", ["pipeline.bans", "pipeline.answer_exceptions"]],
   [
     "/pipeline",
     [

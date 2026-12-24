@@ -9,7 +9,7 @@ and from the events themselves, never from effects.
 
 **The code is the source of truth.** Tokens are in `app/globals.css`. Shared pieces are in
 `components/flood-card.tsx`, `components/event-action.tsx`, `components/shapes.tsx`, `components/journey.tsx`,
-`components/event-ribbon.tsx`, `components/gdg.tsx`, `components/list-card.tsx`, `components/status-badge.tsx`,
+`components/event-line.tsx`, `components/gdg.tsx`, `components/list-card.tsx`, `components/status-badge.tsx`,
 `components/page-header.tsx`, `components/app-shell.tsx` and `components/ui/`. If this file and the code
 disagree, fix the one that is wrong.
 
@@ -18,10 +18,13 @@ disagree, fix the one that is wrong.
 1. **Blocks.** What asks for something is a flat block in the colour of its state (`FloodCard`). Everything
    else is white with thin lines. A page has one block, or none when nothing is asked. Only home, and the
    "your turn" list on the events page, may have more.
-2. **One line.** Every event is somewhere on one line of stages, from the first held day to the last
-   certificate. Its state comes from `lib/journey.ts` and is drawn by `event-ribbon.tsx` as the logo's round
-   bars: finished ones lean and overlap in one colour, the ones ahead lie flat and grey, and a black pill
-   names where it is now. Don't invent another progress display.
+2. **One line, a circle for every real step.** Twelve steps from the first form to the last certificate, in
+   three chapters: الطلب (details, design brief, logistics brief, sending), تجهيز الفرق والنشر (Design then
+   Media on one track, Logistics on the other, meeting at publishing) and الفعالية وبعدها (applicants,
+   attendance, points, wrap-up). The chapter that matters is open; the others fold to a dot a step. A step's
+   colour says whose turn it is, and an outline says which one you are looking at. Every action moves it. Its
+   state comes from `lib/journey.ts` and is drawn by `event-line.tsx` (`EventLine` on an event, `RowLine` in a
+   list). Don't invent another progress display, and don't say beside the line what it already says.
 3. **The club's shapes.** The logo's bars, the arch, the ring and the four-pointed star, each on one solid
    Google colour (`ShapeTile`). They stand where a picture is missing, and a department always gets the same one.
 4. **A page starts with what the person came to do.** Setup, history and totals come after it.
@@ -107,6 +110,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
   Below that, the same records become rows. Rows lead with a poster, a department tile or an avatar.
 - **States.** Every list has four: loading (`RowsSkeleton`, never a lone spinner), empty (`EmptyLine`:
   what would be here, and the action that fills it), error (`Alert` with a retry), and content.
+- **Hints are for what people would get wrong.** Don't write a rule under a field all the time. Let the control
+  hold it: an option that can't be chosen is disabled, and the reason shows only then.
 - **Forms.** A task with many fields is a page with `FormActions`. A short one is a `Dialog` or `Sheet`,
   which becomes a bottom sheet on phones. Labels sit above fields. Errors sit under the field and say
   what's needed.

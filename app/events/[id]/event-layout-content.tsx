@@ -12,11 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useAccess } from "@/hooks/use-access";
 import { useOwedCertificatesOf, useReader } from "@/hooks/use-journeys";
-import { REQUEST_STEPS, journeyOfEvent, stopped, type Step } from "@/lib/journey";
+import { REQUEST_STEPS, journeyOfEvent, journeyOfRequest, stopped, type Step } from "@/lib/journey";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventProvider } from "@/contexts/event-context";
 import { useEvent } from "@/hooks/use-event";
+import { usePipelineRequest } from "@/hooks/use-pipeline";
 import { ApiRequestError } from "@/lib/api/errors";
 import { useTranslations } from "next-intl";
 
@@ -34,6 +35,9 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   const { reader } = useReader();
   const [now] = React.useState(() => Date.now());
   const owed = useOwedCertificatesOf(event, now);
+  // A draft the pipeline holds is prepared on its request, which knows whose turn it is.
+  const held = event?.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+  const { data: heldBy } = usePipelineRequest(held ?? "", { enabled: !!held && canOpen("/pipeline") });
 
   const fromPoints = searchParams.get("from") === "points";
   const backHref = fromPoints ? "/points" : "/events";
@@ -76,10 +80,10 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   const cancelled = event.status === "cancelled";
   // A cancelled event keeps its place on the line; the line under its name says it was cancelled.
-  const journey = journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
-  if (cancelled) journey.line = stopped(journey.line);
-  // A draft the pipeline holds is prepared on its request.
-  const held = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
+  const standing =
+    (heldBy && journeyOfRequest(heldBy, reader, now)) ||
+    journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
+  const journey = cancelled ? { ...standing, line: stopped(standing.line) } : standing;
   const root = `/events/${eventId}`;
   const here = pathname.replace(/\/$/, "");
   // Its overview is the event's own details, but the line stays open on what is happening now.

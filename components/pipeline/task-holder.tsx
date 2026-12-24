@@ -45,7 +45,7 @@ export function TaskHolder({ request, team, mine }: { request: EventRequestDetai
   };
 
   return (
-    <div className="bg-card border-line flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-4 py-3 shadow-[var(--e1)]">
+    <div className="bg-card border-line flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-4 py-3">
       <span className="bg-blue-soft text-blue-ink grid size-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
         {by ? <span className="text-[15px] font-black">{by.name.trim().charAt(0)}</span> : <Hand className="size-5" />}
       </span>

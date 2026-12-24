@@ -4,7 +4,6 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { CircleCheck, TriangleAlert } from "lucide-react";
 
 import { useAutosavedDraft } from "@/components/pipeline/draft-autosave";
 import { Chips, Choice, ChoiceSelect, Field, FormSection } from "@/components/pipeline/form-kit";
@@ -83,7 +82,6 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
 
   const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
   const otherDepartments = (departments ?? []).filter((d) => d.id !== request.department.id);
-  const official = request.within_official_hours;
   const officialBlock = pipelineOfficialBlockReason({
     locationScope: form.location_scope,
     dayModes: form.day_modes,
@@ -113,7 +111,7 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
               placeholder={t("choose")}
             />
           </Field>
-          <Field label={t("pointsTier")} name="details.points_tier" hint={t("pointsTierHint")} className="md:col-span-2">
+          <Field label={t("pointsTier")} name="details.points_tier" className="md:col-span-2">
             <ChoiceSelect
               value={
                 form.department_action_id && form.member_action_id
@@ -157,7 +155,6 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
           <Field
             label={t("presenterEmail")}
             name="details.presenter_email"
-            hint={t("presenterEmailHint")}
             optional={!Object.values(form.day_modes ?? {}).includes("online")}
           >
             <Input
@@ -223,21 +220,11 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
             />
           </Field>
         </div>
-        {official === null ? null : (
-          <p
-            className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
-              official ? "bg-green-soft text-green-ink" : "bg-yellow-soft text-yellow-ink"
-            }`}
-          >
-            {official ? <CircleCheck className="h-3.5 w-3.5" /> : <TriangleAlert className="h-3.5 w-3.5" />}
-            {official ? t("officialHoursInside") : t("officialHoursOutside")}
-          </p>
-        )}
       </FormSection>
 
       <FormSection title={t("sections.audience")}>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={t("locationScope")} name="details.location_scope" hint={t("locationScopeHint")}>
+          <Field label={t("locationScope")} name="details.location_scope">
             <Choice
               ariaLabel={t("locationScope")}
               value={form.location_scope}
@@ -260,7 +247,7 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
                 ? t("officialBlockedOutside")
                 : officialBlock === "all_online"
                   ? t("officialBlockedOnline")
-                  : t("isOfficialHint")
+                  : undefined
             }
           >
             <Choice
@@ -269,7 +256,8 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
               options={["yes", "no"] as const}
               label={(o) => t(`official.${o}`)}
               onChange={(v) => set("is_official", v === "yes" && officialBlock === null)}
-              disabled={disabled || (officialBlock !== null && form.is_official === false)}
+              disabled={disabled}
+              cannot={officialBlock ? "yes" : null}
             />
           </Field>
           <Field label={t("audience")} name="details.audience">

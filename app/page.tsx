@@ -170,7 +170,7 @@ function Desk() {
   const failed = useFailedEmails(can("emails.logs")).reduce((sum, send) => sum + recipientsMissed(send), 0);
 
   const items: { key: string; count: number; href: string; icon: LucideIcon; tone: FloodTone; title: string; hint: string }[] = [
-    { key: "exceptions", count: exceptions.data?.length ?? 0, href: "/pipeline", icon: CalendarClock, tone: "blue" as const, title: "exceptions", hint: "exceptionsHint" },
+    { key: "exceptions", count: exceptions.data?.length ?? 0, href: "/pipeline/days", icon: CalendarClock, tone: "blue" as const, title: "exceptions", hint: "exceptionsHint" },
     { key: "points", count: points.data?.length ?? 0, href: "/points/requests", icon: Trophy, tone: "green" as const, title: "pointRequests", hint: "pointRequestsHint" },
     { key: "failed", count: failed, href: "/manage-emails", icon: MailWarning, tone: "red" as const, title: "failedEmails", hint: "failedEmailsHint" },
   ].filter((item) => item.count > 0);

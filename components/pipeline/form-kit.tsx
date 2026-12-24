@@ -159,6 +159,7 @@ export function Choice<T extends string>({
   label,
   onChange,
   disabled,
+  cannot,
   ariaLabel,
 }: {
   value: T | null | undefined;
@@ -166,6 +167,8 @@ export function Choice<T extends string>({
   label: (option: T) => string;
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** A choice the other answers rule out. The field says why. */
+  cannot?: T | null;
   ariaLabel: string;
 }) {
   return (
@@ -173,7 +176,7 @@ export function Choice<T extends string>({
       label={ariaLabel}
       value={value ?? ""}
       onValueChange={(v) => onChange(v as T)}
-      options={options.map((o) => ({ value: o, label: label(o) }))}
+      options={options.map((o) => ({ value: o, label: label(o), disabled: o === cannot }))}
       disabled={disabled}
     />
   );

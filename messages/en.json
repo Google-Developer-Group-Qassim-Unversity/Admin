@@ -588,8 +588,7 @@
       "departmentAction": "Kind of event",
       "departmentActionPlaceholder": "Pick the kind",
       "attendanceAccess": "Who can come?",
-      "level": "Level",
-      "departmentActionHint": "The kind sets the points for people and the department. You can change them later at the Points stop."
+      "level": "Level"
     },
     "registration": {
       "requiredHint": "People register first. Once you accept them they can come and get points.",
@@ -602,7 +601,8 @@
       "to": "To",
       "add": "Add a day",
       "remove": "Remove day {number}",
-      "overnight": "Ends after midnight. It still counts as one day."
+      "overnight": "Ends after midnight. It still counts as one day.",
+      "closed": "{count, plural, one {One day this month is closed.} other {# days this month are closed.}}"
     }
   },
   "eventImage": {
@@ -1261,7 +1261,8 @@
     "pipelineSyncNote": "Changes reach the departments, Notion and the booking days. To send a department's work back, open the request.",
     "openPipelineRequest": "Open the request",
     "dayHasAttendance": "People came on the day you removed",
-    "dayHasAttendanceBody": "Remove their attendance first, or change the day's date instead of removing it."
+    "dayHasAttendanceBody": "Remove their attendance first, or change the day's date instead of removing it.",
+    "dayClosed": "One of these days is closed. Pick another, or open it from Booking days."
   },
   "pointsLayout": {
     "title": "Points",
@@ -1944,13 +1945,6 @@
     "resetCache": "Rebuild the leaderboard"
   },
   "pipeline": {
-    "stepNames": {
-      "draft": "Draft",
-      "in_review": "Design & Logistics",
-      "media": "Media",
-      "ready": "Ready",
-      "published": "Published"
-    },
     "teams": {
       "design": "Design",
       "logistics": "Logistics",
@@ -1968,7 +1962,7 @@
       "yourPick": "Your pick",
       "status": {
         "locked": "Too soon",
-        "banned": "Closed by Logistics",
+        "banned": "Closed",
         "open": "Open",
         "held": "Held (draft)",
         "booked": "Booked",
@@ -1978,21 +1972,9 @@
       "look": {
         "open": "Free",
         "mine": "Your department's events",
-        "taken": "Has an event",
+        "taken": "Another department's event",
         "banned": "Closed"
       }
-    },
-    "bans": {
-      "edit": "Close or reopen days",
-      "hint": "Tap the days to close, give the reason, and close them together as one block. Requests on a closed day lose their dates.",
-      "selected": "{count, plural, =0 {No days selected} one {# day selected} other {# days selected}}",
-      "reasonPlaceholder": "Why? e.g. midterms, the spring break",
-      "ban": "Close days",
-      "unban": "Reopen days",
-      "done": "Done",
-      "banned": "{count, plural, one {# day closed} other {# days closed}}",
-      "failed": "Could not update the days",
-      "reasonSaved": "Reason updated"
     },
     "stage": {
       "draft": "Draft",
@@ -2010,8 +1992,7 @@
     },
     "book": {
       "start": "Book dates",
-      "hint": "Tap each day you want, up to {max} in a row; tap a picked day to drop it. We hold them for 24 hours while you fill in the request.",
-      "hintSuperAdmin": "Tap each day you want, up to {max} in a row; tap a picked day to drop it. As a super admin you can also book closed or occupied days, including alongside published events. Choose whether to keep existing bookings or move them.",
+      "hint": "Pick the new days on the calendar.",
       "limit": "That's the limit: a booking is at most {max} days in a row",
       "range": "{start} → {end}",
       "pickDepartment": "Which department?",
@@ -2028,7 +2009,6 @@
       "none": "No requests yet. Book dates on the calendar to start one.",
       "untitled": "Untitled request",
       "noDates": "No dates",
-      "tab": "Yours",
       "title": "Requests"
     },
     "request": {
@@ -2039,7 +2019,7 @@
       "cancel": "Cancel event",
       "cancelConfirm": "Its dates become free for other departments. This can't be undone.",
       "cancelled": "Request cancelled",
-      "failed": "Something went wrong",
+      "failed": "That didn't work. Try again.",
       "lostDatesExpired": "The 24-hour hold ran out, so these dates were released",
       "lostDatesBanned": "Logistics closed one of your days, so the request lost its dates",
       "lostDatesOverridden": "A super admin booked these dates for another event, so the request lost them",
@@ -2048,11 +2028,6 @@
       "redateSave": "Book these days",
       "redateCancel": "Not now",
       "redated": "New dates booked",
-      "tabs": {
-        "details": "Event details",
-        "design": "Design brief",
-        "logistics": "Logistics brief"
-      },
       "cancelTitle": "Cancel this request?",
       "moreActions": "More actions",
       "keep": "Keep it",
@@ -2077,19 +2052,15 @@
       "description": "Description",
       "presenterName": "Presenter name",
       "presenterEmail": "Presenter email",
-      "presenterEmailHint": "Required if any day is online.",
       "dayModes": "Each day: on-site or online",
       "noDaysYet": "Book dates first.",
       "modes": {
         "on_site": "On-site",
         "online": "Online"
       },
-      "startTime": "Starts at (every day)",
-      "endTime": "Ends at (every day)",
-      "officialHoursInside": "Within working hours (Sun–Thu, 8:00–15:00)",
-      "officialHoursOutside": "Outside working hours",
+      "startTime": "Starts at",
+      "endTime": "Ends at",
       "locationScope": "Inside or outside the university",
-      "locationScopeHint": "An event outside the university is unofficial.",
       "locationScopes": {
         "inside": "Inside the university",
         "outside": "Outside the university"
@@ -2107,10 +2078,9 @@
         "open": "Registration only",
         "none": "No registration"
       },
-      "isOfficial": "Official event",
-      "isOfficialHint": "Available for on-site university events (including hybrid).",
-      "officialBlockedOutside": "Events outside the university cannot be official.",
-      "officialBlockedOnline": "Online-only events cannot be official. Add at least one on-site day to make it official.",
+      "isOfficial": "Official or not",
+      "officialBlockedOutside": "It can't be official because it's outside the university.",
+      "officialBlockedOnline": "It can't be official because every day is online.",
       "officialNeedsOnSiteDay": "This event is official, so at least one day must stay on-site at the university.",
       "expectedAccepted": "How many will be accepted",
       "partners": "Partner departments",
@@ -2136,31 +2106,34 @@
         "no": "Unofficial"
       },
       "pointsTier": "Points tier",
-      "pointsTierHint": "The kind of event, for points: what the department and each attendee earn.",
       "pointsTierOption": "{name} · {points} points per attendee",
       "time": "Time"
     },
     "submit": {
-      "title": "Submit to Design and Logistics",
-      "ready": "Everything is filled in. Submitting sends the request to both teams at once.",
-      "button": "Submit",
-      "complete": "Everything's filled in. Submit when you're ready.",
+      "button": "Send the request",
+      "complete": "Everything's filled in. Send it whenever you're ready.",
       "sent": "Sent to Design and Logistics",
-      "failed": "Could not submit",
+      "failed": "Could not send it. Try again.",
       "finishLater": "Finish later",
-      "finishLaterSaved": "Draft saved. Everything you filled in will be here when you come back.",
-      "finishLaterSavedHold": "Draft saved. Come back and submit before your 24-hour hold runs out.",
+      "finishLaterSaved": "Saved. Everything you wrote will be here when you come back.",
+      "finishLaterSavedHold": "Saved. Come back and send it before your 24 hours run out.",
       "finishLaterFailed": "Some changes couldn't be saved. Check the highlighted message and try again.",
-      "stillMissing": "{count, plural, one {# thing left before you can submit} other {# things left before you can submit}}",
+      "stillMissing": "{count, plural, one {# thing left before you can send} other {# things left before you can send}}",
       "leftShort": "{count} left",
       "readyShort": "Ready",
       "incomplete": "{count, plural, one {# field still needs filling in} other {# fields still need filling in}}",
-      "more": "+{count} more",
-      "forDepartment": "Submitting for {name}, as a super admin",
+      "forDepartment": "Sending for {name}, as a super admin",
       "next": "Next: {station}",
       "nextShort": "Next",
       "returnedShort": "Fix, then send",
-      "returnedReady": "Fix what the notes ask for, then send it back"
+      "returnedReady": "Fix what the notes ask for, then send it back",
+      "allFilled": "You filled in everything",
+      "allFilledBody": "Send it, and Design and Logistics get it together.",
+      "partFilled": "{part}: all filled in",
+      "partFilledBody": "{next} is what's left. Fill it in and you can send the request.",
+      "partFilledGo": "Go to {next}",
+      "partFilledDates": "All that's left is picking dates for the event.",
+      "partFilledPick": "Pick dates"
     },
     "fields": {
       "dates": "Dates",
@@ -2207,18 +2180,16 @@
       "otherPlaceholder": "Write it here",
       "yes": "Yes",
       "no": "No",
-      "linksHint": "One link per line (Google Drive, etc.).",
       "design": {
-        "rule": "No design is made without clear content.",
         "designType": "Design type",
         "size": "Size",
         "fileType": "Final file type",
         "idea": "Design idea",
         "contentStatus": "Content status",
-        "content": "Content (the text that goes in the design)",
-        "instructions": "Special instructions",
-        "imageLinks": "Images / logo (links)",
-        "referenceLinks": "Similar designs for reference (links)",
+        "content": "The text that goes in the design",
+        "instructions": "Anything else the designer should know?",
+        "imageLinks": "Links to images and logos",
+        "referenceLinks": "Links to designs you like",
         "eventLinkQrTitle": "Event link & QR",
         "eventLinkQrHint": "Use this link and QR code on the poster.",
         "qrAlt": "Event page QR code",
@@ -2261,15 +2232,15 @@
         "ideaPlaceholder": "The look and feel you have in mind"
       },
       "logistics": {
-        "pickModesFirst": "Choose each day's mode in the event details first; the questions here depend on it.",
+        "pickModesFirst": "First set which days are on-site and which are online. The questions follow from that.",
         "onlineSection": "Online days",
-        "meetLink": "OK for Logistics to create the Google Meet link?",
+        "meetLink": "Should Logistics make the Google Meet link?",
         "onSiteSection": "On-site days",
         "venue": "Venue",
         "room": "Room number",
-        "services": "Services needed",
-        "venueNeeds": "Venue needs",
-        "buses": "Buses needed (female students)",
+        "services": "What do you need from Logistics?",
+        "venueNeeds": "What do you need in the room?",
+        "buses": "Buses for female students?",
         "notes": "Notes",
         "serviceOptions": {
           "sponsorship": "Sponsorship",
@@ -2283,7 +2254,8 @@
         },
         "goToDetails": "Go to event details",
         "notesSection": "Anything else"
-      }
+      },
+      "linksPlaceholder": "https://..."
     },
     "notifications": {
       "title": "Notifications",
@@ -2332,25 +2304,19 @@
         "overridden": "A super admin took the dates of {title}"
       }
     },
-    "inbox": {
-      "title": "Waiting on your team",
-      "none": "Nothing is waiting on your team.",
-      "tab": "Needs you"
-    },
     "review": {
       "title": "Progress",
-      "failed": "Something went wrong",
+      "failed": "That didn't work. Try again.",
       "status": {
         "brief": "Being written",
         "open": "Working on it",
         "returned": "Returned",
         "done": "Done"
       },
-      "doneBy": "Done by {name}",
       "marked": "Marked done",
       "return": "Return with notes",
       "returnTitle": "Return this request",
-      "returnHint": "Design can return a request once, within two days of receiving it. The team then has 12 hours to fix it, or loses points for each late day.",
+      "returnHint": "They have 12 hours to fix it and send it again. You can only return it once.",
       "notesPlaceholder": "What needs fixing?",
       "cancel": "Cancel",
       "returned": "Returned to the team",
@@ -2417,7 +2383,7 @@
     },
     "confirm": {
       "title": "Confirm the event",
-      "hint": "This is filled in from the request. Change whatever the booking turned out differently, then confirm. The event is published with exactly this.",
+      "hint": "Change whatever turned out differently, then confirm. Members see exactly this.",
       "sections": {
         "when": "When",
         "where": "Where",
@@ -2428,7 +2394,6 @@
       "datesMoved": "Requested for {requested}. Confirming other dates moves the request on the calendar and emails the department.",
       "requestedTime": "Requested: {time}",
       "meetLink": "Google Meet link",
-      "meetLinkHint": "Members join with this link on the online days.",
       "pickModes": "Choose each day's mode above.",
       "button": "Confirm",
       "confirmed": "Confirmed. Logistics is done.",
@@ -2468,14 +2433,13 @@
       },
       "generateMeet": "Generate a link",
       "regenerateMeet": "Generate a new link",
-      "generateMeetHint": "Made on the club's Google Calendar with the dates and times above; anyone with the link can join.",
       "generateMeetNeeds": "Set the dates and times first.",
       "meetGenerated": "Meet link generated.",
       "meetGenerateFailed": "Could not generate the link",
       "meetOnCalendar": "On the club's calendar",
       "reopenedTitle": "Event updated: review confirmation",
       "reopenedTitleFor": "Logistics reopened for an update",
-      "reopenedHint": "Event details changed after Logistics confirmed. Review the highlighted fields and confirm again."
+      "reopenedHint": "Check what changed, then confirm again."
     },
     "notion": {
       "open": "Open in Notion",
@@ -2486,7 +2450,7 @@
     },
     "poster": {
       "title": "The poster",
-      "hint": "Upload the finished poster. It becomes the event's image when the event is published; you can replace it until then.",
+      "hint": "It becomes the event's image once it is out, and you can replace it until then.",
       "viewHint": "Design is working on it.",
       "by": "By {name}",
       "alt": "Poster for {title}",
@@ -2500,18 +2464,17 @@
       "uploaded": "Poster uploaded",
       "wrongType": "The poster must be a PNG, JPEG or WebP image.",
       "tooLarge": "The poster must be 10 MB or smaller.",
-      "failed": "Something went wrong",
+      "failed": "That didn't work. Try again.",
       "titleFor": "Design's turn: the poster",
       "finishFor": "Finish Design for them",
       "reopenedTitle": "Event updated: review the poster",
       "reopenedTitleFor": "Design reopened for an update",
-      "reopenedHint": "Event details changed after Design finished. Review the diff, upload an updated poster if needed, and confirm.",
+      "reopenedHint": "See what changed, and upload a new poster if it needs one.",
       "finishReopened": "Confirm updated poster",
       "finishReopenedFor": "Confirm updated poster for Design"
     },
     "history": {
       "title": "Who did what",
-      "hint": "Every step, edit and automatic change on this request, with who did it and when. Newest first.",
       "automatic": "Automatic",
       "showAll": "Show all {count}",
       "actions": {
@@ -2553,13 +2516,7 @@
       }
     },
     "views": {
-      "label": "Whose requests",
-      "tabs": {
-        "department": "My department",
-        "club": "Whole club"
-      },
       "showMore": "{count, plural, one {Show # more} other {Show # more}}",
-      "past": "Past",
       "arrived": "Arrived {ago}"
     },
     "override": {
@@ -2582,76 +2539,59 @@
       "publishedBody": "This event is published. It keeps its days, and you can book alongside it."
     },
     "stations": {
-      "label": "The request's stations",
-      "names": {
-        "event": "Event",
-        "design": "Design",
-        "logistics": "Logistics",
-        "media": "Media",
-        "publish": "Publish"
-      },
-      "status": {
-        "filling": "Filling in",
-        "yourTurn": "Your turn",
-        "fixIt": "Fix it",
-        "sent": "Sent",
-        "notSent": "Not sent",
-        "working": "Working",
-        "sentBack": "Sent back",
-        "done": "Done",
-        "later": "Later",
-        "waiting": "Waiting",
-        "published": "Live",
-        "cancelled": "Cancelled",
-        "left": "{count} left",
-        "reopened": "Reopened"
-      },
-      "you": "You are here",
-      "owner": {
-        "yours": "Your part",
-        "yourTeam": "Your team's part",
-        "theirs": "For {name}"
-      },
       "head": {
         "event": {
           "filling": "What the event is, when, and who it is for. It saves as you type.",
-          "fillingFor": "{department} is filling this in. It saves as you type.",
-          "returned": "Change whatever Design's notes ask for, then resend.",
-          "returnedFor": "{department} is fixing what Design's notes ask for.",
-          "sent": "Sent by {name} {ago}. It is frozen now: the teams work from it as it is.",
-          "cancelled": "This request was cancelled. Nothing here moves any more."
+          "fillingFor": "{department} is filling this in.",
+          "returned": "You can still change it before you send again.",
+          "returnedFor": "{department} is fixing what Design asked for.",
+          "sent": "Sent by {name} {ago}. The teams work from it as it is.",
+          "cancelled": "This event was cancelled."
+        },
+        "design_brief": {
+          "filling": "Write what you want on the poster. Design gets it once you send, and makes it.",
+          "fillingFor": "{department} writes what it wants on the poster. Design gets it once it is sent.",
+          "returned": "Change what Design asked for, then send it again.",
+          "returnedFor": "{department} is fixing what Design asked for.",
+          "sent": "Written by {name}. It reached Design {ago}."
+        },
+        "logistics_brief": {
+          "filling": "Write what you need at the venue. Logistics gets it once you send, and books it.",
+          "fillingFor": "{department} writes what it needs at the venue. Logistics gets it once it is sent.",
+          "sent": "Written by {name}. It reached Logistics {ago}."
+        },
+        "send": {
+          "yours": "It goes to Design and Logistics together, and they start.",
+          "theirs": "{department} sends it once everything is filled in.",
+          "sent": "Sent by {name} {ago} to Design and Logistics."
         },
         "design": {
-          "brief": "What Design needs to make the poster. Design gets it the moment the request is sent.",
-          "briefFor": "{department} writes this brief. Design gets it the moment the request is sent.",
-          "notSent": "Design gets this brief once {department} sends the request.",
-          "yours": "Make the poster from the brief, upload it, and finish Design.",
-          "working": "On Design's desk; it reached them {ago}. They upload the poster, then finish.",
-          "sentBack": "Design sent the request back with notes. It comes back here once it is resent.",
-          "done": "Finished by {name} {ago}."
+          "yours": "Make the poster, upload it, then finish the task.",
+          "working": "The request reached them {ago}. They upload the poster here.",
+          "sentBack": "Design sent it back with notes. It returns to them once the department fixes it.",
+          "done": "Finished by {name} {ago}.",
+          "later": "Design starts once {department} sends the request."
         },
         "logistics": {
-          "brief": "Where and how the event runs. Logistics books it and confirms what the university gave.",
-          "briefFor": "{department} writes this brief. Logistics books the event from it.",
-          "notSent": "Logistics gets this brief once {department} sends the request.",
           "yours": "Confirm the event as it was actually booked. The form starts from what was asked.",
-          "working": "On Logistics' desk; it reached them {ago}. They confirm the day, time and place.",
-          "done": "Confirmed by {name} {ago}."
+          "working": "The request reached them {ago}. They book it and confirm the day, time and place.",
+          "done": "Confirmed by {name} {ago}.",
+          "later": "Logistics starts once {department} sends the request."
         },
         "media": {
-          "later": "Media takes over once Design and Logistics are done, and works from what they hand over.",
-          "yours": "Announce the event from the poster and the confirmed details, then finish Media.",
-          "working": "On Media's desk; it reached them {ago}.",
-          "done": "Finished by {name} {ago}."
+          "yours": "Announce the event, then finish the task.",
+          "working": "It reached them {ago}.",
+          "done": "Finished by {name} {ago}.",
+          "later": "Media picks it up once the poster is done."
         },
         "publish": {
-          "later": "Once Media is done, {department} publishes it.",
-          "laterYours": "Once Media is done, you publish it. The event goes out with what the teams confirmed.",
-          "ready": "Every team is done. Publishing is {department}'s step.",
-          "readyYours": "Every team is done. Publishing is yours.",
+          "later": "{department} publishes it once the teams are done.",
+          "laterYours": "You publish it once the teams are done.",
+          "ready": "Every team is done. {department} publishes it.",
+          "readyYours": "Every team is done. Publish it.",
           "published": "Published by {name} {ago}.",
-          "cancelled": "A cancelled request is never published.",
-          "prepareYours": "You can set it up now; you'll be notified when it's ready."
+          "cancelled": "A cancelled event is never published.",
+          "prepareYours": "You can set it up now. You'll be notified once the teams are done."
         }
       },
       "receives": {
@@ -2661,12 +2601,11 @@
         "confirmed": "The confirmed event",
         "confirmedFrom": "From Logistics",
         "arrived": "Arrived",
-        "notYet": "Not yet",
-        "open": "Open"
+        "notYet": "Not yet"
       },
       "media": {
         "title": "Media's part",
-        "intro": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
+        "intro": "Announce it, then tick where you posted it."
       },
       "context": {
         "asked": "What {department} asked for",
@@ -2676,19 +2615,19 @@
       },
       "handoff": {
         "sent": "Sent to Design and Logistics",
-        "sentBody": "Both teams have it now and work on it at the same time. You are notified as each one finishes.",
+        "sentBody": "They work on it side by side. You'll be notified as each one finishes.",
         "sentFor": "Sent for {department}",
-        "sentForBody": "Design and Logistics both have it now. {department} is notified as each one finishes.",
+        "sentForBody": "Design and Logistics have it now. {department} is notified as each one finishes.",
         "resent": "Sent back to Design",
-        "resentBody": "Design picks it up again from here.",
+        "resentBody": "They pick the poster up again from here.",
         "returned": "Returned with notes",
-        "returnedBody": "{department} has 12 hours to fix it and resend.",
-        "designDone": "Design is done",
-        "designDoneBody": "Logistics is still confirming the event.",
-        "logisticsDone": "Logistics confirmed the event",
+        "returnedBody": "{department} has 12 hours to fix it and send it again.",
+        "designDone": "The poster is done",
+        "designDoneBody": "Logistics still has to confirm the place.",
+        "logisticsDone": "Logistics confirmed the place",
         "logisticsDoneBody": "Design is still on the poster.",
-        "toMedia": "Design and Logistics are done",
-        "toMediaBody": "It went to Media, with the poster and the confirmed event.",
+        "toMedia": "The poster is done and with Media",
+        "toMediaBody": "They announce the event, then it can be published.",
         "mediaDone": "Media is done",
         "mediaDoneBody": "It is ready for {department} to publish.",
         "mediaDoneBodyYours": "It is ready for you to publish.",
@@ -2698,7 +2637,7 @@
         "title": "Your part is done",
         "body": "Next on your desk, the one that has waited longest:",
         "open": "Open it",
-        "clear": "Your desk is clear: nothing else is waiting on {team}.",
+        "clear": "Nothing else is waiting on {team}.",
         "desk": "Back to the desk"
       },
       "nav": {
@@ -2718,7 +2657,7 @@
         "poster": "The poster",
         "whenWhere": "Dates and place",
         "whenWhereLink": "Dates, place and meeting link",
-        "media": "Media's part",
+        "media": "The announcement",
         "posterBy": "Uploaded by {name} from {team} {ago}",
         "confirmedBy": "Confirmed by {name} from {team} {ago}",
         "mediaBy": "Done by {name} {ago}",
@@ -2726,11 +2665,20 @@
         "ready": "Ready",
         "waiting": "Waiting"
       },
-      "points": "Delivery points"
+      "points": "Delivery points",
+      "left": "{count} left",
+      "turn": {
+        "yours": "Your turn",
+        "yourTeam": "Your team's turn",
+        "theirs": "With {name} now",
+        "done": "Done",
+        "later": "Goes to {name} later",
+        "laterYours": "Comes to you later",
+        "cancelled": "Cancelled"
+      }
     },
     "share": {
       "title": "Where it was shared",
-      "hint": "Tick everywhere the event was posted. WhatsApp and Telegram are required; the rest is optional.",
       "platforms": {
         "whatsapp_telegram": "WhatsApp and Telegram",
         "x": "X (formerly Twitter)",
@@ -2751,9 +2699,9 @@
       "nowhere": "Media didn't say where it was shared.",
       "noLink": "No link",
       "reopenedTitle": "Event updated: review posts",
-      "reopenedHint": "Event details changed after Media finished. Review the diff, update any post links if needed, and finish.",
+      "reopenedHint": "See what changed, and update the posts and links if they need it.",
       "required": "Required",
-      "requiredHint": "Needed before Media can finish."
+      "requiredHint": "Post it on WhatsApp and Telegram before you finish."
     },
     "event": {
       "settings": "Event settings",
@@ -2781,45 +2729,44 @@
     },
     "amend": {
       "title": "Edit event details",
-      "subtitle": "Update any permitted fields in one move. The event, calendar, Notion, and teams stay in sync.",
+      "subtitle": "Change what you need. It updates everywhere the event appears.",
       "close": "Close",
       "cancel": "Cancel",
       "save": "Save changes",
-      "savedSuccess": "Changes saved and synced.",
-      "reopenedSuccess": "Task reopened and the team was notified.",
+      "savedSuccess": "Changes saved.",
+      "reopenedSuccess": "Saved, and the task went back to the team.",
       "failed": "Could not save changes.",
-      "publishedBanner": "This event is live. Saving updates the website, iOS app, calendar, and Notion right away.",
-      "datesLabel": "Event dates",
-      "pickDates": "Change dates",
+      "publishedBanner": "This event is out. Members see your change as soon as you save.",
+      "datesLabel": "Days",
+      "pickDates": "Change days",
       "hideCalendar": "Hide calendar",
-      "lockoutOverrideNote": "You picked days inside the lockout window, allowed by your permission.",
+      "lockoutOverrideNote": "You picked a day that is close. Make sure the teams can be ready.",
       "meetLink": "Google Meet link",
       "venueRequired": "Pick a venue when any day is on-site.",
       "meetLinkRequired": "Add a valid Google Meet link when any day is online.",
-      "impactHint": "Based on the changed fields, here is what happens to each team the request has reached.",
       "teamDone": "Completed",
       "teamWorking": "In progress",
-      "reasonField": "Reason for change",
-      "reasonHint": "Shown to affected teams and recorded in the request history.",
+      "reasonField": "Why the change?",
+      "reasonHint": "The teams get it with the change.",
       "reasonPlaceholder": "Example: Hall was booked by another club, moving dates.",
       "whatChangedReopened": "What changed (task reopened)",
       "whatChangedNotified": "Event details updated",
       "reasonLabel": "Reason",
-      "changedFrom": "Changed from {before}",
+      "changedFrom": "Was {before}",
       "emptyValue": "None",
       "yes": "Yes",
       "no": "No",
       "sections": {
         "basics": "Event basics",
-        "schedule": "Dates, times & mode",
-        "where": "Venue & Meet link",
-        "impact": "Impact on teams",
-        "reason": "Reason for change"
+        "schedule": "Days and times",
+        "where": "Place and link",
+        "impact": "What happens to the teams",
+        "reason": "Reason"
       },
       "actions": {
-        "reopen": "Reopen",
-        "notify": "Notify only",
-        "none": "No action"
+        "reopen": "Goes back to them",
+        "notify": "They are told",
+        "none": "Nothing changes"
       },
       "fields": {
         "title": "Event title",
@@ -2870,7 +2817,7 @@
       },
       "note": {
         "later": "Counts for {team} once the event is published. The team can change it until {date}.",
-        "counted": "Counted in {team}'s total. The team's changes until {date} apply straight away.",
+        "counted": "Counted for {team}. They can change it until {date}.",
         "cancelled": "The request was cancelled, so it earns no points."
       },
       "items": {
@@ -3105,7 +3052,7 @@
   },
   "eventHistory": {
     "title": "Who did what",
-    "hint": "Everything admins changed on this event, with who did it and when. Newest first.",
+    "hint": "Every change to the event. Newest first.",
     "unknown": "Someone",
     "showAll": "Show all {count}",
     "pipeline": "Its steps before publishing",
@@ -3415,7 +3362,8 @@
   },
   "createCustomEvent": {
     "errorDetail": "Error: {message}",
-    "unexpectedError": "An unexpected error occurred. Please contact support."
+    "unexpectedError": "An unexpected error occurred. Please contact support.",
+    "dayClosed": "One of these days is closed. Pick another, or open it from Booking days."
   },
   "monthlyTargets": {
     "title": "Monthly target",
@@ -3541,23 +3489,13 @@
     "notApplied": "Recommended, haven't registered"
   },
   "journey": {
-    "label": "How far the event has come",
-    "stops": {
-      "prep": "Prep",
-      "applicants": "Applicants",
-      "attendance": "Attendance",
-      "points": "Points",
-      "wrap": "Wrap-up"
-    },
+    "label": "The event's steps",
     "notYet": "Once it's out",
     "finished": "Done",
-    "here": "The event is here",
-    "progress": "{stop}, stop {n} of 5",
     "noTitle": "Untitled event",
     "noDates": "No dates",
     "noPoster": "No poster yet",
     "club": "Whole club",
-    "until": "until {when}",
     "since": "since {ago}",
     "expected": "Expected {day}",
     "late": "Was expected {day}",
@@ -3588,7 +3526,8 @@
       "registrationOpen": "Registration is open",
       "openDoor": "Out, anyone can walk in",
       "registrationClosed": "Registration closed, waiting for its day",
-      "registrationSoon": "Coming up soon, applicants left to review"
+      "registrationSoon": "Coming up soon, applicants left to review",
+      "filled": "Everything's filled in, just send it"
     },
     "do": {
       "complete": "Finish the details",
@@ -3602,15 +3541,48 @@
       "attend": "Take attendance",
       "wrap": "Send certificates",
       "openRegistration": "Open registration",
-      "review": "Review applicants"
+      "review": "Review applicants",
+      "send": "Send the request"
     },
     "today": "today",
-    "tomorrow": "tomorrow"
+    "tomorrow": "tomorrow",
+    "chapters": {
+      "request": "The request",
+      "teams": "Teams and publishing",
+      "prep": "Prep",
+      "event": "The event and after"
+    },
+    "steps": {
+      "event": "Event details",
+      "design_brief": "Design brief",
+      "logistics_brief": "Logistics brief",
+      "send": "Send",
+      "design": "Poster",
+      "logistics": "Confirm the place",
+      "media": "Announcement",
+      "publish": "Publish",
+      "applicants": "Applicants",
+      "attendance": "Attendance",
+      "points": "Points",
+      "wrap": "Wrap-up"
+    },
+    "word": {
+      "mine": "Your turn",
+      "back": "Sent back to fix",
+      "live": "Happening now",
+      "with": "With {who}",
+      "department": "its department",
+      "now": "Now",
+      "itsDay": "Waiting for its day",
+      "done": "Done",
+      "later": "Later"
+    },
+    "nowAt": "Now: {steps}",
+    "notMoving": "Not moving"
   },
   "booking": {
     "title": "Book an event",
-    "titleClose": "Close days",
-    "titleDays": "The club's days",
+    "titleDays": "Booking days",
     "department": "For which department?",
     "departmentPick": "Pick a department",
     "departments": {
@@ -3618,16 +3590,10 @@
       "others": "Other departments"
     },
     "failed": "That didn't save. Try again.",
-    "modes": {
-      "label": "What to do",
-      "book": "With the teams",
-      "direct": "Without the teams",
-      "close": "Close days"
-    },
     "days": "{count, plural, one {One day} other {# days}}",
     "book": {
       "start": "When is it?",
-      "hint": "Tap a free day. If it runs longer, keep tapping the days after it, up to {max}. The first day you can book is {lockout} days away.",
+      "hint": "Pick its day on the calendar. If it runs longer, keep tapping the days after it.",
       "means": "We hold them for you until <b>{when}</b>. Send the event's details before then, or the days open up for others.",
       "button": "Hold and add details",
       "done": "Held for you. Add the details now"
@@ -3647,7 +3613,10 @@
       "soon": "{day} is too soon",
       "soonWhy": "Design and Logistics need at least {lockout} days to get ready.",
       "askHint": "If only this day works, ask Logistics. If they say yes, it's held for you.",
-      "ask": "Ask for an exception"
+      "ask": "Ask for an exception",
+      "reopen": "Open this day",
+      "reopened": "The day is open",
+      "reopenFailed": "Couldn't open the day. Try again."
     },
     "ask": {
       "title": "Exception for {day}",
@@ -3659,15 +3628,9 @@
       "failed": "The request didn't go out. Try again.",
       "already": "Your department is waiting for an answer. You can ask for another day after that."
     },
-    "direct": {
-      "start": "Which day?",
-      "hint": "Pick any days, even past, closed or taken ones, next to each other or not.",
-      "means": "It skips Design, Logistics and Media. You write its details and publish it yourself.",
-      "button": "Add details"
-    },
     "close": {
-      "start": "Which days?",
-      "hint": "Tap the first day and the last. To open a closed day or change its reason, tap it.",
+      "start": "Closing days?",
+      "hint": "Pick the days on the calendar. To open a closed one, tap it.",
       "why": "Reason",
       "placeholder": "For example: final exams",
       "button": "Close them",
@@ -3709,7 +3672,12 @@
         "declined": "Declined",
         "withdrawn": "Withdrawn"
       }
-    }
+    },
+    "byHand": {
+      "when": "Don't need the teams, or did it already happen?",
+      "link": "Set it up yourself"
+    },
+    "titleLook": "Events calendar"
   },
   "tasks": {
     "title": {
@@ -3758,12 +3726,12 @@
   },
   "guide": {
     "title": "How the club runs",
-    "intro": "Every event takes six steps, from booking to certificates. The line of stages on an event's page shows where it is and whose turn it is.",
+    "intro": "An event goes through three stages: the request, the teams and publishing, then the event and after. The line at the top of its page shows every step and whose turn it is now.",
     "book": "Book an event",
     "steps": {
       "book": {
         "title": "A department books",
-        "body": "It picks days on the calendar and writes the event's details. The days are held for {hold} hours until it sends them."
+        "body": "It picks days on the calendar and fills in three parts: the event details, the design brief and the logistics brief. The days are held for {hold} hours until it sends them."
       },
       "prepare": {
         "title": "Design and Logistics get it ready",
@@ -3802,7 +3770,7 @@
       },
       "closed": {
         "q": "Why are some days closed?",
-        "a": "Logistics closes days when nothing can run, such as exams and holidays. Tap the day to see why and who closed it."
+        "a": "Logistics closes days when nothing can run, such as exams and holidays. Nobody can book a closed day until it is opened. Tap it to see why, and to ask for an exception."
       },
       "returned": {
         "q": "Design sent my event back",
@@ -3810,7 +3778,7 @@
       },
       "change": {
         "q": "I need to change something after sending",
-        "a": "Open the event and choose to amend the request. The teams are told what changed. If it's already published, edit it from its own page."
+        "a": "Open the event and choose \"Edit event details\". The teams are told what changed. If it is already published, edit it from its own page."
       },
       "access": {
         "q": "Who can use this panel?",
@@ -3822,7 +3790,7 @@
       },
       "direct": {
         "q": "The event already happened. How do I record it?",
-        "a": "A super admin, or anyone allowed to skip the teams, can create it on any day, even a past one. Then attendance and points work as usual."
+        "a": "On the booking page choose \"Set it up yourself\". You can pick a past day. Super admins and anyone allowed to skip the teams have it. Then attendance and points work as usual."
       }
     }
   },

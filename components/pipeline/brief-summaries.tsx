@@ -211,12 +211,6 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
           </>
         ) : null}
       </Facts>
-      {request.within_official_hours === false ? (
-        <p className="bg-yellow-soft text-yellow-ink flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
-          <Info className="size-3.5" aria-hidden="true" />
-          {t("officialHoursOutside")}
-        </p>
-      ) : null}
       <TextBlock label={t("description")} text={d.description} copy={full} />
       {full ? <TextBlock label={t("helpNeeded")} text={d.help_needed} /> : null}
     </div>

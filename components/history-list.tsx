@@ -37,7 +37,7 @@ export function HistoryList({
 }: {
   id: string;
   title: string;
-  hint: string;
+  hint?: string;
   entries: HistoryEntry[];
   /** "Show all 14" */
   showAll: (count: number) => string;
@@ -51,7 +51,7 @@ export function HistoryList({
   return (
     <section aria-labelledby={id} className="panel flex max-w-[860px] flex-col gap-1">
       <SectionHead id={id} title={title} count={entries.length || undefined} />
-      <p className="text-ink-2 py-1 text-[13px]">{hint}</p>
+      {hint ? <p className="text-ink-2 py-1 text-[13px]">{hint}</p> : null}
       {visible.length ? (
         <ol className="flex flex-col">
           {visible.map((entry, index) => (
