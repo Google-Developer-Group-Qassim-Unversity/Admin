@@ -25,7 +25,7 @@ export const DEPARTMENTS = {
 export const ALL_PERMS = [
   "admin.access", "events.view", "members.view", "club_structure.view", "events.create", "events.create_direct", "events.edit", "events.media_upload", "events.delete",
   "attendance.take", "attendance.backfill", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
-  "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "points.catalogue", "points.custom", "points.request", "points.request_review",
+  "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "projects.review", "projects.review_all", "projects.hide", "projects.intake", "projects.feature", "projects.delete", "points.catalogue", "points.custom", "points.request", "points.request_review",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
   "pipeline.request", "pipeline.bans", "pipeline.answer_exceptions", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
   "kpi.view", "kpi.targets", "cache.reset", "forms.admin", "settings.template_form",

@@ -11,6 +11,7 @@ import type {
   EventPhase,
   EventStatus,
   FormType,
+  ProjectStatus,
   RegistrationStatus,
 } from "@/lib/api-types";
 import {
@@ -62,6 +63,14 @@ export const GOOGLE_AUTH_TONE: Record<"connected" | "unreachable" | "expired", S
   connected: "green",
   unreachable: "yellow",
   expired: "red",
+};
+
+/** A member's project: waiting for a decision, in the gallery, or sent back. */
+export const PROJECT_TONE: Record<ProjectStatus, StateTone> = {
+  draft: "gray",
+  pending: "yellow",
+  approved: "green",
+  rejected: "red",
 };
 
 const PILL = "inline-flex w-fit items-center gap-1.5 h-[26px] rounded-full px-2.5 text-[13px] leading-none font-bold whitespace-nowrap";
