@@ -171,8 +171,8 @@ export function DraftBar({
         ) : null}
         {left ? (
           <p className="text-yellow-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
-            <ListTodo className="size-[18px] shrink-0" />
-            <span className="whitespace-nowrap md:hidden">{t("leftShort", { count: left })}</span>
+            <ListTodo className="size-[18px] shrink-0 max-md:hidden" />
+            <span className="min-[360px]:whitespace-nowrap md:hidden">{t("leftShort", { count: left })}</span>
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (
@@ -189,7 +189,7 @@ export function DraftBar({
       <div className="flex shrink-0 gap-2">
         {!isReturned ? (
           <Button variant="outline" size="lg" className="max-md:h-11 max-md:px-3" onClick={onFinishLater} disabled={busy}>
-            <Clock className="max-[359px]:hidden" />
+            <Clock className="max-md:hidden" />
             {t("finishLater")}
           </Button>
         ) : null}
