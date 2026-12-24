@@ -40,7 +40,7 @@ export function EventAction({
           </h2>
           {hint ? <p className="text-ink-2 mt-0.5 text-[15px] text-pretty">{hint}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap gap-2 empty:hidden max-sm:w-full max-sm:*:flex-1">{actions}</div> : null}
+        {actions ? <div className="flex flex-wrap gap-2 empty:hidden max-sm:w-full max-sm:[&>*:not([data-size=icon])]:flex-1">{actions}</div> : null}
       </div>
       {children}
     </>

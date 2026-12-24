@@ -16,10 +16,9 @@ const SHAPES: React.ReactNode[] = [
     <path d="M116 72l54 53" stroke="var(--shape-2)" />
     <path d="M170 125l-54 53" />
   </g>,
-  <g key="arches" fill="var(--shape)">
-    <path d="M14 260V166a26 26 0 0 1 52 0v94z" />
-    <path d="M74 260V92a26 26 0 0 1 52 0v168z" fill="var(--shape-2)" />
-    <path d="M134 260V130a26 26 0 0 1 52 0v130z" />
+  <g key="arches" fill="none" strokeWidth="30">
+    <path d="M29 260V140a71 71 0 0 1 142 0v120" stroke="var(--shape)" />
+    <path d="M73 260V140a27 27 0 0 1 54 0v120" stroke="var(--shape-2)" />
   </g>,
   <g key="ring">
     <circle cx="100" cy="125" r="66" fill="none" stroke="var(--shape)" strokeWidth="34" />

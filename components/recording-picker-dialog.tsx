@@ -111,12 +111,12 @@ function CandidateRow({ eventId, candidate, onApproved }: CandidateRowProps) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isPublic ? (
-            <Badge variant="secondary" className="flex items-center gap-1 text-emerald-700 bg-emerald-500/10 dark:text-emerald-300">
+            <Badge variant="secondary" className="flex items-center gap-1 bg-green-soft text-green-ink">
               <Globe className="h-3 w-3" />
               {t('recordingPublicBadge')}
             </Badge>
           ) : (
-            <Badge variant="outline" className="flex items-center gap-1 text-amber-700 bg-amber-500/10 dark:text-amber-300">
+            <Badge variant="outline" className="flex items-center gap-1 bg-yellow-soft text-yellow-ink">
               <Lock className="h-3 w-3" />
               {t('recordingPrivateBadge')}
             </Badge>
@@ -242,11 +242,11 @@ export function RecordingPickerDialog({ eventId }: RecordingPickerDialogProps) {
               </AlertDescription>
             </Alert>
           ) : data?.state === 'processing' ? (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-5 text-center space-y-3">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">
+            <div className="bg-yellow-soft text-yellow-ink rounded-xl p-5 text-center space-y-3">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-yellow-soft text-yellow-ink">
                 <Clock className="h-5 w-5" />
               </div>
-              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+              <p className="text-sm font-medium text-yellow-ink">
                 {t('recordingStateProcessing')}
               </p>
               <Button

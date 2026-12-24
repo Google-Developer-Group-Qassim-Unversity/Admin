@@ -31,7 +31,7 @@ function QRDisplayContent() {
   }
 
   return (
-    <main className="bg-card relative isolate grid min-h-svh content-center justify-items-center gap-6 overflow-hidden p-5 text-center landscape:grid-cols-[minmax(0,1fr)_auto] landscape:items-center landscape:justify-items-stretch landscape:gap-[clamp(28px,6vw,96px)] landscape:px-[clamp(20px,6vw,96px)] landscape:py-[clamp(20px,4vw,64px)] landscape:text-start">
+    <main data-tone="blue" className="flood relative isolate grid min-h-svh content-center justify-items-center gap-6 overflow-hidden p-5 text-center landscape:grid-cols-[minmax(0,1fr)_auto] landscape:items-center landscape:justify-items-stretch landscape:gap-[clamp(28px,6vw,96px)] landscape:px-[clamp(20px,6vw,96px)] landscape:py-[clamp(20px,4vw,64px)] landscape:text-start">
       <section className="flex min-w-0 flex-col landscape:self-start">
         <div className="flex items-center gap-3.5 text-[clamp(18px,1.7vw,28px)] font-extrabold portrait:justify-center">
           <GdgLogo height={35} priority />
@@ -46,7 +46,7 @@ function QRDisplayContent() {
         <p className="text-ink-2 mt-3 text-[clamp(17px,2vw,34px)] leading-normal text-balance">{t('hint')}</p>
         <Faces mood="happy" className="mt-[6vh] hidden w-[clamp(140px,18vw,300px)] landscape:block" />
       </section>
-      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 shadow-[var(--shadow-float)] landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2 dark:shadow-none">
+      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2">
         <QRCodeSVG
           value={url}
           size={560}

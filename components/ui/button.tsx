@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
  * `danger` confirms it.
  */
 const buttonVariants = cva(
-  "rounded-lg border border-transparent bg-clip-padding text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:bg-surface-3 disabled:text-ink-3 disabled:shadow-none [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none",
+  "rounded-lg border border-transparent bg-clip-padding text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:bg-foreground/10 disabled:text-ink-3 disabled:shadow-none [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none",
   {
     variants: {
       variant: {
