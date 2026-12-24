@@ -36,11 +36,13 @@ const TABS: readonly PointsTab[] = [
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perms: ["kpi.targets"] },
 ];
 
-function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  const show = () => el?.scrollIntoView({ block: "nearest", inline: "center" });
-  show();
-  // The tabs change width when the web font arrives.
-  void document.fonts?.ready.then(show);
+/** Keeps the open tab in view: the row grows after it first shows, when the web font and the waiting count arrive. */
+function keepInView(el: HTMLAnchorElement | null) {
+  const row = el?.parentElement;
+  if (!el || !row) return;
+  const watch = new ResizeObserver(() => el.scrollIntoView({ block: "nearest", inline: "center" }));
+  for (const tab of row.children) watch.observe(tab);
+  return () => watch.disconnect();
 }
 
 export default function PointsLayout({
@@ -108,7 +110,7 @@ export default function PointsLayout({
                 key={tab.key}
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
-                ref={isActive ? scrollIntoViewOnMount : undefined}
+                ref={isActive ? keepInView : undefined}
                 className={`relative flex min-h-12 shrink-0 items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors ${
                   isActive ? "text-foreground font-bold" : "text-ink-2 hover:text-foreground font-medium"
                 }`}

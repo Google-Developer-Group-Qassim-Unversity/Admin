@@ -73,6 +73,7 @@ export function Poster({
   seed,
   sizes,
   label,
+  large = false,
   className,
 }: {
   src: string | null;
@@ -81,8 +82,18 @@ export function Poster({
   sizes: string;
   /** Written on the tile at full size: who the poster is waiting for. */
   label?: React.ReactNode;
+  /** Big enough for the department's shape to fill what a square or wide picture leaves. */
+  large?: boolean;
   className?: string;
 }) {
+  if (src && large) {
+    return (
+      <span style={{ background: tileColour(seed) }} className={cn("relative flex aspect-[4/5] shrink-0 flex-col overflow-hidden", className)}>
+        <ShapeTile seed={seed} className="min-h-0 flex-1" />
+        <Image src={src} alt="" width={400} height={500} sizes={sizes} className="h-auto max-h-full w-full shrink-0 object-contain" />
+      </span>
+    );
+  }
   if (src) {
     return (
       <span style={{ background: tileColour(seed) }} className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
@@ -98,7 +109,7 @@ export function Poster({
   );
 }
 
-/** `Poster` for an event row. */
+/** `Poster` at full size, for the grid of events. */
 export function EventPoster({
   event,
   sizes,
@@ -110,5 +121,5 @@ export function EventPoster({
   label?: React.ReactNode;
   className?: string;
 }) {
-  return <Poster src={posterUrl(event)} seed={event.department_id} sizes={sizes} label={label} className={className} />;
+  return <Poster src={posterUrl(event)} seed={event.department_id} sizes={sizes} label={label} large className={className} />;
 }

@@ -436,7 +436,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
   return (
     <header className="bg-background sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-20 lg:ps-7 lg:pe-7">
-        <Link href="/" className={cn(BRAND_LINK, "-ms-2 grid size-11 shrink-0 place-items-center lg:hidden")} aria-label={t("goHome")}>
+        <Link href="/" className={cn(BRAND_LINK, "grid h-11 min-w-11 shrink-0 place-items-center lg:hidden")} aria-label={t("goHome")}>
           <GdgLogo height={24} priority />
         </Link>
 

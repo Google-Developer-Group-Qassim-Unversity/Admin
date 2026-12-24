@@ -114,7 +114,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
   form is `variant="field"`, so it looks like the fields around it. Deleting asks first, with
   `AlertDialog`.
 - **Posters** always sit in a 4:5 frame. An upload with another shape is shown whole on the
-  department's colour, never cropped. With no upload, the department's `ShapeTile` stands in.
+  department's colour, never cropped; in the grid of finished events the department's shape fills the room it
+  leaves (`large`). With no upload, the department's `ShapeTile` stands in.
 - **An event's pages** put what the event waits for in its header, with `EventAction`, so the state and the
   button that changes it are one thing.
 - Toasts confirm what just happened in one line.

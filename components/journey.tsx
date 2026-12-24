@@ -209,7 +209,7 @@ export function JourneyChip({ journey: j }: { journey: Journey }) {
           <span className="line-clamp-2">{words.say(j)}</span>
         </span>
       </div>
-      <FloodCard as="div" tone={j.tone} aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover:-translate-x-1 ltr:group-hover:translate-x-1">
+      <FloodCard as="div" tone={j.tone} aria-hidden="true" className="dark:data-[tone=yellow]:bg-primary! dark:data-[tone=yellow]:text-primary-foreground! grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover:-translate-x-1 ltr:group-hover:translate-x-1">
         <ArrowLeft className="size-5 ltr:-scale-x-100" strokeWidth={2.4} />
       </FloodCard>
     </li>

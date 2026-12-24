@@ -41,7 +41,7 @@ export function PageTitle({
         ? createPortal(
             <div className="flex min-w-0 items-center gap-1 max-lg:hidden">
               {arrow}
-              <h1 className="line-clamp-2 text-[27px] leading-[1.2] font-black">{title}</h1>
+              <h1 className="truncate text-[27px] leading-[1.3] font-black">{title}</h1>
             </div>,
             slot,
           )
