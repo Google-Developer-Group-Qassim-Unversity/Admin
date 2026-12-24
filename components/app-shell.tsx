@@ -50,7 +50,7 @@ import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import { useInbox, usePipelineOverview } from "@/hooks/use-pipeline";
 import type { Perm } from "@/lib/access";
-import { journeyOfRequest } from "@/lib/journey";
+import { isAbandoned, journeyOfRequest } from "@/lib/journey";
 import type { PipelineTeam } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
 
@@ -206,7 +206,7 @@ function useWaiting(): Record<string, number> {
       if (item.status === "open" && role.ownsTeam(item.team)) out[`/pipeline/${item.team}`] = (out[`/pipeline/${item.team}`] ?? 0) + 1;
     }
     out["/events"] = (overview.data?.items ?? []).filter(
-      (r) => reader.ownsDepartment(r.department.id) && journeyOfRequest(r, { ...reader, ownsTeam: () => false }, now)?.action,
+      (r) => !isAbandoned(r, now) && reader.ownsDepartment(r.department.id) && journeyOfRequest(r, { ...reader, ownsTeam: () => false }, now)?.action,
     ).length;
     return out;
   }, [inbox.data, overview.data, reader, role, now]);
@@ -311,7 +311,7 @@ function BottomNav() {
   const tabs = primary.map((item) => {
     const active = item.href === activeHref;
     const count = waiting[item.href] ?? 0;
-    const label = item.team ? t("tasksShort") : t(item.key);
+    const label = item.team ? t("tasksShort") : item.key === "clubStructure" ? t("clubShort") : t(item.key);
     return (
       <li key={item.href} className="min-w-0">
         <Link

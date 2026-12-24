@@ -58,7 +58,7 @@ function Booking({ me }: { me: PipelineMe }) {
           value={mode}
           onValueChange={(m) => router.replace(m === modes[0] ? "/pipeline" : `/pipeline?mode=${m}`, { scroll: false })}
           options={modes.map((m) => ({ value: m, label: t(`modes.${m}`) }))}
-          className="sm:w-fit sm:*:px-5"
+          className="sm:w-fit sm:*:flex-auto sm:*:px-5 sm:*:whitespace-nowrap"
         />
       ) : null}
       <ExceptionsList answering />

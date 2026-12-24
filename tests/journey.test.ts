@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { Event } from "../lib/api-types";
 import type { EventRequestSummary } from "../lib/pipeline-types";
 // @ts-expect-error Node's strip-types runner requires the source extension.
-import { FINISHED, byUrgency, journeyOfEvent, journeyOfRequest, type Reader } from "../lib/journey.ts";
+import { FINISHED, byUrgency, isAbandoned, journeyOfEvent, journeyOfRequest, type Reader } from "../lib/journey.ts";
 
 const NOW = Date.parse("2026-12-10T12:00:00");
 const LEAD: Reader = { ownsDepartment: (id) => id === 1, ownsTeam: () => false };
@@ -57,6 +57,15 @@ test("an event moves from applicants to finished", () => {
   assert.equal(at({ ...past, attendance_count: 0 }).say.key, "noAttendance");
   assert.equal(at({ ...past, attendance_count: 40 }, 12).say.key, "certificates");
   assert.equal(at({ ...past, attendance_count: 40 }).at, FINISHED);
+  const old = { ...past, start_datetime: "2026-10-01T18:00:00", end_datetime: "2026-10-01T20:00:00" };
+  assert.equal(at({ ...old, attendance_count: 40 }, 12).at, FINISHED);
+});
+
+test("a draft that lost its days weeks ago is nobody's turn", () => {
+  const draft = { stage: "draft" as const, undated_reason: "hold_expired" as const };
+  assert.equal(isAbandoned({ ...draft, requested_at: "2026-11-01T00:00:00Z" }, NOW), true);
+  assert.equal(isAbandoned({ ...draft, requested_at: "2026-12-08T00:00:00Z" }, NOW), false);
+  assert.equal(isAbandoned({ stage: "draft", undated_reason: null, requested_at: "2026-11-01T00:00:00Z" }, NOW), false);
 });
 
 test("another department's event never asks for anything", () => {

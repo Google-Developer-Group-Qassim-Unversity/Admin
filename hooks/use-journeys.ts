@@ -40,7 +40,7 @@ export function useOwedCertificatesOf(event: Event | undefined, now: number): nu
     queryKey: ["certificates", "eligible", event?.id],
     queryFn: () => api.certificates.eligibleCount(event!.id),
     staleTime: 5 * 60_000,
-    enabled: !!event && event.status === "published" && isEventEnded(event, now) && can("emails.event"),
+    enabled: !!event && event.status === "published" && isEventEnded(event, now) && can("emails.event", event.department_id),
   });
   return data?.eligible_count ?? 0;
 }

@@ -47,6 +47,7 @@ import {
   useUnpublishEvent,
   useUpdateEventRegistration,
 } from "@/hooks/use-event";
+import { useAccess } from "@/hooks/use-access";
 import { resolveEffectiveRegistration, resolveEventPhase } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { config } from "@/lib/config";
@@ -70,6 +71,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
   const tr = useTranslations("eventManage.registration");
   const tc = useTranslations("common.actions");
   const fmt = useFormatters();
+  const { can } = useAccess();
+  const canEdit = can("events.edit", event.department_id);
 
   const publishEvent = usePublishEvent();
   const unpublishEvent = useUnpublishEvent();
@@ -228,7 +231,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
   const isDraftPastDate = event.status === "draft" && phase === "ended";
   const showOverflowMenu =
-    (event.status === "draft" && requiresRegistration) || event.status === "published";
+    canEdit &&
+    ((event.status === "draft" && requiresRegistration) || event.status === "published");
+  // Everyone reads where the event stands; only who can act on it gets a button.
+  const showPrimary =
+    canEdit ||
+    (event.status === "published" &&
+      (phase === "live" ? can("attendance.take", event.department_id) : phase !== "ended" && !requiresRegistration));
 
   const renderPrimaryAction = () => {
     if (event.status === "cancelled") {
@@ -391,7 +400,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </div>
   
           <div className="flex flex-col gap-3">
-            {isDraftPastDate ? (
+            {isDraftPastDate && canEdit ? (
               <div className="bg-red-soft text-red-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -403,8 +412,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
               </div>
             ) : null}
   
-            <div className="flex flex-wrap items-center gap-2">
-              {renderPrimaryAction()}
+            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+              {showPrimary ? renderPrimaryAction() : null}
   
               {showOverflowMenu ? (
                 <DropdownMenu>

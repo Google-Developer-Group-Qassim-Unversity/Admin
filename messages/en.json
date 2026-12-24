@@ -273,7 +273,8 @@
       "logistics": "Logistics tasks",
       "media": "Media tasks"
     },
-    "tasksShort": "Tasks"
+    "tasksShort": "Tasks",
+    "clubShort": "Club"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -326,10 +327,10 @@
       "button": "Open Settings"
     },
     "hi": "Hi {name}",
-    "next": "Your turn",
     "clear": {
       "title": "Nothing's waiting for you today",
-      "body": "Everything's moving. If you have an event in mind, now's the time."
+      "body": "Everything's moving. If you have an event in mind, now's the time.",
+      "bodyRest": "Everything's moving."
     },
     "book": "Book an event",
     "more": "{count, plural, one {and # more is waiting for you} other {and # more are waiting for you}}",
@@ -354,7 +355,10 @@
       "emails": "emails in the last 24 hours",
       "pending": "{count} haven't verified their account"
     },
-    "holdLeft": "{time} left"
+    "holdLeft": "{time} left",
+    "hello": "Hi",
+    "mineEmptyRest": "Nothing coming up.",
+    "next": "Your turn"
   },
   "accessDenied": {
     "fallbackTitle": "Access Denied",

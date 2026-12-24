@@ -33,6 +33,7 @@ import { useAccess } from "@/hooks/use-access";
 import { useFormData, useFormSchema } from "@/hooks/use-form-data";
 import { useRemoveRecommendation } from "@/hooks/use-recommendations";
 import { useAcceptSubmissions, useResetEmailSent, useSubmissions } from "@/hooks/use-submissions";
+import { isEventEnded } from "@/lib/event-lifecycle";
 import { errorMessage } from "@/lib/api/errors";
 import { useTimeAgo } from "@/lib/format";
 import { mapSchemaToTitleAnswers, type FormResponse } from "@/lib/googl-parser";
@@ -193,7 +194,7 @@ export default function ApplicantsPage() {
 
   return (
     <>
-      {unsent.length && canSend ? (
+      {unsent.length && canSend && !isEventEnded(event) ? (
         <FloodCard tone="yellow" aria-labelledby="unsent" className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5 sm:px-6">
           <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-full">
             <Mail className="size-6" strokeWidth={2.2} />
