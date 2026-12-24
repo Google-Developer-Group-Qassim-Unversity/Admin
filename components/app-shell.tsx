@@ -172,11 +172,11 @@ function NavLinks() {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-[16px] px-1.5 text-[16px] transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                  active ? "bg-card text-foreground font-extrabold shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground hover:bg-surface-3/60 font-bold",
+                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-lg px-1.5 text-[16px] transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  active ? "bg-sidebar-accent text-foreground font-bold" : "text-ink-2 hover:text-foreground hover:bg-surface-3/60 font-medium",
                 )}
               >
-                <span className={cn("grid h-[30px] w-11 shrink-0 place-items-center rounded-full", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+                <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center", active ? "text-blue" : "text-ink-3")}>
                   <Icon className="size-[19px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{t(item.key)}</span>
@@ -233,7 +233,8 @@ function Sidebar() {
   const { can } = useAccess();
 
   return (
-    <aside className="border-line/70 sticky top-0 z-[41] hidden h-svh w-[256px] shrink-0 flex-col gap-5 self-start border-e px-4 pt-6 pb-4 lg:flex">
+    <aside className="bg-sidebar z-[41] w-[256px] shrink-0 max-lg:hidden">
+      <div className="sticky top-0 flex h-svh flex-col gap-5 px-4 pt-6 pb-4">
       <div className="px-2">
         <BrandBlock size="lg" />
       </div>
@@ -248,6 +249,7 @@ function Sidebar() {
       <nav aria-label={t("menu")} className="no-scrollbar -mx-2 flex-1 overflow-y-auto px-2 pb-3">
         <NavLinks />
       </nav>
+      </div>
     </aside>
   );
 }
@@ -282,7 +284,7 @@ function useMobileNav(slots: number) {
 function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; label: string; active: boolean; count?: number }) {
   return (
     <>
-      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "bg-blue-soft text-blue-ink" : "text-ink-3")}>
         <Icon className="size-5" strokeWidth={2.1} />
         {count > 0 ? (
           <Count tone="yellow" className="ring-card absolute -top-1 -end-0.5 h-[18px] min-w-[18px] px-1 ring-2">
@@ -331,7 +333,7 @@ function BottomNav() {
     <nav
       aria-label={t("menu")}
       data-tab-bar=""
-      className="bg-card/90 border-line fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-4xl border px-1.5 shadow-[var(--e3)] backdrop-blur-xl lg:hidden"
+      className="bg-card border-line fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-4xl border px-1.5 shadow-[var(--shadow-float)] lg:hidden"
     >
       <ul className="grid h-[70px] auto-cols-fr grid-flow-col">
         {canBook ? (
@@ -398,7 +400,7 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
                     active ? "bg-surface-2 text-foreground font-extrabold" : "text-ink-2 font-bold",
                   )}
                 >
-                  <span className={cn("grid h-[30px] w-11 shrink-0 place-items-center rounded-full", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+                  <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center", active ? "text-blue" : "text-ink-3")}>
                     <Icon className="size-[19px]" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">{t(item.key)}</span>
@@ -431,7 +433,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
   const current = activeNavItem(pathname);
 
   return (
-    <header className="top-fade sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
+    <header className="bg-background sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-20 lg:ps-7 lg:pe-7">
         <Link href="/" className="-ms-1 flex shrink-0 rounded-lg p-1 lg:hidden" aria-label={t("brand")}>
           <GdgLogo height={24} priority />
@@ -447,7 +449,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
         <button
           type="button"
           onClick={onOpenSearch}
-          className="bg-card border-line text-ink-3 hover:border-line-strong border shadow-[var(--e1)] focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 xl:flex"
+          className="bg-surface-2 text-ink-3 hover:bg-surface-3 focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 xl:flex"
         >
           <Search className="size-[17px] shrink-0" />
           <span className="flex-1 truncate">{t("searchShort")}</span>

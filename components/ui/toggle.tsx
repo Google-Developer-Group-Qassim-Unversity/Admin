@@ -12,7 +12,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "text-ink-2 rounded-lg px-4! font-bold bg-transparent hover:bg-transparent data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground data-[state=on]:shadow-[var(--e1)]",
+        outline: "text-ink-2 rounded-lg px-4! font-bold bg-transparent hover:bg-transparent data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground",
       },
       size: {
         default: "h-11 min-w-11 px-3",

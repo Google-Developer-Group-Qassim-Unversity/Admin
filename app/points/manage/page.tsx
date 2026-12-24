@@ -147,7 +147,7 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
-      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10 shadow-[var(--shadow-lift)]" : ""}`}
+      className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10" : ""}`}
     >
       <TableCell>
         <div className="flex items-center gap-2">

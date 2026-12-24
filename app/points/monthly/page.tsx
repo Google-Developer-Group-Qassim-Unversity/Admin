@@ -31,11 +31,11 @@ function currentRiyadhMonth(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }).slice(0, 7);
 }
 
-/** The first three places wear the medal colours, as on the members' leaderboard. */
+/** The first three places stand out from the rest. */
 const MEDALS: Record<number, string> = {
-  1: "bg-[var(--gold)] text-pill-ink",
-  2: "bg-[var(--silver)] text-pill-ink",
-  3: "bg-[var(--bronze)] text-pill-ink",
+  1: "bg-yellow text-pill-ink",
+  2: "bg-surface-3 text-foreground",
+  3: "bg-red-soft text-red-ink",
 };
 
 function RankListRow({

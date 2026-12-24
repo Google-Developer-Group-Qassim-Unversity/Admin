@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Award, CheckCircle, ChevronDown, Loader2, MailPlus } from "lucide-react";
+import { CheckCircle, ChevronDown, Loader2, MailPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FloodCard } from "@/components/flood-card";
+import { EventAction } from "@/components/event-action";
 import { SectionHead } from "@/components/gdg";
 import type { Gender } from "@/lib/api-types";
 import { useAuth } from "@clerk/nextjs";
@@ -211,15 +211,11 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           </section>
         )
       ) : notSentCount && !activeJob ? (
-        <FloodCard tone="yellow" aria-labelledby="certificates" className="flex flex-col gap-4 p-5 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-            <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-full">
-              <Award className="size-6" strokeWidth={2.2} />
-            </span>
-            <h2 id="certificates" className="min-w-0 flex-1 basis-56 text-[20px] leading-snug font-black text-balance">
-              {t("owed", { count: notSentCount })}
-            </h2>
-            <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col">
+        <EventAction
+          id="certificates"
+          title={t("owed", { count: notSentCount })}
+          actions={
+            <>
               <Button size="xl" onClick={handleSend} disabled={isSending}>
                 {isSending ? <Loader2 className="animate-spin" /> : null}
                 {t(isSending ? "sending" : "send")}
@@ -227,8 +223,9 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
               <Button variant="outline" size="xl" onClick={() => setIsCustomEmailOpen(true)}>
                 {t("sendCustomEmail")}
               </Button>
-            </div>
-          </div>
+            </>
+          }
+        >
           <Collapsible>
             <CollapsibleTrigger className="group focus-visible:outline-ring flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-bold outline-none focus-visible:outline-2">
               {t("whoOwed")}
@@ -244,7 +241,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
               </ul>
             </CollapsibleContent>
           </Collapsible>
-        </FloodCard>
+        </EventAction>
       ) : null}
 
       {data && (sentCount || logs.length || !notSentCount) ? (

@@ -316,7 +316,7 @@ export function SlidesDropzone({ eventId, onDriveUnconfigured }: SlidesDropzoneP
           onDrop={handleModalDrop}
         >
           {isModalDragging && (
-            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 rounded-xl bg-background/95 backdrop-blur-xs border-2 border-dashed border-primary text-primary animate-in fade-in-0 duration-150 pointer-events-none">
+            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 rounded-xl bg-background border-2 border-dashed border-primary text-primary animate-in fade-in-0 duration-150 pointer-events-none">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                 <Upload className="h-6 w-6 animate-bounce" />
               </div>

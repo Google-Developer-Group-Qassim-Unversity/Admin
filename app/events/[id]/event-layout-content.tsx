@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { CalendarX, Pencil } from "lucide-react";
 
+import { EventActionSlotContext } from "@/components/event-action";
 import { EventHeader } from "@/components/event-header";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -26,6 +27,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   const pathname = usePathname();
 
   const { data: event, isLoading, error, refetch } = useEvent(eventId);
+  const [slot, setSlot] = React.useState<HTMLElement | null>(null);
   const { can } = useAccess();
   const { reader } = useReader();
   const [now] = React.useState(() => Date.now());
@@ -71,7 +73,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   }
 
   const cancelled = event.status === "cancelled";
-  // A cancelled event keeps its place on the ribbon; the line under its name says it was cancelled.
+  // A cancelled event keeps its place on the line; the line under its name says it was cancelled.
   const found = journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
   // A draft whose day passed is over, but it never left preparation.
   const journey = found.say.key === "oldDraft" ? { ...found, at: 0 } : found;
@@ -88,6 +90,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 lg:mx-0">
         <EventHeader
+          actionRef={setSlot}
           journey={journey}
           back={{ href: backHref, label: backLabel }}
           looking={looking}
@@ -102,16 +105,18 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           status={cancelled ? <span className="text-red-ink">{t("cancelled")}</span> : undefined}
           actions={
             !held && can("events.edit", event.department_id) ? (
-              <Button asChild variant="outline" className="shrink-0 max-sm:size-[54px] max-sm:p-0">
+              <Button asChild variant="outline" className="shrink-0">
                 <Link href={`${root}/edit`} aria-current={pathname === `${root}/edit` ? "page" : undefined}>
                   <Pencil />
-                  <span className="max-sm:sr-only">{t("edit")}</span>
+                  {t("edit")}
                 </Link>
               </Button>
             ) : null
           }
         />
-        <div className="flex flex-col gap-6">{children}</div>
+        <div className="flex flex-col gap-6">
+          <EventActionSlotContext value={slot}>{children}</EventActionSlotContext>
+        </div>
       </div>
     </EventProvider>
   );

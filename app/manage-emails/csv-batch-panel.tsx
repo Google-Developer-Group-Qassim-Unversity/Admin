@@ -551,7 +551,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
 
       <div className="min-w-0 md:col-span-8 space-y-4 relative">
         {isCheckingAttendance && (
-          <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] z-50 flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 rounded-xl border">
+          <div className="absolute inset-0 bg-background/85 z-50 flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 rounded-xl border">
             <Loader2 className="text-ink-2 size-8 animate-spin motion-reduce:animate-none" />
             <p className="text-sm font-medium">{t("verifyingAttendance")}</p>
           </div>

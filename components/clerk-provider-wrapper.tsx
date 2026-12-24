@@ -102,8 +102,8 @@ export function ClerkProviderWrapper({
         elements: {
           headerTitle: "font-display! text-2xl! font-extrabold!",
           // Clerk draws edges as faint shadows, which vanish on our white card.
-          formButtonPrimary: "h-11! rounded-full! bg-primary! bg-none! text-primary-foreground! text-sm! font-bold! shadow-none! after:hidden!",
-          socialButtonsBlockButton: "border-line-strong! text-foreground! h-11! rounded-full! border! bg-transparent! shadow-none!",
+          formButtonPrimary: "h-11! rounded-lg! bg-primary! bg-none! text-primary-foreground! text-sm! font-bold! shadow-none! after:hidden!",
+          socialButtonsBlockButton: "border-line-strong! text-foreground! h-11! rounded-lg! border! bg-transparent! shadow-none!",
           socialButtonsBlockButtonText: "text-foreground! text-sm! font-bold!",
           formFieldInput: "border-input! min-h-11! rounded-lg! border! shadow-none!",
           formFieldInput__identifier: "[direction:ltr]!",

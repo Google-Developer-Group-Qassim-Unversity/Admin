@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Inbox, Plus, Sparkles, TrendingDown } from "lucide-react";
 
-import { FloodCard, LoopArt, LoopArtWide } from "@/components/flood-card";
+import { FloodCard } from "@/components/flood-card";
+import { ShapeTile } from "@/components/shapes";
 import { EmptyLine, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -93,10 +94,8 @@ export default function DepartmentPointsPage() {
       {totals.isPending ? (
         <Skeleton className="h-56 w-full rounded-4xl" />
       ) : own ? (
-        <FloodCard tone="yellow" aria-labelledby="own-points" className="flex flex-col sm:min-h-56">
-          <LoopArt className="absolute inset-y-0 end-0 -z-10 h-full w-[260px] max-sm:hidden" />
-          <LoopArtWide className="-mb-3 h-[84px] w-full sm:hidden" />
-          <div className="flex flex-1 flex-col justify-center p-5 sm:max-w-[calc(100%-230px)] sm:p-8">
+        <FloodCard tone="blue" aria-labelledby="own-points" className="flex sm:min-h-56">
+          <div className="flex flex-1 flex-col min-w-0 justify-center p-5 sm:p-8">
             <h2 id="own-points" className="text-[20px] font-black text-balance sm:text-[24px]">
               {t(place <= 10 ? `place.${place as 1}` : "place.later", { place, department: name(own) })}
             </h2>
@@ -117,13 +116,14 @@ export default function DepartmentPointsPage() {
               </Button>
             ) : null}
           </div>
+          <ShapeTile seed={id} className="w-[84px] shrink-0 self-stretch sm:w-[220px]" />
         </FloodCard>
       ) : !failed ? (
         <EmptyLine>{t("unranked")}</EmptyLine>
       ) : null}
 
       {waiting ? (
-        <Link href="/points/requests" className="panel flex items-center gap-3 p-4! font-bold outline-none hover:shadow-[var(--e2)] focus-visible:outline-2">
+        <Link href="/points/requests" className="panel flex items-center gap-3 p-4! font-bold outline-none focus-visible:outline-2">
           <IconTile tone="yellow" icon={Inbox} />
           <span className="flex-1">{t("waiting", { count: waiting })}</span>
           <span className="text-blue-ink text-[15px]">{t("review")}</span>
@@ -186,7 +186,7 @@ export default function DepartmentPointsPage() {
                     </span>
                     <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
                       <span
-                        className={cn("block h-full rounded-full", isOwn ? "[background:var(--pill)]" : "bg-blue opacity-45")}
+                        className={cn("block h-full rounded-full", isOwn ? "bg-[var(--st-blue)]" : "bg-line-strong")}
                         style={{ width: `${(Math.max(row.total_points, 0) / top) * 100}%` }}
                       />
                     </span>

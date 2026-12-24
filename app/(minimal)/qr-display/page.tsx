@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { GdgLogo } from '@/components/brand-mark';
-import { Ribbon } from '@/components/ribbon';
+import { Faces } from '@/components/flood-card';
 
 /**
  * The projector screen: the attendance QR big enough to scan from the back of
@@ -32,12 +32,6 @@ function QRDisplayContent() {
 
   return (
     <main className="bg-card relative isolate grid min-h-svh content-center justify-items-center gap-6 overflow-hidden p-5 text-center landscape:grid-cols-[minmax(0,1fr)_auto] landscape:items-center landscape:justify-items-stretch landscape:gap-[clamp(28px,6vw,96px)] landscape:px-[clamp(20px,6vw,96px)] landscape:py-[clamp(20px,4vw,64px)] landscape:text-start">
-      <Ribbon
-        box={[880, 420]}
-        stroke={34}
-        d="M 1300 380 C 1000 200, 860 200, 760 240 S 600 326, 480 310 C 330 292, 340 150, 440 160 C 560 172, 500 350, 330 350 C 180 350, 120 250, -900 420"
-        className="absolute start-0 -bottom-[7%] -z-10 hidden h-[44%] w-[66%] overflow-visible landscape:block"
-      />
       <section className="flex min-w-0 flex-col landscape:self-start">
         <div className="flex items-center gap-3.5 text-[clamp(18px,1.7vw,28px)] font-extrabold portrait:justify-center">
           <GdgLogo height={35} priority />
@@ -50,8 +44,9 @@ function QRDisplayContent() {
         ) : null}
         <h1 className="mt-3 text-[clamp(30px,4.4vw,72px)] leading-tight font-extrabold text-balance">{t('title')}</h1>
         <p className="text-ink-2 mt-3 text-[clamp(17px,2vw,34px)] leading-normal text-balance">{t('hint')}</p>
+        <Faces mood="happy" className="mt-[6vh] hidden w-[clamp(140px,18vw,300px)] landscape:block" />
       </section>
-      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 shadow-[var(--e3)] landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2 dark:shadow-none">
+      <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 shadow-[var(--shadow-float)] landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2 dark:shadow-none">
         <QRCodeSVG
           value={url}
           size={560}

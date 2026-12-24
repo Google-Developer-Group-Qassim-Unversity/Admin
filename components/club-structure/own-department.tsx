@@ -41,7 +41,7 @@ export function OwnDepartment({
   const chip = "inline-flex min-h-10 max-w-full items-center gap-2 rounded-full py-1 ps-1.5 pe-4 text-[15px] font-bold";
 
   return (
-    <FloodCard tone="yellow" aria-labelledby="own-department" className="flex flex-col gap-5 p-5 sm:p-7">
+    <FloodCard tone="blue" aria-labelledby="own-department" className="flex flex-col gap-5 p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h2 id="own-department" className="text-[24px] leading-tight font-black text-balance sm:text-[30px]">

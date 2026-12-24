@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { ApplicantSheet } from "@/components/applicants/applicant-sheet";
 import { RegistrationStrip } from "@/components/applicants/registration-strip";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
-import { Faces, FloodCard } from "@/components/flood-card";
+import { EventAction } from "@/components/event-action";
+import { Faces } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { ListCard } from "@/components/list-card";
 import { memberInitials } from "@/components/member-details";
@@ -195,17 +196,15 @@ export default function ApplicantsPage() {
   return (
     <>
       {unsent.length && canSend && !isEventEnded(event) ? (
-        <FloodCard tone="yellow" aria-labelledby="unsent" className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5 sm:px-6">
-          <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-full">
-            <Mail className="size-6" strokeWidth={2.2} />
-          </span>
-          <h2 id="unsent" className="min-w-0 flex-1 basis-56 text-[20px] leading-snug font-black text-balance">
-            {t("unsent", { count: unsent.length })}
-          </h2>
-          <Button size="xl" className="max-sm:w-full" onClick={() => setDialog("send")}>
-            {t("send")}
-          </Button>
-        </FloodCard>
+        <EventAction
+          id="unsent"
+          title={t("unsent", { count: unsent.length })}
+          actions={
+            <Button size="xl" onClick={() => setDialog("send")}>
+              {t("send")}
+            </Button>
+          }
+        />
       ) : null}
 
       {loading ? (
