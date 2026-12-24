@@ -2326,7 +2326,6 @@
       "penalty": "Late fix: {points, plural, one {# point} other {# points}} off for {days, plural, one {# late day} other {# late days}}, taken when the event is published.",
       "markTeamDone": "Mark {team} done",
       "returnConfirm": "Send back",
-      "returnedHint": "Fix what the notes ask for in the forms below, then resubmit.",
       "teamTurn": "{team}'s turn",
       "teamTurnFor": "It is on {team}'s desk and they have been notified.",
       "returnedTitleFor": "Design sent it back with notes",
@@ -3592,7 +3591,7 @@
     "days": "{count, plural, one {One day} other {# days}}",
     "book": {
       "start": "When is it?",
-      "hint": "Pick its day on the calendar. If it runs longer, keep tapping the days after it.",
+      "hint": "Pick its day on the calendar, or its days if it takes more than one.",
       "means": "We hold them for you until <b>{when}</b>. Send the event's details before then, or the days open up for others.",
       "button": "Hold and add details",
       "done": "Held for you. Add the details now"

@@ -21,8 +21,9 @@ disagree, fix the one that is wrong.
 2. **One line, a circle for every real step.** Twelve steps from the first form to the last certificate, in
    three chapters: الطلب (details, design brief, logistics brief, sending), تجهيز الفرق والنشر (Design then
    Media on one track, Logistics on the other, meeting at publishing) and الفعالية وبعدها (applicants,
-   attendance, points, wrap-up). The chapter that matters is open; the others fold to a dot a step. A step's
-   colour says whose turn it is, and an outline says which one you are looking at. Every action moves it. Its
+   attendance, points, wrap-up). The chapter that matters is open, as circles on one
+   thick bar like the logo's; the others shrink to a short bar a step. It sits straight on the block, never in
+   boxes of its own. A step's colour says whose turn it is, and an outline says which one you are looking at. Every action moves it. Its
    state comes from `lib/journey.ts` and is drawn by `event-line.tsx` (`EventLine` on an event, `RowLine` in a
    list). Don't invent another progress display, and don't say beside the line what it already says.
 3. **The club's shapes.** The logo's bars, the arch, the ring and the four-pointed star, each on one solid

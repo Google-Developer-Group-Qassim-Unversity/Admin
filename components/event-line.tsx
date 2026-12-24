@@ -50,17 +50,18 @@ export interface LineStep {
 }
 
 /**
- * Each state's circle: solid once it is behind or now, an empty ring ahead. The
+ * Each state's circle: solid once it is behind or now, an empty one ahead. The
  * line lives on a painted block, where the softer tokens change meaning, so
  * these are the plain state colours.
  */
 const CIRCLE: Record<StepState, string> = {
   done: "bg-[var(--st-green)] text-white dark:text-pill-ink",
-  mine: "bg-[var(--st-yellow)] text-pill-ink",
+  // By day `--st-yellow` is ink on a yellow block, so what sits on it turns white.
+  mine: "bg-[var(--st-yellow)] text-pill-ink [:root:not(.dark)_.flood[data-tone=yellow]_&]:text-white",
   theirs: "bg-[var(--st-blue)] text-white dark:text-pill-ink",
   back: "bg-[var(--st-red)] text-white dark:text-pill-ink",
   live: "bg-[var(--st-green)] text-white dark:text-pill-ink",
-  later: "bg-card dark:bg-[var(--flood,var(--surface))] text-ink-3 shadow-[inset_0_0_0_2px_var(--line-strong)]",
+  later: "bg-card dark:bg-[var(--flood,var(--surface))] text-ink-3 shadow-[inset_0_0_0_3px_var(--track)]",
 };
 const WORD: Record<StepState, string> = {
   done: "text-ink-3 font-medium",
@@ -77,7 +78,7 @@ const MARK: Record<StepState, string> = {
   theirs: "bg-[var(--st-blue)]",
   back: "bg-[var(--st-red)]",
   live: "bg-[var(--st-green)]",
-  later: "bg-line-strong",
+  later: "bg-[var(--track)]",
 };
 
 /** What is said under a step's name: whose turn it is now, and which team a team's step belongs to. */
@@ -95,8 +96,9 @@ function useStepWord() {
 }
 
 /**
- * The event's line: a circle for every real step, in the groups they happen
- * in, with the group that matters open and the others down to a dot a step.
+ * The event's line: a circle for every real step, on one thick bar like the
+ * logo's, straight on the block it sits in. The group that matters is open; the
+ * others shrink to a short bar a step, still on the same line.
  * What is happening now is painted in the colour of whose turn it is. Design
  * then Media, and Logistics beside them, run on two tracks that meet at
  * publishing, because that is how they work. The step being looked at is
@@ -125,7 +127,7 @@ export function EventLine({
   const open = picked?.at === at ? picked.key : usual;
 
   return (
-    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-col gap-2 md:flex-row", className)}>
+    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-col gap-1 md:flex-row md:gap-3", className)}>
       {chapters.map((chapter) => {
         const done = chapter.steps.every((step) => line[step] === "done");
         if (chapter.key !== open) {
@@ -135,9 +137,9 @@ export function EventLine({
               type="button"
               aria-expanded={false}
               onClick={() => setPicked({ at, key: chapter.key })}
-              className="border-line bg-card hover:border-line-strong focus-visible:outline-ring flex min-h-12 min-w-0 items-center justify-between gap-x-3 gap-y-3 rounded-xl border px-4 py-3 text-start transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 md:flex-1 md:flex-col md:items-start md:justify-start md:py-4"
+              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 items-center justify-between gap-x-3 rounded-xl px-2 text-start transition-colors outline-none focus-visible:outline-2 md:flex-1 md:flex-col md:items-stretch md:justify-start md:py-3"
             >
-              <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold", done && "text-green-ink")}>
+              <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold md:mb-3.5", done && "text-green-ink")}>
                 {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
                 {t(`chapters.${chapter.key}`)}
               </span>
@@ -146,8 +148,8 @@ export function EventLine({
           );
         }
         return (
-          <section key={chapter.key} aria-label={t(`chapters.${chapter.key}`)} className="border-line bg-card min-w-0 rounded-xl border px-2 pt-3.5 pb-3 sm:px-4 md:flex-[3.4] md:pt-4">
-            <h2 className="mb-3.5 px-2 text-[15px] leading-tight font-bold sm:px-0">{t(`chapters.${chapter.key}`)}</h2>
+          <section key={chapter.key} aria-label={t(`chapters.${chapter.key}`)} className="min-w-0 py-2 md:flex-[3.4] md:py-3">
+            <h2 className="mb-3.5 px-2 text-[15px] leading-tight font-bold">{t(`chapters.${chapter.key}`)}</h2>
             {chapter.key === "teams" ? (
               <Tracks line={line} looking={looking} steps={steps} />
             ) : (
@@ -169,13 +171,13 @@ export function EventLine({
 
 /** The line from the middle of the step before to the middle of this one. */
 function Join({ done }: { done: boolean }) {
-  return <span aria-hidden="true" className={cn("absolute end-1/2 top-[19px] h-[3px] w-full", done ? "bg-[var(--st-green)]" : "bg-line-strong")} />;
+  return <span aria-hidden="true" className={cn("absolute end-1/2 top-[15px] h-2.5 w-full", done ? "bg-[var(--st-green)]" : "bg-[var(--track)]")} />;
 }
 
 /** Two tracks at once: Design then Media, over Logistics. Both lead into publishing. */
 function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: Partial<Record<Step, LineStep>> }) {
   const circle = (step: Step) => <StepCircle step={step} state={line[step] ?? "later"} selected={looking === step} {...steps[step]} />;
-  const paint = (step: Step) => (line[step] === "done" ? "border-[var(--st-green)]" : "border-line-strong");
+  const paint = (step: Step) => (line[step] === "done" ? "border-[var(--st-green)]" : "border-[var(--track)]");
   return (
     <ol className="grid grid-cols-3 grid-rows-[repeat(2,var(--track-row))] [--track-row:100px]">
       <li className="relative min-w-0">{circle("design")}</li>
@@ -185,9 +187,9 @@ function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: P
       </li>
       <li className="relative col-start-3 row-span-2 row-start-1 min-w-0 pt-[calc(var(--track-row)/2)]">
         {/* Each track turns into the middle at the edge of this column. */}
-        <span aria-hidden="true" className={cn("absolute start-[-50%] top-[19px] h-[calc(var(--track-row)/2+1.5px)] w-1/2 border-t-[3px] border-e-[3px]", paint("media"))} style={{ borderStartEndRadius: 14 }} />
-        <span aria-hidden="true" className={cn("absolute start-[-150%] top-[calc(var(--track-row)/2+19px)] h-[calc(var(--track-row)/2+3px)] w-[150%] border-e-[3px] border-b-[3px]", paint("logistics"))} style={{ borderEndEndRadius: 14 }} />
-        <span aria-hidden="true" className={cn("absolute start-0 top-[calc(var(--track-row)/2+19px)] h-[3px] w-1/2", line.media === "done" && line.logistics === "done" ? "bg-[var(--st-green)]" : "bg-line-strong")} />
+        <span aria-hidden="true" className={cn("absolute start-[-50%] top-[15px] h-[calc(var(--track-row)/2)] w-1/2 border-e-10 border-t-10", paint("media"))} style={{ borderStartEndRadius: 24 }} />
+        <span aria-hidden="true" className={cn("absolute start-[-150%] top-[calc(var(--track-row)/2+25px)] h-[calc(var(--track-row)/2)] w-[150%] border-e-10 border-b-10", paint("logistics"))} style={{ borderEndEndRadius: 24 }} />
+        <span aria-hidden="true" className={cn("absolute -start-2.5 top-[calc(var(--track-row)/2+15px)] h-2.5 w-[calc(50%+10px)] rounded-s-full", line.media === "done" && line.logistics === "done" ? "bg-[var(--st-green)]" : "bg-[var(--track)]")} />
         {circle("publish")}
       </li>
       <li className="relative col-start-1 row-start-2 min-w-0">{circle("logistics")}</li>
@@ -251,9 +253,9 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
 
 function Marks({ line, steps }: { line: Line; steps: readonly Step[] }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+    <span className="flex shrink-0 items-center gap-1.5 md:h-10 md:gap-1" aria-hidden="true">
       {steps.map((step) => (
-        <i key={step} className={cn("block h-2.5 rounded-full", isNow(line[step]) ? "w-6" : "w-2.5", MARK[line[step] ?? "later"])} />
+        <i key={step} className={cn("block h-2.5 rounded-full md:w-auto md:basis-0", isNow(line[step]) ? "w-6 md:grow-[2.4]" : "w-2.5 md:grow", MARK[line[step] ?? "later"])} />
       ))}
     </span>
   );
