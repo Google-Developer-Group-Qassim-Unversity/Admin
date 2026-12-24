@@ -12,7 +12,7 @@ import { useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { pipelineKeys, useResubmit, useSubmitRequest } from "@/hooks/use-pipeline";
-import { isolate } from "@/lib/format";
+import { isolate, useListFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
 
@@ -102,13 +102,14 @@ export function AllFilled({ request, onIncomplete }: { request: EventRequestDeta
 }
 
 /**
- * This form is filled in and something else isn't: `next` is the form that
- * still needs something, or none when only the dates are gone.
+ * This form is filled in and something else isn't: `left` names
+ * what does and `next` the one to open, or none when only the dates are gone.
  */
-export function PartFilled({ part, next, onGo }: { part: string; next: string | null; onGo: () => void }) {
+export function PartFilled({ part, left, next, onGo }: { part: string; left: string[]; next: string | null; onGo: () => void }) {
   const t = useTranslations("pipeline.submit");
+  const list = useListFormat();
   return (
-    <FilledCard title={t("partFilled", { part })} body={next ? t("partFilledBody", { next }) : t("partFilledDates")}>
+    <FilledCard title={t("partFilled", { part })} body={next ? t("partFilledBody", { left: list(left) }) : t("partFilledDates")}>
       <Button size="xl" className="shrink-0" onClick={onGo}>
         {next ? t("partFilledGo", { next }) : t("partFilledPick")}
         <ArrowRight className="rtl:-scale-x-100" />
@@ -175,9 +176,9 @@ export function DraftBar({
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (
-          <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm", !isReturned && "text-green-ink")}>
+          <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm", !isReturned && "text-green-ink max-md:hidden")}>
             {isReturned ? <PencilLine className="size-[18px] shrink-0" /> : <CircleCheck className="size-[18px] shrink-0" />}
-            <span className="md:hidden">{t(isReturned ? "returnedShort" : "readyShort")}</span>
+            {isReturned ? <span className="md:hidden">{t("returnedShort")}</span> : null}
             <span className="max-md:hidden">{t(isReturned ? "returnedReady" : "complete")}</span>
           </p>
         )}

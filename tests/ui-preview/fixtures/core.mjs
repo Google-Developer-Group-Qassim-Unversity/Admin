@@ -155,6 +155,7 @@ export const TASKS = {
 const OPENED = { r2: 26 * H, r7: 5 * H, r4: 2 * H, r3: 30 * H, r8: 50 * H };
 for (const r of REQUESTS) {
   r.published_at ??= r.stage === "published" ? at(-DAY) : null;
+  r.forms_left = r.stage === "draft" ? ["event", "logistics"] : [];
   r.task_states = (TASKS[r.id] ?? []).map((t, i) => ({
     team: t.team,
     status: t.status,

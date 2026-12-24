@@ -3,7 +3,7 @@
 import * as React from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Hourglass, Info, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, Lock } from "lucide-react";
 
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
@@ -229,24 +229,12 @@ export function BookingCalendar({
         ) : null}
       </ul>
 
-      {showNotes && data ? (
-        <div className="text-ink-2 flex flex-col gap-1 text-[13px]">
-          <p className="flex items-start gap-2">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {t("firstBookable", {
-              date: new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(
-                new Date(`${data.first_bookable_date}T00:00:00Z`),
-              ),
-            })}
-          </p>
-          {closed.length ? (
-            <ul className="flex flex-col gap-1.5 ps-6">
-              {closed.map((block) => (
-                <ClosedBlockLine key={block.id} block={block} />
-              ))}
-            </ul>
-          ) : null}
-        </div>
+      {showNotes && closed.length ? (
+        <ul className="text-ink-2 flex flex-col gap-1.5 text-[13px]">
+          {closed.map((block) => (
+            <ClosedBlockLine key={block.id} block={block} />
+          ))}
+        </ul>
       ) : null}
     </div>
   );

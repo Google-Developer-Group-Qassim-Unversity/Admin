@@ -29,7 +29,7 @@ import { Countdown } from "@/components/pipeline/countdown";
 import { DesignBriefForm, LogisticsBriefForm } from "@/components/pipeline/brief-forms";
 import { DesignBriefSummary, EventFacts, LogisticsBriefSummary } from "@/components/pipeline/brief-summaries";
 import { DesignPoster } from "@/components/pipeline/design-poster";
-import { DesignTemplate, TeamExtras, TeamPointsCard, railPoints } from "@/components/pipeline/delivery-points";
+import { DesignTemplate, TeamExtras, TeamPointsCard } from "@/components/pipeline/delivery-points";
 import { DetailsForm } from "@/components/pipeline/details-form";
 import { DraftSaveProvider } from "@/components/pipeline/draft-autosave";
 import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
@@ -236,7 +236,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
       isDraft && showBar && !request.missing.length ? (
         <AllFilled request={request} onIncomplete={onIncomplete} />
       ) : partDone ? (
-        <PartFilled part={tj(nav.step)} next={goNext && tj(goNext)} onGo={() => (goNext ? nav.go(goNext) : jump("dates"))} />
+        <PartFilled part={tj(nav.step)} left={formsLeft.map((step) => tj(step))} next={goNext && tj(goNext)} onGo={() => (goNext ? nav.go(goNext) : jump("dates"))} />
       ) : isFormStep(nav.step) ? (
         <MissingHere missing={left[nav.step]} shown={shown} onJump={jump} />
       ) : null,
@@ -252,11 +252,8 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
             looking={nav.step}
             lineRef={nav.lineRef}
             onStep={nav.go}
-            notes={{
-              // How much each form still needs, so an unfinished one says so before it is opened.
-              ...Object.fromEntries(FORMS.filter((f) => left[f.step].length).map((f) => [f.step, ts("left", { count: left[f.step].length })])),
-              ...railPoints(request),
-            }}
+            // How much each form still needs, so an unfinished one says so before it is opened.
+            notes={Object.fromEntries(FORMS.filter((f) => left[f.step].length).map((f) => [f.step, ts("left", { count: left[f.step].length })]))}
           />
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}

@@ -231,7 +231,7 @@ export function journeyOfRequest(r: EventRequestSummary, reader: Reader, now: nu
   if (r.stage === "draft") {
     const lost = lostDays(r, now);
     const filled = !lost && r.forms_left?.length === 0;
-    if (!mine) return theirs({ key: lost ? "lostTheirs" : "draftTheirs" });
+    if (!mine) return theirs({ key: lost ? "lostTheirs" : filled ? "filledTheirs" : "draftTheirs" });
     if (lost) return yours("red", { key: "lost" }, "redate");
     return yours("red", { key: filled ? "filled" : "held" }, filled ? "send" : "complete", r.hold_expires_at);
   }

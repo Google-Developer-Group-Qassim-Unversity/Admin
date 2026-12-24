@@ -1958,7 +1958,6 @@
       "title": "Booking calendar",
       "previous": "Previous month",
       "next": "Next month",
-      "firstBookable": "The first day you can book is {date}.",
       "yourPick": "Your pick",
       "status": {
         "locked": "Too soon",
@@ -1993,7 +1992,7 @@
     "book": {
       "start": "Book dates",
       "hint": "Pick the new days on the calendar.",
-      "limit": "That's the limit: a booking is at most {max} days in a row",
+      "limit": "A booking is at most {max} days",
       "range": "{start} → {end}",
       "pickDepartment": "Which department?",
       "book": "Book",
@@ -2120,7 +2119,6 @@
       "finishLaterFailed": "Some changes couldn't be saved. Check the highlighted message and try again.",
       "stillMissing": "{count, plural, one {# thing left before you can send} other {# things left before you can send}}",
       "leftShort": "{count} left",
-      "readyShort": "Ready",
       "incomplete": "{count, plural, one {# field still needs filling in} other {# fields still need filling in}}",
       "forDepartment": "Sending for {name}, as a super admin",
       "next": "Next: {station}",
@@ -2130,7 +2128,7 @@
       "allFilled": "You filled in everything",
       "allFilledBody": "Send it, and Design and Logistics get it together.",
       "partFilled": "{part}: all filled in",
-      "partFilledBody": "{next} is what's left. Fill it in and you can send the request.",
+      "partFilledBody": "Still to fill in: {left}. Then you can send the request.",
       "partFilledGo": "Go to {next}",
       "partFilledDates": "All that's left is picking dates for the event.",
       "partFilledPick": "Pick dates"
@@ -3527,7 +3525,8 @@
       "openDoor": "Out, anyone can walk in",
       "registrationClosed": "Registration closed, waiting for its day",
       "registrationSoon": "Coming up soon, applicants left to review",
-      "filled": "Everything's filled in, just send it"
+      "filled": "Everything's filled in, just send it",
+      "filledTheirs": "Filled in, its department still has to send it"
     },
     "do": {
       "complete": "Finish the details",
@@ -3762,7 +3761,7 @@
       },
       "late": {
         "q": "How many days can I book?",
-        "a": "Up to {max} days in a row per event. A department holds one draft at a time: send or cancel it before the next."
+        "a": "Up to {max} days per event. A department holds one draft at a time: send or cancel it before the next."
       },
       "hold": {
         "q": "My event lost its days. What now?",

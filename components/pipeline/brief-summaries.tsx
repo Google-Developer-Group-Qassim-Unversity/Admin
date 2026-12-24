@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, Download, ExternalLink, Info, Loader2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 
@@ -323,10 +323,6 @@ export function DesignBriefSummary({ request }: { request: EventRequestDetail })
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="bg-blue-soft text-blue-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t("rule")}
-      </p>
       <EventLinkAndQrBlock request={request} />
       <Facts>
         <Row term={t("designType")} value={other(brief.design_type, brief.design_type_other, (v) => t(`designTypes.${v}`))} />

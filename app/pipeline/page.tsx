@@ -1,15 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CalendarRange } from "lucide-react";
 
 import { BookDays } from "@/components/pipeline/booking-desk";
 import { ExceptionsList } from "@/components/pipeline/exceptions";
 import { usePipelineRole } from "@/components/pipeline/roles";
 import { PipelineGate } from "@/components/pipeline/shared";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/use-access";
 import type { PipelineMe } from "@/lib/pipeline-types";
 
@@ -30,16 +27,7 @@ function Booking({ me }: { me: PipelineMe }) {
 
   return (
     <>
-      <PageHeader title={t(canBook ? "title" : "titleLook")}>
-        {can("pipeline.bans") || can("pipeline.answer_exceptions") ? (
-          <Button asChild variant="outline">
-            <Link href="/pipeline/days">
-              <CalendarRange />
-              {t("titleDays")}
-            </Link>
-          </Button>
-        ) : null}
-      </PageHeader>
+      <PageHeader title={t(canBook ? "title" : "titleLook")} />
       <BookDays me={me} ownIds={role.ownDepartmentIds} canBook={canBook} />
       <ExceptionsList />
     </>

@@ -60,7 +60,7 @@ const CIRCLE: Record<StepState, string> = {
   theirs: "bg-[var(--st-blue)] text-white dark:text-pill-ink",
   back: "bg-[var(--st-red)] text-white dark:text-pill-ink",
   live: "bg-[var(--st-green)] text-white dark:text-pill-ink",
-  later: "bg-card text-ink-3 shadow-[inset_0_0_0_2px_var(--line-strong)]",
+  later: "bg-card dark:bg-[var(--flood,var(--surface))] text-ink-3 shadow-[inset_0_0_0_2px_var(--line-strong)]",
 };
 const WORD: Record<StepState, string> = {
   done: "text-ink-3 font-medium",
@@ -179,7 +179,7 @@ function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: P
   return (
     <ol className="grid grid-cols-3 grid-rows-[repeat(2,var(--track-row))] [--track-row:100px]">
       <li className="relative min-w-0">{circle("design")}</li>
-      <li className="relative min-w-0">
+      <li className="relative min-w-0 px-2.5">
         <Join done={line.design === "done"} />
         {circle("media")}
       </li>
@@ -205,14 +205,15 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
       <span className={cn("animate-step-dot grid size-10 place-items-center rounded-full", CIRCLE[state])} key={state}>
         <Icon className="size-[19px]" strokeWidth={state === "done" ? 3 : 2.2} aria-hidden="true" />
       </span>
-      <span className={cn("mt-1.5 text-[13px] leading-[1.25] text-balance sm:text-[14.5px]", isNow(state) || selected ? "font-bold" : "font-medium", state === "later" && !selected && "text-ink-2")}>
+      <span className={cn("mt-1.5 text-[12.5px] leading-[1.25] text-balance sm:text-[14.5px]", isNow(state) || selected ? "font-bold" : "font-medium", state === "later" && !selected && "text-ink-2")}>
         {t(`steps.${step}`)}
       </span>
       {said ? <span className={cn("mt-0.5 text-[12.5px] leading-tight", WORD[state])}>{said}</span> : null}
       {state === "done" || state === "later" ? <span className="sr-only">{t(`word.${state}`)}</span> : null}
     </>
   );
-  const shape = "relative mx-auto flex w-full max-w-[132px] min-w-0 flex-col items-center rounded-xl px-0.5 pb-1.5 text-center";
+  // Over the line that joins it to the next.
+  const shape = "relative z-1 mx-auto flex w-full max-w-[148px] min-w-0 flex-col items-center rounded-xl px-1 pb-1.5 text-center";
   if (!href) {
     return (
       <span className={shape} title={t("notYet")}>
