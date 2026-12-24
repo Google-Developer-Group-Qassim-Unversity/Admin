@@ -32,7 +32,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { config } from "@/lib/config";
 
@@ -42,13 +41,15 @@ import {
 } from "@/lib/export-token";
 import { useAuth } from "@clerk/nextjs";
 import { useApi } from "@/lib/api/client";
-import type { BackfillMember } from "@/lib/api-types";
+import type { BackfillMember, EventDay } from "@/lib/api-types";
 import type { BackfillSummary } from "./types";
 import { useTranslations } from "next-intl";
+
+import { useDayLabels } from "./day-labels";
 import { useFormatters } from "@/lib/format";
 
 interface BackfillTabProps {
-  dayCount: number;
+  days: EventDay[];
   selectedDay: string;
   onDayChange: (day: string) => void;
   onBackfillComplete: () => void;
@@ -68,13 +69,14 @@ function transformRowToMember(row: ExportTokenRow): BackfillMember {
 }
 
 export function BackfillTab({
-  dayCount,
+  days,
   selectedDay,
   onDayChange,
   onBackfillComplete,
   eventId,
 }: BackfillTabProps) {
   const t = useTranslations("attendance.backfill");
+  const labels = useDayLabels(days);
   const fmt = useFormatters();
   const api = useApi();
   // The verify-token route below needs the raw bearer token, not a request.
@@ -88,7 +90,6 @@ export function BackfillTab({
   const [metadata, setMetadata] = React.useState<
     ExportTokenPayload["metadata"] | null
   >(null);
-  const [signature, setSignature] = React.useState<string | null>(null);
   const [summaryDialog, setSummaryDialog] =
     React.useState<BackfillSummary | null>(null);
   const [summaryOpen, setSummaryOpen] = React.useState(false);
@@ -121,7 +122,6 @@ export function BackfillTab({
       if (result.metadata) {
         setVerifiedRows(result.data || []);
         setMetadata(result.metadata || null);
-        setSignature(result.signature || null);
       }
 
       if (!response.ok || !result.valid) {
@@ -129,7 +129,6 @@ export function BackfillTab({
         if (!result.metadata) {
           setVerifiedRows(null);
           setMetadata(null);
-          setSignature(null);
         }
       } else {
         setVerifyError(null);
@@ -141,7 +140,6 @@ export function BackfillTab({
       );
       setVerifiedRows(null);
       setMetadata(null);
-      setSignature(null);
     } finally {
       setIsVerifying(false);
     }
@@ -167,17 +165,11 @@ export function BackfillTab({
       return;
     }
 
-    const day = parseInt(selectedDay, 10);
-    if (isNaN(day) || day < 1 || day > dayCount) {
-      toast.error(t("invalidDaySelected"));
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
       const members = verifiedRows.map(transformRowToMember);
-      const summary = await api.attendance.backfill(eventId, members, day);
+      const summary = await api.attendance.backfill(eventId, members, selectedDay);
 
       setSummaryOpen(true);
       setSummaryDialog({
@@ -187,6 +179,13 @@ export function BackfillTab({
         already_attended_count: summary.already_attended_count,
         attendance_date: summary.attendance_date,
       });
+      if (summary.failed.length > 0) {
+        toast.warning(t("rowsNotAdded", { count: summary.failed.length }), {
+          description: summary.failed.map((row) => row.name).join(", "),
+          duration: Infinity,
+          closeButton: true,
+        });
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("backfillFailed"));
     } finally {
@@ -198,7 +197,6 @@ export function BackfillTab({
     setToken("");
     setVerifiedRows(null);
     setMetadata(null);
-    setSignature(null);
     setVerifyError(null);
   };
 
@@ -262,57 +260,6 @@ export function BackfillTab({
         </Button>
       ) : (
         <>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t("tokenMetadata")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 pt-0">
-              <div className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-ink-2">{t("rowCount")}</span>
-                  <span className="tabular font-medium">
-                    {metadata?.row_count ?? "-"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-ink-2">{t("valid")}</span>
-                  <Badge
-                    className={
-                      isValidData
-                        ? "border-transparent bg-green-soft text-green-ink"
-                        : ""
-                    }
-                    variant={isValidData ? "outline" : "destructive"}
-                  >
-                    {isValidData ? t("yes") : t("no")}
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-ink-2">{t("validatedAt")}</span>
-                  <span className="font-medium">
-                    {metadata?.validated_at
-                      ? fmt.dateTime(metadata.validated_at)
-                      : "-"}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-ink-2">{t("source")}</span>
-                  <span className="font-medium">{metadata?.source ?? "-"}</span>
-                </div>
-              </div>
-              {signature && (
-                <div className="pt-2 border-t">
-                  <div className="text-ink-2 text-sm mb-1">
-                    {t("signature")}
-                  </div>
-                  <div className="font-mono text-xs text-ink-2 break-all">
-                    {signature}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           {!isValidData && (
             <Alert variant="destructive">
               <AlertTitle>{t("invalidDataTitle")}</AlertTitle>
@@ -324,7 +271,6 @@ export function BackfillTab({
 
           {isValidData && verifiedRows && (
             <>
-              <Separator />
               <div className="space-y-2">
                 <Label>
                   {t("preview", { count: verifiedRows.length })}
@@ -383,25 +329,22 @@ export function BackfillTab({
                   </ScrollArea>
                 </Card>
               </div>
-              <Separator />
             </>
           )}
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <div className="flex items-center gap-2">
+            <div className={days.length > 1 ? "flex items-center gap-2" : "hidden"}>
               <Label className="text-ink-2">{t("dayLabel")}</Label>
               <Select value={selectedDay} onValueChange={onDayChange}>
-                <SelectTrigger className="flex-1 sm:w-24 sm:flex-none">
+                <SelectTrigger className="flex-1 sm:w-56 sm:flex-none">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Array.from({ length: dayCount }, (_, i) => i + 1).map(
-                    (day) => (
-                      <SelectItem key={day} value={String(day)}>
-                        {t("day", { number: day })}
-                      </SelectItem>
-                    ),
-                  )}
+                  {days.map((day) => (
+                    <SelectItem key={day.id} value={day.id}>
+                      {labels.get(day.id)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -427,7 +370,7 @@ export function BackfillTab({
                 ) : (
                   <>
                     <Upload />
-                    {t("backfillButton", { count: verifiedRows?.length ?? 0, day: selectedDay })}
+                    {t("backfillButton", { count: verifiedRows?.length ?? 0 })}
                   </>
                 )}
               </Button>

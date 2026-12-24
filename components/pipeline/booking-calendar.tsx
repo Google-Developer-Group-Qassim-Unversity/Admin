@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Ban, ChevronLeft, ChevronRight, Hourglass, Info } from "lucide-react";
 
 import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
-import { PIPELINE_DAY_STYLES, type PipelineDayStatus } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineCalendar } from "@/hooks/use-pipeline";
@@ -16,16 +15,23 @@ import type { CalendarDay } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
 
 const ISO = "yyyy-MM-dd";
-const LEGEND: PipelineDayStatus[] = ["open", "locked", "held", "booked", "published", "banned"];
+/** What a day looks like: whose event is on it matters more than how far that event has come. */
+type DayLook = "open" | "mine" | "taken" | "banned" | "locked";
+const LOOK: Record<DayLook, { cell: string; dot: string }> = {
+  open: { cell: "bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--line-strong)]", dot: "bg-card shadow-[inset_0_0_0_1.5px_var(--line-strong)]" },
+  mine: { cell: "text-pill-ink [background:var(--pill)]", dot: "[background:var(--pill)]" },
+  taken: { cell: "bg-blue-soft text-blue-ink", dot: "bg-blue-soft" },
+  banned: { cell: "bg-surface-3 text-ink-2", dot: "bg-surface-3" },
+  locked: { cell: "text-ink-3", dot: "bg-surface-2" },
+};
 
 /**
- * A month of the booking calendar, as a grid of days, each in its state's
- * colour: grey when it is too soon, red when Logistics closed it, yellow while
- * a draft holds it, blue when booked, green when its event is published. Today
- * is ringed in ink and picked days turn solid.
+ * A month of the booking calendar, as a grid of days: white can be booked,
+ * yellow has one of the reader's own events, blue someone else's, grey is
+ * closed. Today is ringed and picked days turn solid.
  *
- * What a tap means (picking days to close, a range to book, opening the
- * request on a day) is the parent's business: `onDayClick`, `isSelectable`.
+ * What a tap means (days to close, a range to book, why a day is
+ * taken) is the parent's business: `onDayClick`, `isSelectable`.
  * `flash` briefly paints those days red, to refuse a tap (each new `n`
  * flashes again). `range` marks the two ends of a picked range; `toolbar` sits at the trailing
  * end of the month header. A wide calendar names the department or the closing
@@ -39,7 +45,7 @@ export function BookingCalendar({
   isSelectable,
   toolbar,
   showNotes = true,
-  blockActions,
+  ownIds,
   className,
 }: {
   selected?: Set<string>;
@@ -51,8 +57,8 @@ export function BookingCalendar({
   toolbar?: React.ReactNode;
   /** The first-bookable line and the list of closed days under the legend. */
   showNotes?: boolean;
-  /** Buttons at the end of each closed block's line (Logistics edits or reopens it). */
-  blockActions?: (block: ClosedBlock) => React.ReactNode;
+  /** The reader's own departments: their events stand out. */
+  ownIds?: ReadonlySet<number>;
   className?: string;
 }) {
   const t = useTranslations("pipeline.calendar");
@@ -123,7 +129,7 @@ export function BookingCalendar({
       {error ? <p className="text-red-ink text-sm">{error.message}</p> : null}
 
       <div ref={grid}>
-        <div className="grid grid-cols-7 gap-1 px-1 pb-1" aria-hidden="true">
+        <div className="grid grid-cols-7 gap-1.5 pb-1.5" aria-hidden="true">
           {weekdays.map((w) => (
             <span key={w.short} className="text-ink-2 text-center text-xs font-bold">
               <span className="@xl:hidden">{w.narrow}</span>
@@ -131,21 +137,22 @@ export function BookingCalendar({
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1.5">
           {cells.map((cell) => {
             const iso = format(cell, ISO);
             const day = byDate.get(iso);
-            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="h-12 @xl:h-[72px]" />;
-            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-lg @xl:h-[72px]" />;
+            if (!isSameMonth(cell, month)) return <span key={iso} aria-hidden="true" className="h-12 @xl:h-[84px]" />;
+            if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-[14px] @xl:h-[84px]" />;
             const clickable = !!onDayClick && (isSelectable ? isSelectable(day) : true);
             const isSelected = selected?.has(iso) ?? false;
             const isEnd = isSelected && !!range && (range.start === iso || range.end === iso);
             const first = day.requests?.[0];
+            const look: DayLook = first ? ((day.requests ?? []).some((r) => ownIds?.has(r.department.id)) ? "mine" : "taken") : day.status === "banned" || day.status === "locked" ? day.status : "open";
             const label =
               day.status === "banned" && day.reason
                 ? day.reason
                 : first
-                  ? `${departmentName(first.department)}${day.requests && day.requests.length > 1 ? ` +${day.requests.length - 1}` : ""}`
+                  ? `${first.title || departmentName(first.department)}${day.requests && day.requests.length > 1 ? ` +${day.requests.length - 1}` : ""}`
                   : isSelected
                     ? t("yourPick")
                     : null;
@@ -176,13 +183,13 @@ export function BookingCalendar({
                 title={words}
                 onClick={() => onDayClick?.(day, byDate)}
                 className={cn(
-                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[72px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
-                  PIPELINE_DAY_STYLES[day.status].cell,
+                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[84px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
+                  LOOK[look].cell,
                   clickable ? "cursor-pointer active:scale-[.97]" : "cursor-default",
                   clickable && day.status === "open" && !isSelected && "hover:bg-surface-2",
-                  clickable && (day.status === "booked" || day.status === "published") && "hover:brightness-95 dark:hover:brightness-110",
+                  clickable && look !== "open" && look !== "locked" && "hover:brightness-95 dark:hover:brightness-110",
                   isSelected && "bg-primary! text-primary-foreground! shadow-none!",
-                  day.date === data?.today && !isSelected && "shadow-[inset_0_0_0_2px_var(--foreground)]",
+                  day.date === data?.today && !isSelected && "shadow-[inset_0_0_0_2px_var(--foreground)]!",
                 )}
               >
                 <b className={cn("tabular leading-none", day.status === "locked" ? "font-normal" : "font-bold")}>
@@ -202,10 +209,10 @@ export function BookingCalendar({
       </div>
 
       <ul className="text-ink-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
-        {LEGEND.map((status) => (
-          <li key={status} className="inline-flex items-center gap-1.5">
-            <span className={cn("inline-block size-3.5 rounded-[5px]", PIPELINE_DAY_STYLES[status].dot)} aria-hidden="true" />
-            {t(`status.${status}`)}
+        {(ownIds?.size ? (["open", "mine", "taken", "banned"] as const) : (["open", "taken", "banned"] as const)).map((look) => (
+          <li key={look} className="inline-flex items-center gap-1.5">
+            <span className={cn("inline-block size-3.5 rounded-[5px]", LOOK[look].dot)} aria-hidden="true" />
+            {t(`look.${look}`)}
           </li>
         ))}
         {onDayClick && selected ? (
@@ -229,7 +236,7 @@ export function BookingCalendar({
           {closed.length ? (
             <ul className="flex flex-col gap-1.5 ps-6">
               {closed.map((block) => (
-                <ClosedBlockLine key={block.id} block={block} actions={blockActions?.(block)} />
+                <ClosedBlockLine key={block.id} block={block} />
               ))}
             </ul>
           ) : null}
@@ -240,7 +247,7 @@ export function BookingCalendar({
 }
 
 /** Days Logistics closed together: the block's days (this month's), why, and who closed them. */
-export interface ClosedBlock {
+interface ClosedBlock {
   id: string;
   days: string[];
   reason: string | null;
@@ -269,7 +276,7 @@ function runs(days: string[]): [string, string][] {
   return out;
 }
 
-function ClosedBlockLine({ block, actions }: { block: ClosedBlock; actions?: React.ReactNode }) {
+function ClosedBlockLine({ block }: { block: ClosedBlock }) {
   const t = useTranslations("pipeline.calendar");
   const locale = useLocale();
   const formatRange = useFormatDateRange();
@@ -289,7 +296,6 @@ function ClosedBlockLine({ block, actions }: { block: ClosedBlock; actions?: Rea
           </>
         ) : null}
       </span>
-      {actions ? <span className="ms-auto flex gap-1">{actions}</span> : null}
     </li>
   );
 }

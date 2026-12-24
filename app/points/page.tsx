@@ -1,100 +1,202 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { CalendarDays, Inbox, Plus, Sparkles, TrendingDown } from "lucide-react";
 
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { FloodCard, LoopArt, LoopArtWide } from "@/components/flood-card";
+import { EmptyLine, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
-import { RowsSkeleton } from "@/components/gdg";
-import { GivePointsSheet } from "@/components/points/give-points-sheet";
-import { PointsLog } from "@/components/points/points-log";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
-import { useBonuses, useGiveOptions } from "@/hooks/use-points";
+import { usePointRequests } from "@/hooks/use-point-requests";
+import { useApi } from "@/lib/api/client";
+import type { DepartmentPointsTotals } from "@/lib/api-types";
+import { useFormatters } from "@/lib/format";
 import { firstAccessiblePointsRoute } from "@/lib/point-requests";
+import { cn } from "@/lib/utils";
+
+type Total = DepartmentPointsTotals["practical"][number];
+
+/** How many lines of the history show before "show all". */
+const FIRST = 8;
 
 /**
- * The Points log: every bonus, with or without an event. `?give=1` opens the
- * Give points sheet (the header button, the command palette, old
- * /points/create links); `?bonus=<id>` opens one bonus in it.
- *
- * Staff who open `/points` without `points.custom` (e.g. `points.request`
- * holders) are redirected straight to their first accessible Points tab
- * without calling `GET /bonuses`.
+ * The reader's department this semester: its points, its place, where they came
+ * from, and how the others are doing. Departments rank among their own kind,
+ * as on the members' leaderboard.
  */
-export default function PointsPage() {
-  // useSearchParams needs a Suspense boundary to prerender.
-  return (
-    <React.Suspense>
-      <PointsLogPage />
-    </React.Suspense>
-  );
-}
-
-function PointsLogPage() {
-  const t = useTranslations("pointsLog");
+export default function DepartmentPointsPage() {
+  const t = useTranslations("departmentPoints");
+  const locale = useLocale();
+  const fmt = useFormatters();
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const { access, can, isLoading: isAccessLoading } = useAccess();
-  const canViewLog = !isAccessLoading && can("points.custom");
+  const api = useApi();
+  const { access, can, isLoading } = useAccess();
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const [all, setAll] = React.useState(false);
 
+  const mine = access?.departments ?? [];
+  const id = picked ?? mine[0]?.id ?? null;
+  const none = !isLoading && !mine.length;
   React.useEffect(() => {
-    if (isAccessLoading || can("points.custom")) return;
-    const target = firstAccessiblePointsRoute(access);
-    if (target !== "/points") {
-      router.replace(target);
-    }
-  }, [access, can, isAccessLoading, router]);
+    if (none) router.replace(firstAccessiblePointsRoute(access));
+  }, [none, access, router]);
 
-  const bonusId = params.get("bonus");
-  const open = canViewLog && (params.get("give") === "1" || bonusId !== null);
-  const bonuses = useBonuses(undefined, canViewLog);
-  const options = useGiveOptions(canViewLog);
+  const totals = useQuery({ queryKey: ["points", "departments"], queryFn: () => api.points.departments(), enabled: id !== null });
+  const history = useQuery({ queryKey: ["points", "department", id], queryFn: () => api.points.department(id!), enabled: id !== null });
+  const reviewing = can("points.request_review");
+  const requests = usePointRequests(undefined, reviewing);
+  const waiting = reviewing ? (requests.data ?? []).filter((request) => request.status === "pending").length : 0;
 
-  const go = (query: string) => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  if (id === null) return <RowsSkeleton rows={5} />;
 
-  if (isAccessLoading || !canViewLog) {
-    return (
-      <section className="panel" aria-busy="true">
-        <RowsSkeleton rows={6} />
-      </section>
-    );
-  }
-
-  const lookupsFailed = options.departments.isError || options.events.isError || options.actions.isError;
-  const loading = bonuses.isPending || options.departments.isPending || options.events.isPending || options.actions.isPending;
+  const failed = totals.isError || history.isError;
+  const group = [totals.data?.practical, totals.data?.administrative].find((rows) => rows?.some((row) => row.department_id === id));
+  const rows = [...(group ?? [])].sort((a, b) => b.total_points - a.total_points);
+  const own = rows.find((row) => row.department_id === id);
+  // Equal points share a place.
+  const place = own ? rows.filter((row) => row.total_points > own.total_points).length + 1 : 0;
+  const ahead = own ? rows.filter((row) => row.total_points > own.total_points).at(-1) : undefined;
+  const behind = own ? rows.find((row) => row.total_points < own.total_points) : undefined;
+  const name = (row: Total) => (locale === "ar" ? row.ar_department_name || row.department_name : row.department_name || row.ar_department_name);
+  const lines = [...(history.data?.history ?? [])].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
 
   return (
-    <>
-      {bonuses.isError || lookupsFailed ? (
-        <Alert variant="destructive">
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
-          <Button
-            variant="outline"
-            onClick={() => {
-              bonuses.refetch();
-              options.departments.refetch();
-              options.events.refetch();
-              options.actions.refetch();
-            }}
-          >
-            {t("retry")}
-          </Button>
-        </Alert>
-      ) : loading ? (
-        <section className="panel" aria-busy="true">
-          <RowsSkeleton rows={6} />
-        </section>
-      ) : (
-        <PointsLog
-          bonuses={bonuses.data ?? []}
-          lookups={{ departments: options.departments.data ?? [], events: options.events.data ?? [], actions: options.actions.data ?? [] }}
-          onOpen={(id) => go(`bonus=${encodeURIComponent(id)}`)}
-          onGive={() => go("give=1")}
+    <div className="flex flex-col gap-5">
+      {mine.length > 1 ? (
+        <SegmentedControl
+          label={t("pick")}
+          value={String(id)}
+          onValueChange={(value) => setPicked(Number(value))}
+          options={mine.map((d) => ({ value: String(d.id), label: locale === "ar" ? d.ar_name : d.name }))}
+          className="w-fit max-w-full overflow-x-auto [&_button]:whitespace-nowrap"
         />
-      )}
-      <GivePointsSheet open={open} onOpenChange={(next) => !next && go("")} bonusId={bonusId} />
-    </>
+      ) : null}
+
+      {failed ? (
+        <EmptyLine
+          action={
+            <Button variant="outline" size="sm" onClick={() => void Promise.all([totals.refetch(), history.refetch()])}>
+              {t("retry")}
+            </Button>
+          }
+        >
+          {t("failed")}
+        </EmptyLine>
+      ) : null}
+
+      {totals.isPending ? (
+        <Skeleton className="h-56 w-full rounded-4xl" />
+      ) : own ? (
+        <FloodCard tone="yellow" aria-labelledby="own-points" className="flex flex-col sm:min-h-56">
+          <LoopArt className="absolute inset-y-0 end-0 -z-10 h-full w-[260px] max-sm:hidden" />
+          <LoopArtWide className="-mb-3 h-[84px] w-full sm:hidden" />
+          <div className="flex flex-1 flex-col justify-center p-5 sm:max-w-[calc(100%-230px)] sm:p-8">
+            <h2 id="own-points" className="text-[20px] font-black text-balance sm:text-[24px]">
+              {t(place <= 10 ? `place.${place as 1}` : "place.later", { place, department: name(own) })}
+            </h2>
+            <p className="tabular mt-1 text-[64px] leading-none font-black sm:text-[76px]">{fmt.number(own.total_points)}</p>
+            <p className="text-ink-2 mt-2 text-[16px] font-medium">
+              {ahead
+                ? t("toNext", { points: ahead.total_points - own.total_points, department: name(ahead) })
+                : behind
+                  ? t("lead", { points: own.total_points - behind.total_points, department: name(behind) })
+                  : t("points", { points: own.total_points })}
+            </p>
+            {can("points.request") && !can("points.custom") ? (
+              <Button asChild size="lg" className="mt-5 w-fit max-sm:w-full">
+                <Link href="/points/requests?new=1">
+                  <Plus />
+                  {t("request")}
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+        </FloodCard>
+      ) : !failed ? (
+        <EmptyLine>{t("unranked")}</EmptyLine>
+      ) : null}
+
+      {waiting ? (
+        <Link href="/points/requests" className="panel flex items-center gap-3 p-4! font-bold outline-none hover:shadow-[var(--e2)] focus-visible:outline-2">
+          <IconTile tone="yellow" icon={Inbox} />
+          <span className="flex-1">{t("waiting", { count: waiting })}</span>
+          <span className="text-blue-ink text-[15px]">{t("review")}</span>
+        </Link>
+      ) : null}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+        <section aria-labelledby="points-from" className="panel min-w-0">
+          <SectionHead id="points-from" title={t("from")} />
+          {history.isPending ? (
+            <RowsSkeleton rows={5} />
+          ) : lines.length ? (
+            <ul className="divide-line divide-y">
+              {(all ? lines : lines.slice(0, FIRST)).map((line) => {
+                const loss = line.points < 0;
+                const row = (
+                  <>
+                    <IconTile tone={loss ? "red" : line.kind === "event" ? "blue" : "green"} icon={loss ? TrendingDown : line.kind === "event" ? CalendarDays : Sparkles} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[16px] font-bold"><bdi>{line.title}</bdi></span>
+                      <span className="text-ink-2 block text-[14px]">{fmt.custom(line.occurred_at, { day: "numeric", month: "long" })}</span>
+                    </span>
+                    <span dir="ltr" className={cn("tabular text-[18px] font-black", loss && "text-destructive")}>
+                      {loss ? "−" : "+"}{fmt.number(Math.abs(line.points))}
+                    </span>
+                  </>
+                );
+                const shape = "flex min-h-16 items-center gap-3 py-2.5";
+                return (
+                  <li key={line.id}>
+                    {line.event_id ? (
+                      <Link href={`/events/${line.event_id}/points?from=points`} className={cn(shape, "rounded-xl outline-none hover:opacity-80 focus-visible:outline-2")}>{row}</Link>
+                    ) : (
+                      <div className={shape}>{row}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : !failed ? (
+            <EmptyLine>{t("noneYet")}</EmptyLine>
+          ) : null}
+          {!all && lines.length > FIRST ? (
+            <Button variant="ghost" className="mt-2 w-full" onClick={() => setAll(true)}>{t("showAll", { count: lines.length })}</Button>
+          ) : null}
+        </section>
+
+        {rows.length > 1 ? (
+          <section aria-labelledby="others" className="panel min-w-0">
+            <SectionHead id="others" title={t(own?.department_type === "administrative" ? "administrative" : "practical")} />
+            <ol className="flex flex-col gap-3.5">
+              {rows.map((row) => {
+                const top = Math.max(rows[0].total_points, 1);
+                const isOwn = row.department_id === id;
+                return (
+                  <li key={row.department_id} className="flex flex-col gap-1.5">
+                    <span className={cn("flex items-baseline justify-between gap-3 text-[15px]", isOwn ? "font-black" : "text-ink-2 font-medium")}>
+                      <bdi className="truncate">{name(row)}</bdi>
+                      <span className="tabular text-foreground font-bold">{fmt.number(row.total_points)}</span>
+                    </span>
+                    <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
+                      <span
+                        className={cn("block h-full rounded-full", isOwn ? "[background:var(--pill)]" : "bg-blue opacity-45")}
+                        style={{ width: `${(Math.max(row.total_points, 0) / top) * 100}%` }}
+                      />
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : null}
+      </div>
+    </div>
   );
 }

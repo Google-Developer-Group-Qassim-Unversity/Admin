@@ -29,6 +29,8 @@ import {
   toEventSnapshot,
   type AcceptanceEventSnapshot,
 } from "@/lib/acceptance-draft-storage";
+import { inARow } from "@/lib/utils";
+import { editorDocument, emailDocument, splitTemplate } from "@/lib/event-email-template";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -53,6 +55,7 @@ interface EventData {
   name: string;
   start_datetime: string;
   end_datetime: string;
+  days?: { starts_at: string; ends_at: string }[];
   location: string;
   meeting_url?: string | null;
 }
@@ -136,39 +139,32 @@ function formatArabicTime(start: Date, end: Date): string {
   return `${formatTime(start)} حتى ${formatTime(end)}`;
 }
 
-function extractTemplateParts(html: string): { styleContent: string; bodyContent: string } {
-  const styleMatch = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-  const styleContent = styleMatch ? styleMatch[1] : '';
-  
-  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  const bodyContent = bodyMatch ? bodyMatch[1] : html;
-  
-  return { styleContent, bodyContent };
-}
-
-function buildEmailHtml(styleContent: string, bodyContent: string): string {
-  return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>${styleContent}</style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: Roboto, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, 'Noto Sans Arabic', sans-serif; color: #111827;" dir="rtl">
-${bodyContent}
-</body>
-</html>`;
+/** The event's date, weekday and hours. Days that don't follow each other are listed one by one, never as a range. */
+function whenRows(event: EventData): { date: string; days: string; time: string } {
+  const start = parseDatetime(event.start_datetime);
+  const end = parseDatetime(event.end_datetime);
+  const days = (event.days ?? []).map((d) => ({ start: parseDatetime(d.starts_at), end: parseDatetime(d.ends_at) }));
+  const times = days.map((d) => formatArabicTime(d.start, d.end));
+  const sameTime = new Set(times).size === 1;
+  const time = !days.length
+    ? formatArabicTime(start, end)
+    : sameTime
+      ? times[0]
+      : days.map((d, i) => `${ARABIC_DAYS[d.start.getDay()]} ${d.start.getDate()} ${ARABIC_MONTHS[d.start.getMonth()]}: ${times[i]}`).join("<br />");
+  if (days.length < 2 || inARow(event.days!.map((d) => d.starts_at.slice(0, 10)))) {
+    return { date: formatArabicDate(start, end), days: getArabicDayNames(start, end), time };
+  }
+  return {
+    date: days.map((d) => formatArabicDate(d.start, d.start)).join("<br />"),
+    days: days.map((d) => ARABIC_DAYS[d.start.getDay()]).join("، "),
+    time,
+  };
 }
 
 function replacePlaceholders(html: string, event: EventData): string {
-  const start = parseDatetime(event.start_datetime);
-  const end = parseDatetime(event.end_datetime);
-  
   const replacements: Record<string, string> = {
     eventName: event.name,
-    days: getArabicDayNames(start, end),
-    date: formatArabicDate(start, end),
-    time: formatArabicTime(start, end),
+    ...whenRows(event),
     location: event.location,
     meetingRow: buildAcceptanceMeetingRow(event.meeting_url),
   };
@@ -180,20 +176,6 @@ function replacePlaceholders(html: string, event: EventData): string {
   }
   
   return result;
-}
-
-function sanitizeHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  doc.querySelectorAll("script").forEach((el) => el.remove());
-  doc
-    .querySelectorAll("[onclick], [onerror], [onload], [onmouseover]")
-    .forEach((el) => {
-      el.removeAttribute("onclick");
-      el.removeAttribute("onerror");
-      el.removeAttribute("onload");
-      el.removeAttribute("onmouseover");
-    });
-  return doc.documentElement.outerHTML;
 }
 
 function sanitizeBodyHtml(html: string): string {
@@ -349,10 +331,10 @@ export function SendAcceptanceDialog({
           html = replacePlaceholders(html, currentEvent);
         }
         if (cancelled) return;
-        const { styleContent, bodyContent } = extractTemplateParts(html);
-        defaultBodyRef.current = bodyContent;
-        setTemplateStyles(styleContent);
-        setTemplateBody(restoredBody !== undefined ? sanitizeBodyHtml(restoredBody) : bodyContent);
+        const { styles, body } = splitTemplate(html);
+        defaultBodyRef.current = body;
+        setTemplateStyles(styles);
+        setTemplateBody(restoredBody !== undefined ? sanitizeBodyHtml(restoredBody) : body);
         templateLoadedRef.current = true;
         setTemplateLoaded(true);
         setTemplateError(null);
@@ -513,15 +495,10 @@ export function SendAcceptanceDialog({
 
     flushIframeDraft();
 
-    let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
-    if (whatsappUrl.trim()) {
-      bodyContent = bodyContent.replace(/\{\{whatsappUrl\}\}/gi, whatsappUrl.trim());
-    }
-    
-    const emailHtml = buildEmailHtml(templateStyles, bodyContent);
-    const cleanHtml = sanitizeHtml(emailHtml);
+    const body = iframeRef.current.contentDocument.body.innerHTML;
+    const emailHtml = emailDocument({ styles: templateStyles, body }, whatsappUrl);
 
-    await onSubmit(subject.trim(), cleanHtml);
+    await onSubmit(subject.trim(), emailHtml);
   };
 
   const handleTestSubmit = async () => {
@@ -537,15 +514,10 @@ export function SendAcceptanceDialog({
 
     flushIframeDraft();
 
-    let bodyContent = iframeRef.current.contentDocument.body.innerHTML;
-    if (whatsappUrl.trim()) {
-      bodyContent = bodyContent.replace(/\{\{whatsappUrl\}\}/gi, whatsappUrl.trim());
-    }
-    
-    const emailHtml = buildEmailHtml(templateStyles, bodyContent);
-    const cleanHtml = sanitizeHtml(emailHtml);
+    const body = iframeRef.current.contentDocument.body.innerHTML;
+    const emailHtml = emailDocument({ styles: templateStyles, body }, whatsappUrl);
 
-    await onTestSubmit(subject.trim(), cleanHtml, emailList);
+    await onTestSubmit(subject.trim(), emailHtml, emailList);
   };
 
   const recipientCount = recipients.length;
@@ -620,25 +592,12 @@ return (
                   key={iframeKey}
                   ref={iframeRef}
                   onLoad={handleIframeLoad}
-                  srcDoc={`
-                    <!DOCTYPE html>
-                    <html dir="rtl" lang="ar">
-                    <head>
-                      <meta charset="UTF-8">
-                      <link rel="preload" as="image" href="https://gdg-q.com/gdg.png" />
-                      <style>${templateStyles}</style>
-                      <style>
-                        body { padding: 10px; min-height: 100%; direction: rtl; margin: 0; background-color: #f1f5f9; }
-                      </style>
-                    </head>
-                    <body contenteditable="true" style="background-color:#f1f5f9;margin:0">${templateBody}</body>
-                    </html>`
-                  }
+                  srcDoc={editorDocument({ styles: templateStyles, body: templateBody })}
                   className="h-[28rem] w-full rounded-lg border lg:h-[667px] lg:w-[375px]"
                 />
               )}
               {bodyRefreshedNotice && (
-                <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
+                <p role="status" className="text-xs text-yellow-ink">
                   {t("bodyRefreshedNotice")}
                 </p>
               )}

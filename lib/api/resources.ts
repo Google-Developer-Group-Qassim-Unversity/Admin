@@ -81,9 +81,12 @@ import type {
   GoogleFormsAuthStatus,
   MakeRecordingCandidatePublicResponse,
   Magazine,
+  MagazineFile,
   Member,
   MemberStats,
   MembersPageParams,
+  DepartmentPointsHistory,
+  DepartmentPointsTotals,
   MonthlyBestResponse,
   Paginated,
   PointRequest,
@@ -114,6 +117,8 @@ import type {
 } from "@/lib/club-structure-types";
 import type {
   AmendRequestInput,
+  AskExceptionInput,
+  BookingException,
   BumpOutcome,
   EventRequestDetail,
   EventSettingsInput,
@@ -318,41 +323,38 @@ export function createApi(request: Requester) {
   };
 
   const attendance = {
+    /** `day` is an event day's id, "all", or "exclusive_all" (came every day). */
     forEvent: (eventId: number, day: string, type: AttendanceType = "detailed") =>
-      request.json<AttendanceResponse>(`/attendance/${eventId}`, { query: { type, day } }),
+      request.json<AttendanceResponse>(`/attendance/${eventId}`, {
+        query: day === "all" || day === "exclusive_all" ? { type, day } : { type, event_day_id: day },
+      }),
 
     feedback: (eventId: number) =>
       request.json<EventFeedbackSummary>(`/attendance/${eventId}/feedback`),
 
-    markManual: (eventId: number, memberIds: number[], days?: number[]) =>
+    markManual: (eventId: number, memberIds: number[], eventDayIds: string[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {
         method: "POST",
-        body: { member_ids: memberIds, days },
+        body: { member_ids: memberIds, event_day_ids: eventDayIds },
       }),
 
-    removeManual: (eventId: number, memberIds: number[], day?: number) =>
+    removeManual: (eventId: number, memberIds: number[], eventDayIds: string[]) =>
       request.json<{ success: number; failed: number }>(`/attendance/${eventId}/manual`, {
         method: "DELETE",
-        body: { member_ids: memberIds, day },
+        body: { member_ids: memberIds, event_day_ids: eventDayIds },
       }),
 
-    copy: (eventId: number, sourceDay: number, targetDays: number[]) =>
-      request.json<{ copied: number; skipped: number }>(`/attendance/${eventId}/copy`, {
-        method: "POST",
-        body: { source_day: sourceDay, target_days: targetDays },
-      }),
-
-    backfill: (eventId: number, members: BackfillMember[], day: number) =>
+    backfill: (eventId: number, members: BackfillMember[], eventDayId: string) =>
       request.json<BackfillResponse>(`/attendance/${eventId}/backfill`, {
         method: "POST",
-        body: { members, day },
+        body: { members, event_day_id: eventDayId },
       }),
 
-    /** `sig` is the card QR's signature; an older backend ignores it. */
-    scan: (eventId: number, uuid: string, day?: number, sig?: string) =>
+    /** `sig` is the card QR's signature; without a day, the backend takes the day it is now. */
+    scan: (eventId: number, uuid: string, eventDayId?: string, sig?: string) =>
       request.json<ScanAttendanceResponse>(`/attendance/${eventId}/scan`, {
         method: "POST",
-        body: { uuid, day, sig },
+        body: { uuid, event_day_id: eventDayId, sig },
       }),
   };
 
@@ -657,6 +659,14 @@ export function createApi(request: Requester) {
     resubmit: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}/resubmit`, { method: "POST" }),
     complete: (id: string, team: PipelineTeam) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/complete`, { method: "POST" }),
+    /** Say you have a team's task, and when you expect to finish it. */
+    take: (id: string, team: PipelineTeam, expectedOn: string | null) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/taken`, {
+        method: "PUT",
+        body: { expected_on: expectedOn },
+      }),
+    leave: (id: string, team: PipelineTeam) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/taken`, { method: "DELETE" }),
     inbox: () => request.json<InboxItem[]>("/pipeline/inbox"),
     /** Publishes the request's event. Registration opens with it unless `openRegistration` is false. */
     publish: (id: string, openRegistration = true) =>
@@ -676,6 +686,16 @@ export function createApi(request: Requester) {
         method: "POST",
         body: { reason },
       }),
+  };
+
+  /** Days past the booking deadline: a department asks, whoever may answer says yes or no. */
+  const bookingExceptions = {
+    list: ({ pending = false }: { pending?: boolean } = {}) =>
+      request.json<BookingException[]>("/pipeline/exceptions", { query: { pending: pending || undefined } }),
+    ask: (body: AskExceptionInput) => request.json<BookingException>("/pipeline/exceptions", { method: "POST", body }),
+    answer: (id: string, body: { approve: boolean; note: string | null }) =>
+      request.json<BookingException>(`/pipeline/exceptions/${id}/answer`, { method: "POST", body }),
+    withdraw: (id: string) => request.json<BookingException>(`/pipeline/exceptions/${id}/withdraw`, { method: "POST" }),
   };
 
   const access = {
@@ -765,6 +785,8 @@ export function createApi(request: Requester) {
           top: params?.top,
         },
       }),
+    departments: () => request.json<DepartmentPointsTotals>("/points/departments/total"),
+    department: (id: number) => request.json<DepartmentPointsHistory>(`/points/departments/${id}`),
   };
 
   const magazines = {
@@ -772,6 +794,10 @@ export function createApi(request: Requester) {
       request.json<Magazine[]>("/magazines", {
         query: { include_hidden: includeHidden ? true : undefined },
       }),
+    /** Send a PDF. Its pages are made afterwards: ask `file` how far they got. */
+    uploadFile: (file: File, onProgress?: (percent: number) => void) =>
+      request.file<MagazineFile>("/magazines/files", file, onProgress),
+    file: (id: string) => request.json<MagazineFile>(`/magazines/files/${id}`),
     create: (body: CreateMagazinePayload) =>
       request.json<Magazine>("/magazines", { method: "POST", body }),
     update: (id: string, body: UpdateMagazinePayload) =>
@@ -808,7 +834,7 @@ export function createApi(request: Requester) {
 
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, pointRequests, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
+    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache,
   };
 }
 

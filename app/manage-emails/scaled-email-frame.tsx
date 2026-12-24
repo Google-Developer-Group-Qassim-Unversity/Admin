@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { showPictures } from "@/lib/event-email-template";
+
 import { sanitizeHtml } from "./email-composer-utils";
 
 /**
@@ -28,7 +30,7 @@ export function ScaledEmailFrame({
   fillHeight?: boolean;
   className?: string;
 }) {
-  const safeHtml = React.useMemo(() => typeof window === "undefined" ? "" : sanitizeHtml(srcDoc), [srcDoc]);
+  const safeHtml = React.useMemo(() => typeof window === "undefined" ? "" : sanitizeHtml(showPictures(srcDoc)), [srcDoc]);
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [scale, setScale] = React.useState(1);
   const [boxHeight, setBoxHeight] = React.useState(0);

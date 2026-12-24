@@ -1,7 +1,6 @@
 {
   "clubStructure": {
     "title": "Club Structure",
-    "subtitle": "Departments, their members and their leaders, per semester.",
     "newDepartment": "New Department",
     "createDepartment": "Create Department",
     "createDescription": "Set up a department for {semester}, then add its members and leaders.",
@@ -63,7 +62,6 @@
     "departmentRestored": "Department restored",
     "archiveHint": "Archived departments are not offered for new semesters and are skipped when a semester is copied. Past semesters, rosters and points are kept as they are.",
     "restoreHint": "Restore this department so it can be added to new semesters again.",
-    "readOnlyHint": "You can view the club structure. Super admins manage departments and rosters.",
     "loading": "Loading club structure…",
     "noDepartmentsFound": "No departments match your search.",
     "refresh": "Refresh",
@@ -151,7 +149,9 @@
     "archivedRosterHint": "Archived department. Restore it in Settings before changing membership or leadership.",
     "noActiveDepartments": "No active departments.",
     "noArchivedDepartments": "No archived departments.",
-    "statusCount": "{status} ({count, number})"
+    "statusCount": "{status} ({count, number})",
+    "openOwn": "Open department",
+    "moreMembers": "and {count} more"
   },
   "common": {
     "language": "Language",
@@ -260,28 +260,36 @@
       "engage": "Engage",
       "system": "System"
     },
-    "pipeline": "Event pipeline",
     "more": "More",
     "appearance": "Appearance",
     "permissions": "Permissions",
     "brand": "GDG Qassim",
-    "pipelineShort": "Pipeline",
-    "waitingCount": "{count, plural, one {# waiting on you} other {# waiting on you}}"
+    "waitingCount": "{count, plural, one {# waiting on you} other {# waiting on you}}",
+    "book": "Book an event",
+    "calendar": "Booking days",
+    "guide": "How the club runs",
+    "tasks": {
+      "design": "Design tasks",
+      "logistics": "Logistics tasks",
+      "media": "Media tasks"
+    },
+    "tasksShort": "Tasks",
+    "clubShort": "Club"
   },
   "theme": {
     "toggle": "Toggle theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "label": "Theme"
   },
   "auth": {
     "logIn": "Log In",
     "backToMainApp": "Back to Main App"
   },
   "signIn": {
-    "title": "Sign in",
-    "subtitle": "Use the same account as the GDG Qassim app.",
-    "staffOnly": "For club staff only.",
+    "title": "GDG Qassim admin",
+    "subtitle": "Use the same account as the club app.",
     "email": "Email address",
     "google": "Continue with Google"
   },
@@ -317,7 +325,40 @@
       "title": "Settings",
       "description": "Manage application settings and reset the leaderboard cache",
       "button": "Open Settings"
-    }
+    },
+    "hi": "Hi {name}",
+    "clear": {
+      "title": "Nothing's waiting for you today",
+      "body": "Everything's moving. If you have an event in mind, now's the time.",
+      "bodyRest": "Everything's moving."
+    },
+    "book": "Book an event",
+    "more": "{count, plural, one {and # more is waiting for you} other {and # more are waiting for you}}",
+    "mine": "My department's events",
+    "mineEmpty": "Nothing coming up. Book a day and get started.",
+    "all": "All events",
+    "stuck": "Waiting on someone else",
+    "stuckEmpty": "Nothing's stuck with anyone.",
+    "soon": "Soon in the club",
+    "desk": "Requests waiting for you",
+    "pointRequests": "{count, plural, one {# points request} other {# points requests}}",
+    "pointRequestsHint": "Approve or turn down",
+    "failedEmails": "{count, plural, one {# email didn't arrive} other {# emails didn't arrive}}",
+    "failedEmailsHint": "See why and send again",
+    "exceptions": "{count, plural, one {# late booking} other {# late bookings}}",
+    "exceptionsHint": "Departments asking for a day that already closed",
+    "totals": "The club in numbers",
+    "stats": {
+      "open": "open for registration",
+      "live": "happening now",
+      "members": "members",
+      "emails": "emails in the last 24 hours",
+      "pending": "{count} haven't verified their account"
+    },
+    "holdLeft": "{time} left",
+    "hello": "Hi",
+    "mineEmptyRest": "Nothing coming up.",
+    "next": "Your turn"
   },
   "accessDenied": {
     "fallbackTitle": "Access Denied",
@@ -328,9 +369,13 @@
       "description": "The admin console needs your account."
     },
     "notStaff": {
-      "title": "This account has no access here",
-      "switchAccount": "Have another account? Sign out and use that one.",
-      "signOut": "Sign out"
+      "title": "Someone still has to add you",
+      "signOut": "Use another account",
+      "description": "You signed in as {email}, which isn't on this semester's team.",
+      "descriptionNoEmail": "Your account isn't on this semester's team.",
+      "askTitle": "In a department this semester?",
+      "ask": "Ask your department's leader to add you on the Club Structure page. You'll get in right away.",
+      "retry": "Try again"
     },
     "unavailable": {
       "title": "Couldn't check your access",
@@ -338,8 +383,8 @@
       "retry": "Try again"
     },
     "noPermission": {
-      "title": "No permission",
-      "description": "You don't have permission to open this page."
+      "title": "This page isn't open to you",
+      "description": "If you need it, ask your department's leader for access."
     }
   },
   "events": {
@@ -349,7 +394,7 @@
     "loadFailed": "Failed to Load Events",
     "loadFailedDescription": "An error occurred while fetching events. Please try refreshing the page.",
     "serverUnavailable": "The server may be temporarily unavailable. Please try again later.",
-    "noneFound": "No Events Found",
+    "noneFound": "No events here",
     "noneMatchSemester": "No events match the selected semester filter.",
     "noneMatchFilters": "No events match your filters. Try adjusting your search criteria.",
     "status": {
@@ -360,7 +405,7 @@
     "lifecycle": {
       "draft": "Draft",
       "upcoming": "Upcoming",
-      "live": "Live",
+      "live": "On now",
       "ended": "Ended",
       "cancelled": "Cancelled"
     },
@@ -408,7 +453,7 @@
     "rows": "Per page:",
     "statusFilter": "Status",
     "allStatuses": "All statuses",
-    "searchName": "Search events by name",
+    "searchName": "Search by event name",
     "noneMatch": "No events match your filters.",
     "official": "Official",
     "unofficial": "Internal",
@@ -427,14 +472,12 @@
     },
     "when": {
       "today": "today",
-      "inDays": "{days, plural, one {tomorrow} other {in # days}}",
-      "agoDays": "{days, plural, one {yesterday} other {# days ago}}"
+      "inDays": "{days, plural, one {tomorrow} other {in # days}}"
     },
     "nextStep": {
       "publish": "Setup & publish",
       "openRegistration": "Open registration",
       "review": "Review registrations",
-      "prepareAttendance": "Review & prepare",
       "attend": "Take attendance",
       "done": "Nothing to do",
       "cancelled": "Cancelled"
@@ -443,92 +486,122 @@
       "publish": "This event isn't published yet",
       "openRegistration": "Registration hasn't opened yet",
       "review": "Registration is open",
-      "prepareAttendance": "Registration is closed, time to prepare",
       "attend": "The event is running now",
       "starts": "Starts:"
     },
-    "subtitle": "Create, publish, and track every event."
+    "subtitle": "Create, publish, and track every event.",
+    "createDirect": "Event without the teams",
+    "bookFirst": "Book an event",
+    "yours": "Your turn",
+    "others": "With others",
+    "clearSearch": "Clear the search",
+    "came": "{count, plural, other {# came}}",
+    "showMore": "Show more",
+    "of": {
+      "label": "Events of",
+      "mine": "My department",
+      "club": "Whole club"
+    },
+    "state": {
+      "label": "Which events",
+      "current": "Current",
+      "finished": "Finished",
+      "cancelled": "Cancelled",
+      "old": "Old drafts"
+    }
   },
   "eventPoints": {
-    "title": "Attendance points",
-    "hint": "Adjust the student and department awards for this event. Defaults stay unchanged; saving replaces the bonus or discount for existing and future awards.",
-    "student": "Student points",
-    "department": "Department points",
-    "default": "Default points per award",
-    "adjustment": "Bonus or discount",
-    "adjustmentType": "Adjustment type",
-    "bonus": "Bonus",
-    "discount": "Discount",
-    "amount": "Adjustment amount",
-    "clear": "Remove adjustment",
-    "calculation": "Default + adjustment",
-    "perCheckIn": "Points per check-in",
-    "perDepartmentDay": "Points per department day",
-    "invalidAmount": "Enter a whole number from 0 to 2,147,483,647.",
+    "invalidAmount": "Enter a number",
     "loading": "Loading event points",
     "retry": "Try again",
-    "readOnly": "You can view these points. Editing requires permission for this event’s department.",
-    "save": "Save adjustments",
-    "saving": "Saving…",
-    "saved": "Point adjustments saved",
-    "saveFailed": "Could not save the adjustments"
+    "readOnly": "Only the event's department changes its points.",
+    "save": "Save",
+    "saved": "Points saved",
+    "saveFailed": "The points didn't save",
+    "student": {
+      "title": "Points per person",
+      "hint": "For each day they come.",
+      "given": "{count, plural, one {Given once} other {Given # times}}"
+    },
+    "department": {
+      "title": "Department points",
+      "hint": "For each day of the event.",
+      "given": "{count, plural, one {Given for one day} other {Given for # days}}"
+    },
+    "nobodyYet": "Nobody has them yet",
+    "usual": "The usual ({points})",
+    "backToUsual": "Back to the usual ({points})",
+    "minus": "Take 1",
+    "plus": "Add {by}",
+    "undo": "Undo",
+    "change": {
+      "student": "{count, plural, =0 {Each person gets {to} instead of {from}} other {Each person gets {to} instead of {from}, including whoever already came}}",
+      "department": "{count, plural, =0 {The department gets {to} instead of {from}} other {The department gets {to} instead of {from}, including past days}}"
+    }
   },
   "eventForm": {
     "sections": {
-      "details": "Event details",
+      "details": "About the event",
       "attendance": "Attendance and points",
-      "poster": "Event poster"
+      "poster": "Poster"
     },
     "validation": {
-      "attendancePointsInvalid": "Enter a whole number from 0 to 2,147,483,647.",
-      "nameRequired": "Event name is required",
-      "nameTooLong": "Name must be 100 characters or fewer",
-      "locationRequired": "Location is required",
-      "startDateRequired": "Start date is required",
-      "endDateRequired": "End date is required",
-      "departmentRequired": "Department is required",
-      "compositeActionRequired": "Composite action is required",
-      "officialOnSiteOnly": "Official events must be on-site at the university."
+      "nameRequired": "Write the event's name",
+      "nameTooLong": "The name must be 100 characters or fewer",
+      "locationRequired": "Pick the place",
+      "departmentRequired": "Pick the department",
+      "compositeActionRequired": "Pick the kind of event",
+      "officialOnSiteOnly": "Official events are on-site at the university",
+      "daysRequired": "Pick at least one day",
+      "daysRepeated": "Two days have the same date"
     },
     "submit": {
-      "create": "Create Event",
-      "update": "Update Event",
-      "creating": "Creating Event...",
-      "updating": "Updating Event..."
+      "create": "Create the event",
+      "update": "Save",
+      "creating": "Creating...",
+      "updating": "Saving..."
     },
-    "loadFailed": "Failed to load necessary data for the form. Please try again later, and contact support if the issue persists.",
+    "loadFailed": "Couldn't load the form. Refresh the page and try again.",
     "invalidData": {
-      "title": "Invalid Event Data",
-      "body": "This event has corrupted or missing department data and cannot be edited. The event's department association is invalid (department_id is null).",
-      "contactStrong": "Please contact support",
-      "contactRest": " with the event details so this can be resolved."
+      "title": "This event has no department",
+      "body": "It can't be edited until it has one.",
+      "contactStrong": "Ask the Development department",
+      "contactRest": " and send them the event's link."
     },
     "fields": {
-      "name": "Event Name *",
-      "namePlaceholder": "Enter event name",
-      "descriptionPlaceholder": "Enter event description (optional)",
-      "locationType": "Location Type *",
-      "location": "Location *",
-      "locationPlaceholder": "Select or enter location...",
-      "locationEmpty": "No locations found",
-      "dateTime": "Event Date & Time *",
-      "attendancePointsHint": "Points per check-in for this event. Saving applies this amount to existing and future check-ins.",
-      "attendancePoints": "Attendance points",
-      "official": "Official Event",
-      "officialOnlineBlocked": "Online events cannot be official. Official events must be on-site at the university.",
-      "department": "Department *",
-      "departmentPlaceholder": "Select a department...",
-      "departmentArchived": "{name} (archived)",
-      "departmentSpecialized": "Specialized departments",
+      "name": "Event name",
+      "namePlaceholder": "For example: Intro to Git",
+      "descriptionPlaceholder": "What will people learn?",
+      "locationType": "On-site or online?",
+      "location": "Place",
+      "locationPlaceholder": "Pick or type a place",
+      "locationEmpty": "No place by that name",
+      "dateTime": "Days and times",
+      "official": "Official event",
+      "officialOnlineBlocked": "Only on-site events at the university can be official.",
+      "department": "Department",
+      "departmentPlaceholder": "Pick the department",
+      "departmentArchived": "{name} (inactive)",
+      "departmentSpecialized": "Specialised departments",
       "departmentAdministrative": "Administrative departments",
-      "departmentAction": "Department Action *",
-      "departmentActionPlaceholder": "Select a department action...",
-      "attendanceAccess": "Attendance Access",
-      "level": "Level"
+      "departmentAction": "Kind of event",
+      "departmentActionPlaceholder": "Pick the kind",
+      "attendanceAccess": "Who can come?",
+      "level": "Level",
+      "departmentActionHint": "The kind sets the points for people and the department. You can change them later at the Points stop."
     },
     "registration": {
-      "requiredHint": "Members must register beforehand. Only registered members can attend and earn points.",
-      "notRequiredHint": "No registration needed. Anyone can attend this event and earn points."
+      "requiredHint": "People register first. Once you accept them they can come and get points.",
+      "notRequiredHint": "Any member can come and get points, no registration."
+    },
+    "days": {
+      "label": "Event days",
+      "date": "Day {number}: {date}. Change the date",
+      "from": "From",
+      "to": "To",
+      "add": "Add a day",
+      "remove": "Remove day {number}",
+      "overnight": "Ends after midnight. It still counts as one day."
     }
   },
   "eventImage": {
@@ -545,18 +618,8 @@
     "dropReplaceHint": "Drop new image here or click to browse",
     "remove": "Remove image"
   },
-  "points": {
-    "editPoints": "Edit Points",
-    "viewEvent": "View Event",
-    "searchCustom": "Search custom events...",
-    "clearFilters": "Clear filters",
-    "noMatchCustom": "No custom events match your search.",
-    "noMatchFull": "No full events match your search.",
-    "shownCount": "{shown} of {total}"
-  },
   "manageEmails": {
     "title": "Mail",
-    "subtitle": "See what the club sent, or look up a person’s mail.",
     "newEmail": "New email",
     "issueCertificate": "Issue certificate",
     "issueCertificateHint": "Attendance certificates for people you pick, or a batch from a CSV file.",
@@ -833,6 +896,11 @@
       "testEmailAddresses": "Test Email Addresses",
       "testEmailsPlaceholder": "Enter comma-separated emails (e.g., test1@example.com, test2@example.com)",
       "sendingTest": "Sending Test..."
+    },
+    "failed": {
+      "title": "Emails that didn't arrive",
+      "missed": "{count, plural, one {Missed # person} other {Missed # people}}",
+      "open": "See addresses"
     }
   },
   "memberSearch": {
@@ -867,7 +935,6 @@
     "sendingDescription": "Sending in the background. A log entry will appear in Email Logs as each one completes."
   },
   "recipientList": {
-    "duplicateDefault": "That email is already in the list",
     "addedMembers": "{count, plural, one {Added # member} other {Added # members}}"
   },
   "attendance": {
@@ -875,100 +942,63 @@
       "title": "Scan to record your attendance",
       "hint": "Open your phone's camera and point it at the code.",
       "missingTitle": "No QR code to show",
-      "missingBody": "Generate one from the event's Attendance tab in the admin console."
+      "missingBody": "Make the code at the Attendance stop on the event's page."
     },
     "confirmDialog": {
       "confirm": "Confirm",
       "andMore": "{count, plural, one {...and # more} other {...and # more}}"
     },
-    "lifecycleStrip": {
-      "draftTitle": "Event is still a draft",
-      "draftDescription": "Attendance cannot be recorded until the event is published.",
-      "goToPublish": "Go to Publish",
-      "cancelledTitle": "Event was cancelled",
-      "cancelledDescription": "Attendance cannot be recorded for a cancelled event.",
-      "manageStatus": "Manage Status",
-      "upcomingTitle": "Upcoming event",
-      "upcomingDescription": "Starts {time}. Attendance opens on event day.",
-      "liveTitle": "Event is live",
-      "liveDescription": "Ready for check-in at the door. Use the QR code or scan member cards.",
-      "endedTitle": "Event has ended",
-      "endedDescription": "Ended automatically on schedule. You can still review or backfill attendance, or send certificates.",
-      "sendCertificates": "Send Certificates"
-    },
     "daySelect": {
-      "title": "Select Day(s)",
-      "description": "{count, plural, one {Choose which day(s) to mark attendance for # member.} other {Choose which day(s) to mark attendance for # members.}}",
-      "day": "Day {number}",
-      "allDays": "All {count} days",
-      "markAttendance": "Mark Attendance"
-    },
-    "copyTab": {
-      "multiDayTitle": "Multi-day Event Required",
-      "multiDayDescription": "Copying attendance requires an event with at least 2 days.",
-      "superAdminTitle": "Super Admin Access Required",
-      "superAdminDescription": "Only super admins can copy attendance between days.",
-      "sourceDay": "Source Day:",
-      "targetDay": "Target Day:",
-      "day": "Day {number}",
-      "preview": "Preview",
-      "previewCount": "{count, plural, one {# member attended Day {day}} other {# members attended Day {day}}}",
-      "skipHint": "Members who already have attendance on the target day will be skipped."
+      "title": "Which day did they come?",
+      "description": "{count, plural, one {For one person.} other {For # people.}}",
+      "allDays": "Every day ({count})",
+      "markAttendance": "Record them"
     },
     "memberSelection": {
       "selectDay": "Select day",
-      "day": "Day {number}",
-      "attended": "Attended",
-      "available": "Available",
-      "create": "Create",
-      "search": "Search by name, uni ID, or email...",
-      "limitHint": "Showing {shown} of {total}. Use search to find more.",
-      "noMembersFound": "No members found",
-      "noAttendedForDay": "No attended members for this day",
-      "noMembersAvailable": "No members available",
-      "selected": "Selected ({count})",
+      "attended": "Came",
+      "available": "Members",
+      "create": "New member",
+      "search": "Search name, university ID or email",
+      "limitHint": "Showing {shown} of {total}. Search to find the rest.",
+      "noMembersFound": "Nobody by that name",
+      "noAttendedForDay": "Nobody came that day",
+      "noMembersAvailable": "No members",
+      "selected": "Picked ({count})",
       "clearAll": "Clear all",
-      "noneSelected": "No members selected"
+      "noneSelected": "Pick from the list"
     },
     "listCard": {
-      "title": "Attendance",
-      "description": "Members who scanned the QR code and marked their attendance.",
-      "manage": "Manage",
-      "attendeesCount": "{count, plural, one {# attendee} other {# attendees}}",
+      "title": "Who came",
       "allDays": "All Days",
-      "attendedAllDays": "Attended All Days",
+      "attendedAllDays": "Came every day",
       "selectDay": "Select day",
-      "searchByName": "Search by name, uni ID, or email...",
-      "refresh": "Refresh attendance",
-      "loading": "Loading attendance...",
-      "noMatchSearch": "No members match your search.",
-      "noneYet": "No attendance records yet.",
-      "showingOf": "Showing {shown} of {total} attendees",
-      "day": "Day {number}"
+      "searchByName": "Search name or university ID",
+      "refresh": "Refresh",
+      "loading": "Loading the list",
+      "noMatchSearch": "Nobody by that name",
+      "noneYet": "Nobody has come yet",
+      "showingOf": "{shown} of {total}"
     },
     "certificateTab": {
-      "sent": "{count, plural, =0 {Sent} other {Sent (#)}}",
-      "notSent": "Not Sent ({count})",
-      "generationInitiated": "Certificate generation initiated",
-      "sendFailed": "Failed to send certificates",
+      "sent": "{count, plural, one {Sent to one person} other {Sent to # people}}",
+      "generationInitiated": "Making and sending the certificates",
+      "sendFailed": "The certificates didn't send",
       "unknownError": "Unknown error",
-      "certificatesSentCount": "{count, plural, one {# certificate sent} other {# certificates sent}}",
-      "noneSentYet": "No certificates sent yet",
-      "live": "Live",
-      "waitingForLogs": "Waiting for logs...",
-      "noCertEmailsYet": "No certificate emails sent yet.",
-      "loading": "Loading...",
-      "eligibleCount": "{count, plural, one {# eligible recipient} other {# eligible recipients}}",
       "sending": "Sending...",
-      "certificatesSent": "Certificates Sent",
-      "sendCertificates": "Send Certificates ({count})",
-      "sendCustomEmail": "Send Custom Email",
-      "allReceived": "All attendees have received certificates.",
-      "viewLabel": "Certificate emails"
+      "sendCustomEmail": "Write your own email",
+      "title": "Certificates",
+      "owed": "{count, plural, one {One person came every day and has no certificate yet} other {# people came every day and have no certificate yet}}",
+      "send": "Send certificates",
+      "whoOwed": "Who are they?",
+      "whoSent": "Who got one?",
+      "nobody": "Nobody is due a certificate. They go to people who came every day.",
+      "loadFailed": "Couldn't load the certificates",
+      "retry": "Try again"
     },
     "qrCode": {
-      "modeQr": "QR Code",
-      "modeCamera": "Camera",
+      "modeQr": "Show a code",
+      "modeCamera": "Scan their cards",
       "expirationOptions": {
         "15": "15 minutes",
         "30": "30 minutes",
@@ -977,92 +1007,76 @@
         "720": "12 hours",
         "1440": "24 hours"
       },
-      "whatDoesThisDo": "What does this do?",
-      "title": "Attendance QR Code",
-      "description": "Generate a time-limited QR code for members to mark their attendance at this event.",
+      "title": "Take attendance",
       "expired": "Expired",
       "timeParts": {
         "hms": "{h}h {m}m {s}s",
         "ms": "{m}m {s}s",
         "s": "{s}s"
       },
-      "qrExpiredHint": "QR code has expired. Generate a new one.",
-      "generateHint": "Generate a QR code to start accepting attendance",
-      "expiresIn": "Expires in:",
-      "expiredNotice": "This QR code has expired",
-      "expirationTime": "Expiration Time",
-      "selectExpirationTime": "Select expiration time",
-      "expirationHint": "The QR code will expire after the selected duration.",
-      "advancedRules": "Advanced",
-      "timeWindow": {
-        "label": "Require attendance within event time window",
-        "help": "When on, members can only mark attendance while the event is in progress. When off, attendance can be marked at any time, regardless of the event's start/end dates."
-      },
+      "expiresIn": "Time left",
+      "expirationTime": "How long should it work?",
       "registration": {
-        "label": "Require prior event registration",
-        "help": "When on, members must have a submitted and accepted form before they can mark attendance (only applies to registration/Google-form events). When off, anyone can mark attendance regardless of registration status."
+        "label": "Accepted people only",
+        "help": "With a registration form, only accepted people are recorded. Turn it off and any member can be."
       },
-      "duplicate": {
-        "label": "Prevent duplicate same-day attendance",
-        "help": "When on, members can only mark attendance once per day. When off, members can mark attendance multiple times on the same day."
-      },
-      "generating": "Generating...",
-      "regenerate": "Regenerate QR Code",
-      "generate": "Generate QR Code",
-      "copied": "Copied!",
-      "copyLink": "Copy Link",
-      "clickToCopy": "Click to copy",
-      "openInTab": "Open in Tab",
-      "attendanceLink": "Attendance Link",
-      "tokenGenerated": "Attendance link generated successfully",
-      "generateFailed": "Failed to generate attendance link",
-      "generateFailedGeneric": "Failed to generate token",
+      "generating": "Making the code...",
+      "regenerate": "New code",
+      "generate": "Show the code",
+      "copied": "Copied",
+      "copyLink": "Copy link",
+      "tokenGenerated": "The code is ready",
+      "generateFailed": "Couldn't make the code",
+      "generateFailedGeneric": "Couldn't make the code",
       "unknownError": "Unknown error",
-      "linkCopied": "Link copied to clipboard",
-      "copyFailed": "Failed to copy link",
-      "modeLabel": "Attendance mode"
+      "linkCopied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "modeLabel": "Attendance mode",
+      "startTitle": "Show the code and they scan it",
+      "startBody": "Each person scans it with their phone and is recorded right away. Put it on the screen at the door.",
+      "liveTitle": "The code is working",
+      "liveBody": "Show it full screen, or send its link to people joining online.",
+      "expiredTitle": "The code ran out, make a new one",
+      "openBig": "Full screen",
+      "options": "Code options",
+      "optionsNote": "Options apply to the next code."
     },
     "manageDialog": {
       "loadMembersFailed": "Could not load members: {error}",
       "markedSuccess": "{count, plural, one {Marked attendance for # member} other {Marked attendance for # members}}",
       "markedFailedWarning": "{count, plural, one {# member already had attendance or not found} other {# members already had attendance or not found}}",
-      "removeTitle": "Remove Attendance",
-      "removeDescription": "{count, plural, one {You are about to remove attendance for # member on Day {day}. This action cannot be undone.} other {You are about to remove attendance for # members on Day {day}. This action cannot be undone.}}",
+      "removeTitle": "Remove their attendance?",
+      "removeDescription": "{count, plural, one {One person's attendance goes. To get it back you record it again.} other {# people's attendance goes. To get it back you record it again.}}",
       "removedSuccess": "{count, plural, one {Removed attendance for # member} other {Removed attendance for # members}}",
       "removedFailedWarning": "{count, plural, one {# member had no attendance to remove} other {# members had no attendance to remove}}",
-      "copyTitle": "Copy Attendance",
-      "copyDescription": "Copy attendance from Day {source} to Day {target}. Members who already have attendance on the target day will be skipped.",
-      "copyPreviewItem": "{count, plural, one {# member from Day {day}} other {# members from Day {day}}}",
-      "copiedSuccess": "{count, plural, one {Copied # attendance record} other {Copied # attendance records}}",
-      "copiedSkipped": "{count, plural, one {# already had attendance and was skipped} other {# already had attendance and were skipped}}",
-      "tabs": {
-        "mark": "Mark",
-        "remove": "Remove",
-        "copy": "Copy",
-        "backfill": "Backfill",
-        "emails": "Emails"
+      "markButton": "{count, plural, =0 {Record them} one {Record one person} other {Record # people}}",
+      "removeButton": "{count, plural, =0 {Remove them} one {Remove one person} other {Remove # people}}",
+      "sameAs": "Same people as:",
+      "job": {
+        "mark": {
+          "title": "Record by name",
+          "description": "Pick who came and record them together."
+        },
+        "remove": {
+          "title": "Remove attendance",
+          "description": "Pick people recorded by mistake. Their attendance points go too."
+        },
+        "backfill": {
+          "title": "Attendance from a file",
+          "description": "Open your file in Sheet Processor, copy the token it gives you and paste it here."
+        }
       },
-      "title": "Manage Attendance",
-      "description": "Mark, remove, or copy attendance for this event",
-      "markButton": "{count, plural, =0 {Mark Members} one {Mark # Member} other {Mark # Members}}",
-      "removeButton": "{count, plural, =0 {Remove Members} one {Remove # Member} other {Remove # Members}}",
-      "forDay": " for Day {day}",
-      "copyAttendance": "Copy Attendance"
+      "removeTitleDay": "Remove their attendance on {day}?"
     },
     "scan": {
-      "hint": "Point the camera at a member's wallet QR code",
-      "startCamera": "Start Camera",
-      "stopCamera": "Stop Camera",
+      "hint": "Point the camera at a member's card",
+      "startCamera": "Start the camera",
+      "stopCamera": "Stop the camera",
       "cameraStartFailed": "Could not start camera: {error}",
-      "notFound": "Not a valid wallet QR code",
-      "mute": "Mute sound",
-      "unmute": "Unmute sound",
-      "noScansYet": "No scans yet",
-      "scanCount": "{count, plural, one {# scan} other {# scans}}",
-      "day": "Day {number}",
-      "markedLabel": "Checked in",
+      "notFound": "That code isn't right",
+      "mute": "Mute",
+      "unmute": "Unmute",
       "alreadyMarkedLabel": "Already checked in",
-      "invalidLabel": "Invalid QR",
       "cardSignatureInvalid": "This card's QR isn't valid",
       "cardSignatureRequired": "Old card: ask the member to open their card in the app or on the website"
     },
@@ -1072,22 +1086,13 @@
       "verifiedCount": "{count, plural, one {Verified # member} other {Verified # members}}",
       "verificationFailed": "Verification failed",
       "noVerifiedData": "No verified data to submit",
-      "invalidDaySelected": "Invalid day selected",
-      "backfillFailed": "Backfill failed",
-      "intro": "Import attendance data from Sheet Processor. Get your export token from the link below, then paste it here to verify and submit.",
-      "getExportToken": "Get Export Token",
-      "exportTokenLabel": "Export Token",
-      "exportTokenPlaceholder": "Paste your export token here...",
-      "verifying": "Verifying...",
-      "verifyToken": "Verify Token",
-      "tokenMetadata": "Token Metadata",
-      "rowCount": "Row Count",
-      "valid": "Valid",
-      "yes": "Yes",
-      "no": "No",
-      "validatedAt": "Validated At",
-      "source": "Source",
-      "signature": "Signature",
+      "backfillFailed": "Attendance wasn't recorded",
+      "intro": "Upload the Excel file to Sheet Processor and it gives you a token. Paste it here.",
+      "getExportToken": "Open Sheet Processor",
+      "exportTokenLabel": "Token",
+      "exportTokenPlaceholder": "Paste it here",
+      "verifying": "Checking...",
+      "verifyToken": "Check it",
       "invalidDataTitle": "Invalid Data",
       "invalidDataDescription": "Token data is not valid. Go back to Sheet Processor and make sure all rows are valid.",
       "preview": "{count, plural, one {Preview (# member)} other {Preview (# members)}}",
@@ -1096,30 +1101,49 @@
       "columnEmail": "Email",
       "columnGender": "Gender",
       "andMore": "{count, plural, one {...and # more} other {...and # more}}",
-      "day": "Day {number}",
-      "reset": "Reset",
-      "submitting": "Submitting...",
-      "backfillButton": "{count, plural, one {Backfill # Member for Day {day}} other {Backfill # Members for Day {day}}}",
-      "completeTitle": "Backfill Complete",
-      "completeDescription": "Attendance has been recorded successfully.",
+      "reset": "Start over",
+      "submitting": "Recording...",
+      "backfillButton": "{count, plural, one {Record one person} other {Record # people}}",
+      "completeTitle": "Attendance recorded",
+      "completeDescription": "Here is what happened:",
       "members": "Members",
-      "created": "Created",
-      "found": "Found",
+      "created": "New members",
+      "found": "Existing members",
       "attendance": "Attendance",
-      "marked": "Marked",
-      "skipped": "Skipped (already marked)",
+      "marked": "Recorded",
+      "skipped": "Already recorded",
       "date": "Date",
       "done": "Done",
-      "dayLabel": "Day"
+      "dayLabel": "Day",
+      "rowsNotAdded": "{count, plural, one {# row was not added} other {# rows were not added}}"
     },
     "feedback": {
-      "title": "Member feedback",
+      "title": "What they said",
       "refresh": "Refresh feedback",
       "loadFailed": "Could not load feedback.",
       "loadFailedDescription": "Check your connection and try again.",
-      "empty": "No member feedback for this event yet.",
+      "empty": "Nobody has rated it yet.",
       "responsesCount": "{count, plural, one {# response} other {# responses}}",
       "ratingAria": "Rated {rating} out of 5"
+    },
+    "dayLabel": "Day {number}, {date}",
+    "page": {
+      "draft": {
+        "title": "Attendance hasn't started",
+        "body": "You can take attendance after the event is published."
+      },
+      "cancelled": {
+        "title": "The event is cancelled",
+        "body": "Attendance is closed. Anything recorded before is kept here."
+      },
+      "toPrep": "Go to Prep",
+      "other": {
+        "title": "Took attendance somewhere else?",
+        "body": "Record people by name, or bring them in from an Excel file.",
+        "mark": "Record by name",
+        "import": "From a file",
+        "remove": "Remove attendance"
+      }
     }
   },
   "eventManage": {
@@ -1145,7 +1169,6 @@
     "registrationNotRequired": "Registration is no longer required",
     "updateFailed": "Failed to update registration setting",
     "registration": {
-      "controlsTitle": "Registration status",
       "openRegistration": "Open Registration",
       "reopenRegistration": "Reopen Registration",
       "closeNow": "Close Registration",
@@ -1185,11 +1208,8 @@
     "sendFailed": "Failed to send custom email"
   },
   "eventInfo": {
-    "noImage": "No event image",
     "official": "Official Event",
     "unofficial": "Unofficial Event",
-    "daysCount": "({count, plural, one {# Day} other {# Days}})",
-    "daily": "(daily)",
     "onlineEvent": "Online Event",
     "onsiteEvent": "On-site Event",
     "attendance": "Attendance",
@@ -1198,7 +1218,7 @@
     "description": "Description",
     "noDescription": "No description provided for this event.",
     "date": "Date",
-    "time": "Time",
+    "time": "Dates",
     "eventType": "Event type",
     "details": "Details",
     "responsible": "Responsible",
@@ -1207,85 +1227,80 @@
     "level": "Level"
   },
   "eventLayout": {
-    "backToPoints": "Back to Points",
-    "backToEvents": "Back to Events",
+    "backToPoints": "Points",
+    "backToEvents": "Events",
     "eventNotFound": "Event not found",
     "eventNotFoundDescription": "The event you're looking for doesn't exist or has been deleted.",
     "goBackToEvents": "Go back to Events",
     "errorPrefix": "Error: {message}",
     "openPoster": "Open the full poster",
-    "tabsLabel": "Event sections",
-    "tabs": {
-      "info": "Info",
-      "content": "Content",
-      "manage": "Publish & Registration",
-      "responses": "Responses",
-      "points": "Points",
-      "attendance": "Attendance",
-      "edit": "Edit"
-    }
+    "edit": "Edit details",
+    "cancelled": "Cancelled",
+    "attended": "{count, plural, one {# came} other {# came}}",
+    "certificatesLeft": "{count, plural, one {# certificate left} other {# certificates left}}"
   },
   "editEvent": {
-    "editHeading": "Edit the event",
-    "updatedSuccess": "Event updated successfully!",
-    "unknownError": "Unknown error",
-    "updateFailedContactSupport": "Failed to update event. Please contact support.",
+    "editHeading": "Edit details",
+    "updatedSuccess": "Changes saved",
+    "unknownError": "Something unexpected went wrong",
+    "updateFailedContactSupport": "The changes didn't save. Try again.",
     "errorDetail": "Error: {message}",
-    "deletedSuccess": "Event deleted successfully",
-    "deleteFailed": "Failed to delete event",
-    "loadingDetails": "Loading event details...",
-    "loadFailed": "Failed to load event details",
-    "notAvailable": "Event details not available",
+    "deletedSuccess": "Event deleted",
+    "deleteFailed": "The event wasn't deleted",
+    "loadingDetails": "Loading the event",
+    "loadFailed": "Couldn't load the event",
+    "notAvailable": "No details for this event",
     "title": "Edit Event: {name}",
-    "subtitle": "Update the event details and configuration.",
-    "deleteDraft": "Delete Draft",
-    "deleteTitle": "Delete Event",
-    "deleteDescription": "This action cannot be undone. All associated data (forms, logs, points, submissions) will be permanently removed. If it was published from the events pipeline, its request and any late penalty go too, and its booked days are free again.",
-    "saveChanges": "Save Changes",
+    "subtitle": "What you change here shows on the website and the app once you save.",
+    "deleteTitle": "Delete the event",
+    "deleteDescription": "Its forms, answers, attendance and points go with it, and you can't bring them back. If it was booked, its day is free again and any late penalty is removed.",
+    "saveChanges": "Save changes",
     "saving": "Saving...",
-    "confirmDelete": "Are you sure you want to delete <strong>{name}</strong>?",
-    "pipelineSyncNote": "Edits saved here sync to the pipeline calendar, Notion, and the teams. Open the pipeline request if you also want to reopen a team’s task.",
-    "openPipelineRequest": "Open pipeline request"
+    "confirmDelete": "Delete <strong>{name}</strong>?",
+    "pipelineSyncNote": "Changes reach the departments, Notion and the booking days. To send a department's work back, open the request.",
+    "openPipelineRequest": "Open the request",
+    "dayHasAttendance": "People came on the day you removed",
+    "dayHasAttendanceBody": "Remove their attendance first, or change the day's date instead of removing it."
   },
   "pointsLayout": {
     "title": "Points",
-    "subtitle": "Every point given to a department or member, with or without an event.",
     "give": "Give points",
     "request": "Request points",
     "tabs": {
-      "log": "Log",
+      "log": "All points",
       "requests": "Requests",
       "monthly": "Monthly best",
       "manage": "Point values",
-      "targets": "Monthly target"
+      "targets": "Monthly target",
+      "department": "My department"
     },
     "sectionsLabel": "Points sections"
   },
   "pointRequests": {
     "filterLabel": "Filter point requests by status",
-    "mineOnly": "Mine only",
+    "mineOnly": "Mine",
     "newRequest": "Request points",
     "approve": "Approve",
     "reject": "Reject",
     "withdraw": "Withdraw",
     "cancel": "Cancel",
     "retry": "Try again",
-    "private": "Private",
-    "requestedBy": "Requested by {name}",
+    "private": "Hidden from the public",
+    "requestedBy": "{name} asked",
     "approvedBy": "Approved by {name}",
     "rejectedBy": "Rejected by {name}",
     "loadFailed": "Could not load point requests.",
     "loadFailedDescription": "Check your connection and try again.",
-    "createdSuccess": "Point request submitted.",
+    "createdSuccess": "Request sent",
     "createFailed": "Could not submit point request.",
-    "approvedSuccess": "Point request approved and points granted.",
+    "approvedSuccess": "Points added",
     "approveFailed": "Could not approve point request.",
-    "rejectedSuccess": "Point request rejected.",
+    "rejectedSuccess": "Request rejected",
     "rejectFailed": "Could not reject point request.",
-    "withdrawnSuccess": "Point request withdrawn.",
+    "withdrawnSuccess": "Request withdrawn",
     "withdrawFailed": "Could not withdraw point request.",
     "status": {
-      "pending": "Pending",
+      "pending": "Waiting",
       "approved": "Approved",
       "rejected": "Rejected",
       "all": "All"
@@ -1295,21 +1310,21 @@
       "department": "Departments"
     },
     "empty": {
-      "pending": "No pending point requests.",
+      "pending": "No request is waiting.",
       "approved": "No approved point requests yet.",
       "rejected": "No rejected point requests.",
       "all": "No point requests yet."
     },
     "dialog": {
       "title": "Request points",
-      "description": "Submit a point award or deduction for a reviewer to approve.",
-      "recipientType": "Recipient type",
+      "description": "Say who, how much and why. You'll hear back here.",
+      "recipientType": "Who for?",
       "membersPermissionHint": "Member picker needs members access. You can still request department points.",
-      "recipients": "Recipients",
+      "recipients": "Names",
       "memberPlaceholder": "Search members by name or university ID...",
       "departmentPlaceholder": "Search departments...",
       "actionOptional": "From point values (optional)",
-      "titleField": "Title",
+      "titleField": "What for?",
       "titlePlaceholder": "Hackathon mentoring bonus",
       "pointsField": "Points",
       "reasonField": "Reason (optional)",
@@ -1325,17 +1340,17 @@
       "reason": "Keep the reason within 1,000 characters."
     },
     "reviewDialog": {
-      "approveTitle": "Approve point request?",
-      "approveDescription": "Approving \"{title}\" will immediately grant {points} points to the selected recipients.",
-      "rejectTitle": "Reject point request?",
-      "rejectDescription": "Rejecting \"{title}\" ({points} points) will close the request without granting points.",
-      "noteLabel": "Review note (optional)",
-      "notePlaceholder": "Add a short note for the requester...",
+      "approveTitle": "Approve the request?",
+      "approveDescription": "\"{title}\" gets {points} points right away.",
+      "rejectTitle": "Reject the request?",
+      "rejectDescription": "\"{title}\" gets nothing, and the person who asked is told.",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Write to the person who asked",
       "saving": "Saving..."
     },
     "withdrawDialog": {
-      "title": "Withdraw point request?",
-      "description": "This permanently removes \"{title}\" from pending requests.",
+      "title": "Withdraw the request?",
+      "description": "\"{title}\" is removed. You can send another.",
       "withdrawing": "Withdrawing..."
     }
   },
@@ -1347,7 +1362,7 @@
     "topOption": "Top {count}",
     "current": "Current",
     "topMembers": "Top members",
-    "practicalDepartments": "Practical departments",
+    "practicalDepartments": "Specialised departments",
     "administrativeDepartments": "Administrative departments",
     "pointsCount": "{points} pts",
     "noMemberPoints": "No member points recorded for this month.",
@@ -1380,16 +1395,13 @@
     "createFailed": "Failed to create action: {error}",
     "updatedSuccess": "Action updated successfully",
     "actionsTitle": "Actions",
-    "actionsCount": "{count, plural, one {# action configured} other {# actions configured}} · Drag to reorder",
     "addAction": "Add Action",
     "filter": "Filter:",
     "allTypes": "All Types",
-    "loadingActions": "Loading actions...",
     "noneFound": "No actions found",
     "noneMatchFilter": "No actions match the filter",
     "columnId": "ID",
     "columnName": "Name",
-    "columnArabicName": "Arabic Name",
     "columnPoints": "Points",
     "columnType": "Type",
     "columnUsed": "Used",
@@ -1407,12 +1419,6 @@
     "editDescription": "Update the action details",
     "hideThisAction": "Hide this action",
     "bonusAlwaysHidden": "(Bonus actions are always hidden)",
-    "takesAttendance": "Takes attendance",
-    "takesAttendanceHint": "Set this on the action members earn for attending an event, not the department's organizing action.",
-    "takesAttendanceBlockedDepartment": "Department actions cannot take attendance. Set this on the member action instead.",
-    "takesAttendanceBlockedPairHalf": "This is the department half of an event pair. Set Takes attendance on the paired member action instead.",
-    "takesAttendanceDisableWarning": "Warning: turning this off breaks attendance for existing events using this action ({count} uses).",
-    "takesAttendanceBadge": "Attendance",
     "updating": "Updating...",
     "updateAction": "Update Action",
     "deleteTitle": "Delete Action",
@@ -1428,7 +1434,6 @@
     "moreActions": "More actions for {name}",
     "dragToReorder": "Drag to reorder {name}",
     "sortLabel": "Sort",
-    "actionsCountShort": "{count, plural, one {# action} other {# actions}}",
     "sort": {
       "order-asc": "Custom order",
       "points-desc": "Most points",
@@ -1471,8 +1476,7 @@
   "manageMembersPage": {
     "loadFailed": "Failed to Load Members",
     "title": "Members",
-    "subtitle": "Search every member, or add new ones.",
-    "batchImport": "Import",
+    "batchImport": "From a file",
     "columns": {
       "name": "Name",
       "email": "Email",
@@ -1481,26 +1485,21 @@
       "phone": "Phone",
       "status": "Status",
       "lastActivity": "Last Activity",
-      "actions": "Actions"
+      "actions": "Page"
     },
-    "authenticated": "Authenticated",
-    "manual": "Manual",
+    "authenticated": "Has an account",
+    "manual": "No account",
     "noActivity": "No activity",
     "viewMemberPage": "View Member Page",
     "stats": {
-      "total": "Total Members",
-      "authenticated": "Authenticated",
-      "manual": "Manual",
-      "male": "Male",
-      "female": "Female",
-      "summary": "{total} members · {authenticated} verified · {manual} manual"
+      "summary": "{total, number} members, {manual, number} without an account yet. {male} men and {female} women."
     },
     "searchPlaceholder": "Search name, email or number...",
     "memberCount": "{count, plural, one {# member} other {# members}}",
-    "filteredFromTotal": " (filtered from {total} total)",
+    "filteredFromTotal": " of {total}",
     "noneMatchSearch": "No members match your search",
     "noneFound": "No members found",
-    "showingRange": "Showing {from}-{to} of {count, plural, one {# member} other {# members}}",
+    "showingRange": "{from} to {to} of {count, number}",
     "rows": "Rows:",
     "page": "Page {current} of {total}",
     "columnsMenu": "Columns",
@@ -1515,51 +1514,35 @@
   },
   "settingsPage": {
     "title": "Settings",
-    "subtitle": "Manage application settings and maintenance tasks.",
-    "cacheTitle": "Leaderboard cache",
-    "cacheDescription": "Reset the leaderboard app's data cache to force it to fetch fresh data from the backend.",
-    "resetCache": "Reset leaderboard cache",
-    "resetCacheHint": "Clears all cached data on the leaderboard app, causing it to re-fetch from the backend.",
-    "resetting": "Resetting...",
-    "resetCacheButton": "Reset cache",
-    "resetSuccess": "Leaderboard cache reset successfully",
-    "resetFailed": "Failed to reset leaderboard cache",
-    "semestersTitle": "Semesters",
-    "semestersDescription": "Set the start and end dates of each semester, add new ones, and pick the default.",
-    "manageSemesters": "Manage semesters",
-    "manageSemestersHint": "Changes apply immediately to the leaderboard and the events filter.",
-    "open": "Open",
-    "templateFormTitle": "Template Google Form",
-    "templateFormDescription": "The original form every event's registration form is copied from.",
-    "templateForm": "Template form",
-    "templateFormHint": "Opens the template in Google Forms.",
-    "templateFormLoadFailed": "Failed to load the template form link",
-    "openTemplateForm": "Open template",
-    "driveStorageTitle": "Google Drive Storage",
-    "driveStorageDescription": "Storage quota for event slides, materials, and Meet recordings in Google Drive.",
-    "driveStorageHint": "Recordings and uploads fail once it is full.",
-    "driveStorageUnconfigured": "Integration not configured",
-    "driveStorageUnlimited": "{used} used (unlimited quota)",
-    "driveStorageUsage": "{used} of {limit} used ({percentage}%)",
-    "googleFormsAuthTitle": "Google Forms Account",
-    "googleFormsAuthDescription": "The club Google account used to copy registration forms, invite editors, and sync responses.",
-    "googleFormsAuthConnected": "Connected",
+    "cacheTitle": "Leaderboard numbers out of date?",
+    "resetCacheButton": "Refresh",
+    "resetSuccess": "Leaderboard numbers refreshed.",
+    "resetFailed": "Couldn't refresh the numbers. Try again.",
+    "manageSemesters": "Semesters",
+    "templateFormTitle": "Main registration form",
+    "templateFormDescription": "Every event's registration form is copied from it.",
+    "templateFormLoadFailed": "Couldn't get the form's link.",
+    "openTemplateForm": "Open form",
+    "driveStorageTitle": "Google Drive space",
+    "driveStorageHint": "Recordings and files stop uploading once it's full.",
+    "driveStorageUnconfigured": "Couldn't tell how much is left.",
+    "driveStorageUnlimited": "{used} used.",
+    "driveStorageUsage": "{used} of {limit}.",
+    "googleFormsAuthTitle": "Google Forms",
+    "googleFormsAuthConnected": "Working",
     "googleFormsAuthExpired": "Disconnected",
-    "googleFormsAuthUnreachable": "Google unreachable",
-    "googleFormsAuthLoadFailed": "Could not check the Google Forms connection status",
-    "googleFormsAuthConnectedAs": "Connected as {email}",
-    "googleFormsAuthLastConnectedAs": "Last connected as {email}",
-    "googleFormsAuthConnectedMeta": "Updated {date} by {name}",
-    "googleFormsAuthConnectedAt": "Updated {date}",
-    "googleFormsAuthUsingEnv": "Using the server environment token. Reconnect here to manage it from Settings.",
-    "googleFormsAuthExpiredHint": "Every Google Form attach and response sync fails until the club account is reconnected.",
-    "googleFormsAuthMissingEncryptionKey": "Set GOOGLE_TOKEN_ENCRYPTION_KEY on the backend to enable reconnecting from Settings.",
-    "googleFormsAuthMissingClient": "Google OAuth client credentials are not configured on the backend.",
-    "googleFormsAuthConnectButton": "Connect account",
-    "googleFormsAuthReconnectButton": "Reconnect",
-    "googleFormsAuthConnecting": "Redirecting...",
-    "googleFormsAuthRecheck": "Recheck connection",
-    "googleFormsAuthStartFailed": "Could not start Google sign-in",
+    "googleFormsAuthUnreachable": "Google isn't answering",
+    "googleFormsAuthLoadFailed": "Couldn't check the connection.",
+    "googleFormsAuthConnectedAs": "Connected to {email}",
+    "googleFormsAuthLastConnectedAs": "Last connected to {email}",
+    "googleFormsAuthConnectedMeta": "Connected by {name}, {date}",
+    "googleFormsAuthConnectedAt": "Connected {date}",
+    "googleFormsAuthExpiredHint": "Registration forms and their responses are stopped until the club account is connected again.",
+    "googleFormsAuthConnectButton": "Connect the club account",
+    "googleFormsAuthReconnectButton": "Connect again",
+    "googleFormsAuthConnecting": "Opening Google...",
+    "googleFormsAuthRecheck": "Check the connection",
+    "googleFormsAuthStartFailed": "Couldn't open Google sign-in. Try again.",
     "googleFormsCallbackTitle": "Connecting Google Forms",
     "googleFormsCallbackErrorTitle": "Could not connect account",
     "googleFormsCallbackWorking": "Verifying the club Google account and saving credentials...",
@@ -1572,7 +1555,14 @@
     "googleFormsCallbackNotConfigured": "Google Forms reconnect is not configured on the backend yet.",
     "googleFormsCallbackFailed": "Could not finish connecting the Google Forms account.",
     "googleFormsCallbackBackToSettings": "Back to Settings",
-    "googleFormsCallbackTryAgain": "Try again"
+    "googleFormsCallbackTryAgain": "Try again",
+    "cacheHint": "Refresh them if they don't match the points here.",
+    "noSemester": "No current semester",
+    "semesterDates": "{start} to {end}.",
+    "weeksLeft": "{count, plural, one {# week left.} other {# weeks left.}}",
+    "daysLeft": "{count, plural, one {# day left.} other {# days left.}}",
+    "semesterOver": "The semester is over.",
+    "googleFormsAuthUnavailable": "Connecting from here isn't set up. Ask the Development department."
   },
   "semestersPage": {
     "title": "Semesters",
@@ -1601,16 +1591,8 @@
     "deleteConfirmTitle": "Delete {name}?",
     "deleteConfirmDescription": "Only a semester with no events can be deleted.",
     "deleting": "Deleting...",
-    "overlappingTitle": "Overlapping date ranges",
-    "overlappingDescription": "Semesters {ids} share dates, so events in the overlap count towards both leaderboards.",
-    "nowDefault": "Semester {id} is now the default",
-    "setCurrentFailed": "Failed to set the current semester",
-    "columnCode": "Code",
     "columnLabel": "Label",
-    "overlaps": "Overlaps",
-    "setCurrentTitle": "Set as current semester",
-    "setCurrentSr": "Set semester {id} as current",
-    "deleteBlockedTitle": "Set another semester as current before deleting this one"
+    "overlaps": "Overlaps"
   },
   "semesterDialog": {
     "selectDate": "Select date...",
@@ -1637,95 +1619,39 @@
     "publiclyVisibleHint": "Off means only super admins can see this semester's leaderboard.",
     "saving": "Saving...",
     "saveChanges": "Save changes",
-    "addSemester": "Add semester",
-    "codePositiveInteger": "Code must be a positive whole number",
-    "codeExists": "Semester {id} already exists",
-    "semesterCode": "Semester code",
-    "codeImmutable": "The code cannot be changed.",
-    "labelOptional": "Label (optional)",
-    "inclusiveDatesHint": "Both dates are inclusive - an event ending on the end date still counts for this semester.",
-    "setAsCurrent": "Set as current",
-    "setAsCurrentHint": "The default semester used when no semester is requested."
+    "addSemester": "Add semester"
   },
   "createEvent": {
-    "subtitle": "Create a new event for participants to join",
-    "createdSuccess": "Event created successfully!",
-    "createFailedContactSupport": "Failed to create event. Please contact support."
+    "subtitle": "An event you create right away, with no booking and no department tasks.",
+    "createdSuccess": "Saved as a draft",
+    "createFailedContactSupport": "The event wasn't created. Try again."
   },
   "responses": {
-    "clearEmailSent": "Unmark email sent",
-    "sendAcceptance": "{count, plural, =0 {Send Acceptance Email} other {Send Acceptance Email (#)}}",
-    "summary": {
-      "title": "Summary",
-      "total": "Total:",
-      "accepted": "Accepted:",
-      "emailed": "Emailed:",
-      "notEmailed": "Not Emailed:",
-      "pending": "Pending:",
-      "tiles": {
-        "total": "Total",
-        "accepted": "Accepted",
-        "emailed": "Emailed",
-        "notEmailed": "Not emailed",
-        "pending": "Pending"
-      }
-    },
-    "selectedCount": "{count, plural, one {# selected} other {# selected}}",
     "processing": "Processing...",
-    "removeAcceptance": "Remove Acceptance",
-    "acceptSelected": "Accept Selected",
-    "acceptAllTitle": "Accept All Submissions?",
-    "acceptAllDescription": "{count, plural, one {Are you sure you want to accept all # filtered submission?} other {Are you sure you want to accept all # filtered submissions?}}",
-    "acceptAll": "Accept All",
-    "copyAsTsv": "Copy as TSV",
-    "copyAcceptedEmails": "Copy Accepted Emails",
-    "acceptAllCount": "Accept All ({count})",
-    "acceptBulk": "Accept Bulk",
-    "statusAlert": {
-      "draftTitle": "Event is still a draft",
-      "draftDescription": "Publish the event from Publish & Registration before members can register.",
-      "cancelledTitle": "Event was cancelled",
-      "cancelledDescription": "Registration is closed. Existing submissions remain visible for reference.",
-      "scheduledOpenTitle": "Registration scheduled",
-      "scheduledOpenDescription": "Registration will open automatically on {time}.",
-      "notOpenTitle": "Registration not open yet",
-      "notOpenDescription": "The event is published, but registration hasn't opened yet. Open it when you are ready to collect responses.",
-      "openScheduledCloseTitle": "Registration is open",
-      "openScheduledCloseDescription": "Accepting responses until {time}.",
-      "endedTitle": "Event has ended",
-      "endedDescription": "Registration closed automatically when the event ended.",
-      "closedDeadlineTitle": "Registration deadline passed",
-      "closedDeadlineDescription": "Registration closed automatically on {time}. You can review responses and send acceptance emails.",
-      "closedTitle": "Registration is closed",
-      "closedDescription": "No new responses are being accepted. You can review submissions and send acceptance emails."
-    },
-    "bulkAcceptTitle": "Accept Bulk by Email",
-    "bulkAcceptDescription": "Enter emails (one per line, or separated by commas). Invalid or non-existent emails will be skipped.",
+    "acceptAllTitle": "Accept all of them?",
+    "acceptAllDescription": "{count, plural, one {One person is accepted.} other {# people are accepted.}} They aren't emailed until you send it.",
+    "acceptAll": "Accept them",
+    "bulkAcceptTitle": "Accept a list of emails",
+    "bulkAcceptDescription": "Paste the addresses, one per line or separated by commas. Addresses that didn't register are skipped.",
     "emails": "Emails",
     "emailsPlaceholder": "Enter emails here...\nExample:\nname@example.com\nname2@example.com",
-    "accept": "Accept",
-    "showingRange": "Showing {from}-{to} of {count, plural, one {# submission} other {# submissions}}",
+    "accept": "Accept them",
     "sendAcceptanceDialog": {
-      "title": "Send Acceptance Emails",
-      "noRecipientsWarning": "No recipients available. Accept some submissions first to send acceptance emails.",
-      "descriptionWithCount": "{count, plural, one {Send acceptance emails to # recipient. Edit the email template before sending.} other {Send acceptance emails to # recipients. Edit the email template before sending.}}",
-      "whatsappLabel": "WhatsApp Group Link",
+      "title": "Acceptance email",
+      "noRecipientsWarning": "Nobody is waiting for this email. Accept applicants first.",
+      "descriptionWithCount": "{count, plural, one {It goes to one person.} other {It goes to # people.}} Tap the text to change it.",
+      "whatsappLabel": "WhatsApp group link (optional)",
       "whatsappPlaceholder": "https://chat.whatsapp.com/...",
-      "testHint": "Emails will be sent to these addresses for testing. Submissions will NOT be marked as invited.",
+      "testHint": "It goes only to these addresses, so you can see how it looks. Applicants aren't marked as emailed.",
       "sendTestCount": "{count, plural, one {Send Test (# email)} other {Send Test (# emails)}}",
       "noRecipientsButton": "No Recipients",
       "sendToCount": "{count, plural, one {Send to # recipient} other {Send to # recipients}}",
-      "resetDraft": "Reset template",
-      "draftSaved": "Draft saved for this event.",
-      "bodyRefreshedNotice": "Event details changed, so the email template was refreshed with the latest details."
-    },
-    "answers": "Answers",
-    "clearSelection": "Clear selection",
-    "selectPage": "Select all on this page"
+      "resetDraft": "Restore the original text",
+      "draftSaved": "Your changes are saved for this event.",
+      "bodyRefreshedNotice": "The event's details or the email template changed, so the body went back to the template. Check it before you send."
+    }
   },
   "responsesTable": {
-    "selectAll": "Select all",
-    "selectRow": "Select row",
     "accepted": "Accepted",
     "emailed": "Emailed",
     "name": "Name",
@@ -1735,66 +1661,7 @@
     "gender": "Gender",
     "level": "Level",
     "college": "College",
-    "submittedAt": "Submitted At",
-    "sortAscending": "Sort Ascending",
-    "sortDescending": "Sort Descending",
-    "clearSort": "Clear Sort",
-    "hideColumn": "Hide Column",
-    "showColumn": "Show Column"
-  },
-  "responsesPage": {
-    "emailSentCleared": "Email sent cleared for {count} selected responses. You can send acceptance emails again.",
-    "clearEmailSentFailed": "Failed to clear email sent status",
-    "copiedRowsAsTsv": "{count, plural, one {Copied # row as TSV} other {Copied # rows as TSV}}",
-    "copyFailed": "Failed to copy data to clipboard",
-    "generateTsvFailed": "Failed to generate TSV data",
-    "noSubmissions": "No submissions available",
-    "noAcceptedWithEmails": "No accepted submissions with emails found",
-    "copiedEmails": "{count, plural, one {Copied # email to clipboard} other {Copied # emails to clipboard}}",
-    "copyEmailsFailed": "Failed to copy emails to clipboard",
-    "copyEmailsGenericFailed": "Failed to copy emails",
-    "acceptedCount": "{count, plural, one {Accepted # submission} other {Accepted # submissions}}",
-    "acceptFailed": "Failed to accept submissions",
-    "noMatchingEmails": "No submissions found matching the provided emails",
-    "acceptedByEmail": "{count, plural, one {Accepted # submission by email} other {Accepted # submissions by email}}",
-    "removedAcceptanceFrom": "{count, plural, one {Removed acceptance from # submission} other {Removed acceptance from # submissions}}",
-    "acceptedFrom": "{count, plural, one {Accepted # submission} other {Accepted # submissions}}",
-    "updateFailed": "Failed to update submissions",
-    "closedSuccess": "Registration has been closed.",
-    "closeFailed": "Failed to close registration. Please try again.",
-    "openedSuccess": "Registration is now open.",
-    "openFailed": "Failed to open registration. Please try again.",
-    "acceptanceQueuedCount": "{count, plural, =0 {} one {The acceptance email is on its way to # recipient} other {Acceptance emails are on their way to # recipients}}",
-    "sendAcceptanceFailed": "Failed to send acceptance emails",
-    "testSentCount": "{count, plural, one {Test emails sent to # recipient} other {Test emails sent to # recipients}}",
-    "sendTestFailed": "Failed to send test acceptance emails",
-    "title": "Manage Responses: {name}",
-    "subtitle": "View and manage responses for this event.",
-    "noSignupsTitle": "No Signups Required",
-    "noSignupsDescription": "This event does not require signups. Responses are not being collected.",
-    "loadSubmissionsFailed": "Failed to load submissions.",
-    "filterStatus": "Filter status",
-    "filters": {
-      "all": "All",
-      "recommended": "Recommended",
-      "admin": "Admins",
-      "accepted": "Accepted",
-      "notAccepted": "Not Accepted",
-      "acceptedInvited": "Accepted & Emailed",
-      "acceptedNotInvited": "Accepted & Not Emailed"
-    },
-    "searchByName": "Search by name...",
-    "columns": "Columns",
-    "refresh": "Refresh",
-    "closing": "Closing...",
-    "closeResponses": "Close Registration",
-    "opening": "Opening...",
-    "openResponses": "Open Registration",
-    "noneFound": "No submissions found.",
-    "closeConfirmTitle": "Close registration?",
-    "openConfirmTitle": "Open registration?",
-    "closeConfirmDescription": "No new registrations will be accepted. If a Google Form is attached, it will stop accepting responses too.",
-    "openConfirmDescription": "Members will be able to register right away. Any past deadline or future open time will be cleared."
+    "submittedAt": "Submitted At"
   },
   "formsCopyItem": {
     "label": "Google Form",
@@ -1840,7 +1707,7 @@
     "publishedClosedSubtitle": "No new registrations are accepted.",
     "publishedFreeTitle": "Published with open attendance",
     "publishedFreeSubtitle": "Visible to members with no sign-up required.",
-    "liveTitle": "Event is live",
+    "liveTitle": "The event is on now",
     "liveOpenSubtitle": "Registration is open.",
     "liveClosedSubtitle": "Registration is closed.",
     "liveFreeSubtitle": "Open attendance.",
@@ -1894,7 +1761,7 @@
     "sectionTitle": "Event Visibility",
     "draftPastDateWarning": "This event's end date ({date}) has already passed. Publishing it now will mark it as Ended.",
     "editDates": "Edit dates",
-    "inPipelineTitle": "In the events pipeline",
+    "inPipelineTitle": "Still in preparation",
     "inPipelineDescription": "It is set up and published from its request; once published, it is edited here.",
     "openRequest": "Open the request"
   },
@@ -1913,18 +1780,6 @@
     "apply": "Apply ({count, number})",
     "noneAvailable": "No members available"
   },
-  "actionReasonSelect": {
-    "selectAction": "Select action...",
-    "selectReasonOptional": "Select reason (optional)...",
-    "searchActions": "Search actions...",
-    "searchOrCreate": "Search or type custom reason...",
-    "noActionsFound": "No actions found.",
-    "noActionsFoundCreate": "No actions found. Type to create custom.",
-    "createCustom": "Create \"{value}\"",
-    "department": "Department",
-    "member": "Member",
-    "custom": "Custom"
-  },
   "locationToggle": {
     "onsite": "On-site",
     "remote": "Remote",
@@ -1936,11 +1791,6 @@
     "open": "Open to everyone",
     "requiredAria": "Registration required",
     "openAria": "Open to everyone"
-  },
-  "dateTimeRangePicker": {
-    "selectDateTime": "Select date and time",
-    "startTime": "Start Time",
-    "endTime": "End Time"
   },
   "meetingUrlItem": {
     "savedToast": "Meeting link saved.",
@@ -1967,20 +1817,18 @@
     "copyFailed": "Failed to copy link. Please try again."
   },
   "eventContent": {
-    "title": "Event content",
-    "subtitle": "Slides, recordings, reports, and photos for this event",
-    "slidesSection": "Slides & files",
-    "recordingsSection": "Recordings",
-    "slidesEmpty": "No slides or files yet.",
-    "recordingsEmpty": "No recordings yet.",
+    "slidesSection": "Files and slides",
+    "recordingsSection": "Recording",
+    "slidesEmpty": "No files yet.",
+    "recordingsEmpty": "Add the recording for people who couldn't come.",
     "addLink": "Add link manually",
-    "addSlideLink": "Add slide link manually",
-    "addRecordingLink": "Add recording link",
-    "findRecordings": "Find recordings in Drive",
+    "addSlideLink": "Add a link",
+    "addRecordingLink": "Add a link",
+    "findRecordings": "Find it in Drive",
     "findRecordingsTitle": "Recordings in Google Drive",
     "findRecordingsDescription": "Select and approve Google Meet recordings from Drive to display on the event page.",
-    "recordingStateProcessing": "Recording is processing — it usually appears 15–60+ minutes after the meeting ends. Check again later.",
-    "recordingStateAbsent": "No recording found — check that recording ran (short calls and stopped recordings produce none), or paste the link manually.",
+    "recordingStateProcessing": "Google is still preparing the recording. It usually appears 15 minutes to an hour after the meeting ends.",
+    "recordingStateAbsent": "No recording found. Very short calls don't produce one. If you have a link, paste it here.",
     "recordingStateReadyHint": "The following recordings were found for this meeting in Drive.",
     "makePublicNow": "Make public now",
     "makingPublic": "Making public...",
@@ -1991,10 +1839,9 @@
     "approvedToast": "Recording approved and linked",
     "recordingPublicBadge": "Public",
     "recordingPrivateBadge": "Private",
-    "recordingCreated": "Recorded {time}",
     "refreshRecordings": "Check again",
     "openLink": "Open meeting link in Drive",
-    "privateRecordingHint": "Currently private in Google Drive — make public so attendees can watch it",
+    "privateRecordingHint": "This file is private in Google Drive. Make it public so attendees can watch it.",
     "retry": "Try again",
     "dropzoneTitle": "Drop slides or files here, or browse",
     "dropzoneHint": "PDF, PPTX, or Keynote presentations (up to 100MB)",
@@ -2010,11 +1857,11 @@
     "uploadFailed": "Failed to upload \"{name}\"",
     "uploadSizeLimit": "File exceeds 100MB limit",
     "uploadUnsupportedType": "Only PDF, PPTX, PPT, Keynote, or ODP files are supported",
-    "driveUnconfigured": "Drive integration not configured — contact a super admin",
-    "driveUnconfiguredNotice": "Google Drive upload is unavailable. You can still add links manually.",
+    "driveUnconfigured": "Google Drive isn't connected. Ask the Development department.",
+    "driveUnconfiguredNotice": "Google Drive isn't connected right now. You can still add links yourself.",
     "storageUsage": "{used} used",
     "storageUsageWithLimit": "{used} / {limit}",
-    "storageQuotaWarning": "Drive storage is {percentage}% full — recordings may fail if quota is exceeded",
+    "storageQuotaWarning": "Drive is {percentage}% full. Recordings stop uploading once it's full.",
     "remove": "Remove",
     "labelField": "Label shown to members",
     "labelPlaceholder": "Day 1 slides / recordings",
@@ -2032,7 +1879,7 @@
     "kindPhoto": "Photo",
     "mediaSection": "Reports & photos",
     "mediaEmpty": "No reports or photos yet.",
-    "addMediaLink": "Add link manually",
+    "addMediaLink": "Add a link",
     "mediaKindSwitchAria": "Upload type",
     "mediaReportDropzoneTitle": "Drop event reports here, or browse",
     "mediaReportDropzoneHint": "PDF, DOCX, DOC, PPTX, PPT, or XLSX (up to 25 MB)",
@@ -2061,14 +1908,13 @@
     "publishAria": "Publish to members",
     "unpublishedBadge": "Unpublished",
     "publishedBadge": "Published",
-    "unpublishedHint": "Members don't see this one",
     "copyLink": "Copy link",
     "copied": "Link copied",
     "copyFailed": "Failed to copy link. Please try again.",
     "deleteLink": "Delete link",
     "labelAria": "Link label",
     "urlAria": "Link URL",
-    "urlInvalid": "This doesn't look like a link — something like https://drive.google.com/... or youtu.be/...",
+    "urlInvalid": "The link should look like https://drive.google.com/...",
     "loadFailed": "Failed to load the links",
     "labelInvalid": "Give the link a name members will see.",
     "rowInvalid": "This doesn't look like a link.",
@@ -2096,106 +1942,7 @@
     "addMember": "Add a member",
     "resetCache": "Rebuild the leaderboard"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "newEvent": "New event",
-    "allEvents": "All events",
-    "attention": "Needs your attention",
-    "pipeline": "Event pipeline",
-    "eventCount": "{count, plural, one {# event} other {# events}}",
-    "allClearTitle": "Nothing waiting on you",
-    "allClearBody": "No live events, stale drafts, or unsent certificates. Enjoy it.",
-    "greeting": "Welcome, {name}",
-    "yourRequests": "Your department's requests",
-    "all": "All requests",
-    "noRequests": "No requests yet. Book dates to start one.",
-    "openInbox": "All tasks",
-    "events": "Coming up",
-    "noEvents": "No live or upcoming events right now.",
-    "stages": {
-      "club": "Across the club",
-      "yours": "Your departments' pipeline",
-      "open": "Open the pipeline",
-      "moreInStep": "+{count} more"
-    },
-    "yourTurn": {
-      "title": "Your turn",
-      "holdEnds": "Hold ends in",
-      "noneTitle": "Nothing is waiting on you",
-      "noneBody": "Your requests are with the teams. Book dates to start a new one.",
-      "book": "Book dates",
-      "readyNote": "Every team is done. Pick the points tier and publish.",
-      "returnedNote": "Fix what Design asked for, then resubmit.",
-      "more": "{count, plural, one {+# more waiting on you} other {+# more waiting on you}}",
-      "teamTitle": "Your team's turn",
-      "teamArrived": "Arrived {ago}",
-      "teamOpen": "Open the request",
-      "teamMore": "{count, plural, one {+# more waiting on your team} other {+# more waiting on your team}}",
-      "action": {
-        "hold": "Continue",
-        "returned": "Fix it",
-        "lost": "Pick new dates",
-        "ready": "Publish"
-      },
-      "teamDo": {
-        "design": "Upload the poster",
-        "logistics": "Confirm the event"
-      }
-    },
-    "tiles": {
-      "open": "Open for registration",
-      "openHint": "Members can still sign up",
-      "live": "Live now",
-      "liveNone": "Nothing is live",
-      "members": "Members",
-      "membersHint": "{pending} not verified yet",
-      "emails": "Emails sent (24h)",
-      "emailsHint": "Across every provider"
-    },
-    "queue": {
-      "liveNow": {
-        "title": "An event is running now",
-        "detail": "Take attendance at the door",
-        "action": "Attendance"
-      },
-      "draftSoon": {
-        "title": "A draft starts soon",
-        "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
-        "action": "Publish"
-      },
-      "draft": {
-        "title": "A draft was never published",
-        "detail": "created {days, plural, one {# day} other {# days}} ago",
-        "action": "Finish setup"
-      },
-      "registrationSoon": {
-        "title": "Starts soon with registration open",
-        "detail": "{days, plural, =0 {starts today} one {starts tomorrow} other {starts in # days}}",
-        "action": "Review"
-      },
-      "certificates": {
-        "title": "{count, plural, one {# certificate} other {# certificates}} ready to send",
-        "detail": "{days, plural, =0 {ended today} one {ended yesterday} other {ended # days ago}}",
-        "action": "Send"
-      },
-      "oldDrafts": "{count, plural, one {# old draft to clean up} other {# old drafts to clean up}}"
-    },
-    "attentionClub": "Needs attention across the club",
-    "club": {
-      "title": "Who has what",
-      "departments": "departments",
-      "waitingOn": "Waiting on {name}",
-      "oldest": "Oldest arrived {ago}",
-      "count": "{count, plural, one {# request} other {# requests}}",
-      "clear": "Nothing waiting",
-      "open": "Whole club"
-    },
-    "inboxTitle": "With your team",
-    "inboxMore": "More for your team"
-  },
   "pipeline": {
-    "title": "Event pipeline",
-    "subtitle": "Book a date, brief Design and Logistics, and publish your event",
     "stepNames": {
       "draft": "Draft",
       "in_review": "Design & Logistics",
@@ -2209,8 +1956,8 @@
       "media": "Media"
     },
     "noAccess": {
-      "title": "You don't have pipeline access",
-      "description": "Department leaders and VPs can use the pipeline."
+      "title": "Booking is for department leaders and VPs",
+      "description": "If you want to book, talk to your department's leader."
     },
     "calendar": {
       "title": "Booking calendar",
@@ -2226,7 +1973,13 @@
         "booked": "Booked",
         "published": "Published event"
       },
-      "closedBy": "Closed by {name}"
+      "closedBy": "Closed by {name}",
+      "look": {
+        "open": "Free",
+        "mine": "Your department's events",
+        "taken": "Has an event",
+        "banned": "Closed"
+      }
     },
     "bans": {
       "edit": "Close or reopen days",
@@ -2237,12 +1990,7 @@
       "unban": "Reopen days",
       "done": "Done",
       "banned": "{count, plural, one {# day closed} other {# days closed}}",
-      "unbanned": "{count, plural, one {# day reopened} other {# days reopened}}",
       "failed": "Could not update the days",
-      "reasonRequired": "Say why these days are closed",
-      "editReason": "Change the reason",
-      "saveReason": "Save",
-      "reopenBlock": "Reopen these days",
       "reasonSaved": "Reason updated"
     },
     "stage": {
@@ -2263,7 +2011,6 @@
       "start": "Book dates",
       "hint": "Tap each day you want, up to {max} in a row; tap a picked day to drop it. We hold them for 24 hours while you fill in the request.",
       "hintSuperAdmin": "Tap each day you want, up to {max} in a row; tap a picked day to drop it. As a super admin you can also book closed or occupied days, including alongside published events. Choose whether to keep existing bookings or move them.",
-      "pickDays": "Pick the days on the calendar",
       "limit": "That's the limit: a booking is at most {max} days in a row",
       "range": "{start} → {end}",
       "pickDepartment": "Which department?",
@@ -2272,8 +2019,6 @@
       "booked": "Dates held for 24 hours",
       "failed": "Could not book these days",
       "days": "{count, plural, one {# day} other {# days}}",
-      "heldFor": "held for 24 hours",
-      "yourDepartments": "Yours",
       "otherDepartments": "Other departments",
       "onBehalf": "You are booking for {name} as a super admin. The request will be theirs: their leaders and VPs will see it and fill it in."
     },
@@ -2287,10 +2032,10 @@
     },
     "request": {
       "notFound": "Request not found",
-      "back": "Pipeline",
+      "back": "Events",
       "untitled": "Untitled event",
       "noDates": "No dates",
-      "cancel": "Cancel request",
+      "cancel": "Cancel event",
       "cancelConfirm": "Its dates become free for other departments. This can't be undone.",
       "cancelled": "Request cancelled",
       "failed": "Something went wrong",
@@ -2310,8 +2055,6 @@
       "cancelTitle": "Cancel this request?",
       "moreActions": "More actions",
       "keep": "Keep it",
-      "requestedBy": "Requested by {name}",
-      "nowWith": "Now:",
       "lostDatesBodyFor": "Everything they filled in is kept. They need to pick new dates, and they have been notified.",
       "redateFor": "Pick new dates for them",
       "cancelConfirmSubmitted": "Every team stops working on it and is told, its dates become free, and Design's Notion card is marked cancelled. This can't be undone.",
@@ -2324,7 +2067,8 @@
       "deleted": "Request deleted",
       "holdLine": "Your days are held. Send before the hold runs out:",
       "holdLineFor": "{department}'s days are held. The hold ends in",
-      "amend": "Edit event details"
+      "amend": "Edit event details",
+      "cancelledShort": "Cancelled"
     },
     "details": {
       "title": "Event title",
@@ -2341,8 +2085,6 @@
       },
       "startTime": "Starts at (every day)",
       "endTime": "Ends at (every day)",
-      "officialHours": "Official working hours",
-      "officialHoursUnknown": "Set the dates and times",
       "officialHoursInside": "Within working hours (Sun–Thu, 8:00–15:00)",
       "officialHoursOutside": "Outside working hours",
       "locationScope": "Inside or outside the university",
@@ -2365,7 +2107,6 @@
         "none": "No registration"
       },
       "isOfficial": "Official event",
-      "isOfficialLabel": "This is an official event",
       "isOfficialHint": "Available for on-site university events (including hybrid).",
       "officialBlockedOutside": "Events outside the university cannot be official.",
       "officialBlockedOnline": "Online-only events cannot be official. Add at least one on-site day to make it official.",
@@ -2401,7 +2142,6 @@
     "submit": {
       "title": "Submit to Design and Logistics",
       "ready": "Everything is filled in. Submitting sends the request to both teams at once.",
-      "notReady": "Still missing:",
       "button": "Submit",
       "complete": "Everything's filled in. Submit when you're ready.",
       "sent": "Sent to Design and Logistics",
@@ -2417,7 +2157,9 @@
       "more": "+{count} more",
       "forDepartment": "Submitting for {name}, as a super admin",
       "next": "Next: {station}",
-      "nextShort": "Next"
+      "nextShort": "Next",
+      "returnedShort": "Fix, then send",
+      "returnedReady": "Fix what the notes ask for, then send it back"
     },
     "fields": {
       "dates": "Dates",
@@ -2559,7 +2301,8 @@
         "cancelled": "{title} was cancelled; nothing left to do on it",
         "confirmation_changed": "Logistics confirmed {title} with changes; see why",
         "request_amended": "{title} was updated; review the changes",
-        "task_reopened": "Your team’s task on {title} was reopened"
+        "task_reopened": "Your team’s task on {title} was reopened",
+        "hold_ending": "The hold on {title} is running out. Send it before you lose the dates"
       },
       "scope": {
         "label": "Which notifications",
@@ -2583,7 +2326,9 @@
         "cancelled": "{title} was cancelled",
         "confirmation_changed": "Logistics confirmed {title} with changes",
         "request_amended": "{title} was updated",
-        "task_reopened": "A team task on {title} was reopened"
+        "task_reopened": "A team task on {title} was reopened",
+        "hold_ending": "The hold on {title} is running out",
+        "overridden": "A super admin took the dates of {title}"
       }
     },
     "inbox": {
@@ -2601,7 +2346,6 @@
         "done": "Done"
       },
       "doneBy": "Done by {name}",
-      "markDone": "Mark done",
       "marked": "Marked done",
       "return": "Return with notes",
       "returnTitle": "Return this request",
@@ -2625,8 +2369,8 @@
       "returnFor": "You are returning it on Design's behalf, as a super admin. It still counts as Design's one return."
     },
     "publish": {
-      "title": "Put it live for members",
-      "hint": "It goes out with these settings right away, with no review after it.",
+      "title": "Everything is ready. Publish it",
+      "hint": "The poster, the place and the announcement are done. Publishing shows it to members on the website and the app.",
       "button": "Publish the event",
       "published": "Published. Members can see it now.",
       "failed": "Could not publish",
@@ -2652,7 +2396,10 @@
       "confirmBodyOpen": "This makes the event public right now: members see it and can register. There is no admin review after this.",
       "confirmButtonOpen": "Yes, publish and open registration",
       "confirmEarlyTitle": "Media isn't done. Publish anyway?",
-      "done": "Published as event #{id}. It is live: members can see it."
+      "liveTitle": "It's on the website",
+      "liveHint": "Members can see it now. Copy the link and share it.",
+      "copyLink": "Copy the link",
+      "linkCopied": "Event link copied."
     },
     "autosave": {
       "saving": "Saving…",
@@ -2812,50 +2559,18 @@
       },
       "showMore": "{count, plural, one {Show # more} other {Show # more}}",
       "past": "Past",
-      "arrived": "Arrived {ago}",
-      "doneAgo": "Done {ago}",
-      "department": {
-        "noneSuperAdmin": "You are not on a department's roster this semester, so no requests are yours. The whole club is under Whole club.",
-        "withTeams": "With the teams",
-        "withTeamsNone": "None of your requests is with Design, Logistics or Media right now.",
-        "pastNone": "Nothing published or cancelled yet.",
-        "waitingMore": "Also waiting on you",
-        "datesLost": "Lost its dates"
-      },
-      "desk": {
-        "overseen": "These are {team}’s tasks, and they were told about each one. You can step in if they need you.",
-        "waitingYours": "Waiting on your team",
-        "waiting": "Waiting on {team}",
-        "waitingNoneYours": "Nothing is waiting on your team.",
-        "waitingNone": "Nothing is waiting on {team}.",
-        "returned": "Sent back to departments",
-        "returnedHint": "Design returned these with notes. They come back here when the department resubmits.",
-        "doneYours": "Done by your team",
-        "done": "Done by {team}",
-        "doneNone": "Nothing finished yet."
-      },
-      "club": {
-        "departments": "Departments",
-        "waitingOn": "Waiting on {name}",
-        "yoursToo": "{count, plural, one {# of these is yours: it is in My department or your team's desk.} other {# of these are yours: they are in My department or your team's desk.}}",
-        "teamQueue": "Waiting on {team}",
-        "openDesk": "{team} desk",
-        "teamClear": "Nothing is waiting on {team}.",
-        "departmentQueue": "Waiting on departments",
-        "departmentsClear": "No department has a draft, a returned request or an event to publish.",
-        "pastNone": "Nothing published or cancelled yet."
-      }
+      "arrived": "Arrived {ago}"
     },
     "override": {
-      "title": "Book over {count, plural, one {another request} other {# other requests}}?",
-      "warning": "These days already have bookings. Keep them to book alongside them, or choose which requests to reschedule or delete.",
-      "untitled": "Untitled request",
-      "choose": "What happens to this request",
-      "keepBooking": "Keep booking",
-      "keepBookingBody": "Both bookings keep these dates. This request stays as it is, and no override email is sent.",
-      "chooseHint": "Choose: keep the booking, reschedule or delete.",
-      "reschedule": "Reschedule",
-      "rescheduleBody": "It goes back to a draft with no dates. Everything in it is kept, but the teams' work on it stops; the department books new dates and submits it again.",
+      "title": "Book over {count, plural, one {another event} other {# other events}}?",
+      "warning": "These days already have bookings. Decide what happens to each.",
+      "untitled": "Untitled event",
+      "choose": "What happens to this event",
+      "keepBooking": "Keep its booking",
+      "keepBookingBody": "You'll share the days. Nothing changes for it, and its department gets no email.",
+      "chooseHint": "Choose: it keeps its days, loses them, or is deleted.",
+      "reschedule": "It loses its days",
+      "rescheduleBody": "It goes back to a draft with no days. Its details stay, and the teams stop working on it until its department books again.",
       "delete": "Delete",
       "deleteBody": "It is cancelled for good. This can't be undone.",
       "email": "{count, plural, =0 {No email: {department} has no members with an email.} one {An email goes to # member of {department}.} other {An email goes to # members of {department}.}}",
@@ -2863,8 +2578,7 @@
       "showLess": "Hide names",
       "confirm": "Confirm booking",
       "keep": "Pick other days",
-      "publishedTitle": "A published event is on these days",
-      "publishedBody": "This event is published. You can keep it and book alongside it; it cannot be rescheduled or deleted here."
+      "publishedBody": "This event is published. It keeps its days, and you can book alongside it."
     },
     "stations": {
       "label": "The request's stations",
@@ -2892,7 +2606,6 @@
         "reopened": "Reopened"
       },
       "you": "You are here",
-      "parallel": "Design and Logistics work at the same time.",
       "owner": {
         "yours": "Your part",
         "yourTeam": "Your team's part",
@@ -2952,7 +2665,6 @@
       },
       "media": {
         "title": "Media's part",
-        "doneLine": "Media finished {ago}.",
         "intro": "The poster and the confirmed event are below. Once the event is announced, tick where it was shared (WhatsApp and Telegram are required) and finish Media: the department can then publish it."
       },
       "context": {
@@ -3014,277 +2726,6 @@
         "waiting": "Waiting"
       },
       "points": "Delivery points"
-    },
-    "guide": {
-      "open": "How it works",
-      "title": "How the pipeline works",
-      "subtitle": "What staff need to take an event from booked dates to published, and what each team does along the way.",
-      "back": "Pipeline",
-      "toc": "On this page",
-      "path": {
-        "title": "The path of a request",
-        "intro": "Every event goes through the same five steps. The dots on each request in the lists show where it is: green dots are done, and the long one is the step it is on now.",
-        "steps": {
-          "draft": {
-            "who": "Your department",
-            "body": "Book the dates, then fill in the event details, the Design brief and the Logistics brief. The dates are held for you for 24 hours.",
-            "next": "<b>Submit</b> sends it to Design and Logistics at the same time."
-          },
-          "in_review": {
-            "who": "Design and Logistics, side by side",
-            "body": "Design makes the poster. Logistics confirms the dates, times and venue as they were actually booked. Your details are frozen from here on.",
-            "next": "When Design is done, the request also goes to Media."
-          },
-          "media": {
-            "who": "Media, and Logistics if it is not done yet",
-            "body": "Media prepares the announcement, using Design's poster.",
-            "next": "When Design, Logistics and Media are all done, the request is ready."
-          },
-          "ready": {
-            "who": "Your department",
-            "body": "Every team is done. Check the date, time, place and poster one last time.",
-            "next": "<b>Publish</b> puts the event live."
-          },
-          "published": {
-            "who": "Events",
-            "body": "The event is created in Events with exactly what the teams confirmed, and is live: members see it and can register. From here it is run from its page in Events: responses, attendance, closing it and awarding points."
-          }
-        },
-        "offPath": "Off the path",
-        "returned": {
-          "title": "Returned",
-          "body": "Design can send a request back once, with notes, within two days of receiving it. Your department then has 12 hours to fix it and press <b>Resubmit to Design</b>. Each day late costs a point."
-        },
-        "cancelled": {
-          "title": "Cancelled",
-          "body": "The department can cancel a request at any step before it is published. Its dates go back to the calendar and every team it reached is told. A cancelled request can then be deleted for good."
-        }
-      },
-      "rules": {
-        "title": "The rules in numbers",
-        "intro": "The system enforces these, so a button that refuses usually means one of them.",
-        "items": {
-          "lead": {
-            "value": "4 days",
-            "text": "Lead time. Today and the next three days can't be booked; the first day you can book is four days away."
-          },
-          "length": {
-            "value": "Up to 4 days",
-            "text": "The longest one request can book, as days in a row."
-          },
-          "hold": {
-            "value": "24 hours",
-            "text": "How long booked dates are held while the request is a draft. Submit before the hold runs out, or the dates are released (what you filled in is kept)."
-          },
-          "oneHold": {
-            "value": "1 draft",
-            "text": "A department holds dates for one draft at a time. Submit or cancel it before booking the next one."
-          },
-          "returnWindow": {
-            "value": "2 days",
-            "text": "Design can return a request once, within two days of receiving it."
-          },
-          "fix": {
-            "value": "12 hours",
-            "text": "To fix a returned request and resubmit it."
-          },
-          "penalty": {
-            "value": "1 point",
-            "text": "Taken off the department for every started day a fix is late, when the event is published."
-          },
-          "hours": {
-            "value": "Sun–Thu, 8:00–15:00",
-            "text": "Official working hours. The details form tells you whether your event falls inside them."
-          }
-        }
-      },
-      "page": {
-        "title": "Finding your way",
-        "intro": "Everything starts on the Pipeline page.",
-        "items": {
-          "department": {
-            "title": "My department",
-            "body": "Your department's requests. What waits on you comes first (drafts to finish, returned requests, lost dates, events to publish), then what is with the teams, then what is over."
-          },
-          "desk": {
-            "title": "Team desks",
-            "body": "For Design, Logistics and Media: what waits on your team, what Design sent back, and what your team finished. The number on the tab is what waits on you. When you finish a request, the page offers the next one, oldest first."
-          },
-          "club": {
-            "title": "Whole club",
-            "body": "Super admins only: every department's requests, grouped by who has them."
-          },
-          "calendar": {
-            "title": "Booking calendar",
-            "body": "Which days are free. Tap a taken day to open the request on it."
-          },
-          "book": {
-            "title": "Book dates",
-            "body": "Starts a new request. It is also in the side bar, and in the middle of the bottom bar on a phone."
-          },
-          "bell": {
-            "title": "The bell",
-            "body": "Notifications for your department and teams: a request reached your team, Design returned yours, a team finished, it is ready to publish, Logistics changed something. Each one opens its request."
-          }
-        }
-      },
-      "roles": {
-        "title": "Who does what",
-        "intro": "Your part is open. The others are here so you know what to expect from them.",
-        "yours": "Your part",
-        "department": {
-          "name": "Departments",
-          "who": "Leaders and VPs of any department",
-          "steps": {
-            "0": {
-              "title": "Book dates",
-              "body": "Press <b>Book dates</b>, tap the first day and then the last, and pick the department if you lead more than one. The days are now held for 24 hours."
-            },
-            "1": {
-              "title": "Fill in the request",
-              "body": "A request is five stations along the top: <b>Event</b>, <b>Design</b>, <b>Logistics</b>, <b>Media</b> and <b>Publish</b>. You fill in the first three: the event itself, Design's brief and Logistics' brief, and <b>Next</b> walks you through them. Everything saves as you type, so you can leave and come back. Each station counts what it is still missing."
-            },
-            "2": {
-              "title": "Submit",
-              "body": "<b>Submit</b> sends it to Design and Logistics together. The dates stay yours without a timer now, and the details can no longer be edited."
-            },
-            "3": {
-              "title": "If Design returns it",
-              "body": "Read the notes, fix the forms, and press <b>Resubmit to Design</b> within 12 hours. Late costs a point a day."
-            },
-            "4": {
-              "title": "Publish",
-              "body": "When it says <b>Ready to publish</b>, check everything and press <b>Publish</b>. The event goes live in Events, and you run it from there."
-            }
-          },
-          "cancel": "Changed your plans? <b>Cancel request</b> at the top of the request, at any step before publishing. Its dates go back to the calendar."
-        },
-        "design": {
-          "name": "Design",
-          "who": "Design's leaders and VPs",
-          "steps": {
-            "0": {
-              "title": "It reaches your desk",
-              "body": "The moment a department submits, the request is on the Design desk and you are notified."
-            },
-            "1": {
-              "title": "Return it if it needs fixing",
-              "body": "Once, within two days of receiving it: <b>Return with notes</b>, saying exactly what to fix. The department gets 12 hours, and it comes back to you."
-            },
-            "2": {
-              "title": "Upload the poster",
-              "body": "PNG, JPEG or WebP, up to 10 MB. It becomes the event's image. You can replace it until the event is published."
-            },
-            "3": {
-              "title": "Finish Design",
-              "body": "<b>Finish Design</b> needs the poster. The request then also goes to Media."
-            }
-          }
-        },
-        "logistics": {
-          "name": "Logistics",
-          "who": "Logistics' leaders and VPs",
-          "steps": {
-            "0": {
-              "title": "It reaches your desk",
-              "body": "At the same moment as Design; the two teams work at once."
-            },
-            "1": {
-              "title": "Confirm the event",
-              "body": "The confirmation opens filled in from the request: dates, each day's mode, times, venue and room, event type and description. Change whatever the booking turned out differently, then press <b>Confirm</b>. The event is published with exactly this."
-            },
-            "2": {
-              "title": "Say why anything changed",
-              "body": "If what you confirm differs from what was asked, give the reason; the department sees it. New dates follow the same booking rules, and the department is told."
-            },
-            "3": {
-              "title": "Online days",
-              "body": "Paste the Google Meet link, or press <b>Generate a link</b> to make one on the club's calendar."
-            },
-            "4": {
-              "title": "Close days",
-              "body": "<b>Close or reopen days</b>: pick the days, give the reason, and close them as one block. A request holding a closed day loses its dates, and its department is told."
-            }
-          }
-        },
-        "media": {
-          "name": "Media",
-          "who": "Media's leaders and VPs",
-          "steps": {
-            "0": {
-              "title": "It reaches your desk",
-              "body": "Once Design is done, so the poster is ready."
-            },
-            "1": {
-              "title": "Announce the event",
-              "body": "Prepare the announcement from the request and its poster."
-            },
-            "2": {
-              "title": "Mark Media done",
-              "body": "When all three teams are done, the department can publish."
-            }
-          }
-        },
-        "superAdmin": {
-          "name": "Super admins",
-          "who": "Can act for every department and team",
-          "steps": {
-            "0": {
-              "title": "Step in only when needed",
-              "body": "You can do any department's or team's step, and the screen says when you are acting on someone's behalf. They were already notified of their own work."
-            },
-            "1": {
-              "title": "Closed and taken days",
-              "body": "You can book a day Logistics closed, or over another request (never a published event). For each request you bump, you choose: back to a draft without dates, or cancelled. Its department is told."
-            },
-            "2": {
-              "title": "The rest binds you too",
-              "body": "The four-day lead time, four days per request, one hold per department, details frozen after submit, Design's one return, and publishing only once every team is done."
-            }
-          }
-        }
-      },
-      "calendar": {
-        "title": "The calendar's colours",
-        "intro": "Each day on the booking calendar is one of these.",
-        "days": {
-          "open": "Free to book.",
-          "locked": "In the next four days. Nobody can book it.",
-          "banned": "Logistics closed it. The reason is listed under the calendar.",
-          "held": "A draft holds it for 24 hours. It frees up if the draft isn't submitted.",
-          "booked": "A submitted request has it.",
-          "published": "A published event is on it."
-        }
-      },
-      "trouble": {
-        "title": "When something goes wrong",
-        "items": {
-          "lost": {
-            "q": "My request lost its dates",
-            "a": "The hold ran out, Logistics closed one of the days, or a super admin needed them. Everything you filled in is kept: open the request and press <b>Pick new dates</b>."
-          },
-          "day": {
-            "q": "I can't pick a day",
-            "a": "It is in the next four days, Logistics closed it, or another request has it. Your range can't cross any of those."
-          },
-          "hold": {
-            "q": "It says my department already holds dates",
-            "a": "Only one draft holds dates at a time. Submit that draft, or cancel it, first."
-          },
-          "submit": {
-            "q": "Submit won't go",
-            "a": "The stations along the top count what is still missing, and each station lists its own. If it says a team is not set up, tell a super admin."
-          },
-          "change": {
-            "q": "Something must change after submitting",
-            "a": "The details are frozen once submitted. Logistics confirms the final dates, times and venue, so tell them; if it is bigger than that, cancel the request and start again."
-          },
-          "changed": {
-            "q": "Logistics changed my event",
-            "a": "They have to say why. The reason is in the notification and on the request's Logistics station, under <b>Confirmed by Logistics</b>."
-          }
-        }
-      }
     },
     "share": {
       "title": "Where it was shared",
@@ -3496,34 +2937,54 @@
       "tooLarge": "The template must be 30 MB or smaller.",
       "notALink": "Paste the full link, starting with https://",
       "failed": "Couldn't save the template. Try again."
+    },
+    "holder": {
+      "has": "{name} has it",
+      "nobody": "Nobody has taken it yet",
+      "expected": "Expected {day}",
+      "take": "I'll take it",
+      "change": "Change the day",
+      "when": "When will it be done?",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "in3": "In 3 days",
+      "other": "Another day",
+      "noDate": "I don't know yet",
+      "leave": "I don't have it anymore",
+      "saved": "Saved. The department can see the day.",
+      "left": "It's back with the whole team",
+      "failed": "Couldn't save. Try again."
     }
   },
   "permissions": {
     "title": "Permissions",
-    "subtitle": "Who can do what in the admin console.",
     "tabs": {
-      "grants": "Member grants",
-      "leaders": "Leaders & VPs",
-      "member": "Member lookup",
+      "grants": "People",
+      "leaders": "Leaders and VPs",
+      "member": "One person's access",
       "superAdmins": "Super admins"
     },
     "grants": {
-      "title": "Grants",
-      "hint": "Give members of your department extra permissions for this semester. Grants end with the semester.",
-      "pickDepartment": "Choose a department",
-      "pickMember": "Choose a member",
-      "pickPermission": "Choose a permission",
-      "grant": "Grant",
-      "revoke": "Revoke",
+      "title": "Give someone an extra permission",
+      "hint": "It ends by itself with the semester.",
+      "pickDepartment": "Department",
+      "pickMember": "Who?",
+      "pickPermission": "What can they do?",
+      "grant": "Give it",
+      "revoke": "Take back",
       "granted": "Permission granted",
       "revoked": "Permission revoked",
       "failed": "Something went wrong",
       "noMembers": "This department has no plain members this semester.",
-      "noGrants": "No grants yet.",
+      "noGrants": "Nobody has an extra permission.",
       "noDepartments": "You can't grant permissions in any department.",
-      "showHistory": "Show revoked grants",
+      "showHistory": "Show the ones taken back",
       "grantedBy": "Granted by {name} on {date}",
-      "revokedBy": "revoked by {name} on {date}"
+      "revokedBy": "revoked by {name} on {date}",
+      "searchMember": "Search by name",
+      "searchPermission": "Search permissions",
+      "noMatch": "Nothing by that name",
+      "listTitle": "People with extras"
     },
     "leaders": {
       "title": "What leaders and VPs can do",
@@ -3538,7 +2999,7 @@
         "emails": "Emails and certificates",
         "points": "Points",
         "people": "People and structure",
-        "pipeline": "Events pipeline",
+        "pipeline": "Booking and preparing events",
         "system": "System"
       },
       "lockedStaff": "Everyone on staff has this",
@@ -3582,7 +3043,7 @@
         "staff": "Everyone on staff",
         "shared": "every leader & VP",
         "department": "this department's leaders & VPs",
-        "team": "pipeline team",
+        "team": "Event prep team",
         "grant": "granted",
         "grantBy": "granted by <bdi>{name}</bdi>, <bdi>{date}</bdi>"
       },
@@ -3592,7 +3053,7 @@
         "emails": "Emails and certificates",
         "points": "Points",
         "people": "People and structure",
-        "pipeline": "Events pipeline",
+        "pipeline": "Booking and preparing events",
         "system": "System"
       },
       "heldLabel": "Permissions held",
@@ -3603,7 +3064,7 @@
         "staff": "Everyone on staff",
         "shared": "Every leader & VP",
         "department": "The department's own",
-        "team": "Pipeline team",
+        "team": "Event prep team",
         "grant": "Granted to them"
       }
     },
@@ -3622,24 +3083,24 @@
     }
   },
   "memberDetails": {
-    "open": "Show details for {name}",
-    "description": "Contact and university details for this member.",
+    "open": "{name}'s details",
+    "description": "Loading...",
     "loadFailed": "Could not load this member's details.",
     "email": "Email",
     "universityId": "University ID",
     "phone": "Phone",
     "gender": "Gender",
-    "level": "Level",
-    "college": "College",
     "memberId": "Member ID",
     "joined": "Joined",
-    "updated": "Last updated",
     "notProvided": "Not provided",
-    "memberPage": "View member page",
-    "permissions": "Permissions",
-    "sendEmail": "Send email",
+    "memberPage": "Public page",
+    "permissions": "Access",
+    "sendEmail": "Email",
     "copy": "Copy {field}",
-    "copied": "{field} copied"
+    "copied": "{field} copied",
+    "levelNumber": "Level {level}",
+    "notSignedUp": "Hasn't opened an account yet",
+    "comma": ", "
   },
   "eventHistory": {
     "title": "Who did what",
@@ -3685,7 +3146,8 @@
       "google_responders_url": "Form link",
       "admin_google_email": "Form editor",
       "level": "Level",
-      "meeting_url_visibility": "Who sees the meeting link"
+      "meeting_url_visibility": "Who sees the meeting link",
+      "separate_days": "Days"
     },
     "actions": {
       "created": "created the event",
@@ -3780,13 +3242,12 @@
     "deleteFailed": "Could not delete the event",
     "resources": {
       "submissions": "Submissions, including cancellations",
-      "members_logs": "Attendance records",
+      "attendances": "Attendance records",
+      "event_days": "Event days",
+      "event_points": "Event points",
       "attendance_feedback": "Attendance feedback",
-      "departments_logs": "Department point records",
       "forms": "Registration forms",
       "form_access_grants": "Form access records",
-      "logs": "Point actions attached to this event",
-      "modifications": "Point adjustments",
       "email_logs": "Email delivery records",
       "email_jobs": "Email jobs",
       "event_content_links": "Content links",
@@ -3847,7 +3308,6 @@
     "eventTitle": "Give points · {event}",
     "description": "A title, recipients and points. The event is optional.",
     "what": "What happened?",
-    "titleLabel": "Title",
     "titlePlaceholder": "For example: Robotics article",
     "titleHint": "Members see this title in their history.",
     "reason": "Reason",
@@ -3933,7 +3393,6 @@
     "logged": "logged {date}",
     "hidden": "Hidden",
     "memberCount": "{count, plural, one {1 member} other {# members}}",
-    "departmentCount": "{count, plural, one {1 department} other {# departments}}",
     "andMore": "{names} and {count} more",
     "each": "each",
     "total": "total",
@@ -3942,14 +3401,14 @@
     "noMatch": "No points match the search",
     "loadFailed": "We couldn't load the log.",
     "retry": "Try again",
-    "attendanceNote": "Attendance points don't show here. Each event's Points tab has them.",
+    "attendanceNote": "Attendance points don't show here. They're at each event's Points stop.",
     "open": "Open {title}"
   },
   "eventPointsExtra": {
     "title": "Extra points",
-    "hint": "Given at this event: winners, organising and the like.",
+    "hint": "For winners, organisers and anyone who earned more than attendance.",
     "give": "Give points",
-    "empty": "No extra points on this event.",
+    "empty": "No extra points here.",
     "loadFailed": "We couldn't load the extra points.",
     "retry": "Try again"
   },
@@ -3982,8 +3441,8 @@
   },
   "magazinesPage": {
     "title": "Magazines",
-    "subtitle": "Manage GDG Qassim magazine issues shown on the public site.",
-    "addMagazine": "Add issue",
+    "subtitle": "Upload a PDF and it becomes a magazine people can flip through on the website.",
+    "addMagazine": "Upload an issue",
     "issuesTitle": "Issues",
     "hidden": "Hidden",
     "pagesCount": "{count, plural, one {# page} other {# pages}}",
@@ -3992,55 +3451,62 @@
     "showIssue": "Show on website",
     "hideIssue": "Hide from website",
     "moreActions": "More actions for {title}",
-    "empty": "No magazine issues yet.",
+    "empty": "No issues yet. Upload the first PDF, or drop it here.",
     "loadFailed": "Could not load magazines.",
     "loadFailedDescription": "Check your connection and try again.",
-    "addTitle": "Add magazine issue",
-    "addDescription": "Publish a new magazine issue or save it hidden first.",
-    "editTitle": "Edit magazine issue",
-    "editDescription": "Update the issue details, links, or visibility.",
+    "addTitle": "New issue",
+    "editTitle": "Edit issue",
     "fields": {
       "title": "Title",
       "titlePlaceholder": "GDG Magazine - October 2026",
-      "slug": "Slug (optional)",
-      "slugHint": "Lowercase letters, numbers, and hyphens. Leave blank to generate automatically.",
-      "slugEditHint": "Changing the slug breaks links that have already been shared.",
       "publishDate": "Publish date",
-      "pages": "Pages",
-      "pdfUrl": "PDF or reader URL",
-      "downloadUrl": "Direct PDF download URL (optional)",
-      "downloadUrlHint": "Direct PDF file link for the Website download button. Leave blank to hide Download.",
-      "coverImage": "Cover image URL",
-      "uploadCover": "Upload image",
       "description": "Description (optional)",
       "descriptionPlaceholder": "Short summary of what this issue covers.",
-      "isHidden": "Hide from the public website"
+      "visible": "Visible on the website"
     },
     "errors": {
       "title": "Enter a title (up to 200 characters).",
-      "slug": "Use lowercase letters, numbers, and hyphens only (up to 120 characters).",
-      "description": "Keep the description within 5,000 characters.",
-      "pdfUrl": "Enter a full link starting with https:// or http:// (up to 500 characters).",
-      "downloadUrl": "Enter a full PDF link starting with https:// or http:// (up to 500 characters).",
-      "coverImage": "Enter a link starting with https://, http://, or / (up to 500 characters).",
-      "publishDate": "Choose a valid date (YYYY-MM-DD).",
-      "pages": "Enter a page count between 1 and 5,000."
+      "publishDate": "Choose a date."
     },
-    "saving": "Saving...",
-    "createIssue": "Create issue",
-    "createdSuccess": "Magazine issue created.",
-    "updatedSuccess": "Magazine issue updated.",
+    "createdSuccess": "The issue is on the website.",
+    "updatedSuccess": "Changes saved.",
     "hiddenSuccess": "Issue hidden from the website.",
     "shownSuccess": "Issue is now visible on the website.",
     "deletedSuccess": "Magazine issue deleted.",
-    "slugConflict": "That slug is already used by another issue.",
     "saveFailed": "Could not save the magazine issue.",
     "deleteFailed": "Could not delete the magazine issue.",
-    "coverUploaded": "Cover image uploaded.",
-    "coverUploadFailed": "Could not upload cover image.",
     "deleteTitle": "Delete magazine issue?",
     "deleteDescription": "This permanently removes \"{title}\" from the website.",
-    "deleting": "Deleting..."
+    "deleting": "Deleting...",
+    "linkedIssue": "This issue opens from an outside link.",
+    "changePdf": "Change file",
+    "replaceWithPdf": "Upload a PDF instead",
+    "cover": "Cover",
+    "pickCover": "Tap the page you want as the cover",
+    "coverPage": "Cover: page {page}",
+    "direction": {
+      "label": "Pages turn",
+      "rtl": "Right to left",
+      "ltr": "Left to right"
+    },
+    "upload": {
+      "sending": "Uploading, {percent}%",
+      "checking": "Checking the file...",
+      "pages": "Preparing pages, {ready} of {count}",
+      "pickAnother": "Choose another file",
+      "errors": {
+        "not_a_pdf": "This file is not a PDF, or it is damaged. Try another PDF.",
+        "pdf_locked": "The PDF has a password. Save a copy without one and upload that.",
+        "too_many_pages": "An issue can have up to 300 pages.",
+        "file_too_large": "The file can be up to 100 MB.",
+        "processing_failed": "We could not prepare the pages. Try uploading the file again.",
+        "upload_failed": "The file did not arrive. Check your connection and try again."
+      }
+    },
+    "publish": "Publish",
+    "saveHidden": "Save hidden",
+    "createdHiddenSuccess": "The issue is saved and hidden.",
+    "dropHere": "Drop the PDF here"
   },
   "recommendations": {
     "sectionTitle": "Recommendations",
@@ -4049,9 +3515,8 @@
     "superAdminLabel": "Super admin",
     "recommendedBadge": "Recommended",
     "recommendedBy": "Recommended by {name} {when}",
-    "recommendedByShort": "Recommended by {name}",
     "empty": "No recommendations for this event yet.",
-    "crossDepartmentHint": "Recommend a member for the organizing team to see when reviewing applications.",
+    "crossDepartmentHint": "Know someone who suits this event? Recommend them, and whoever reviews applicants sees it even if they haven't registered.",
     "loadFailed": "Could not load recommendations.",
     "dialogTitle": "Recommend a member",
     "dialogDescription": "Add a recommendation for the team reviewing applications for this event.",
@@ -4071,6 +3536,427 @@
     "removeFailed": "Could not remove recommendation.",
     "recommendApplicantAria": "Recommend {name}",
     "removeMyRecommendationAria": "Remove your recommendation for {name}",
-    "removeMyRecommendation": "Remove my recommendation"
+    "removeMyRecommendation": "Remove my recommendation",
+    "notApplied": "Recommended, haven't registered"
+  },
+  "journey": {
+    "label": "How far the event has come",
+    "stops": {
+      "prep": "Prep",
+      "applicants": "Applicants",
+      "attendance": "Attendance",
+      "points": "Points",
+      "wrap": "Wrap-up"
+    },
+    "notYet": "Once it's out",
+    "finished": "Done",
+    "here": "The event is here",
+    "progress": "{stop}, stop {n} of 5",
+    "noTitle": "Untitled event",
+    "noDates": "No dates",
+    "noPoster": "No poster yet",
+    "club": "Whole club",
+    "until": "until {when}",
+    "since": "since {ago}",
+    "expected": "Expected {day}",
+    "late": "Was expected {day}",
+    "say": {
+      "held": "Held for you, finish its details",
+      "heldUntil": "Held for you until {when}",
+      "lost": "It lost its dates, pick new ones",
+      "lostTheirs": "Lost its dates, no new ones yet",
+      "draftTheirs": "Its department is filling it in",
+      "returned": "Design sent it back to you",
+      "returnedTheirs": "Back with its department to fix",
+      "ready": "Everything's ready, just publish it",
+      "readyTheirs": "Ready, its department hasn't published it",
+      "with": "With {teams}",
+      "withPerson": "With {name} from {teams}",
+      "task": {
+        "design": "Waiting for your poster",
+        "logistics": "Waiting for you to confirm the place",
+        "media": "Waiting for your announcement"
+      },
+      "directDraft": "Members can't see it yet",
+      "oldDraft": "Old draft",
+      "live": "Happening now",
+      "certificates": "{count, plural, one {# certificate not sent yet} other {# certificates not sent yet}}",
+      "noAttendance": "No attendance taken yet",
+      "finished": "Done",
+      "registrationNotOpen": "Out, registration isn't open",
+      "registrationOpen": "Registration is open",
+      "openDoor": "Out, anyone can walk in",
+      "registrationClosed": "Registration closed, waiting for its day",
+      "registrationSoon": "Coming up soon, applicants left to review"
+    },
+    "do": {
+      "complete": "Finish the details",
+      "redate": "Pick dates",
+      "fix": "Fix it",
+      "publish": "Publish it",
+      "design": "Upload the poster",
+      "logistics": "Confirm the place",
+      "media": "Hand in the announcement",
+      "finishDraft": "Finish and publish",
+      "attend": "Take attendance",
+      "wrap": "Send certificates",
+      "openRegistration": "Open registration",
+      "review": "Review applicants"
+    },
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "booking": {
+    "title": "Book an event",
+    "titleClose": "Close days",
+    "titleDays": "The club's days",
+    "department": "For which department?",
+    "departmentPick": "Pick a department",
+    "departments": {
+      "yours": "Yours",
+      "others": "Other departments"
+    },
+    "failed": "That didn't save. Try again.",
+    "modes": {
+      "label": "What to do",
+      "book": "With the teams",
+      "direct": "Without the teams",
+      "close": "Close days"
+    },
+    "days": "{count, plural, one {One day} other {# days}}",
+    "book": {
+      "start": "When is it?",
+      "hint": "Tap a free day. If it runs longer, keep tapping the days after it, up to {max}. The first day you can book is {lockout} days away.",
+      "means": "We hold them for you until <b>{when}</b>. Send the event's details before then, or the days open up for others.",
+      "button": "Hold and add details",
+      "done": "Held for you. Add the details now"
+    },
+    "look": {
+      "start": "The club's days",
+      "hint": "Tap any day to see what's on it."
+    },
+    "no": {
+      "untitled": "Untitled event",
+      "taken": "{department} has {day}. Pick another day.",
+      "held": "{department} is holding {day} while they finish their details. If they don't, it opens up again.",
+      "open": "Open it",
+      "past": "{day} has passed",
+      "closed": "{day} is closed",
+      "closedWhy": "{name} closed it: {reason}",
+      "soon": "{day} is too soon",
+      "soonWhy": "Design and Logistics need at least {lockout} days to get ready.",
+      "askHint": "If only this day works, ask Logistics. If they say yes, it's held for you.",
+      "ask": "Ask for an exception"
+    },
+    "ask": {
+      "title": "Exception for {day}",
+      "why": "Why won't another day work?",
+      "placeholder": "For example: the speaker is only in Qassim these two days",
+      "send": "Send",
+      "back": "Back",
+      "sent": "Logistics has your request. The answer comes by email and here.",
+      "failed": "The request didn't go out. Try again.",
+      "already": "Your department is waiting for an answer. You can ask for another day after that."
+    },
+    "direct": {
+      "start": "Which day?",
+      "hint": "Pick any days, even past, closed or taken ones, next to each other or not.",
+      "means": "It skips Design, Logistics and Media. You write its details and publish it yourself.",
+      "button": "Add details"
+    },
+    "close": {
+      "start": "Which days?",
+      "hint": "Tap the first day and the last. To open a closed day or change its reason, tap it.",
+      "why": "Reason",
+      "placeholder": "For example: final exams",
+      "button": "Close them",
+      "done": "{count, plural, one {One day closed} other {# days closed}}",
+      "hits": "{count, plural, one {One of them is booked. An unpublished event on it loses its date.} other {# of them are booked. Unpublished events on them lose their dates.}}"
+    },
+    "open": {
+      "title": "{day} is closed",
+      "by": "Closed by {name}",
+      "reason": "Reason",
+      "save": "Save",
+      "day": "Open this day",
+      "all": "Open every day closed with it",
+      "opened": "The day is open",
+      "openedAll": "The days are open",
+      "reasonSaved": "Reason updated",
+      "failed": "That didn't save. Try again."
+    },
+    "exceptions": {
+      "answerTitle": "{count, plural, one {One exception waits for your answer} other {# exceptions wait for your answer}}",
+      "wants": "wants {day}",
+      "approve": "Approve",
+      "decline": "Decline",
+      "declineTitle": "Decline this request?",
+      "note": "A message for them (optional)",
+      "notePlaceholder": "For example: the room is booked, try Sunday",
+      "declineSend": "Decline",
+      "back": "Back",
+      "approved": "Approved, the day is held for them",
+      "declined": "Declined, and they've been told",
+      "failed": "The answer didn't go out. Try again.",
+      "mineTitle": "Exceptions you asked for",
+      "withdraw": "Withdraw",
+      "withdrawn": "Withdrawn",
+      "open": "Add details",
+      "status": {
+        "pending": "With Logistics",
+        "approved": "Approved",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn"
+      }
+    }
+  },
+  "tasks": {
+    "title": {
+      "design": "Design tasks",
+      "logistics": "Logistics tasks",
+      "media": "Media tasks"
+    },
+    "closeDays": "Close days",
+    "overseen": "These are {team}'s tasks, not yours. You can do one for them if they need it.",
+    "who": {
+      "label": "Whose tasks",
+      "all": "Whole team",
+      "me": "Mine"
+    },
+    "due": "Due {day}",
+    "lateBy": "Late, it was due {day}",
+    "eventOn": "The event is {day}",
+    "eventDay": "event on {day}",
+    "next": "Next up",
+    "open": "Open it",
+    "do": {
+      "design": "Upload the poster",
+      "logistics": "Confirm place and time",
+      "media": "Hand in the post"
+    },
+    "brief": {
+      "text": "Text",
+      "idea": "Idea",
+      "time": "Time",
+      "place": "Place",
+      "needs": "They need",
+      "notes": "Notes",
+      "about": "About"
+    },
+    "rest": "After that",
+    "returned": "Back with its department",
+    "take": "Take it",
+    "taken": "It's yours",
+    "done": "{count, plural, one {One done} other {# done}}",
+    "more": "Show more",
+    "clear": {
+      "title": "Nothing for the team now",
+      "mine": "Nothing for you now",
+      "body": "When a department sends an event, it shows here and you get an email."
+    }
+  },
+  "guide": {
+    "title": "How the club runs",
+    "intro": "Every event takes six steps, from booking to certificates. The ribbon on an event's page shows where it is and whose turn it is.",
+    "book": "Book an event",
+    "steps": {
+      "book": {
+        "title": "A department books",
+        "body": "It picks days on the calendar and writes the event's details. The days are held for {hold} hours until it sends them."
+      },
+      "prepare": {
+        "title": "Design and Logistics get it ready",
+        "body": "Design makes the poster while Logistics confirms the place. You can see who has it and when they expect to finish."
+      },
+      "publish": {
+        "title": "Media announces, the department publishes",
+        "body": "When all three are done, the department publishes. It appears on the website and in the app, and registration opens."
+      },
+      "accept": {
+        "title": "The department accepts people",
+        "body": "It reads the answers, accepts, then sends the acceptance email."
+      },
+      "attend": {
+        "title": "They come and scan",
+        "body": "Show the code or scan their cards. Coming gives points to the member and the department."
+      },
+      "wrap": {
+        "title": "The department wraps up",
+        "body": "It sends certificates and adds the recording and photos. Then the event is finished."
+      }
+    },
+    "questions": {
+      "title": "Common questions",
+      "tomorrow": {
+        "q": "Why can't I book tomorrow?",
+        "a": "The teams need time, so the first day is {lockout} days away. If only a nearer day works, tap it on the calendar and ask Logistics for an exception."
+      },
+      "late": {
+        "q": "How many days can I book?",
+        "a": "Up to {max} days in a row per event. A department holds one draft at a time: send or cancel it before the next."
+      },
+      "hold": {
+        "q": "My event lost its days. What now?",
+        "a": "Days are held for {hold} hours, then open up if the details weren't sent. What you wrote is saved: open the event and pick new days."
+      },
+      "closed": {
+        "q": "Why are some days closed?",
+        "a": "Logistics closes days when nothing can run, such as exams and holidays. Tap the day to see why and who closed it."
+      },
+      "returned": {
+        "q": "Design sent my event back",
+        "a": "Open it to read their note. Fix what they asked for and send it within {fix} hours. After that your department loses a point for each day it is late."
+      },
+      "change": {
+        "q": "I need to change something after sending",
+        "a": "Open the event and choose to amend the request. The teams are told what changed. If it's already published, edit it from its own page."
+      },
+      "access": {
+        "q": "Who can use this panel?",
+        "a": "Anyone added to a department in the club structure this semester. The department's leader adds them, and extra permissions come from the Permissions page."
+      },
+      "points": {
+        "q": "How do points work?",
+        "a": "Every event has a value per person and one for the department. They count as soon as attendance is recorded, and you can change them at the Points stop on the event's page."
+      },
+      "direct": {
+        "q": "The event already happened. How do I record it?",
+        "a": "A super admin, or anyone allowed to skip the teams, can create it on any day, even a past one. Then attendance and points work as usual."
+      }
+    }
+  },
+  "applicants": {
+    "title": "Applicants",
+    "unsent": "{count, plural, one {You accepted one person who hasn't been told} other {You accepted # people who haven't been told}}",
+    "send": "Send the email",
+    "failed": "That didn't save. Try again.",
+    "acceptedMany": "{count, plural, other {# accepted}}",
+    "resendReady": "{count, plural, one {Back in the list of people to email} other {# are back in the list of people to email}}",
+    "copyFailed": "Couldn't copy",
+    "copiedRows": "{count, plural, one {One row copied} other {# rows copied}}",
+    "copiedEmails": "{count, plural, one {One email copied} other {# emails copied}}",
+    "loadFailed": "Couldn't load the applicants",
+    "search": "Search names and answers",
+    "more": "Show the rest ({count})",
+    "noneFound": "Nobody matches",
+    "allAnswered": "You've answered everyone",
+    "noMatch": "No applicants have those emails",
+    "queued": "{count, plural, one {The acceptance is on its way to one person} other {The acceptance is on its way to # people}}",
+    "sendFailed": "That didn't send. Try again.",
+    "testSent": "{count, plural, one {Test sent to one address} other {Test sent to # addresses}}",
+    "empty": {
+      "title": "Nobody has registered yet",
+      "body": "People show here as soon as they register, and you accept them on their row."
+    },
+    "show": {
+      "label": "Who to show",
+      "all": "All",
+      "waiting": "Waiting",
+      "accepted": "Accepted"
+    },
+    "menu": {
+      "label": "More",
+      "acceptAll": "Accept everyone waiting ({count})",
+      "acceptEmails": "Accept a list of emails",
+      "resend": "Send the acceptance again ({count})",
+      "recommended": "Recommended only",
+      "admin": "Club admins only",
+      "both": "Recommended club admins",
+      "clear": "Clear the filter",
+      "copyRows": "Copy as a table",
+      "copyEmails": "Copy accepted emails",
+      "refresh": "Refresh"
+    },
+    "row": {
+      "accept": "Accept",
+      "acceptName": "Accept {name}",
+      "accepted": "Accepted",
+      "undo": "Undo accepting {name}",
+      "emailed": "Emailed"
+    },
+    "sheet": {
+      "applied": "Registered {when}",
+      "recommendedBy": "Recommended by {name}",
+      "noAnswers": "Registration asked no extra questions.",
+      "recommend": "Recommend",
+      "unrecommend": "Withdraw your recommendation",
+      "resend": "Send the acceptance again",
+      "accepted": "Accepted, not emailed yet",
+      "acceptedEmailed": "Accepted and emailed",
+      "undo": "Undo",
+      "accept": "Accept",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "registration": {
+      "settings": "Settings",
+      "open": "Open registration",
+      "close": "Close registration",
+      "opened": "Registration is open",
+      "closedDone": "Registration is closed",
+      "failed": "Registration didn't change. Try again.",
+      "closeTitle": "Close registration?",
+      "closeBody": "Nobody can register after this, and an attached Google Form stops too. You can open it again any time.",
+      "state": {
+        "none": {
+          "title": "Open attendance",
+          "body": "Any member can come without registering."
+        },
+        "draft": {
+          "title": "Registration hasn't started",
+          "body": "It starts after you publish the event. You can set it up now."
+        },
+        "cancelled": {
+          "title": "The event is cancelled",
+          "body": "Registration is closed. People who had registered are kept here."
+        },
+        "ended": {
+          "title": "The event is over",
+          "body": "Registration closed with it. You can still look through who registered."
+        },
+        "open": {
+          "title": "Registration is open",
+          "body": "Members register on the website and in the app."
+        },
+        "notOpen": {
+          "title": "Registration isn't open yet",
+          "body": "The event is published and visible, but nobody can register."
+        },
+        "closed": {
+          "title": "Registration is closed",
+          "body": "Nobody can register now. Go through who did and answer them."
+        }
+      }
+    }
+  },
+  "departmentPoints": {
+    "pick": "Department",
+    "retry": "Try again",
+    "failed": "Couldn't load the department's points.",
+    "place": {
+      "1": "{department} is first this semester",
+      "2": "{department} is second this semester",
+      "3": "{department} is third this semester",
+      "4": "{department} is fourth this semester",
+      "5": "{department} is fifth this semester",
+      "6": "{department} is sixth this semester",
+      "7": "{department} is seventh this semester",
+      "8": "{department} is eighth this semester",
+      "9": "{department} is ninth this semester",
+      "10": "{department} is tenth this semester",
+      "later": "{department} is number {place} this semester"
+    },
+    "toNext": "{points, plural, one {points, 1 behind {department}.} other {points, # behind {department}.}}",
+    "lead": "{points, plural, one {points, 1 ahead of {department}.} other {points, # ahead of {department}.}}",
+    "points": "points",
+    "request": "Request points",
+    "unranked": "Your department isn't ranked this semester.",
+    "waiting": "{count, plural, one {A points request waits for your answer} other {# points requests wait for your answer}}",
+    "review": "Review",
+    "from": "Where they came from",
+    "noneYet": "No points yet. Your first event shows here.",
+    "showAll": "All {count}",
+    "practical": "Specialised departments",
+    "administrative": "Administrative departments"
   }
 }

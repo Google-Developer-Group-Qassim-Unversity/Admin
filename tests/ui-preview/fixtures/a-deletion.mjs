@@ -2,10 +2,10 @@
 import { MEMBERS } from "./events.mjs";
 const resources = [
   { key: "submissions", count: 24 },
-  { key: "members_logs", count: 7 },
-  { key: "departments_logs", count: 1 },
+  { key: "attendances", count: 7 },
+  { key: "event_days", count: 2 },
   { key: "forms", count: 1 },
-  { key: "logs", count: 2 },
+  { key: "event_points", count: 2 },
   { key: "event_content_links", count: 3 },
 ];
 export default [

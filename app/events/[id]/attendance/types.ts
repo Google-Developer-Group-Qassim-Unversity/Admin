@@ -1,6 +1,6 @@
-import type { Member, Gender } from "@/lib/api-types";
+import type { EventDay, Member } from "@/lib/api-types";
 
-export type Tab = "mark" | "remove" | "copy" | "backfill" | "emails";
+export type Tab = "mark" | "remove" | "backfill";
 
 export const DISPLAY_LIMIT = 50;
 
@@ -14,28 +14,20 @@ export interface MemberSelectionTabProps {
   onAdd: (id: number) => void;
   onRemove: (id: number) => void;
   onClearAll: () => void;
-  isMultiDay: boolean;
+  days: EventDay[];
   selectedDay: string;
   onDayChange: (day: string) => void;
-  dayCount: number;
   isRemoveMode?: boolean;
   onCreateMember?: () => void;
-}
-
-export interface CopyTabProps {
-  dayCount: number;
-  sourceDay: string;
-  onSourceDayChange: (day: string) => void;
-  targetDay: string;
-  onTargetDayChange: (day: string) => void;
-  preview: { sourceCount: number };
+  /** Buttons that pick many people at once, above the lists. */
+  shortcuts?: React.ReactNode;
 }
 
 export interface DaySelectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  dayCount: number;
-  onConfirm: (days: number[]) => void;
+  days: EventDay[];
+  onConfirm: (eventDayIds: string[]) => void;
   memberCount: number;
   isSubmitting: boolean;
 }
@@ -54,25 +46,4 @@ export interface BackfillSummary {
   marked_count: number;
   already_attended_count: number;
   attendance_date: string;
-}
-
-export interface CertificateEmailLog {
-  id: number;
-  member_name: string;
-  member_email: string;
-  sent_at: string;
-  from_address: string;
-}
-
-export interface EligibleMember {
-  id: number;
-  name: string;
-  email: string;
-  gender: Gender;
-}
-
-export interface CertificateEligibility {
-  eligible_count: number;
-  eligible_members: EligibleMember[];
-  sent_count: number;
 }

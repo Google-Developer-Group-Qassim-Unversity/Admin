@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** The card a list of rows sits in. Its rows can lay themselves out by its width (`@lg:`), not the screen's. */
 export function ListCard({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-card border-line @container overflow-hidden rounded-xl border", className)} {...props} />;
+  return <div className={cn("bg-card border-line [background-image:var(--card-light)] @container overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
 }
 
 /** A row that opens something: the same height, line and hover everywhere. */

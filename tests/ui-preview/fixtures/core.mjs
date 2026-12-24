@@ -23,12 +23,12 @@ export const DEPARTMENTS = {
 };
 
 export const ALL_PERMS = [
-  "admin.access", "events.view", "members.view", "club_structure.view", "events.create", "events.edit", "events.media_upload", "events.delete",
-  "attendance.take", "attendance.backfill", "attendance.copy", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
+  "admin.access", "events.view", "members.view", "club_structure.view", "events.create", "events.create_direct", "events.edit", "events.media_upload", "events.delete",
+  "attendance.take", "attendance.backfill", "attendance.feedback_view", "forms.manage", "submissions.review", "submissions.recommend", "emails.event",
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "points.catalogue", "points.custom", "points.request", "points.request_review",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
-  "pipeline.request", "pipeline.bans", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
-  "kpi.view", "kpi.targets",
+  "pipeline.request", "pipeline.bans", "pipeline.answer_exceptions", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
+  "kpi.view", "kpi.targets", "cache.reset", "forms.admin", "settings.template_form",
 ];
 
 const access = {
@@ -36,11 +36,14 @@ const access = {
   is_staff: true,
   is_super_admin: true,
   semester: { id: "0192f0aa-0000-7000-8000-000000000001", name: "الفصل الأول 1448", hijri_code: 14481 },
-  departments: [{ id: 11, name: "Mobile Development", ar_name: "تطوير التطبيقات", role: "leader", permissions: ALL_PERMS }],
+  departments: [{ id: 11, name: "Mobile Development", ar_name: "تطوير التطبيقات", roles: ["leader"], permissions: ALL_PERMS }],
   permissions: ALL_PERMS,
 };
 
+export const RULES = { lockout_days: 4, max_booking_days: 4, hold_hours: 24, hold_warning_hours: 6, return_window_days: 2, fix_hours: 12 };
+
 const pipelineMe = {
+  rules: RULES,
   member_id: 1,
   name: "Ibrahim",
   is_super_admin: true,
@@ -56,6 +59,15 @@ const pipelineMe = {
     { team: "logistics", department: DEPARTMENTS.logistics },
     { team: "media", department: DEPARTMENTS.media },
   ],
+};
+
+/** Late bookings: one waiting, one answered. Logistics and a super admin answer; the department only reads. */
+const EXCEPTIONS = (as) => {
+  const answers = !["design", "media", "dept"].includes(as);
+  const base = { reason: "المتحدث ما يقدر إلا هذا اليوم، والقاعة فاضية حسب كلام اللوجستيات", requested_by: { member_id: 9, name: "Noura Alsaleh" } };
+  return [
+    { ...base, id: "x1", department: DEPARTMENTS.ai, start_date: iso(2), end_date: iso(2), status: "pending", requested_at: at(-5 * H), answered_by: null, answered_at: null, answer: null, request_id: null, can_answer: answers, can_withdraw: as === "dept" },
+  ];
 };
 
 function summary(id, dept, stage, title, start, end, extra = {}) {
@@ -111,7 +123,7 @@ export const TASKS = {
     { team: "logistics", status: "done" },
   ],
   r2: [
-    { team: "design", status: "open", notion_url: NOTION_URL },
+    { team: "design", status: "open", notion_url: NOTION_URL, taken_by: { member_id: 5, name: "Reem Alharbi" }, taken_at: at(-DAY), expected_on: iso(2) },
     { team: "logistics", status: "done" },
   ],
   r4: [
@@ -146,6 +158,8 @@ for (const r of REQUESTS) {
   r.task_states = (TASKS[r.id] ?? []).map((t, i) => ({
     team: t.team,
     status: t.status,
+    taken_by: t.taken_by ?? null,
+    expected_on: t.expected_on ?? null,
     opened_at: t.status === "brief" ? null : at(-(OPENED[r.id] ?? DAY) - i * 60_000),
     done_at: t.status === "done" ? at(-(5 + i * 20) * H) : null,
   }));
@@ -252,7 +266,9 @@ export function detail(id) {
     tasks: (TASKS[id] ?? []).map((t) => ({
       brief: t.team === "design" ? { design_type: "poster", size: "square", file_type: "png", content_status: draft ? undefined : "final", idea: "ألوان التطبيق، ونفس روح شعار GDG." } : t.team === "logistics" ? { venue: draft ? null : "التيك فالي (60)", services: ["organizing", "volunteers"], venue_needs: ["devices", "internet"], buses_needed: false } : null,
       brief_version: 1,
-      opened_at: t.status === "brief" ? null : at(-DAY),
+      taken_by: t.taken_by ?? null,
+    expected_on: t.expected_on ?? null,
+    opened_at: t.status === "brief" ? null : at(-DAY),
       done_at: t.status === "done" ? at(-5 * H) : null,
       done_by: t.done_by ?? (t.status === "done" ? { member_id: 7, name: "Sara" } : null),
       deliverable: t.status === "brief" ? null : t.team === "design" ? (t.status === "done" ? { poster_url: POSTER } : null) : t.team === "logistics" ? confirmation(s) : null,
@@ -341,6 +357,20 @@ export const notifications = [
 ];
 
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
+// One day every 24 hours from the start, as Backend fills them.
+const withDays = (event) => {
+  const start = Date.parse(`${event.start_datetime}Z`);
+  const end = Date.parse(`${event.end_datetime}Z`);
+  const count = Math.floor((end - start) / DAY) + 1;
+  const wall = (ms) => new Date(ms).toISOString().slice(0, 19);
+  const days = Array.from({ length: count }, (_, i) => ({
+    id: `day-${event.id}-${i + 1}`,
+    date: wall(start + i * DAY).slice(0, 10),
+    starts_at: wall(start + i * DAY),
+    ends_at: wall(end - (count - 1 - i) * DAY),
+  }));
+  return { ...event, days };
+};
 export const EVENTS = [
   // r5's draft event, held by the events pipeline until it is published (GDG-56).
   { id: 220, name: "معسكر تحليل البيانات", description: "وصف الفعالية.", location_type: "on-site", location: "التيك فالي (60) · قاعة 2", start_datetime: dt(23, 18), end_datetime: dt(27, 20), status: "draft", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: "https://meet.google.com/abc-defg-hij", meeting_url_visibility: "accepted", level: "intermediate", is_official: true, created_at: at(-2 * DAY), published_at: null, department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0, in_pipeline_request_id: "r5" },
@@ -352,12 +382,13 @@ export const EVENTS = [
   // A past manual draft: tucked into the AttentionList collapsed footer link.
   { id: 195, name: "ورشة التصميم القديمة", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(-25, 18), end_datetime: dt(-25, 20), status: "draft", phase: "ended", form_type: "none", registration_status: "not_open", effective_registration_status: "none", is_registration_open: false, image_url: null, meeting_url: null, is_official: true, created_at: at(-30 * DAY), published_at: null, department_id: 14, department_name: "Web Development", department_ar_name: "تطوير الويب", attendance_count: 0 },
   { id: 198, name: "دورة بايثون", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(-12, 18), end_datetime: dt(-2, 20), status: "cancelled", phase: "ended", form_type: "registration", registration_status: "closed", effective_registration_status: "closed", is_registration_open: false, image_url: null, meeting_url: null, is_official: true, created_at: at(-40 * DAY), cancelled_at: at(-5 * DAY), department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 48 },
-];
+].map(withDays);
 
 export default [
   { path: /^\/access\/me$/, body: access },
   { path: /^\/access\/events\/\d+$/, body: ({ match }) => ({ event_id: Number(match[0].split("/").pop()), permissions: ALL_PERMS }) },
   { path: /^\/pipeline\/me$/, body: pipelineMe },
+  { path: /^\/pipeline\/exceptions$/, body: ({ as }) => EXCEPTIONS(as) },
   { path: /^\/pipeline\/calendar$/, body: ({ query }) => calendar(query) },
   // A super admin sees every department's requests.
   { path: /^\/pipeline\/requests$/, body: ({ query }) => {

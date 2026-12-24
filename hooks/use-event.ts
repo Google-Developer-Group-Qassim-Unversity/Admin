@@ -9,7 +9,6 @@ import type {
   UpdateEventPayload,
   UpdateEventPoints,
   UpdateEventRegistrationPayload,
-  BackfillMember,
   AttendanceType,
   EventsPageParams,
 } from '@/lib/api-types';
@@ -75,9 +74,9 @@ export const eventsPaginatedQuery = (api: Api, params: EventsPageParams) =>
   });
 
 // Hooks
-export function useEvent(id: number | string) {
+export function useEvent(id: number | string, enabled = true) {
   const api = useApi();
-  return useQuery(eventQuery(api, id));
+  return useQuery({ ...eventQuery(api, id), enabled });
 }
 
 /** Every event, optionally narrowed by semester or date range. */
@@ -399,7 +398,7 @@ export function useSendCertificates() {
 
 /**
  * Hook for fetching event attendance records.
- * @param day - "1", "2", ..., "all", or "exclusive_all"
+ * @param day - an event day's id, "all", or "exclusive_all"
  * @param type - "count", "detailed", or "me" (defaults to "detailed")
  */
 export function useEventAttendance(
@@ -419,7 +418,7 @@ export function useEventAttendance(
 /** Refetch an event's attendance after it has been edited. */
 function useAttendanceInvalidation() {
   const queryClient = useQueryClient();
-  return (eventId: number) => queryClient.invalidateQueries({ queryKey: eventKeys.attendance(eventId, 'all') });
+  return (eventId: number) => queryClient.invalidateQueries({ queryKey: [...eventKeysAll, 'attendance', eventId] });
 }
 
 export function useMarkAttendanceManual() {
@@ -427,8 +426,8 @@ export function useMarkAttendanceManual() {
   const onAttendanceChanged = useAttendanceInvalidation();
 
   return useMutation({
-    mutationFn: ({ eventId, memberIds, days }: { eventId: number; memberIds: number[]; days?: number[] }) =>
-      api.attendance.markManual(eventId, memberIds, days),
+    mutationFn: ({ eventId, memberIds, eventDayIds }: { eventId: number; memberIds: number[]; eventDayIds: string[] }) =>
+      api.attendance.markManual(eventId, memberIds, eventDayIds),
     onSuccess: (_, { eventId }) => onAttendanceChanged(eventId),
   });
 }
@@ -438,8 +437,8 @@ export function useRemoveAttendanceManual() {
   const onAttendanceChanged = useAttendanceInvalidation();
 
   return useMutation({
-    mutationFn: ({ eventId, memberIds, day }: { eventId: number; memberIds: number[]; day?: number }) =>
-      api.attendance.removeManual(eventId, memberIds, day),
+    mutationFn: ({ eventId, memberIds, eventDayIds }: { eventId: number; memberIds: number[]; eventDayIds: string[] }) =>
+      api.attendance.removeManual(eventId, memberIds, eventDayIds),
     onSuccess: (_, { eventId }) => onAttendanceChanged(eventId),
   });
 }
@@ -449,30 +448,8 @@ export function useScanAttendance() {
   const onAttendanceChanged = useAttendanceInvalidation();
 
   return useMutation({
-    mutationFn: ({ eventId, uuid, day, sig }: { eventId: number; uuid: string; day?: number; sig?: string }) =>
-      api.attendance.scan(eventId, uuid, day, sig),
-    onSuccess: (_, { eventId }) => onAttendanceChanged(eventId),
-  });
-}
-
-export function useCopyAttendance() {
-  const api = useApi();
-  const onAttendanceChanged = useAttendanceInvalidation();
-
-  return useMutation({
-    mutationFn: ({ eventId, sourceDay, targetDays }: { eventId: number; sourceDay: number; targetDays: number[] }) =>
-      api.attendance.copy(eventId, sourceDay, targetDays),
-    onSuccess: (_, { eventId }) => onAttendanceChanged(eventId),
-  });
-}
-
-export function useBackfillAttendance() {
-  const api = useApi();
-  const onAttendanceChanged = useAttendanceInvalidation();
-
-  return useMutation({
-    mutationFn: ({ eventId, members, day }: { eventId: number; members: BackfillMember[]; day: number }) =>
-      api.attendance.backfill(eventId, members, day),
+    mutationFn: ({ eventId, uuid, eventDayId, sig }: { eventId: number; uuid: string; eventDayId?: string; sig?: string }) =>
+      api.attendance.scan(eventId, uuid, eventDayId, sig),
     onSuccess: (_, { eventId }) => onAttendanceChanged(eventId),
   });
 }

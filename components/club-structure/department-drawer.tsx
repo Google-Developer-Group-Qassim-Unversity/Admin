@@ -46,6 +46,7 @@ function DepartmentRoster({
   roleName,
   canEdit,
   disabled,
+  adding,
 }: {
   semester: ClubSemester;
   department: ClubDepartment;
@@ -53,11 +54,13 @@ function DepartmentRoster({
   roleName: (key: string) => string;
   canEdit: boolean;
   disabled: boolean;
+  /** Open on the member picker. */
+  adding: boolean;
 }) {
   const t = useTranslations("clubStructure");
   const describeError = useClubError();
   const [search, setSearch] = useState("");
-  const [picker, setPicker] = useState(false);
+  const [picker, setPicker] = useState(adding);
   const [removing, setRemoving] = useState<RosterEntry | null>(null);
   const add = useClubMutation((api, memberId: number) => api.addMember(semester.id, department.id, memberId));
   const remove = useClubMutation((api, entry: RosterEntry) =>
@@ -337,6 +340,8 @@ export function DepartmentDrawer({
   card,
   roles,
   canEdit,
+  canEditRoster,
+  adding = false,
   onClose,
 }: {
   id: number;
@@ -344,7 +349,11 @@ export function DepartmentDrawer({
   /** The department as part of this semester; undefined when it is not part of it. */
   card: ClubDepartmentCard | undefined;
   roles: ClubRole[];
+  /** The department itself: its settings, its place in the semester. */
   canEdit: boolean;
+  /** Its people: members, leader and deputies. */
+  canEditRoster: boolean;
+  adding?: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("clubStructure");
@@ -357,7 +366,7 @@ export function DepartmentDrawer({
   const roster = useClubRoster(id, semester.id);
   const current = department.data;
   const entries = roster.data ?? [];
-  const canChangeRoster = canEdit && !!card;
+  const canChangeRoster = canEditRoster && !!card;
   const disabled = !!department.error || !!roster.error;
 
   return (
@@ -447,6 +456,7 @@ export function DepartmentDrawer({
                       roleName={roleName}
                       canEdit={canChangeRoster}
                       disabled={disabled}
+                      adding={adding}
                     />
                   )}
                 </TabsContent>

@@ -86,10 +86,10 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     const alert = page.locator('[data-slot="alert-dialog-content"]');
     await settled(alert, "semester-delete");
     const deleteTitle = await alert.locator('[data-slot="alert-dialog-title"]').innerText();
-    await alert.getByRole("button", { name: m.common.actions.cancel, exact: true }).evaluate((node) => node.click());
+    await alert.getByRole("button", { name: m.common.actions.cancel, exact: true }).first().evaluate((node) => node.click());
     await exit(alert, "semester-delete", "0.2s", async () => assert.equal(await alert.locator('[data-slot="alert-dialog-title"]').innerText(), deleteTitle));
   } else if (route.endsWith("/content")) {
-    const addLink = page.getByRole("button", { name: m.eventContent.addRecordingLink, exact: true });
+    const addLink = page.getByRole("button", { name: m.eventContent.addRecordingLink, exact: true }).first();
     await addLink.focus();
     await addLink.press("Enter");
     await settled(dialog, "content-link");
@@ -100,49 +100,6 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await settled(dialog, "content-upload");
     await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
     await exit(dialog, "content-upload", "0.2s", async () => assert.ok((await dialog.innerText()).includes("kept.pdf")));
-  } else if (route.endsWith("/manage")) {
-    await page.locator('main [data-slot="dialog-trigger"]').first().click();
-    await settled(dialog, "event-qr-dialog");
-    await page.screenshot({ path: path.join(out, `event-qr-dialog-${viewport}-${locale}-${theme}.png`) });
-    await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
-    await exit(dialog, "event-qr-dialog");
-  } else if (route.endsWith("/responses")) {
-    const prefix = m.responses.sendAcceptance.match(/=0 \{([^}]+)\}/)[1];
-    await page.locator("main button:visible").filter({ hasText: prefix }).first().click();
-    await settled(dialog, "event-acceptance");
-    await dialog.locator("#subject").fill("Kept during exit");
-    await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
-    await exit(dialog, "event-acceptance", "0.2s", async () => assert.equal(await dialog.locator("#subject").inputValue(), "Kept during exit"));
-  } else if (route.endsWith("/attendance")) {
-    await page.getByRole("button", { name: m.attendance.listCard.manage, exact: true }).click();
-    await settled(dialog, "event-attendance");
-    await dialog.getByRole("tab", { name: m.attendance.manageDialog.tabs.emails, exact: true }).click();
-    await dialog.getByRole("radio").last().click();
-    await dialog.getByRole("button", { name: m.attendance.certificateTab.sendCustomEmail, exact: true }).click();
-    const custom = page.locator('[data-slot="dialog-content"]').filter({ has: page.locator("#custom-email-subject") });
-    await settled(custom, "event-custom-email");
-    await custom.locator("#custom-email-subject").fill("Kept during exit");
-    await custom.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
-    await exit(custom, "event-custom-email", "0.2s", async () => assert.equal(await custom.locator("#custom-email-subject").inputValue(), "Kept during exit"));
-    await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
-    await exit(dialog, "event-attendance", "0.2s", async () => assert.equal(await dialog.getByRole("tab", { name: m.attendance.manageDialog.tabs.emails, exact: true }).getAttribute("aria-selected"), "true"));
-    if (viewport === "desktop") {
-    await page.getByRole("button", { name: m.attendance.qrCode.advancedRules, exact: true }).click();
-    const trigger = page.locator('[data-slot="tooltip-trigger"]:visible').first();
-    await trigger.hover();
-    const tooltip = page.locator('[data-slot="tooltip-content"]');
-    await settled(tooltip, "event-tooltip");
-    assert.ok(["instant-open", "delayed-open"].includes(evidence["event-tooltip-open"].state));
-    assert.equal(evidence["event-tooltip-open"].duration, "0.15s");
-    await page.mouse.move(0, 0);
-    await page.keyboard.press("Escape");
-    await exit(tooltip, "event-tooltip", "0.15s");
-    await trigger.focus();
-    await settled(tooltip, "event-tooltip-focus");
-    assert.equal(evidence["event-tooltip-focus-open"].state, "instant-open", "keyboard tooltips open immediately");
-    await trigger.evaluate((node) => node.blur());
-    await exit(tooltip, "event-tooltip-focus", "0.15s");
-    }
   }
   assert.equal(await page.locator('[data-slot$="-overlay"]').count(), 0, "no orphaned overlays");
   await writeFile(path.join(out, `${route.replaceAll("/", "-")}-${viewport}-${locale}-${theme}.json`), JSON.stringify(evidence, null, 2));

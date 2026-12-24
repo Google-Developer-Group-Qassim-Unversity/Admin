@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserPlus, UserMinus, Copy, Upload, Loader2, Mail } from "lucide-react";
+import { UserPlus, UserMinus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -16,20 +16,18 @@ import {
 
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
-import { useMarkAttendanceManual, useRemoveAttendanceManual, useCopyAttendance } from "@/hooks/use-event";
-import type { Member, AttendanceRecord } from "@/lib/api-types";
+import { useMarkAttendanceManual, useRemoveAttendanceManual } from "@/hooks/use-event";
+import type { EventDay, Member, AttendanceRecord } from "@/lib/api-types";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 
 import type { Tab, ConfirmDialogState } from "./types";
 import { DISPLAY_LIMIT } from "./types";
-import { getDayNumberFromEffectiveDate } from "./utils";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { MemberSelectionTab } from "./member-selection-tab";
-import { CopyTab } from "./copy-tab";
 import { BackfillTab } from "./backfill-tab";
 import { DaySelectDialog } from "./day-select-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
-import { CertificateTab } from "./certificate-tab";
+import { currentDay, useDayLabels } from "./day-labels";
 import { useTranslations } from "next-intl";
 
 interface ManageAttendanceDialogProps {
@@ -37,9 +35,7 @@ interface ManageAttendanceDialogProps {
   onOpenChange: (open: boolean) => void;
   initialTab?: Tab;
   eventId: number;
-  dayCount: number;
-  isMultiDay: boolean;
-  eventStart: Date;
+  days: EventDay[];
   attendanceData?: AttendanceRecord[];
 }
 
@@ -48,9 +44,7 @@ export function ManageAttendanceDialog({
   onOpenChange,
   initialTab = "mark",
   eventId,
-  dayCount,
-  isMultiDay,
-  eventStart,
+  days,
   attendanceData = [],
 }: ManageAttendanceDialogProps) {
   const t = useTranslations("attendance.manageDialog");
@@ -65,17 +59,19 @@ export function ManageAttendanceDialog({
   const [isLoadingMembers, setIsLoadingMembers] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedMemberIds, setSelectedMemberIds] = React.useState<Set<number>>(new Set());
-  const [selectedDay, setSelectedDay] = React.useState<string>("1");
-  const [backfillDay, setBackfillDay] = React.useState<string>("1");
+  const isMultiDay = days.length > 1;
+  const labels = useDayLabels(days);
+  const [today] = React.useState(() => currentDay(days, Date.now()));
+  const [selectedDay, setSelectedDay] = React.useState(today);
+  const [backfillDay, setBackfillDay] = React.useState(today);
   const [daySelectDialogOpen, setDaySelectDialogOpen] = React.useState(false);
   const [confirmDialog, setConfirmDialog] = React.useState<ConfirmDialogState | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
 
   const markMutation = useMarkAttendanceManual();
   const removeMutation = useRemoveAttendanceManual();
-  const copyMutation = useCopyAttendance();
 
-  const isSubmitting = markMutation.isPending || removeMutation.isPending || copyMutation.isPending;
+  const isSubmitting = markMutation.isPending || removeMutation.isPending;
 
   const fetchAllMembers = React.useCallback(async () => {
     setIsLoadingMembers(true);
@@ -96,25 +92,13 @@ export function ManageAttendanceDialog({
     }
   }, [open, activeTab, allMembers.length, fetchAllMembers]);
 
-  const dayInt = parseInt(selectedDay, 10);
-
   const attendedMembers = React.useMemo(() => {
-    if (activeTab !== "remove" || !eventStart) return [];
+    if (activeTab !== "remove") return [];
 
-    const membersForDay: Member[] = [];
-    for (const record of attendanceData) {
-      const hasAttendanceOnDay = record.dates.some((dateStr) => {
-        const dayNum = getDayNumberFromEffectiveDate(dateStr, eventStart);
-        return dayNum === dayInt;
-      });
-
-      if (hasAttendanceOnDay) {
-        membersForDay.push(record.Member);
-      }
-    }
-
-    return membersForDay;
-  }, [attendanceData, activeTab, dayInt, eventStart]);
+    return attendanceData
+      .filter((record) => record.days.some((day) => day.event_day_id === selectedDay))
+      .map((record) => record.Member);
+  }, [attendanceData, activeTab, selectedDay]);
 
   const sourceMembers = React.useMemo(() => {
     return activeTab === "remove" ? attendedMembers : allMembers;
@@ -167,12 +151,12 @@ export function ManageAttendanceDialog({
     setSelectedMemberIds((prev) => new Set(prev).add(member.id));
   }, []);
 
-  const handleMark = async (days?: number[]) => {
+  const handleMark = async (eventDayIds: string[]) => {
     const ids = [...selectedMemberIds];
     const result = await markMutation.mutateAsync({
       eventId,
       memberIds: ids,
-      days: isMultiDay ? days : [1],
+      eventDayIds,
     });
     toast.success(t("markedSuccess", { count: result.success }));
     if (result.failed > 0) {
@@ -186,15 +170,15 @@ export function ManageAttendanceDialog({
     const memberNames = selectedMembers.map((m) => m.name);
     setConfirmDialog({
       open: true,
-      title: t("removeTitle"),
-      description: t("removeDescription", { count: selectedMemberIds.size, day: selectedDay }),
+      title: isMultiDay ? t("removeTitleDay", { day: labels.get(selectedDay)! }) : t("removeTitle"),
+      description: t("removeDescription", { count: selectedMemberIds.size }),
       items: memberNames,
       onConfirm: async () => {
         const ids = [...selectedMemberIds];
         const result = await removeMutation.mutateAsync({
           eventId,
           memberIds: ids,
-          day: isMultiDay ? dayInt : 1,
+          eventDayIds: [selectedDay],
         });
         toast.success(t("removedSuccess", { count: result.success }));
         if (result.failed > 0) {
@@ -206,57 +190,9 @@ export function ManageAttendanceDialog({
     });
   };
 
-  const [copySourceDay, setCopySourceDay] = React.useState<string>("1");
-  const [copyTargetDay, setCopyTargetDay] = React.useState<string>("2");
-
-  const copySourceInt = parseInt(copySourceDay, 10);
-  const copyTargetInt = parseInt(copyTargetDay, 10);
-
-  const copyPreview = React.useMemo(() => {
-    if (!eventStart) return { sourceCount: 0 };
-
-    const sourceCount = attendanceData.filter((record) => {
-      return record.dates.some((dateStr) => {
-        const dayNum = getDayNumberFromEffectiveDate(dateStr, eventStart);
-        return dayNum === copySourceInt;
-      });
-    }).length;
-    return { sourceCount };
-  }, [attendanceData, copySourceInt, eventStart]);
-
-  const handleCopy = () => {
-    setConfirmDialog({
-      open: true,
-      title: t("copyTitle"),
-      description: t("copyDescription", { source: copySourceDay, target: copyTargetDay }),
-      items: [t("copyPreviewItem", { count: copyPreview.sourceCount, day: copySourceDay })],
-      onConfirm: async () => {
-        const result = await copyMutation.mutateAsync({
-          eventId,
-          sourceDay: copySourceInt,
-          targetDays: [copyTargetInt],
-        });
-        toast.success(t("copiedSuccess", { count: result.copied }));
-        if (result.skipped > 0) {
-          toast.info(t("copiedSkipped", { count: result.skipped }));
-        }
-        setConfirmDialog(null);
-        onOpenChange(false);
-      },
-    });
-  };
-
   const handleBackfillComplete = () => {
     onOpenChange(false);
   };
-
-  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: "mark", label: t("tabs.mark"), icon: <UserPlus className="h-4 w-4" /> },
-    { id: "remove", label: t("tabs.remove"), icon: <UserMinus className="h-4 w-4" /> },
-    { id: "copy", label: t("tabs.copy"), icon: <Copy className="h-4 w-4" /> },
-    { id: "backfill", label: t("tabs.backfill"), icon: <Upload className="h-4 w-4" /> },
-    { id: "emails", label: t("tabs.emails"), icon: <Mail className="h-4 w-4" /> },
-  ];
 
   return (
     <>
@@ -265,41 +201,15 @@ export function ManageAttendanceDialog({
           if (open) return;
           setSelectedMemberIds(new Set());
           setSearchQuery("");
-          setActiveTab("mark");
-          setSelectedDay("1");
-          setBackfillDay("1");
+          setSelectedDay(today);
+          setBackfillDay(today);
         }} className="flex h-[88dvh] flex-col gap-4 overflow-hidden sm:h-[80vh] sm:max-w-3xl sm:gap-5">
           <DialogHeader>
-            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogTitle>{t(`job.${activeTab}.title`)}</DialogTitle>
             <DialogDescription>
-              {t("description")}
+              {t(`job.${activeTab}.description`)}
             </DialogDescription>
           </DialogHeader>
-
-          {/* Five tabs never fit a phone: the strip scrolls sideways instead of squashing. */}
-          <div className="no-scrollbar -mx-5 shrink-0 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-            <div role="tablist" className="bg-surface-3 dark:bg-surface-2 flex w-max min-w-full gap-0.5 rounded-2xl p-1">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSelectedMemberIds(new Set());
-                  setSearchQuery("");
-                }}
-                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
-                  activeTab === tab.id ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-            </div>
-          </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto">
             {activeTab === "mark" && (
@@ -313,11 +223,25 @@ export function ManageAttendanceDialog({
                 onAdd={handleAddMember}
                 onRemove={handleRemoveMember}
                 onClearAll={handleClearAll}
-                isMultiDay={isMultiDay}
+                days={days}
                 selectedDay={selectedDay}
                 onDayChange={setSelectedDay}
-                dayCount={dayCount}
                 onCreateMember={() => setIsCreateDialogOpen(true)}
+                shortcuts={
+                  isMultiDay && attendanceData.length ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-ink-2 text-[14px]">{t("sameAs")}</span>
+                      {days.map((day) => {
+                        const came = attendanceData.filter((record) => record.days.some((d) => d.event_day_id === day.id)).map((record) => record.Member.id);
+                        return came.length ? (
+                          <Button key={day.id} type="button" variant="outline" size="sm" onClick={() => setSelectedMemberIds((was) => new Set([...was, ...came]))}>
+                            {labels.get(day.id)} ({came.length})
+                          </Button>
+                        ) : null;
+                      })}
+                    </div>
+                  ) : undefined
+                }
               />
             )}
 
@@ -332,28 +256,16 @@ export function ManageAttendanceDialog({
                 onAdd={handleAddMember}
                 onRemove={handleRemoveMember}
                 onClearAll={handleClearAll}
-                isMultiDay={isMultiDay}
+                days={days}
                 selectedDay={selectedDay}
                 onDayChange={setSelectedDay}
-                dayCount={dayCount}
                 isRemoveMode
-              />
-            )}
-
-            {activeTab === "copy" && (
-              <CopyTab
-                dayCount={dayCount}
-                sourceDay={copySourceDay}
-                onSourceDayChange={setCopySourceDay}
-                targetDay={copyTargetDay}
-                onTargetDayChange={setCopyTargetDay}
-                preview={copyPreview}
               />
             )}
 
             {activeTab === "backfill" && (
               <BackfillTab
-                dayCount={dayCount}
+                days={days}
                 selectedDay={backfillDay}
                 onDayChange={setBackfillDay}
                 onBackfillComplete={handleBackfillComplete}
@@ -361,12 +273,9 @@ export function ManageAttendanceDialog({
               />
             )}
 
-            {activeTab === "emails" && (
-              <CertificateTab eventId={eventId} />
-            )}
           </div>
 
-          {activeTab !== "backfill" && activeTab !== "emails" && (
+          {activeTab !== "backfill" && (
             <DialogFooter className="border-line shrink-0 border-t pt-4">
               {/* The sheet already has a close button and swipes away; on a phone
                   the footer keeps only the action, full width and in thumb reach. */}
@@ -381,7 +290,7 @@ export function ManageAttendanceDialog({
               {activeTab === "mark" && (
                 <Button
                   variant="default"
-                  onClick={() => (isMultiDay ? setDaySelectDialogOpen(true) : handleMark())}
+                  onClick={() => (isMultiDay ? setDaySelectDialogOpen(true) : handleMark([days[0].id]))}
                   disabled={selectedMemberIds.size === 0 || isSubmitting}
                 >
                   {isSubmitting ? (
@@ -404,17 +313,6 @@ export function ManageAttendanceDialog({
                     <UserMinus />
                   )}
                   {t("removeButton", { count: selectedMemberIds.size })}
-                  {isMultiDay && t("forDay", { day: selectedDay })}
-                </Button>
-              )}
-              {activeTab === "copy" && (
-                <Button onClick={handleCopy} disabled={isSubmitting}>
-                  {isSubmitting ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Copy />
-                  )}
-                  {t("copyAttendance")}
                 </Button>
               )}
             </DialogFooter>
@@ -431,7 +329,7 @@ export function ManageAttendanceDialog({
       <DaySelectDialog
         open={daySelectDialogOpen}
         onOpenChange={setDaySelectDialogOpen}
-        dayCount={dayCount}
+        days={days}
         onConfirm={handleMark}
         memberCount={selectedMemberIds.size}
         isSubmitting={isSubmitting}

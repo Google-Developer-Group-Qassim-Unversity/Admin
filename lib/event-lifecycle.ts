@@ -5,8 +5,9 @@ import type {
   EventStatus,
   FormType,
   RegistrationStatus,
-} from "@/lib/api-types";
-import { parseLocalDateTime } from "@/lib/utils";
+} from "./api-types";
+// @ts-expect-error Node's strip-types runner requires the source extension.
+import { parseLocalDateTime } from "./utils.ts";
 
 /**
  * The combined event lifecycle state shown to admins:

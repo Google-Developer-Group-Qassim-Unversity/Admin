@@ -34,8 +34,10 @@ this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.
 
 ## UI work follows DESIGN.md
 
-Admin shares one look with the Website and the iOS app. Read `DESIGN.md` before touching UI, and finish
-with its §7 checklist. Extend that look; don't invent another one.
+Admin has one look, الشريط. Read `DESIGN.md` before touching UI, and finish with its §7 checklist. Extend
+that look; don't invent another one.
+A feature change isn't done until its line on the help page is right: `/guide` ("كيف يمشي النادي"), whose
+text is under `guide` in both message files.
 Screenshot UI changes with `node tests/ui-preview/shoot.mjs` (`tests/ui-preview/README.md`). It needs
 no backend and no Clerk session.
 

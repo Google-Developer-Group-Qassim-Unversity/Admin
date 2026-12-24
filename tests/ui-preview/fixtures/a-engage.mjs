@@ -38,7 +38,7 @@ const MEMBERS = [
   is_authenticated: 1,
 }));
 
-const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false, is_attendable = false) => ({
+const action = (id, action_name, ar_action_name, action_type, points, usage_count, order, is_hidden = false) => ({
   id,
   action_name,
   ar_action_name,
@@ -47,18 +47,17 @@ const action = (id, action_name, ar_action_name, action_type, points, usage_coun
   usage_count,
   order,
   is_hidden,
-  is_attendable,
   action_description: "",
 });
 const ACTIONS = [
   action(1, "Hosting a workshop", "تقديم ورشة عمل", "department", 20, 42, 1),
   action(2, "Organizing an event", "تنظيم فعالية", "department", 15, 31, 2),
-  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3, false, true),
+  action(3, "Attending an event", "حضور فعالية", "member", 2, 812, 3),
   action(4, "Presenting a session", "تقديم جلسة", "member", 10, 64, 4),
   action(5, "Volunteering", "التطوع", "member", 5, 120, 5),
   action(6, "Best department of the month", "أفضل قسم في الشهر", "bonus", 25, 6, 6, true),
   action(7, "Late design delivery", "تأخير تسليم التصميم", "bonus", -5, 3, 7, true),
-  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8, false, true),
+  action(8, "Workshop + attendance", "ورشة مع حضور", "composite", 22, 18, 8),
   // The values list's most used reasons, as production has them.
   action(9, "Publishing educational content", "نشر محتوى تعليمي", "department", 10, 51, 9),
   action(10, "Organising an internal competition", "تنظيم مسابقة داخلية", "department", 15, 49, 10),
@@ -174,6 +173,20 @@ const JOBS = [
   job(73, "custom-email", "succeeded", 86, 86, 0, 2880, { event_id: 209 }),
 ];
 
+const total = (id, name, ar, type, points) => ({ department_id: id, department_name: name, ar_department_name: ar, department_type: type, total_points: points });
+const DEPARTMENT_POINTS = {
+  practical: [
+    total(13, "Artificial Intelligence", "الذكاء الاصطناعي", "practical", 268),
+    total(11, "Mobile Development", "تطوير التطبيقات", "practical", 241),
+    total(12, "Web Development", "تطوير الويب", "practical", 214),
+    total(14, "Cybersecurity", "الأمن السيبراني", "practical", 190),
+  ],
+  administrative: [
+    total(21, "Design", "التصميم", "administrative", 109),
+    total(22, "Logistics", "اللوجستيات", "administrative", 50),
+  ],
+};
+
 export default [
   { path: /^\/events$/, body: EVENTS },
   {
@@ -196,6 +209,20 @@ export default [
     },
   },
   { path: /^\/actions\/all$/, body: ACTIONS },
+  { path: /^\/points\/departments\/total$/, body: DEPARTMENT_POINTS },
+  {
+    path: /^\/points\/departments\/\d+$/,
+    body: {
+      department: DEPARTMENT_POINTS.practical[1],
+      events: [],
+      history: [
+        { kind: "event", id: "e209", title: "ورشة Git و GitHub", points: 12, occurred_at: "2026-12-23T18:00:00", event_id: 209 },
+        { kind: "bonus", id: "b1", title: "تنظيم مسابقة داخلية", points: 15, occurred_at: "2026-12-20T12:00:00", bonus_id: "b1" },
+        { kind: "bonus", id: "b2", title: "تأخير رفع التقرير", points: -4, occurred_at: "2026-12-11T12:00:00", bonus_id: "b2" },
+        { kind: "event", id: "e201", title: "ملتقى المبتدئين", points: 6, occurred_at: "2026-12-20T18:00:00", event_id: 201 },
+      ],
+    },
+  },
   {
     path: /^\/points\/monthly$/,
     body: {
@@ -240,7 +267,6 @@ export default [
     },
   },
   { path: /^\/emails\/jobs\/\d+$/, body: ({ pathname }) => JOBS.find((j) => String(j.id) === pathname.split("/").pop()) ?? JOBS[0] },
-  { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible_count: 48, eligible_members: [], sent_count: 0 } },
   { path: /^\/emails\/stats\/dashboard$/, body: { addresses: { "info@kerneltics.com": { usage: 412 }, "gdg.qu1@gmail.com": { usage: 1290 } }, by_type: { acceptance: 210, "event-certificate": 132, blast: 1284, "manual-certificate": 4 }, total_24h: 342 } },
 ];
 

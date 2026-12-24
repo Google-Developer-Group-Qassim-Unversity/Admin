@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useEmailJob } from "@/hooks/use-email-jobs";
 import { useTranslations } from "next-intl";
 
-import type { Urgency } from "@/components/status-badge";
 
 interface EmailJobStatusCardProps {
   jobId: number | null | undefined;
@@ -95,6 +94,8 @@ export function EmailJobStatusCard({
 
 // Colour = state: in flight is blue (the server has it), done is green, a
 // partial send waits on an admin to check who was missed (yellow), failed is red.
+type Urgency = "info" | "done" | "waiting" | "overdue";
+
 const TONE: Record<Urgency, StateTone> = { info: "blue", done: "green", waiting: "yellow", overdue: "red" };
 
 /** A job's progress as twelve segments. */

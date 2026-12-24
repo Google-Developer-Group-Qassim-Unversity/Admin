@@ -47,9 +47,11 @@ import {
   useUnpublishEvent,
   useUpdateEventRegistration,
 } from "@/hooks/use-event";
+import { useAccess } from "@/hooks/use-access";
 import { resolveEffectiveRegistration, resolveEventPhase } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { config } from "@/lib/config";
+import { cn } from "@/lib/utils";
 import type { Event, GoogleFormData, RegistrationStatus } from "@/lib/api-types";
 
 interface PublishItemProps {
@@ -58,25 +60,10 @@ interface PublishItemProps {
   onEventChange: () => void;
 }
 
-const STEP_RING: Record<StateTone, string> = {
-  green: "bg-green-soft text-green-ink ring-2 ring-green",
-  yellow: "bg-yellow-soft text-yellow-ink ring-2 ring-yellow",
-  red: "bg-red-soft text-red-ink ring-2 ring-red",
-  blue: "bg-blue-soft text-blue-ink ring-2 ring-blue",
-  gray: "bg-surface-2 text-foreground ring-2 ring-line-strong",
-};
-
-type StepKey = "draft" | "published" | "live" | "ended";
-
-const STEPS: StepKey[] = ["draft", "published", "live", "ended"];
-
 /**
- * Top lifecycle region of `/events/[id]/manage`:
- * 1. Four-step chronological track (`draft` -> `published` -> `live` -> `ended`),
- *    with the current registration badge sitting under `published`.
- * 2. One `StateCard` carrying the current status, a single primary action
- *    (publish, open/close registration, attendance, or restore), and an overflow
- *    menu for secondary moves (`publish without registration`, `move to draft`, `cancel`).
+ * Whether members can see the event, as one card: where it stands, the one
+ * next move (publish, open or close registration, attendance, restore), and a
+ * menu for the rest (publish without registration, move to draft, cancel).
  */
 export function PublishItem({ event, formData, onEventChange }: PublishItemProps) {
   const t = useTranslations("publishItem");
@@ -84,6 +71,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
   const tr = useTranslations("eventManage.registration");
   const tc = useTranslations("common.actions");
   const fmt = useFormatters();
+  const { can } = useAccess();
+  const canEdit = can("events.edit", event.department_id);
 
   const publishEvent = usePublishEvent();
   const unpublishEvent = useUnpublishEvent();
@@ -185,32 +174,27 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     }
   };
 
-  // Determine step position and card tone/copy
-  let currentStep = 0;
+  // The card's tone and copy
   let stateTone: StateTone = "yellow";
   let cardTitle = t("draftTitle");
   let cardSubtitle = t("draftDescription");
   let cardStamp: string | null = null;
 
   if (event.status === "cancelled") {
-    currentStep = -1;
     stateTone = "gray";
     cardTitle = t("cancelledTitle");
     cardSubtitle = t("cancelledDescription");
     cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
   } else if (event.status === "draft") {
-    currentStep = 0;
     stateTone = "yellow";
     cardTitle = t("draftTitle");
     cardSubtitle = t("draftDescription");
   } else if (phase === "ended") {
-    currentStep = 3;
     stateTone = "gray";
     cardTitle = t("endedTitle");
     cardSubtitle = t("endedSubtitle");
     cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else if (phase === "live") {
-    currentStep = 2;
     stateTone = "green";
     cardTitle = t("liveTitle");
     cardSubtitle = !requiresRegistration
@@ -220,14 +204,14 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
         : t("liveClosedSubtitle");
     cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
   } else {
-    currentStep = 1;
     cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    // Out and running by itself: nothing here asks for the reader.
     if (!requiresRegistration) {
-      stateTone = "green";
+      stateTone = "blue";
       cardTitle = t("publishedFreeTitle");
       cardSubtitle = t("publishedFreeSubtitle");
     } else if (effectiveReg === "open") {
-      stateTone = "green";
+      stateTone = "blue";
       cardTitle = t("publishedOpenTitle");
       cardSubtitle = t("publishedOpenSubtitle");
     } else if (effectiveReg === "not_open") {
@@ -247,7 +231,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
   const isDraftPastDate = event.status === "draft" && phase === "ended";
   const showOverflowMenu =
-    (event.status === "draft" && requiresRegistration) || event.status === "published";
+    canEdit &&
+    ((event.status === "draft" && requiresRegistration) || event.status === "published");
+  // Everyone reads where the event stands; only who can act on it gets a button.
+  const showPrimary =
+    canEdit ||
+    (event.status === "published" &&
+      (phase === "live" ? can("attendance.take", event.department_id) : phase !== "ended" && !requiresRegistration));
 
   const renderPrimaryAction = () => {
     if (event.status === "cancelled") {
@@ -394,86 +384,6 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
   return (
     <div className="flex flex-col gap-4">
-      {/* 4-step chronological lifecycle track */}
-      <div className="bg-card ring-line rounded-xl px-4 py-3.5 ring-1 sm:px-5 sm:py-4">
-        {event.status === "cancelled" ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <IconTile tone="gray" size="sm" icon={Ban} />
-              <span className="text-sm font-bold">{tm("steps.cancelledTitle")}</span>
-            </div>
-            <StatusBadge event={event} />
-          </div>
-        ) : (
-          <ol
-            aria-label={tm("steps.label")}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-4 sm:gap-0"
-          >
-            {STEPS.map((step, index) => {
-              const isDone = index < currentStep;
-              const isCurrent = index === currentStep;
-              const isLast = index === STEPS.length - 1;
-              return (
-                <li
-                  key={step}
-                  aria-current={isCurrent ? "step" : undefined}
-                  className="relative flex items-center gap-2.5 sm:flex-col sm:gap-1.5 sm:px-1.5 sm:text-center"
-                >
-                  {/* Connecting rail: horizontal on sm+, vertical on phone */}
-                  {!isLast ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className={`hidden h-0.5 sm:block sm:absolute sm:top-[13px] sm:start-[calc(50%+16px)] sm:w-[calc(100%-32px)] ${
-                          isDone ? "bg-green" : "bg-line"
-                        }`}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={`absolute start-[13px] top-7 h-[calc(100%-12px)] w-0.5 sm:hidden ${
-                          isDone ? "bg-green" : "bg-line"
-                        }`}
-                      />
-                    </>
-                  ) : null}
-
-                  <span
-                    aria-hidden="true"
-                    className={`tabular relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                      isDone
-                        ? "bg-green text-primary-foreground"
-                        : isCurrent
-                          ? STEP_RING[stateTone]
-                          : "bg-surface-2 text-ink-3"
-                    }`}
-                  >
-                    {isDone ? <Check className="size-3.5" strokeWidth={2.25} /> : index + 1}
-                  </span>
-
-                  <span
-                    className={`text-[13.5px] leading-tight ${
-                      isCurrent
-                        ? "text-foreground font-bold"
-                        : isDone
-                          ? "text-ink-2 font-medium"
-                          : "text-ink-3 font-medium"
-                    }`}
-                  >
-                    {tm(`steps.${step}`)}
-                  </span>
-
-                  {step === "published" && event.status === "published" && phase === "upcoming" ? (
-                    <span className="ms-auto sm:ms-0">
-                      <RegistrationBadge event={event} status={effectiveReg} variant="pill" />
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-
       {heldBy ? (
         <InPipelineNotice requestId={heldBy} />
       ) : (
@@ -481,16 +391,16 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
         <StateCard tone={stateTone} aria-labelledby="manage-publication">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-col gap-0.5">
-              <h2 id="manage-publication" className="text-xl leading-snug font-extrabold">
+              <h2 id="manage-publication" className={cn("leading-snug font-extrabold", phase === "live" ? "text-[25px] font-black sm:text-[30px]" : "text-xl")}>
                 {cardTitle}
               </h2>
-              <p className="text-sm font-medium opacity-90">{cardSubtitle}</p>
+              <p className="text-[15px] font-medium">{cardSubtitle}</p>
             </div>
-            {cardStamp ? <span className="tabular text-xs font-medium opacity-80">{cardStamp}</span> : null}
+            {cardStamp ? <span className="tabular text-xs font-medium">{cardStamp}</span> : null}
           </div>
   
           <div className="flex flex-col gap-3">
-            {isDraftPastDate ? (
+            {isDraftPastDate && canEdit ? (
               <div className="bg-red-soft text-red-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -502,8 +412,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
               </div>
             ) : null}
   
-            <div className="flex flex-wrap items-center gap-2">
-              {renderPrimaryAction()}
+            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+              {showPrimary ? renderPrimaryAction() : null}
   
               {showOverflowMenu ? (
                 <DropdownMenu>

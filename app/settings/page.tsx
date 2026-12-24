@@ -1,58 +1,40 @@
 "use client";
 
-import {
-  AlertTriangle,
-  CalendarRange,
-  ChevronRight,
-  ExternalLink,
-  FileText,
-  HardDrive,
-  Link2,
-  Loader2,
-  RefreshCw,
-  RotateCcw,
-  type LucideIcon,
-} from "lucide-react";
+import * as React from "react";
+import { ExternalLink, FileText, HardDrive, Link2, Loader2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { FloodCard } from "@/components/flood-card";
+import { IconTile, type Tone } from "@/components/gdg";
+import { LanguageSegmented } from "@/components/language-toggle";
 import { PageHeader } from "@/components/page-header";
-import { IconTile } from "@/components/gdg";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
-import { useDriveStorageQuota } from "@/hooks/use-event";
-import { useResetLeaderboardCache } from "@/hooks/use-cache";
+import { ThemeSegmented } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
+import { useResetLeaderboardCache } from "@/hooks/use-cache";
+import { useNow } from "@/hooks/use-now";
+import { useDriveStorageQuota } from "@/hooks/use-event";
+import { useSemesters } from "@/hooks/use-semesters";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { isolate, useFormatters } from "@/lib/format";
-import { formatBytes } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { cn, formatBytes } from "@/lib/utils";
 
-/** One setting as a row: its icon, what it does, and the action. */
-function SettingRow({
-  icon,
-  title,
-  hint,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  hint: React.ReactNode;
-  children: React.ReactNode;
-}) {
+/** One setting as a row: its icon, how it stands, and the action. */
+function SettingRow({ icon, tone = "neutral", title, hint, children }: { icon: LucideIcon; tone?: Tone; title: string; hint: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <li className="border-line flex flex-col gap-4 border-b px-1 py-5 last:border-b-0 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <IconTile tone="neutral" icon={icon} />
-        <div className="min-w-0 space-y-1">
-          <p className="text-[15px] leading-snug font-bold">{title}</p>
-          <p className="text-ink-2 max-w-[65ch] text-[13.5px]">{hint}</p>
-        </div>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+      <IconTile tone={tone} icon={icon} />
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="text-[17px] leading-snug font-bold">{title}</p>
+        <div className="text-ink-2 mt-0.5 max-w-[65ch] text-[15px] leading-relaxed [overflow-wrap:anywhere]">{hint}</div>
       </div>
-      <div className="flex shrink-0 *:w-full sm:*:w-auto">{children}</div>
+      {children ? <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:*:flex-1">{children}</div> : null}
     </li>
   );
 }
@@ -72,14 +54,7 @@ function TemplateFormRow() {
     <SettingRow
       icon={FileText}
       title={t("templateFormTitle")}
-      hint={
-        <>
-          {t("templateFormDescription")}{" "}
-          <span className={error ? "text-red-ink" : undefined}>
-            {error ? t("templateFormLoadFailed") : t("templateFormHint")}
-          </span>
-        </>
-      }
+      hint={error ? <span className="text-red-ink">{t("templateFormLoadFailed")}</span> : t("templateFormDescription")}
     >
       {data?.url ? (
         <Button asChild variant="outline">
@@ -101,55 +76,35 @@ function DriveStorageRow() {
   const t = useTranslations("settingsPage");
   const { data, isLoading, error } = useDriveStorageQuota();
 
-  const isConfigured = Boolean(data?.configured);
-  const usage = data?.usage;
-  const limit = data?.limit;
-  const percentage = data?.usage_percentage;
-  const isWarning = Boolean(percentage && percentage >= 80);
-
-  const formattedUsage = formatBytes(usage ?? 0);
-  const formattedLimit = limit != null ? formatBytes(limit) : null;
+  const { usage, limit, usage_percentage: percentage } = data ?? {};
+  const known = data?.configured && !error && usage != null;
+  const nearlyFull = known && percentage != null && percentage >= 80;
 
   return (
     <SettingRow
       icon={HardDrive}
+      tone={nearlyFull ? "yellow" : "neutral"}
       title={t("driveStorageTitle")}
       hint={
-        <>
-          {t("driveStorageDescription")}{" "}
-          <span className="text-muted-foreground">{t("driveStorageHint")}</span>
-        </>
+        isLoading ? (
+          "..."
+        ) : !known ? (
+          t("driveStorageUnconfigured")
+        ) : (
+          <>
+            {limit != null
+              ? t("driveStorageUsage", { used: isolate(formatBytes(usage)), limit: isolate(formatBytes(limit)) })
+              : t("driveStorageUnlimited", { used: isolate(formatBytes(usage)) })}{" "}
+            {nearlyFull ? t("driveStorageHint") : null}
+            {percentage != null ? (
+              <span aria-hidden="true" className="bg-surface-3 mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
+                <span className={cn("block h-full rounded-full", nearlyFull ? "bg-yellow" : "bg-blue")} style={{ width: `${Math.min(100, percentage)}%` }} />
+              </span>
+            ) : null}
+          </>
+        )
       }
-    >
-      {isLoading ? (
-        <Badge variant="outline" className="gap-1.5 py-1 px-3">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          <span>...</span>
-        </Badge>
-      ) : !isConfigured || error || usage == null ? (
-        <Badge variant="outline" className="text-muted-foreground py-1 px-3">
-          {t("driveStorageUnconfigured")}
-        </Badge>
-      ) : (
-        <Badge
-          variant={isWarning ? "yellow" : "secondary"}
-          className={`gap-1.5 py-1 px-3 tabular text-xs ${
-            isWarning ? "border-yellow-ink/30 font-semibold" : "font-normal"
-          }`}
-        >
-          {isWarning ? <AlertTriangle className="h-3.5 w-3.5" /> : <HardDrive className="h-3.5 w-3.5" />}
-          <span>
-            {formattedLimit
-              ? t("driveStorageUsage", {
-                  used: formattedUsage,
-                  limit: formattedLimit,
-                  percentage: Math.round(percentage ?? 0),
-                })
-              : t("driveStorageUnlimited", { used: formattedUsage })}
-          </span>
-        </Badge>
-      )}
-    </SettingRow>
+    />
   );
 }
 
@@ -200,9 +155,7 @@ function GoogleFormsConnectionRow() {
 
   const unavailableHint =
     data && !data.can_reconnect
-      ? data.reconnect_unavailable_reason === "missing_google_client"
-        ? t("googleFormsAuthMissingClient")
-        : t("googleFormsAuthMissingEncryptionKey")
+      ? t("googleFormsAuthUnavailable")
       : null;
 
   const connectedMeta =
@@ -218,10 +171,10 @@ function GoogleFormsConnectionRow() {
   return (
     <SettingRow
       icon={Link2}
+      tone={!data || stateKey === "unreachable" ? "neutral" : data.valid ? "green" : "red"}
       title={t("googleFormsAuthTitle")}
       hint={
         <span className="flex flex-col gap-1.5">
-          <span>{t("googleFormsAuthDescription")}</span>
           {error ? (
             <span className="text-red-ink">{t("googleFormsAuthLoadFailed")}</span>
           ) : data ? (
@@ -240,14 +193,11 @@ function GoogleFormsConnectionRow() {
           {data && !data.valid && data.reason !== "unreachable" ? (
             <span className="text-red-ink">{t("googleFormsAuthExpiredHint")}</span>
           ) : null}
-          {data?.source === "env" && data.can_reconnect ? (
-            <span className="text-ink-3">{t("googleFormsAuthUsingEnv")}</span>
-          ) : null}
           {unavailableHint ? <span className="text-ink-3">{unavailableHint}</span> : null}
         </span>
       }
     >
-      <div className="flex w-full gap-2 sm:w-auto">
+      <>
         <Button
           type="button"
           variant="outline"
@@ -255,14 +205,13 @@ function GoogleFormsConnectionRow() {
           onClick={() => recheck.mutate()}
           disabled={isLoading || isFetching || recheck.isPending || startAuth.isPending}
           aria-label={t("googleFormsAuthRecheck")}
-          className="shrink-0"
+          className="shrink-0 max-sm:flex-none!"
         >
           <RefreshCw className={`h-4 w-4 ${recheck.isPending || isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} />
         </Button>
         <Button
           type="button"
           variant={data?.valid ? "outline" : "default"}
-          className="flex-1 sm:flex-none"
           onClick={() => startAuth.mutate()}
           disabled={isLoading || !data?.can_reconnect || startAuth.isPending}
         >
@@ -277,13 +226,52 @@ function GoogleFormsConnectionRow() {
             t("googleFormsAuthConnectButton")
           )}
         </Button>
-      </div>
+      </>
     </SettingRow>
+  );
+}
+
+/** Where the semester is now: its name, its dates and how long is left. */
+function SemesterCard() {
+  const t = useTranslations("settingsPage");
+  const fmt = useFormatters();
+  const { can } = useAccess();
+  const semesters = useSemesters();
+  const now = useNow();
+  const current = semesters.data?.find((semester) => semester.is_current);
+
+  if (semesters.isPending) return <Skeleton className="h-28 rounded-4xl" />;
+  if (!current && !can("semesters.manage")) return null;
+
+  const date = (value: string) => fmt.custom(`${value}T12:00:00`, { day: "numeric", month: "long" });
+  const days = current ? Math.ceil((Date.parse(`${current.end_date}T23:59:59+03:00`) - now) / 86_400_000) : 0;
+
+  return (
+    <FloodCard tone="blue" aria-labelledby="semester" className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-7">
+      <div className="min-w-0 flex-1 basis-60">
+        <h2 id="semester" className="text-[26px] leading-tight font-black text-balance sm:text-[30px]">
+          {current ? <bdi>{current.name}</bdi> : t("noSemester")}
+        </h2>
+        {current ? (
+          <p className="text-ink-2 mt-1 text-[16px] font-medium">
+            {t("semesterDates", { start: date(current.start_date), end: date(current.end_date) })}{" "}
+            {days > 13 ? t("weeksLeft", { count: Math.floor(days / 7) }) : days > 0 ? t("daysLeft", { count: days }) : t("semesterOver")}
+          </p>
+        ) : null}
+      </div>
+      {can("semesters.manage") ? (
+        <Button asChild size="lg" className="max-sm:w-full">
+          <Link href="/settings/semesters">{t("manageSemesters")}</Link>
+        </Button>
+      ) : null}
+    </FloodCard>
   );
 }
 
 export default function SettingsPage() {
   const t = useTranslations("settingsPage");
+  const tTheme = useTranslations("theme");
+  const tCommon = useTranslations("common");
   const resetCache = useResetLeaderboardCache();
   const { can } = useAccess();
 
@@ -292,44 +280,39 @@ export default function SettingsPage() {
       await resetCache.mutateAsync();
       toast.success(t("resetSuccess"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("resetFailed"));
+      toast.error(errorMessage(error, t("resetFailed")));
     }
   };
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} />
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-5">
+      <PageHeader title={t("title")} />
+      <SemesterCard />
 
-      <ul className="panel flex flex-col">
-        {can("semesters.manage") ? (
-          <SettingRow
-            icon={CalendarRange}
-            title={t("semestersTitle")}
-            hint={`${t("semestersDescription")} ${t("manageSemestersHint")}`}
-          >
-            <Button asChild variant="outline">
-              <Link href="/settings/semesters">
-                {t("manageSemesters")}
-                <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
-              </Link>
-            </Button>
-          </SettingRow>
-        ) : null}
-
-        {can("settings.template_form") ? <TemplateFormRow /> : null}
-
+      <ul className="panel divide-line flex flex-col divide-y py-1!">
         {can("forms.admin") ? <GoogleFormsConnectionRow /> : null}
-
         <DriveStorageRow />
-
+        {can("settings.template_form") ? <TemplateFormRow /> : null}
         {can("cache.reset") ? (
-          <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={`${t("cacheDescription")} ${t("resetCacheHint")}`}>
-            <Button onClick={handleResetCache} disabled={resetCache.isPending} variant="destructive">
-              <RotateCcw className={`h-4 w-4 ${resetCache.isPending ? "animate-spin motion-reduce:animate-none" : ""}`} />
-              {resetCache.isPending ? t("resetting") : t("resetCacheButton")}
+          <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={t("cacheHint")}>
+            <Button onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">
+              {resetCache.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
+              {t("resetCacheButton")}
             </Button>
           </SettingRow>
         ) : null}
+      </ul>
+
+      <ul className="panel divide-line flex flex-col divide-y py-1!">
+        {[
+          { key: "theme", label: tTheme("label"), control: <ThemeSegmented /> },
+          { key: "language", label: tCommon("language"), control: <LanguageSegmented /> },
+        ].map((row) => (
+          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+            <span className="text-[17px] font-bold">{row.label}</span>
+            <div className="w-full sm:w-[400px]">{row.control}</div>
+          </li>
+        ))}
       </ul>
     </div>
   );

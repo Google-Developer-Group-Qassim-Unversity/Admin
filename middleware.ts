@@ -49,7 +49,8 @@ export default clerkMiddleware(async (auth, req) => {
   let isStaff = await readAccessCookie(req.cookies.get(ACCESS_COOKIE)?.value, userId);
   let freshCookie: string | null = null;
 
-  if (isStaff === null) {
+  // Only a yes is remembered, so someone just added to the roster gets in on their next try.
+  if (!isStaff) {
     try {
       const token = await getToken();
       const response = await fetch(`${envConfig.backendApiUrl}/access/me`, {
@@ -59,7 +60,7 @@ export default clerkMiddleware(async (auth, req) => {
       if (!response.ok) throw new Error(`GET /access/me returned ${response.status}`);
       const body = (await response.json()) as { is_staff?: boolean };
       isStaff = body.is_staff === true;
-      freshCookie = await signAccessCookie(userId, isStaff);
+      if (isStaff) freshCookie = await signAccessCookie(userId, isStaff);
     } catch (error) {
       // Fail closed, and do not remember the failure.
       console.error('Could not check access', error);

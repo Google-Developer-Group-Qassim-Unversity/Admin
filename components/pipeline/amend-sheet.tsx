@@ -18,7 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
-import { MAX_BOOKING_DAYS, useRangePicker } from "@/components/pipeline/book-panel";
+import { useRangePicker } from "@/hooks/use-range-picker";
 import { Choice, ChoiceSelect, Field, FormSection } from "@/components/pipeline/form-kit";
 import { useBookOver } from "@/components/pipeline/override-dialog";
 import { isBookable, TEAM_ICON, useFormatDateRange } from "@/components/pipeline/shared";
@@ -162,7 +162,7 @@ export function AmendSheet({
       }),
     [me, canOverrideLockout, canOverrideBookings, request.id],
   );
-  const range = useRangePicker(MAX_BOOKING_DAYS, isSelectable);
+  const range = useRangePicker(me.rules.max_booking_days, isSelectable);
 
   const applyRange = (start: string, end: string) => {
     const newDays = daysBetween(start, end);

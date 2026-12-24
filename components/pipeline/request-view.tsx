@@ -18,10 +18,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { EventHeader } from "@/components/event-header";
+import { TaskHolder } from "@/components/pipeline/task-holder";
 import { StateCard, INK, StateDot, SectionHead, type Tone } from "@/components/gdg";
 import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
-import { MAX_BOOKING_DAYS, useRangePicker } from "@/components/pipeline/book-panel";
+import { useRangePicker } from "@/hooks/use-range-picker";
 import { useBookOver } from "@/components/pipeline/override-dialog";
 import { Countdown } from "@/components/pipeline/countdown";
 import { DesignBriefForm, LogisticsBriefForm } from "@/components/pipeline/brief-forms";
@@ -66,7 +68,6 @@ import {
 } from "@/components/pipeline/stations";
 import { DraftBar, useFieldLabel } from "@/components/pipeline/submit-bar";
 import { PenaltyNote, ReturnedNotice } from "@/components/pipeline/team-actions";
-import { StageBadge } from "@/components/status-badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,17 +78,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
+import { useEvent } from "@/hooks/use-event";
+import { useReader } from "@/hooks/use-journeys";
+import { STOPS, journeyOfEvent, journeyOfRequest } from "@/lib/journey";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 
-const FORM_PANEL = "bg-card ring-line rounded-xl p-4 ring-1 sm:p-6";
+const FORM_PANEL = "panel";
 
 /**
  * One request: what it is and whose turn it is, then its five stations
@@ -103,11 +106,9 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
   if (isPending) {
     return (
       <div className="flex flex-col gap-5">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-5 w-1/2" />
-        {/* The stations' course, then the station. */}
-        <Skeleton className="h-[86px] w-full rounded-lg" />
+        <Skeleton className="h-[380px] w-full rounded-4xl" />
+        {/* The steps, then the one showing. */}
+        <Skeleton className="h-[86px] w-full rounded-xl" />
         <Skeleton className="h-14 w-full" />
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
@@ -124,7 +125,7 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
           {error ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
         </EmptyHeader>
         <Button asChild variant="outline">
-          <Link href="/pipeline">
+          <Link href="/events">
             <ArrowLeft className="rtl:-scale-x-100" />
             {t("back")}
           </Link>
@@ -219,7 +220,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
     <RoleProvider role={role}>
       <MissingProvider missing={request.missing} shown={shown}>
         <div className={cn("flex flex-col gap-5", showBar && "max-md:pb-40")}>
-          <RequestHeader request={request} me={me} role={role} />
+          <RequestHeader request={request} me={me} />
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}
 
@@ -415,6 +416,7 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
   return (
     <>
       {head}
+      <TaskHolder request={request} team="design" mine={role.ownsTeam("design")} />
       <StationColumns
         asideTitle={t("context.asked", { department: isolate(departmentName(request.department)) })}
         aside={<AskedFor request={request} brief={<DesignBriefSummary request={request} />} />}
@@ -476,6 +478,7 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
   return (
     <>
       {head}
+      <TaskHolder request={request} team="logistics" mine={role.ownsTeam("logistics")} />
       <StationColumns
         // The confirmation is a long form: on a phone the brief folds into a line above it.
         foldOnPhone={confirming}
@@ -509,6 +512,7 @@ function MediaStation({ request, role, station, ownsDepartment }: StationContext
   return (
     <>
       <StationHead station="media" request={request} line={line} tone={headTone(station)} mine={station.mine} />
+      <TaskHolder request={request} team="media" mine={role.ownsTeam("media")} />
       <StationColumns
         asideTitle={t("context.event")}
         sideTop={<TeamPointsCard request={request} team="media" />}
@@ -558,17 +562,24 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
     <>
       <StationHead station="publish" request={request} line={line} tone={headTone(station)} mine={station.mine} />
       {holding && event ? (
-        // Phone: settings, the member preview, the card, then the checklist. Wide: the preview stays beside them.
+        // Ready: publishing comes first. Before that, setting it up does. Wide: the preview stays beside them.
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+          {request.stage === "ready" ? (
+            <div className="min-w-0 lg:col-start-1">
+              <PublishPanel request={request} />
+            </div>
+          ) : null}
           <div className="min-w-0 lg:col-start-1">
             <EventSettings request={request} event={event} />
           </div>
-          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
             <EventPreview request={request} event={event} />
           </div>
-          <div className="min-w-0 lg:col-start-1">
-            <PublishPanel request={request} />
-          </div>
+          {request.stage !== "ready" ? (
+            <div className="min-w-0 lg:col-start-1">
+              <PublishPanel request={request} />
+            </div>
+          ) : null}
           <div className="min-w-0 lg:col-start-1">
             <PublishChecklist request={request} />
           </div>
@@ -603,7 +614,7 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
   ];
 
   return (
-    <section aria-labelledby="publish-checklist" className="flex flex-col gap-1">
+    <section aria-labelledby="publish-checklist" className="panel flex flex-col gap-1">
       <SectionHead id="publish-checklist" title={t("title")} as="h3" />
       <ul className="flex flex-col">
         {rows.map((row) => {
@@ -689,19 +700,9 @@ function OversightNote({ request, role }: { request: EventRequestDetail; role: P
 }
 
 
-function RequestHeader({
-  request,
-  me,
-  role,
-}: {
-  request: EventRequestDetail;
-  me: PipelineMe;
-  role: PipelineRole;
-}) {
+/** The event's own header, while it is still a request: the same poster, name, ribbon and link it keeps after. */
+function RequestHeader({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const t = useTranslations("pipeline.request");
-  const td = useTranslations("pipeline.details.eventTypes");
-  const departmentName = useDepartmentName();
-  const formatRange = useFormatDateRange();
   const cancel = useCancelRequest(request.id);
   const [confirming, setConfirming] = React.useState(false);
   const [amending, setAmending] = React.useState(false);
@@ -716,46 +717,50 @@ function RequestHeader({
     }
   };
 
-  const meta = [
-    request.details.event_type ? td(request.details.event_type) : null,
-    request.start_date ? formatRange(request.start_date, request.end_date) : t("noDates"),
-    t("requestedBy", { name: request.requested_by.name }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const { data: event } = useEvent(request.event_id ?? 0, request.stage === "published" && !!request.event_id);
+  const { reader } = useReader();
+  const [now] = React.useState(() => Date.now());
+  const cancelled = request.stage === "cancelled";
+  // Once it is out, its event says where it is; a cancelled request keeps its place at the start.
+  const journey =
+    (event ? journeyOfEvent(event, reader, now) : journeyOfRequest(cancelled ? { ...request, stage: "draft" } : request, reader, now)) ??
+    journeyOfRequest({ ...request, stage: "ready" }, reader, now)!;
+  const root = request.stage === "published" && request.event_id ? `/events/${request.event_id}` : null;
+  const logistics = request.tasks.find((x) => x.team === "logistics");
+  const poster = request.poster_url ?? (request.tasks.find((x) => x.team === "design")?.deliverable?.poster_url as string | undefined);
+  const place = (logistics?.status === "done" ? (logistics.deliverable?.venue as string | undefined) : undefined) ?? (logistics?.brief?.venue as string | undefined);
 
   return (
-    <header className="flex flex-col gap-2">
-      <PageTitle title={<bdi>{request.title || t("untitled")}</bdi>} back={{ href: "/pipeline", label: t("back") }} />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="bg-surface-2 inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold">
-            <StateDot tone="gray" />
-            {departmentName(request.department)}
-          </span>
-          <StageBadge stage={request.stage} />
-          <p className="text-ink-2 tabular text-[13.5px]">{meta}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 sm:-me-2 sm:justify-end">
-          {request.actions.can_amend ? (
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => setAmending(true)}>
-              <PencilLine />
-              <span>{t("amend")}</span>
-            </Button>
-          ) : null}
-          <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
-          {request.actions.can_cancel ? (
-            <Button
-              variant="ghost"
-              className="text-red-ink hover:text-red-ink min-h-11"
-              onClick={() => setConfirming(true)}
-            >
-              <Ban />
-              <span>{t("cancel")}</span>
-            </Button>
-          ) : null}
-        </div>
-      </div>
+    <>
+      <EventHeader
+        journey={{ ...journey, image: journey.image ?? poster ?? null }}
+        back={{ href: "/events", label: t("back") }}
+        looking="prep"
+        stops={STOPS.map((stop) => ({
+          key: stop,
+          href: stop === "prep" ? `/pipeline/requests/${request.id}` : root ? `${root}${{ applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" }[stop]}` : null,
+        }))}
+        place={event?.location ?? place}
+        link={request.event_id ? { id: request.event_id, open: request.stage === "published" } : null}
+        status={cancelled ? <span className="text-red-ink">{t("cancelledShort")}</span> : undefined}
+        actions={
+          <>
+            {request.actions.can_amend ? (
+              <Button variant="outline" onClick={() => setAmending(true)}>
+                <PencilLine />
+                {t("amend")}
+              </Button>
+            ) : null}
+            <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
+            {request.actions.can_cancel ? (
+              <Button variant="ghost" className="text-red-ink hover:text-red-ink" onClick={() => setConfirming(true)}>
+                <Ban />
+                {t("cancel")}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -782,7 +787,7 @@ function RequestHeader({
       {request.actions.can_amend ? (
         <AmendSheet request={request} me={me} open={amending} onOpenChange={setAmending} />
       ) : null}
-    </header>
+    </>
   );
 }
 
@@ -798,7 +803,7 @@ function CancelledCard({ request }: { request: EventRequestDetail }) {
     try {
       await remove.mutateAsync(request.id);
       toast.success(t("deleted"));
-      router.push("/pipeline");
+      router.push("/events");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("failed"));
     }
@@ -870,7 +875,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       }),
     [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
   );
-  const range = useRangePicker(MAX_BOOKING_DAYS, bookable);
+  const range = useRangePicker(me.rules.max_booking_days, bookable);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);
@@ -942,7 +947,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
             <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
               {range.start && range.end
                 ? formatRange(range.start, range.end)
-                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: MAX_BOOKING_DAYS })}
+                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: me.rules.max_booking_days })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>

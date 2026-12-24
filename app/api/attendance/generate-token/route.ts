@@ -9,9 +9,7 @@ interface TokenPayload {
   eventId: number;
   iat: number;
   exp: number;
-  requireAttendanceTimeWindow: boolean;
   requireAttendanceRegistration: boolean;
-  preventDuplicateDailyAttendance: boolean;
 }
 
 export async function POST(request: NextRequest) {
@@ -28,9 +26,7 @@ export async function POST(request: NextRequest) {
     const {
       eventId,
       expirationMinutes,
-      requireAttendanceTimeWindow = true,
       requireAttendanceRegistration = true,
-      preventDuplicateDailyAttendance = true,
     } = body;
 
     if (!eventId || typeof eventId !== 'number') {
@@ -55,17 +51,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    for (const [name, value] of [
-      ['requireAttendanceTimeWindow', requireAttendanceTimeWindow],
-      ['requireAttendanceRegistration', requireAttendanceRegistration],
-      ['preventDuplicateDailyAttendance', preventDuplicateDailyAttendance],
-    ] as const) {
-      if (typeof value !== 'boolean') {
-        return NextResponse.json(
-          { error: `Invalid ${name}` },
-          { status: 400 }
-        );
-      }
+    if (typeof requireAttendanceRegistration !== 'boolean') {
+      return NextResponse.json(
+        { error: 'Invalid requireAttendanceRegistration' },
+        { status: 400 }
+      );
     }
 
     const now = Math.floor(Date.now() / 1000);
@@ -75,9 +65,7 @@ export async function POST(request: NextRequest) {
       eventId,
       iat: now,
       exp,
-      requireAttendanceTimeWindow,
       requireAttendanceRegistration,
-      preventDuplicateDailyAttendance,
     };
 
     const token = jwt.sign(payload, serverConfig.attendanceJwtSecret);

@@ -33,9 +33,8 @@ import {
 const RESOURCE_ORDER = [
   "submissions",
   "event_recommendations",
-  "members_logs",
+  "attendances",
   "attendance_feedback",
-  "departments_logs",
   "event_content_links",
   "forms",
   "event_requests",
@@ -44,7 +43,7 @@ const RESOURCE_ORDER = [
 const DESTINATIONS: Record<string, string> = {
   submissions: "responses",
   event_recommendations: "responses",
-  members_logs: "attendance",
+  attendances: "attendance",
   attendance_feedback: "attendance",
   forms: "manage",
   form_access_grants: "manage",
@@ -242,13 +241,13 @@ export function DeleteEventDialog({ event }: { event: Event }) {
       .filter(
         (resource) =>
           resource.count > 0 ||
-          ["submissions", "members_logs"].includes(resource.key),
+          ["submissions", "attendances"].includes(resource.key),
       )
       .sort((a, b) => priority(a.key) - priority(b.key)) ?? [];
   const hasActivity = impact.data?.resources.some(
     (resource) =>
       resource.count > 0 &&
-      ["submissions", "members_logs"].includes(resource.key),
+      ["submissions", "attendances"].includes(resource.key),
   );
 
   return (

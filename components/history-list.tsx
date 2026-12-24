@@ -2,9 +2,10 @@
 
 import * as React from "react";
 
-import { StateDot, SectionHead, type Tone } from "@/components/gdg";
+import { SOFT, SectionHead, type Tone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { useFormatters } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export type HistoryEntry = {
   /** ISO time it happened. */
@@ -19,11 +20,11 @@ export type HistoryEntry = {
   tone?: Tone;
 };
 
-const COLLAPSED = 6;
+const COLLAPSED = 3;
 
 /**
- * Who did what, newest first, as rows in a card: a square mark (coloured
- * only when the step changed the state), the person in bold, what they did,
+ * Who did what, newest first, as rows in a card: their initial (in the
+ * colour of the state when the step changed it), the person in bold, what they did,
  * any note, and the time. Shared by a request's and an event's history.
  */
 export function HistoryList({
@@ -48,14 +49,16 @@ export function HistoryList({
   const visible = expanded ? entries : entries.slice(0, COLLAPSED);
 
   return (
-    <section aria-labelledby={id} className="panel flex flex-col gap-1">
+    <section aria-labelledby={id} className="panel flex max-w-[860px] flex-col gap-1">
       <SectionHead id={id} title={title} count={entries.length || undefined} />
       <p className="text-ink-2 py-1 text-[13px]">{hint}</p>
       {visible.length ? (
         <ol className="flex flex-col">
           {visible.map((entry, index) => (
             <li key={`${entry.at}-${index}`} className="border-line flex gap-3 border-b py-3 last:border-b-0">
-              <StateDot tone={entry.tone ?? "neutral"} className="mt-1.5" />
+              <span aria-hidden="true" className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold", SOFT[entry.tone ?? "blue"])}>
+                {[...entry.actor.trim()][0]}
+              </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="text-sm">

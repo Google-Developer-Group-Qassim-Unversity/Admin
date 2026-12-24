@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
-import { EventForm, type EventFormData } from "@/components/event-form";
+import { EventForm, eventDaysPayload, type EventFormData } from "@/components/event-form";
 import { useApi } from "@/lib/api/client";
 import { shouldContactSupport } from "@/lib/api/errors";
-import { formatLocalDateTime } from "@/lib/utils";
+import { newEventDay } from "@/components/event-days-field";
+import { parseLocalDateTime } from "@/lib/utils";
 import type { LocationType } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
 
@@ -19,6 +20,12 @@ export default function CreateEventPage() {
   const tl = useTranslations("eventLayout");
   const router = useRouter();
   const api = useApi();
+  // The booking page hands over the dates picked there: ?days=2026-10-04,2026-10-07
+  const picked = useSearchParams().get("days");
+  const initialData = React.useMemo(() => {
+    const dates = (picked ?? "").split(",").filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day));
+    return dates.length ? { days: dates.map((day) => newEventDay(parseLocalDateTime(`${day}T00:00:00`))) } : undefined;
+  }, [picked]);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const handleSubmit = async (data: EventFormData) => {
@@ -29,15 +36,16 @@ export default function CreateEventPage() {
       const department_action_id = data.composite_action[0].id;
       const member_action_id = data.composite_action[1].id;
 
+      const { span, days } = eventDaysPayload(data.days);
       const payload = {
+        days,
         event: {
           id: data.event_id ?? null, // Use event_id if selecting existing event
           name: data.name.trim(),
           description: data.description?.trim() || null,
           location_type: data.location_type as LocationType,
           location: data.location,
-          start_datetime: formatLocalDateTime(data.startDate),
-          end_datetime: formatLocalDateTime(data.endDate),
+          ...span,
           status: "draft" as const,
           level: data.level,
           image_url: data.image_url || null,
@@ -70,7 +78,7 @@ export default function CreateEventPage() {
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[1180px] flex-col gap-5">
       <PageHeader title={te("createNew")} description={t("subtitle")} back={{ href: "/events", label: tl("backToEvents") }} />
-      <EventForm mode="create" onSubmit={handleSubmit} isSubmitting={isSubmitting} />
+      <EventForm mode="create" initialData={initialData} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
     </div>
   );
 }

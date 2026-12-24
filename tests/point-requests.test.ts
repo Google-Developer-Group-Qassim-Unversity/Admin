@@ -107,7 +107,14 @@ test("firstAccessiblePointsRoute routes non-points.custom staff to their first p
     permissions,
   });
 
-  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.custom"])), "/points");
+  assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.custom"])), "/points/log");
+  assert.equal(
+    firstAccessiblePointsRoute({
+      ...makeAccess(["admin.access"]),
+      departments: [{ id: 11, name: "Mobile", ar_name: "تطوير التطبيقات", roles: ["leader"], permissions: [] }],
+    }),
+    "/points",
+  );
   assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.request"])), "/points/requests");
   assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.request_review"])), "/points/requests");
   assert.equal(firstAccessiblePointsRoute(makeAccess(["admin.access", "points.catalogue"])), "/points/manage");

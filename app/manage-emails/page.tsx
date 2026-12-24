@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Award, SquarePen } from "lucide-react";
+import { Award, MailWarning, SquarePen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { FloodCard } from "@/components/flood-card";
 import { EmptyLine } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -12,12 +13,14 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAccess } from "@/hooks/use-access";
 import { sendKeys } from "@/hooks/use-email-sends";
-import type { SendDetail, SendKindFilter, SendsFilters } from "@/lib/api-types";
+import { useFailedEmails } from "@/hooks/use-failed-emails";
+import type { Send, SendDetail, SendKindFilter, SendsFilters } from "@/lib/api-types";
+import { recipientsMissed } from "@/lib/failed-sends";
 import { isolate } from "@/lib/format";
 
 import { ComposerSheet, type ComposerStart } from "./composer-sheet";
 import { PersonLookup, type Person } from "./person-lookup";
-import { KIND_FILTERS } from "./send-bits";
+import { KIND_FILTERS, useSendTitle } from "./send-bits";
 import { SendCertificatesTab } from "./send-certificates-tab";
 import { SendDetailsSheet } from "./send-details-sheet";
 import { SendsFeed } from "./sends-feed";
@@ -55,6 +58,8 @@ export default function ManageEmailsPage() {
   const canCertify = can("certificates.manual");
   const canSeeLog = can("emails.logs");
 
+  const failed = useFailedEmails(canSeeLog);
+
   const filters = React.useMemo<SendsFilters>(
     () => ({
       kind,
@@ -76,6 +81,12 @@ export default function ManageEmailsPage() {
     });
   };
 
+  const openSend = (id: number) => {
+    detailsTrigger.current = document.activeElement as HTMLElement;
+    setOpenSendId(id);
+    setDetailsOpen(true);
+  };
+
   const showOutbox = () => { setKind(undefined); setPerson(null); };
 
   const emptyText = person
@@ -86,7 +97,7 @@ export default function ManageEmailsPage() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader title={t("title")}>
         {canCertify && (
           <Button ref={certificateTrigger} variant="outline" onClick={() => setCertificateOpen(true)}>
             <Award />
@@ -103,15 +114,13 @@ export default function ManageEmailsPage() {
 
       {canSeeLog ? (
         <>
+          {kind || person ? null : <FailedCard sends={failed} onOpen={openSend} />}
+
           <PersonLookup person={person} onPersonChange={setPerson} />
 
           <KindChips value={kind} onChange={setKind} />
 
-          <SendsFeed filters={filters} emptyText={emptyText} onOpen={(id) => {
-            detailsTrigger.current = document.activeElement as HTMLElement;
-            setOpenSendId(id);
-            setDetailsOpen(true);
-          }} />
+          <SendsFeed filters={filters} emptyText={emptyText} onOpen={openSend} />
         </>
       ) : (
         <EmptyLine>{t("noLogAccess")}</EmptyLine>
@@ -133,12 +142,41 @@ export default function ManageEmailsPage() {
   );
 }
 
+/** What did not arrive, before everything that did. Each line opens the send, where the addresses and the retry are. */
+function FailedCard({ sends, onOpen }: { sends: Send[]; onOpen: (id: number) => void }) {
+  const t = useTranslations("manageEmails.failed");
+  const sendTitle = useSendTitle();
+  if (!sends.length) return null;
+  return (
+    <FloodCard tone="red" aria-labelledby="failed-sends" className="p-5 sm:p-6">
+      <h2 id="failed-sends" className="flex items-center gap-3 text-[22px] leading-tight font-black sm:text-[24px]">
+        <MailWarning aria-hidden="true" className="size-7 shrink-0" />
+        {t("title")}
+      </h2>
+      <ul className="divide-line mt-3 divide-y">
+        {sends.map((send) => (
+          <li key={send.id} className="relative flex items-center gap-3 py-3 last:pb-0">
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-[17px] leading-snug font-bold"><bdi>{sendTitle(send)}</bdi></span>
+              <span className="text-ink-2 tabular block text-[15px]">{t("missed", { count: recipientsMissed(send) })}</span>
+            </span>
+            <Button className="after:absolute after:inset-0" onClick={() => onOpen(send.id)}>
+              {t("open")}
+              <span className="sr-only">{sendTitle(send)}</span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </FloodCard>
+  );
+}
+
 /** One line of chips that scrolls sideways on a phone. "All" leaves team notifications out. */
 function KindChips({ value, onChange }: { value: SendKindFilter | undefined; onChange: (k: SendKindFilter | undefined) => void }) {
   const t = useTranslations("manageEmails.filters");
   const locale = useLocale();
   const chip =
-    "h-9 shrink-0 rounded-full px-4 text-sm font-bold pointer-coarse:h-10 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground";
+    "h-9 shrink-0 rounded-full px-4 text-sm font-bold pointer-coarse:h-11 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground";
   return (
     <ToggleGroup
       type="single"
