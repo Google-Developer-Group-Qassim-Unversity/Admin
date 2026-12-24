@@ -239,7 +239,8 @@
 .flood {
   --flood: var(--block-yellow);
   --under: var(--flood);
-  --track: color-mix(in srgb, var(--ink) 17%, var(--flood));
+  /* White, not a darker tint: darkened yellow is tan. */
+  --track: rgba(255, 255, 255, .72);
   --surface: #ffffff;
   --surface-2: rgba(255, 255, 255, .6);
   --surface-3: rgba(255, 255, 255, .85);
@@ -260,6 +261,7 @@
   background: var(--flood);
 }
 .dark .flood {
+  --track: rgba(255, 255, 255, .2);
   --surface: rgba(255, 255, 255, .1);
   --surface-2: rgba(255, 255, 255, .1);
   --surface-3: rgba(255, 255, 255, .18);
