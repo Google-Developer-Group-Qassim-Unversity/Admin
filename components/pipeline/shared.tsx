@@ -20,6 +20,7 @@ import { STAGE_STEP, STAGE_TONE } from "@/components/status-badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineMe } from "@/hooks/use-pipeline";
+import { daysText } from "@/lib/days";
 import type { CalendarDay, EventRequestStage, PipelineDepartment, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
 
@@ -61,17 +62,13 @@ export function PipelineGate({ children }: { children: (me: PipelineMe) => React
   return <>{children(me)}</>;
 }
 
-/** "5–7 Oct" for a range of ISO days, in the reader's language. */
-export function useFormatDateRange() {
+/** "5–7 Oct" or "5 and 7 Oct" for an event's days, in the reader's language. A dash without any. */
+export function useFormatDays() {
   const locale = useLocale();
-  return React.useMemo(() => {
-    const formatter = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" });
-    return (start: string, end?: string | null) => {
-      const from = new Date(`${start}T00:00:00Z`);
-      if (!end || end === start) return formatter.format(from);
-      return formatter.formatRange(from, new Date(`${end}T00:00:00Z`));
-    };
-  }, [locale]);
+  return React.useCallback(
+    (days: readonly string[] | null | undefined) => (days?.length ? daysText(days, intlLocale(locale)) : "-"),
+    [locale],
+  );
 }
 
 /** "6:00 – 8:00 pm" from two "HH:MM[:SS]" times, in the reader's language. A dash for a missing one. */

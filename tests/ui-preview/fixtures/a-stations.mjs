@@ -31,6 +31,7 @@ const EXTRA = {
     title: "تطبيقات Flutter مع Firebase",
     start_date: iso(14),
     end_date: iso(14),
+    dates: [iso(14)],
     hold_expires_at: at(20 * H),
     tasks: [
       { team: "design", status: "brief" },
@@ -46,6 +47,7 @@ const EXTRA = {
     mode: "online",
     start_date: iso(19),
     end_date: iso(19),
+    dates: [iso(19)],
     hold_expires_at: null,
     tasks: [
       { team: "design", status: "open" },
@@ -67,7 +69,7 @@ function base(id) {
       opened_at: t.status === "brief" ? null : at(-7 * H),
       deliverable:
         t.team === "logistics" && t.status !== "brief"
-          ? { ...like.deliverable, start_date: extra.start_date, end_date: extra.end_date, day_modes: { [extra.start_date]: extra.mode ?? "on_site" }, meet_link: null }
+          ? { ...like.deliverable, start_date: extra.start_date, end_date: extra.end_date, dates: extra.dates, day_modes: { [extra.start_date]: extra.mode ?? "on_site" }, meet_link: null }
           : null,
       deliverable_missing: t.team === "design" && t.status !== "done" ? ["poster.poster_url"] : [],
       brief:

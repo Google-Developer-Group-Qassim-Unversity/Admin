@@ -595,8 +595,8 @@ export function createApi(request: Requester) {
       request.json<{ count: number }>(`/pipeline/notifications/${id}/read`, { method: "POST" }),
     readAllNotifications: (scope: NotificationScope = "mine") =>
       request.json<{ count: number }>("/pipeline/notifications/read-all", { method: "POST", query: { scope } }),
-    overlaps: (from: string, to: string, ignore?: string) =>
-      request.json<PipelineOverlaps>("/pipeline/overlaps", { query: { from, to, ignore } }),
+    overlaps: (dates: string[], ignore?: string) =>
+      request.json<PipelineOverlaps>("/pipeline/overlaps", { query: { dates, ignore } }),
   };
 
   const pipelineRequests = {
@@ -619,13 +619,13 @@ export function createApi(request: Requester) {
     get: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}`),
     qr: (id: string, format: "png" | "svg" = "png") =>
       request.blob(`/pipeline/requests/${id}/qr`, { query: { format } }),
-    book: (departmentId: number, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
+    book: (departmentId: number, dates: string[], bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>("/pipeline/requests", {
-        method: "POST", body: { department_id: departmentId, start_date: startDate, end_date: endDate, bumps },
+        method: "POST", body: { department_id: departmentId, dates, bumps },
       }),
-    redate: (id: string, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
+    redate: (id: string, dates: string[], bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/dates`, {
-        method: "PUT", body: { start_date: startDate, end_date: endDate, bumps },
+        method: "PUT", body: { dates, bumps },
       }),
     updateDetails: (id: string, body: UpdateDetailsInput) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/details`, { method: "PUT", body }),

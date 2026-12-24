@@ -6,10 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
   Check,
-  ChevronDown,
-  ChevronUp,
   Globe,
   Loader2,
   LockOpen,
@@ -17,11 +14,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { BookingCalendar } from "@/components/pipeline/booking-calendar";
-import { useRangePicker } from "@/hooks/use-range-picker";
 import { Choice, ChoiceSelect, Field, FormSection } from "@/components/pipeline/form-kit";
 import { useBookOver } from "@/components/pipeline/override-dialog";
-import { isBookable, TEAM_ICON, useFormatDateRange } from "@/components/pipeline/shared";
+import { isBookable, TEAM_ICON } from "@/components/pipeline/shared";
+import { DatesField, modesFor } from "@/components/pipeline/dates-field";
 import { useAmendFieldLabel, useFormatDiffValue } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +38,6 @@ import { isOfficialAllOnlineConflict } from "@/lib/official-event";
 import {
   amendConfirmationMissing,
   computeSmartImpact,
-  daysBetween,
   hhmm,
   initialAmendDraft,
   type AmendDraft,
@@ -102,7 +97,6 @@ export function AmendSheet({
   const tt = useTranslations("pipeline.teams");
   const locale = useLocale();
   const api = useApi();
-  const formatRange = useFormatDateRange();
   const fieldLabel = useAmendFieldLabel();
   const formatValue = useFormatDiffValue();
   const amend = useAmendRequest(request.id);
@@ -122,7 +116,6 @@ export function AmendSheet({
   const baseline = React.useMemo(() => initialAmendDraft(request), [request]);
   const [form, setForm] = React.useState<AmendDraft>(baseline);
   const [reason, setReason] = React.useState("");
-  const [calendarOpen, setCalendarOpen] = React.useState(false);
   const [otherVenue, setOtherVenue] = React.useState(() => Boolean(baseline.venue && !VENUES.includes(baseline.venue)));
   const [overrides, setOverrides] = React.useState<Partial<Record<PipelineTeam, TeamAction>>>({});
   const [pickedLockedDay, setPickedLockedDay] = React.useState(false);
@@ -139,7 +132,6 @@ export function AmendSheet({
       const fresh = initialAmendDraft(request);
       setForm(fresh);
       setReason("");
-      setCalendarOpen(false);
       setOtherVenue(Boolean(fresh.venue && !VENUES.includes(fresh.venue)));
       setOverrides({});
       setPickedLockedDay(false);
@@ -162,43 +154,17 @@ export function AmendSheet({
       }),
     [me, canOverrideLockout, canOverrideBookings, request.id],
   );
-  const range = useRangePicker(me.rules.max_booking_days, isSelectable);
-
-  const applyRange = (start: string, end: string) => {
-    const newDays = daysBetween(start, end);
-    setForm((prev) => {
-      const existingValues = Object.values(prev.day_modes);
-      const fallback: DayMode = existingValues[0] ?? "on_site";
-      const nextModes: Record<string, DayMode> = {};
-      for (const d of newDays) {
-        nextModes[d] = prev.day_modes[d] ?? fallback;
-      }
-      return { ...prev, start_date: start, end_date: end, day_modes: nextModes };
-    });
+  const onDates = (dates: string[], loaded: ReadonlyMap<string, CalendarDay>) => {
+    setPickedLockedDay(dates.some((d) => loaded.get(d)?.status === "locked"));
+    setForm((prev) => ({ ...prev, dates, day_modes: modesFor<DayMode>(dates, prev.day_modes, "on_site") }));
   };
 
-  const handleCalendarClick = (day: CalendarDay, daysMap: ReadonlyMap<string, CalendarDay>) => {
-    range.onDayClick(day, daysMap);
-    // Compute whether any day in the upcoming pick is locked (or the clicked day if starting fresh).
-    const nextLocked =
-      day.status === "locked" && !range.selected.has(day.date)
-        ? true
-        : [...range.selected].some((d) => d !== day.date && daysMap.get(d)?.status === "locked");
-    setPickedLockedDay(nextLocked);
-  };
-
-  // Sync range picker selection into the draft whenever both ends exist.
-  React.useEffect(() => {
-    if (calendarOpen && range.start && range.end) {
-      applyRange(range.start, range.end);
-    }
-  }, [calendarOpen, range.start, range.end]);
-
-  const days = daysBetween(form.start_date, form.end_date);
+  const days = form.dates;
   const activeModes = new Set(days.map((d) => form.day_modes[d]).filter(Boolean));
   const hasOnSite = activeModes.has("on_site");
   const hasOnline = activeModes.has("online");
 
+  const datesDiffer = baseline.dates.join() !== form.dates.join();
   // Compute live field diffs between baseline and current form.
   const canEditTimes = canEditDetails || canEditConfirmation;
   const diffs = React.useMemo<FieldDiff[]>(() => {
@@ -228,14 +194,13 @@ export function AmendSheet({
       }
     }
     if (canEditDates) {
-      check("start_date", baseline.start_date, form.start_date);
-      check("end_date", baseline.end_date, form.end_date);
+      check("dates", baseline.dates, form.dates);
     }
     if (canEditTimes) {
       check("daily_start_time", baseline.daily_start_time, form.daily_start_time);
       check("daily_end_time", baseline.daily_end_time, form.daily_end_time);
     }
-    if (canEditDetails || canEditConfirmation || (canEditDates && (baseline.start_date !== form.start_date || baseline.end_date !== form.end_date))) {
+    if (canEditDetails || canEditConfirmation || (canEditDates && datesDiffer)) {
       check("day_modes", baseline.day_modes, form.day_modes);
     }
     if (canEditConfirmation) {
@@ -244,7 +209,7 @@ export function AmendSheet({
       check("meet_link", baseline.meet_link.trim(), form.meet_link.trim());
     }
     return out;
-  }, [baseline, form, canEditDetails, canEditDates, canEditTimes, canEditConfirmation]);
+  }, [baseline, form, datesDiffer, canEditDetails, canEditDates, canEditTimes, canEditConfirmation]);
 
   const changedFields = React.useMemo(() => new Set(diffs.map((d) => d.field)), [diffs]);
   const actorIsLogistics = me.own_teams.includes("logistics");
@@ -368,11 +333,8 @@ export function AmendSheet({
         case "presenter_email":
           body.presenter_email = form.presenter_email.trim() || null;
           break;
-        case "start_date":
-          body.start_date = form.start_date;
-          break;
-        case "end_date":
-          body.end_date = form.end_date;
+        case "dates":
+          body.dates = form.dates;
           break;
         case "day_modes":
           body.day_modes = form.day_modes;
@@ -404,9 +366,7 @@ export function AmendSheet({
           break;
       }
     }
-    if (body.start_date || body.end_date) {
-      body.start_date = form.start_date;
-      body.end_date = form.end_date;
+    if (body.dates) {
       body.day_modes = form.day_modes;
       if (Object.keys(bumps).length > 0) body.bumps = bumps;
     }
@@ -421,10 +381,10 @@ export function AmendSheet({
 
   const onSave = async () => {
     if (!canSubmit) return;
-    const datesChanged = changedFields.has("start_date") || changedFields.has("end_date");
+    const datesChanged = changedFields.has("dates");
     try {
-      if (datesChanged && form.start_date && form.end_date) {
-        await bookOver.guard(form.start_date, form.end_date, request.id, async (bumps) => {
+      if (datesChanged) {
+        await bookOver.guard(form.dates, request.id, async (bumps) => {
           try {
             await submitAmend(bumps);
           } catch (error) {
@@ -564,49 +524,14 @@ export function AmendSheet({
             {canEditDates || canEditDetails || canEditConfirmation ? (
               <FormSection title={t("sections.schedule")}>
                 {canEditDates ? (
-                  <div className="flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-ink-2 text-[13px] font-medium">{t("datesLabel")}</span>
-                        <span className="tabular text-[15px] font-bold">
-                          {form.start_date ? formatRange(form.start_date, form.end_date) : t("emptyValue")}
-                        </span>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          range.reset();
-                          setCalendarOpen((v) => !v);
-                        }}
-                      >
-                        <CalendarDays />
-                        {calendarOpen ? t("hideCalendar") : t("pickDates")}
-                        {calendarOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                      </Button>
-                    </div>
-
+                  <DatesField label={t("datesLabel")} value={form.dates} onChange={onDates} maxDays={me.rules.max_booking_days} isSelectable={isSelectable}>
                     {pickedLockedDay ? (
                       <p className="bg-surface-2 text-ink-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium">
                         <LockOpen className="size-4 shrink-0" aria-hidden="true" />
                         {t("lockoutOverrideNote")}
                       </p>
                     ) : null}
-
-                    {calendarOpen ? (
-                      <div className="bg-background ring-line rounded-xl p-3 ring-1">
-                        <BookingCalendar
-                          selected={range.selected}
-                          range={{ start: range.start, end: range.end }}
-                          flash={range.flash}
-                          onDayClick={handleCalendarClick}
-                          isSelectable={isSelectable}
-                          showNotes={false}
-                        />
-                      </div>
-                    ) : null}
-                  </div>
+                  </DatesField>
                 ) : null}
 
                 {canEditTimes ? (
@@ -632,7 +557,7 @@ export function AmendSheet({
                   </div>
                 ) : null}
 
-                {days.length > 0 && (canEditTimes || (canEditDates && (baseline.start_date !== form.start_date || baseline.end_date !== form.end_date))) ? (
+                {days.length > 0 && (canEditTimes || (canEditDates && datesDiffer)) ? (
                   <Field label={td("dayModes")}>
                     <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
                       {days.map((day) => {

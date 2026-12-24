@@ -5,7 +5,7 @@ import { addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseIS
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Hourglass, Lock } from "lucide-react";
 
-import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { useDepartmentName, useFormatDays } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineCalendar } from "@/hooks/use-pipeline";
@@ -31,26 +31,24 @@ const LOOK: Record<DayLook, { cell: string; dot: string }> = {
  * one with a lock is closed. An event always shows over the closing: a day can
  * be closed after an event is already on it. Today is ringed and picked days turn solid.
  *
- * What a tap means (days to close, a range to book, why a day is
+ * What a tap means (days to close, days to book, why a day is
  * taken) is the parent's business: `onDayClick`, `isSelectable`.
  * `flash` briefly paints those days red, to refuse a tap (each new `n`
- * flashes again). `range` marks the two ends of a picked range; `toolbar` sits at the trailing
- * end of the month header. A wide calendar names the department or the closing
+ * flashes again). `toolbar` sits at the trailing end of the month header. A wide calendar names the department or the closing
  * reason on the day; a narrow one shows an icon in its place.
  */
 export function BookingCalendar({
   selected,
-  range,
   flash,
   onDayClick,
   isSelectable,
   toolbar,
   showNotes = true,
   ownIds,
+  openOn,
   className,
 }: {
   selected?: Set<string>;
-  range?: { start: string | null; end: string | null };
   flash?: { days: string[]; n: number } | null;
   /** `days` is every day loaded for this month's grid, by date. */
   onDayClick?: (day: CalendarDay, days: ReadonlyMap<string, CalendarDay>) => void;
@@ -60,13 +58,15 @@ export function BookingCalendar({
   showNotes?: boolean;
   /** The reader's own departments: their events stand out. */
   ownIds?: ReadonlySet<number>;
+  /** A day whose month to open on, instead of the first bookable day's. */
+  openOn?: string;
   className?: string;
 }) {
   const t = useTranslations("pipeline.calendar");
   const locale = useLocale();
   const departmentName = useDepartmentName();
   // Opens on the month of the first bookable day: today and the next three are too soon (LOCKOUT_DAYS in the Backend).
-  const [month, setMonth] = React.useState(() => startOfMonth(addDays(new Date(), 4)));
+  const [month, setMonth] = React.useState(() => startOfMonth(openOn ? parseISO(openOn) : addDays(new Date(), 4)));
 
   const gridStart = startOfWeek(startOfMonth(month));
   const gridEnd = endOfWeek(endOfMonth(month));
@@ -146,7 +146,9 @@ export function BookingCalendar({
             if (isPending || !day) return <Skeleton key={iso} className="h-12 rounded-[14px] @xl:h-[84px]" />;
             const clickable = !!onDayClick && (isSelectable ? isSelectable(day) : true);
             const isSelected = selected?.has(iso) ?? false;
-            const isEnd = isSelected && !!range && (range.start === iso || range.end === iso);
+            const beside = (by: number) => selected?.has(format(addDays(cell, by), ISO)) ?? false;
+            // The first and last of picked days in a row carry a mark.
+            const isEnd = isSelected && !(beside(-1) && beside(1));
             const first = day.requests?.[0];
             const look: DayLook = first ? ((day.requests ?? []).some((r) => ownIds?.has(r.department.id)) ? "mine" : "taken") : day.status === "banned" || day.status === "locked" ? day.status : "open";
             const label =
@@ -259,27 +261,13 @@ function groupBlocks(days: CalendarDay[]): ClosedBlock[] {
   return [...blocks.values()];
 }
 
-/** Consecutive days as one range: ["2026-03-01", "2026-03-02", "2026-03-05"] -> [[01, 02], [05, 05]]. */
-function runs(days: string[]): [string, string][] {
-  const out: [string, string][] = [];
-  for (const day of [...days].sort()) {
-    const last = out.at(-1);
-    if (last && format(addDays(parseISO(last[1]), 1), ISO) === day) last[1] = day;
-    else out.push([day, day]);
-  }
-  return out;
-}
-
 function ClosedBlockLine({ block }: { block: ClosedBlock }) {
   const t = useTranslations("pipeline.calendar");
-  const locale = useLocale();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span className="text-red-ink tabular font-bold">
-        {runs(block.days)
-          .map(([start, end]) => formatRange(start, end))
-          .join(locale === "ar" ? "، " : ", ")}
+        {formatDays(block.days)}
       </span>
       <span>
         {block.reason ? <bdi>{block.reason}</bdi> : t("status.banned")}

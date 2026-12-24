@@ -107,6 +107,8 @@ export interface LogisticsBrief {
 
 /** Mirrors `LogisticsDeliverableV1` in Backend/app/services/event_deliverables.py: the event as Logistics booked it. */
 export interface LogisticsConfirmation {
+  /** The event's days. `start_date` and `end_date` are the first and last of them. */
+  dates: string[] | null;
   start_date: string | null;
   end_date: string | null;
   day_modes: Record<string, DayMode> | null;
@@ -142,6 +144,7 @@ export interface MediaShares {
 export type ConfirmedField =
   | "start_date"
   | "end_date"
+  | "dates"
   | "day_modes"
   | "daily_start_time"
   | "daily_end_time"

@@ -11,7 +11,7 @@ import {
   STAGE_ICON,
   stepsFor,
   useDepartmentName,
-  useFormatDateRange,
+  useFormatDays,
   useStageWords,
 } from "@/components/pipeline/shared";
 import { StageBadge, STAGE_TONE, stageToneFor } from "@/components/status-badge";
@@ -57,7 +57,7 @@ export function RequestRow({
 }) {
   const t = useTranslations("pipeline");
   const departmentName = useDepartmentName();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const stageWords = useStageWords();
   const holdLeft = useHoldLeft();
   const mine = role ? isMyTurn(role, request) : true;
@@ -86,7 +86,7 @@ export function RequestRow({
                 <span aria-hidden="true">·</span>
               </>
             ) : null}
-            <span className="tabular shrink-0">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
+            <span className="tabular shrink-0">{request.dates ? formatDays(request.dates) : t("requests.noDates")}</span>
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[240px] @xl:shrink-0">

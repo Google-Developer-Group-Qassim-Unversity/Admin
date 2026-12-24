@@ -4,7 +4,7 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDays } from "@/components/pipeline/shared";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DayMode, EventType, FieldDiff, TaskChange } from "@/lib/pipeline-types";
@@ -14,18 +14,25 @@ const DAY_MODE_KEYS: Record<DayMode, string> = {
   online: "online",
 };
 
+/** Days that are apart come as a list; the first and last beside it would say less than it does. */
+function shownChanges(changes: FieldDiff[]): FieldDiff[] {
+  if (!changes.some((c) => c.field === "dates")) return changes;
+  return changes.filter((c) => c.field !== "start_date" && c.field !== "end_date");
+}
+
 /** Format a single amendment diff value into localized, human-readable text. */
 export function useFormatDiffValue() {
   const td = useTranslations("pipeline.details");
   const ta = useTranslations("pipeline.amend");
   const locale = useLocale();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
 
   return React.useCallback(
     (field: string, value: unknown): string => {
       if (value === null || value === undefined || value === "") return ta("emptyValue");
+      if (field === "dates" && Array.isArray(value)) return value.length ? formatDays(value) : ta("emptyValue");
       if (field === "start_date" || field === "end_date") {
-        return typeof value === "string" ? formatRange(value, value) : String(value);
+        return typeof value === "string" ? formatDays([value]) : String(value);
       }
       if (field === "daily_start_time" || field === "daily_end_time") {
         return typeof value === "string" ? value.slice(0, 5) : String(value);
@@ -55,13 +62,13 @@ export function useFormatDiffValue() {
           return td(`modes.${entries[0][1] as DayMode}`);
         }
         return entries
-          .map(([day, m]) => `${formatRange(day, day)}: ${td(`modes.${m as DayMode}`)}`)
+          .map(([day, m]) => `${formatDays([day])}: ${td(`modes.${m as DayMode}`)}`)
           .join(locale === "ar" ? " · " : " · ");
       }
       if (Array.isArray(value)) return value.join(locale === "ar" ? "، " : ", ");
       return String(value);
     },
-    [td, ta, locale, formatRange],
+    [td, ta, locale, formatDays],
   );
 }
 
@@ -118,7 +125,7 @@ export function TaskChangeDiff({
 
       {change.changes.length > 0 ? (
         <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
-          {change.changes.map((diff: FieldDiff) => (
+          {shownChanges(change.changes).map((diff: FieldDiff) => (
             <li
               key={diff.field}
               className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-[13px]"

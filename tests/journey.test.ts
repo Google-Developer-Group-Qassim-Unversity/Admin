@@ -14,7 +14,7 @@ const DESIGNER: Reader = { ownsDepartment: () => false, ownsTeam: (t) => t === "
 const request = (extra: Partial<EventRequestSummary>): EventRequestSummary =>
   ({
     id: "r", stage: "draft", title: "x", department: { id: 1, name: "AI", ar_name: "ذكاء" },
-    start_date: "2026-12-20", end_date: "2026-12-21", hold_expires_at: null, undated_reason: null,
+    start_date: "2026-12-20", end_date: "2026-12-21", dates: ["2026-12-20", "2026-12-21"], hold_expires_at: null, undated_reason: null,
     requested_at: "2026-12-08T00:00:00Z", published_at: null, task_states: [], forms_left: ["event"], ...extra,
   }) as EventRequestSummary;
 

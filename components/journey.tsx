@@ -9,8 +9,8 @@ import { Poster } from "@/components/event-bits";
 import { RowLine, STEP_ICON } from "@/components/event-line";
 import { FloodCard } from "@/components/flood-card";
 import { Button } from "@/components/ui/button";
+import { daysText } from "@/lib/days";
 import { intlLocale, isolate, useListFormat, useTimeAgo } from "@/lib/format";
-import { inARow } from "@/lib/utils";
 import { stepNow, type Journey } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,6 @@ export function useJourneyWords() {
   return React.useMemo(() => {
     const loc = intlLocale(locale);
     const day = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-    const short = new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", timeZone: "UTC" });
     const clock = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit" });
     const wall = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
     const moment = new Intl.DateTimeFormat(loc, { weekday: "long" });
@@ -41,14 +40,13 @@ export function useJourneyWords() {
       const name = days === 0 ? t("today") : days === 1 ? t("tomorrow") : moment.format(at);
       return `${name} ${clock.format(at)}`;
     };
-    const dates = (d: string[]) => {
+    const dates = (d: readonly string[], options?: { weekdays?: boolean }) => {
       if (!d.length) return t("noDates");
-      if (d.length === 1) return day.format(utc(d[0]));
-      if (inARow(d)) return short.formatRange(utc(d[0]), utc(d[d.length - 1]));
-      return list(d.map((x) => short.format(utc(x))));
+      return d.length === 1 ? day.format(utc(d[0])) : daysText(d, loc, options);
     };
     return {
       when,
+      /** "Wed 9 Dec", "7–9 Feb", "7 and 9 Feb". `weekdays` names two days apart, where there is room. */
       dates,
       /** "Wed 9 Dec". */
       day: (date: string) => day.format(utc(date.slice(0, 10))),

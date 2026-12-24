@@ -140,16 +140,6 @@ const ABANDONED_MS = 14 * 86_400_000;
 export const isAbandoned = (r: Pick<EventRequestSummary, "stage" | "undated_reason" | "requested_at">, now: number) =>
   r.stage === "draft" && Boolean(r.undated_reason) && now - Date.parse(r.requested_at) > ABANDONED_MS;
 
-function datesBetween(start: string | null, end: string | null): string[] {
-  if (!start) return [];
-  const out = [start];
-  const last = Date.parse(`${end ?? start}T00:00:00Z`);
-  for (let t = Date.parse(`${start}T00:00:00Z`) + 86_400_000; t <= last; t += 86_400_000) {
-    out.push(new Date(t).toISOString().slice(0, 10));
-  }
-  return out;
-}
-
 const holder = (s: TaskState) => ({
   team: s.team,
   by: s.taken_by ?? null,
@@ -209,7 +199,7 @@ export function journeyOfRequest(r: EventRequestSummary, reader: Reader, now: nu
     departmentId: r.department.id,
     departmentName: r.department.name,
     departmentArName: r.department.ar_name,
-    dates: datesBetween(r.start_date, r.end_date),
+    dates: r.dates ?? [],
     time: r.daily_start_time?.slice(0, 5) ?? null,
     line: lineOfRequest(r, reader, now),
     over: false,

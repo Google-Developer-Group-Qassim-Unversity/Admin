@@ -66,9 +66,18 @@ const EXCEPTIONS = (as) => {
   const answers = !["design", "media", "dept"].includes(as);
   const base = { reason: "المتحدث ما يقدر إلا هذا اليوم، والقاعة فاضية حسب كلام اللوجستيات", requested_by: { member_id: 9, name: "Noura Alsaleh" } };
   return [
-    { ...base, id: "x1", department: DEPARTMENTS.ai, start_date: iso(2), end_date: iso(2), status: "pending", requested_at: at(-5 * H), answered_by: null, answered_at: null, answer: null, request_id: null, can_answer: answers, can_withdraw: as === "dept" },
+    { ...base, id: "x1", department: DEPARTMENTS.ai, start_date: iso(2), end_date: iso(2), dates: [iso(2)], status: "pending", requested_at: at(-5 * H), answered_by: null, answered_at: null, answer: null, request_id: null, can_answer: answers, can_withdraw: as === "dept" },
   ];
 };
+
+/** Every day from `start` to `end`. */
+export const run = (start, end = start) => {
+  const days = [];
+  for (let at = Date.parse(start); at <= Date.parse(end); at += DAY) days.push(new Date(at).toISOString().slice(0, 10));
+  return days;
+};
+/** One mode per day: the first in the hall, the rest online. */
+const modesOf = (days) => (days ? Object.fromEntries(days.map((day, i) => [day, i ? "online" : "on_site"])) : null);
 
 function summary(id, dept, stage, title, start, end, extra = {}) {
   return {
@@ -78,6 +87,7 @@ function summary(id, dept, stage, title, start, end, extra = {}) {
     title,
     start_date: start,
     end_date: end,
+    dates: start ? run(start, end) : null,
     hold_expires_at: null,
     undated_reason: null,
     requested_at: at(-3 * DAY),
@@ -89,10 +99,10 @@ export const REQUESTS = [
   summary("r1", "mobile", "draft", "مقدمة في Flutter", iso(10), iso(11), { hold_expires_at: at(14 * H + 32 * 60_000) }),
   summary("r7", "mobile", "in_review", "واجهات Material 3 عمليًا", iso(17), iso(17)),
   summary("r6", "mobile", "published", "مسابقة البرمجة التنافسية", iso(6), iso(6)),
-  summary("r3", "ai", "returned", "هاكاثون القصيم للذكاء الاصطناعي", iso(18), iso(20)),
+  summary("r3", "ai", "returned", "هاكاثون القصيم للذكاء الاصطناعي", iso(18), iso(20), { dates: [iso(18), iso(20)] }),
   summary("r2", "cyber", "in_review", "ورشة أمن الشبكات اللاسلكية", iso(12), iso(12)),
   summary("r4", "web", "media", "لقاء مطوري الويب", iso(13), iso(13)),
-  summary("r5", "ai", "ready", "معسكر تحليل البيانات", iso(23), iso(27)),
+  summary("r5", "ai", "ready", "معسكر تحليل البيانات", iso(23), iso(27), { dates: [iso(23), iso(25), iso(27)] }),
   summary("r8", "web", "in_review", "أساسيات React للمبتدئين", iso(21), iso(21), { requested_at: at(-2 * DAY) }),
   summary("r9", "cyber", "published", "تحدي التقاط العلم CTF", iso(-9), iso(-8), { published_at: at(-14 * DAY) }),
   summary("r10", "ai", "cancelled", "لقاء مجتمع البيانات", iso(15), iso(15)),
@@ -175,7 +185,8 @@ function confirmation(s) {
   return {
     start_date: s.start_date,
     end_date: s.end_date,
-    day_modes: s.start_date ? { [s.start_date]: "on_site", ...(s.end_date && s.end_date !== s.start_date ? { [s.end_date]: "online" } : {}) } : null,
+    dates: s.dates,
+    day_modes: modesOf(s.dates),
     daily_start_time: "18:00:00",
     daily_end_time: "20:00:00",
     venue: "التيك فالي (60)",
@@ -189,7 +200,7 @@ function confirmation(s) {
 }
 
 const HISTORY = (s) => [
-  { action: "booked", at: at(-4 * DAY), actor: { member_id: 1, name: "Ibrahim" }, details: { start_date: s.start_date, end_date: s.end_date } },
+  { action: "booked", at: at(-4 * DAY), actor: { member_id: 1, name: "Ibrahim" }, details: { start_date: s.start_date, end_date: s.end_date, dates: s.dates } },
   { action: "submitted", at: at(-2 * DAY), actor: { member_id: 1, name: "Ibrahim" }, details: null },
   { action: "brief_edited", at: at(-40 * H), actor: { member_id: 1, name: "Ibrahim" }, details: { team: "design", after_submit: true } },
   { action: "returned", at: at(-30 * H), actor: { member_id: 5, name: "Reem Alharbi" }, details: { notes: "أضيفوا أسماء المتحدثين." } },
@@ -216,6 +227,7 @@ function requestEvent(s, tasks) {
     location: `${c.venue} · ${c.room}`,
     start_datetime: `${s.start_date}T18:00:00`,
     end_datetime: `${s.end_date ?? s.start_date}T20:00:00`,
+    days: s.dates.map((date) => ({ id: `day-${date}`, date, starts_at: `${date}T18:00:00`, ends_at: `${date}T20:00:00` })),
     image_url: design?.status === "done" ? POSTER : null,
     meeting_url: online ? c.meet_link : null,
     public_url: `https://gdg-q.com/events/${eventId}`,
@@ -239,14 +251,14 @@ export function detail(id) {
     published_by: s.stage === "published" ? { member_id: 9, name: "Abdullah" } : null,
     cancelled_at: s.stage === "cancelled" ? at(-3 * H) : null,
     cancelled_by: s.stage === "cancelled" ? { member_id: 1, name: "Ibrahim" } : null,
-    history: draft ? [{ action: "booked", at: at(-3 * DAY), actor: { member_id: 1, name: "Ibrahim" }, details: { start_date: s.start_date, end_date: s.end_date } }] : HISTORY(s),
+    history: draft ? [{ action: "booked", at: at(-3 * DAY), actor: { member_id: 1, name: "Ibrahim" }, details: { start_date: s.start_date, end_date: s.end_date, dates: s.dates } }] : HISTORY(s),
     details: {
       title: s.title,
       description: draft ? "ورشة عملية نبني فيها أول تطبيق Flutter من الصفر." : "وصف الفعالية.",
       event_type: "workshop",
       presenter_name: "نورة العتيبي",
       presenter_email: draft ? null : "noura@example.com",
-      day_modes: s.start_date ? { [s.start_date]: "on_site", ...(s.end_date && s.end_date !== s.start_date ? { [s.end_date]: "online" } : {}) } : null,
+      day_modes: modesOf(s.dates),
       daily_start_time: "18:00",
       daily_end_time: "20:00",
       is_official: true,
@@ -308,10 +320,7 @@ function calendar({ from, to }) {
   const days = [];
   const bookings = {};
   for (const r of REQUESTS) {
-    if (!r.start_date) continue;
-    for (let d = new Date(`${r.start_date}T00:00:00Z`); d <= new Date(`${(r.end_date || r.start_date)}T00:00:00Z`); d = new Date(d.getTime() + DAY)) {
-      bookings[d.toISOString().slice(0, 10)] = r;
-    }
+    for (const day of r.dates ?? []) bookings[day] = r;
   }
   // Days Logistics closed in blocks: one reason and one closer per block.
   const midterms = { block_id: "b1", reason: "اختبارات منتصف الفصل", blocked_by: { member_id: 12, name: "Lama Alotaibi" } };
@@ -363,7 +372,7 @@ export const notifications = [
 ];
 
 const dt = (days, hour) => `${iso(days)}T${String(hour).padStart(2, "0")}:00:00`;
-// One day every 24 hours from the start, as Backend fills them.
+// One day every 24 hours from the start, as Backend fills them, unless the event says which days it skips.
 const withDays = (event) => {
   const start = Date.parse(`${event.start_datetime}Z`);
   const end = Date.parse(`${event.end_datetime}Z`);
@@ -375,11 +384,12 @@ const withDays = (event) => {
     starts_at: wall(start + i * DAY),
     ends_at: wall(end - (count - 1 - i) * DAY),
   }));
-  return { ...event, days };
+  const { off = [], ...rest } = event;
+  return { ...rest, days: days.filter((d) => !off.includes(d.date)) };
 };
 export const EVENTS = [
   // r5's draft event, held by the events pipeline until it is published (GDG-56).
-  { id: 220, name: "معسكر تحليل البيانات", description: "وصف الفعالية.", location_type: "on-site", location: "التيك فالي (60) · قاعة 2", start_datetime: dt(23, 18), end_datetime: dt(27, 20), status: "draft", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: "https://meet.google.com/abc-defg-hij", meeting_url_visibility: "accepted", level: "intermediate", is_official: true, created_at: at(-2 * DAY), published_at: null, department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0, in_pipeline_request_id: "r5" },
+  { id: 220, name: "معسكر تحليل البيانات", description: "وصف الفعالية.", location_type: "on-site", location: "التيك فالي (60) · قاعة 2", start_datetime: dt(23, 18), end_datetime: dt(27, 20), status: "draft", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: null, meeting_url: "https://meet.google.com/abc-defg-hij", meeting_url_visibility: "accepted", level: "intermediate", is_official: true, created_at: at(-2 * DAY), published_at: null, department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0, in_pipeline_request_id: "r5", off: [iso(24), iso(26)] },
   { id: 209, name: "ورشة Git و GitHub", description: "أساسيات التحكم بالإصدارات.", location_type: "on-site", location: "التيك فالي", start_datetime: dt(-1, 18), end_datetime: dt(1, 20), status: "published", phase: "live", form_type: "registration", registration_status: "closed", effective_registration_status: "closed", is_registration_open: false, image_url: "http://posters.test/tall.jpg", meeting_url: null, is_official: true, created_at: at(-20 * DAY), published_at: at(-14 * DAY), department_id: 14, department_name: "Web Development", department_ar_name: "تطوير الويب", attendance_count: 86 },
   { id: 211, name: "مقدمة في الحوسبة السحابية", description: null, location_type: "online", location: "Google Meet", start_datetime: dt(3, 19), end_datetime: dt(3, 21), status: "published", phase: "upcoming", form_type: "google", registration_status: "open", effective_registration_status: "open", is_registration_open: true, image_url: null, meeting_url: null, is_official: true, created_at: at(-9 * DAY), published_at: at(-5 * DAY), department_id: 12, department_name: "Artificial Intelligence", department_ar_name: "الذكاء الاصطناعي", attendance_count: 0 },
   { id: 212, name: "أساسيات اختبار الاختراق", description: null, location_type: "on-site", location: "معمل الأمن السيبراني", start_datetime: dt(6, 17), end_datetime: dt(6, 19), status: "published", phase: "upcoming", form_type: "registration", registration_status: "not_open", effective_registration_status: "not_open", is_registration_open: false, image_url: "http://posters.test/square.jpg", meeting_url: null, is_official: false, created_at: at(-7 * DAY), published_at: at(-4 * DAY), department_id: 13, department_name: "Cybersecurity", department_ar_name: "الأمن السيبراني", attendance_count: 0 },

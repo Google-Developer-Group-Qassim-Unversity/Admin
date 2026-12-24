@@ -12,6 +12,7 @@ function makeRequest(overrides: Partial<EventRequestDetail> = {}): EventRequestD
     title: "Intro to ML",
     start_date: "2026-07-20",
     end_date: "2026-07-21",
+    dates: ["2026-07-20", "2026-07-21"],
     hold_expires_at: null,
     undated_reason: null,
     requested_at: "2026-07-10T10:00:00Z",
@@ -60,8 +61,9 @@ function makeRequest(overrides: Partial<EventRequestDetail> = {}): EventRequestD
         brief_version: 1,
         deliverable: {
           start_date: "2026-07-25",
-          end_date: "2026-07-26",
-          day_modes: { "2026-07-25": "online", "2026-07-26": "online" },
+          end_date: "2026-07-27",
+          dates: ["2026-07-25", "2026-07-27"],
+          day_modes: { "2026-07-25": "online", "2026-07-27": "online" },
           daily_start_time: "16:00:00",
           daily_end_time: "18:00:00",
           venue: "Draft Hall",
@@ -123,8 +125,7 @@ function makeRequest(overrides: Partial<EventRequestDetail> = {}): EventRequestD
 
 test("initialAmendDraft ignores Logistics' unconfirmed first draft", () => {
   const draft = initialAmendDraft(makeRequest());
-  assert.equal(draft.start_date, "2026-07-20");
-  assert.equal(draft.end_date, "2026-07-21");
+  assert.deepEqual(draft.dates, ["2026-07-20", "2026-07-21"]);
   assert.deepEqual(draft.day_modes, { "2026-07-20": "on_site", "2026-07-21": "on_site" });
   assert.equal(draft.daily_start_time, "10:00");
   assert.equal(draft.daily_end_time, "12:00");
@@ -139,7 +140,7 @@ test("initialAmendDraft uses Logistics' deliverable once confirmed or reopened a
   const reqDone = makeRequest();
   reqDone.tasks[0].status = "done";
   const doneDraft = initialAmendDraft(reqDone);
-  assert.equal(doneDraft.start_date, "2026-07-25");
+  assert.deepEqual(doneDraft.dates, ["2026-07-25", "2026-07-27"]);
   assert.equal(doneDraft.venue, "Draft Hall");
   assert.equal(doneDraft.meet_link, "https://meet.google.com/unconfirmed-draft");
 
@@ -157,8 +158,7 @@ test("amendConfirmationMissing requires a Meet link or venue when live or keepin
     amendConfirmationMissing({
       request: published,
       form: {
-        start_date: "2026-07-20",
-        end_date: "2026-07-20",
+        dates: ["2026-07-20"],
         day_modes: { "2026-07-20": "online" },
         venue: "",
         meet_link: "",
@@ -173,8 +173,7 @@ test("amendConfirmationMissing requires a Meet link or venue when live or keepin
     amendConfirmationMissing({
       request: published,
       form: {
-        start_date: "2026-07-20",
-        end_date: "2026-07-20",
+        dates: ["2026-07-20"],
         day_modes: { "2026-07-20": "on_site" },
         venue: "   ",
         meet_link: "",
@@ -192,8 +191,7 @@ test("amendConfirmationMissing requires a Meet link or venue when live or keepin
     amendConfirmationMissing({
       request: prePublishDone,
       form: {
-        start_date: "2026-07-20",
-        end_date: "2026-07-20",
+        dates: ["2026-07-20"],
         day_modes: { "2026-07-20": "online" },
         venue: "",
         meet_link: "",
@@ -209,8 +207,7 @@ test("amendConfirmationMissing requires a Meet link or venue when live or keepin
     amendConfirmationMissing({
       request: prePublishDone,
       form: {
-        start_date: "2026-07-20",
-        end_date: "2026-07-20",
+        dates: ["2026-07-20"],
         day_modes: { "2026-07-20": "online" },
         venue: "",
         meet_link: "",

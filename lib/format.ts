@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
 
+import { daysText, isApart } from "@/lib/days";
+
 /**
  * The Intl locale for the reader's language. Western digits and the Gregorian
  * calendar in both languages, spelled out so they do not depend on the ICU
@@ -39,6 +41,11 @@ export function useFormatters() {
       time: (value: DateInput) => time.format(toDate(value)),
       /** "9–12 Oct 2026", collapsed the way the language writes ranges. */
       range: (from: DateInput, to: DateInput) => date.formatRange(toDate(from), toDate(to)),
+      /** An event's days: "9–12 Oct 2026", or "9 and 12 Oct" when there are free days between them. */
+      eventDays: (event: { start_datetime: string; end_datetime: string; days?: { date: string }[] | null }) => {
+        const days = (event.days ?? []).map((day) => day.date);
+        return isApart(days) ? daysText(days, loc) : date.formatRange(toDate(event.start_datetime), toDate(event.end_datetime));
+      },
       /** "1,284" */
       number: (value: number) => number.format(value),
       /** Any other shape of date. */

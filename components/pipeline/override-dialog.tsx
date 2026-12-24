@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CalendarCheck, CalendarX2, Mail, RotateCcw, Trash2 } from "lucide-react";
 
 import { IconTile } from "@/components/gdg";
-import { useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { useDepartmentName, useFormatDays } from "@/components/pipeline/shared";
 import { StageBadge } from "@/components/status-badge";
 import {
   AlertDialog,
@@ -31,7 +31,7 @@ type Run = (bumps: Record<string, BumpOutcome>) => Promise<void>;
  * and a booking that bumps nothing, goes straight through.
  *
  *   const { guard, dialog } = useBookOver(me);
- *   guard(start, end, ignoreId, (bumps) => book.mutateAsync({ ..., bumps }));
+ *   guard(dates, ignoreId, (bumps) => book.mutateAsync({ ..., bumps }));
  */
 export function useBookOver(me: PipelineMe) {
   const api = useApi();
@@ -39,9 +39,9 @@ export function useBookOver(me: PipelineMe) {
   const [pending, setPending] = React.useState<{ overlaps: PipelineOverlaps; run: Run } | null>(null);
   const canOverride = can("pipeline.override_bookings");
 
-  const guard = async (start: string, end: string, ignore: string | undefined, run: Run) => {
+  const guard = async (dates: string[], ignore: string | undefined, run: Run) => {
     if (!canOverride) return run({});
-    const overlaps = await api.pipeline.overlaps(start, end, ignore);
+    const overlaps = await api.pipeline.overlaps(dates, ignore);
     if (overlaps.requests.length === 0) return run({});
     setPending({ overlaps, run });
   };
@@ -116,7 +116,7 @@ function Bumped({
 }) {
   const t = useTranslations("pipeline.override");
   const departmentName = useDepartmentName();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const [showNames, setShowNames] = React.useState(false);
   const { request, recipients } = entry;
   const department = departmentName(request.department);
@@ -132,7 +132,7 @@ function Bumped({
           </b>
           <span className="text-ink-2 text-[13px]">
             <bdi>{department}</bdi>
-            {request.start_date ? ` · ${formatRange(request.start_date, request.end_date ?? request.start_date)}` : ""}
+            {request.dates ? ` · ${formatDays(request.dates)}` : ""}
           </span>
           <StageBadge stage={request.stage} className="self-start" />
         </div>

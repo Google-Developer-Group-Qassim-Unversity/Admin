@@ -633,7 +633,7 @@ function EventPicker({
   const fmt = useFormatters();
   const [search, setSearch] = React.useState("");
   const suggestions = React.useMemo(() => suggestEvents(events, date, search), [events, date, search]);
-  const when = (e: Pick<Event, "start_datetime" | "end_datetime">) => fmt.range(e.start_datetime, e.end_datetime);
+  const when = fmt.eventDays;
 
   if (value !== null) {
     const event = events.find((e) => e.id === value);

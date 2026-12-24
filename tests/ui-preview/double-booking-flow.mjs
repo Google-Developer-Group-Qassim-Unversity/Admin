@@ -9,7 +9,7 @@ export default async function ({ page, locale, theme, viewport, out }) {
   const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 20)).toISOString().slice(0, 10);
   const department = { id: 12, name: "Artificial Intelligence", ar_name: "الذكاء الاصطناعي" };
   const requests = ["draft", "published"].map((stage) => ({
-    request: { id: `existing-${stage}`, department, title: stage === "draft" ? "AI workshop" : "Published event", stage, start_date: date, end_date: date },
+    request: { id: `existing-${stage}`, department, title: stage === "draft" ? "AI workshop" : "Published event", stage, start_date: date, end_date: date, dates: [date] },
     recipients: [{ member_id: 2, name: "Noura" }],
   }));
   await page.route("**/pipeline/calendar?*", async (route) => {
@@ -51,5 +51,6 @@ export default async function ({ page, locale, theme, viewport, out }) {
   await page.screenshot({ path: path.join(out, `double-booking-${viewport}-${locale}-${theme}.png`) });
   await confirm.click();
   await page.waitForURL("**/pipeline/requests/r1*");
+  assert.deepEqual(sent.dates, [date]);
   assert.deepEqual(sent.bumps, { "existing-draft": "keep", "existing-published": "keep" });
 }
