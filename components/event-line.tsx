@@ -189,7 +189,7 @@ function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: P
         {/* Each track turns into the middle at the edge of this column. */}
         <span aria-hidden="true" className={cn("absolute start-[-50%] top-[15px] h-[calc(var(--track-row)/2)] w-1/2 border-e-10 border-t-10", paint("media"))} style={{ borderStartEndRadius: 24 }} />
         <span aria-hidden="true" className={cn("absolute start-[-150%] top-[calc(var(--track-row)/2+25px)] h-[calc(var(--track-row)/2)] w-[150%] border-e-10 border-b-10", paint("logistics"))} style={{ borderEndEndRadius: 24 }} />
-        <span aria-hidden="true" className={cn("absolute -start-2.5 top-[calc(var(--track-row)/2+15px)] h-2.5 w-[calc(50%+10px)] rounded-s-full", line.media === "done" && line.logistics === "done" ? "bg-[var(--st-green)]" : "bg-[var(--track)]")} />
+        <span aria-hidden="true" className={cn("absolute -start-2.5 top-[calc(var(--track-row)/2+15px)] h-2.5 w-[calc(50%+10px)]", line.media === "done" && line.logistics === "done" ? "bg-[var(--st-green)]" : "bg-[var(--track)]")} />
         {circle("publish")}
       </li>
       <li className="relative col-start-1 row-start-2 min-w-0">{circle("logistics")}</li>
