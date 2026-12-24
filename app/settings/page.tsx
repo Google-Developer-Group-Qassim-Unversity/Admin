@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, FileText, HardDrive, Link2, Loader2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
+import { ExternalLink, FileText, HardDrive, KeyRound, Link2, Loader2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,8 +13,19 @@ import { LanguageSegmented } from "@/components/language-toggle";
 import { PageHeader } from "@/components/page-header";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
 import { ThemeSegmented } from "@/components/theme-toggle";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { useAccess } from "@/hooks/use-access";
 import { useResetLeaderboardCache } from "@/hooks/use-cache";
 import { useNow } from "@/hooks/use-now";
@@ -231,6 +242,70 @@ function GoogleFormsConnectionRow() {
   );
 }
 
+/** The switch for the account expiry reminder. Turning it on emails members, so it says how many first. */
+function ExpiryReminderRow() {
+  const t = useTranslations("settingsPage");
+  const tc = useTranslations("common.actions");
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = React.useState(false);
+
+  const queryKey = ["settings", "expiry-reminder"];
+  const { data, isPending, error } = useQuery({ queryKey, queryFn: () => api.expiryReminder.get(), staleTime: 30_000 });
+  const change = useMutation({
+    mutationFn: (enabled: boolean) => api.expiryReminder.set(enabled),
+    onSuccess: (state) => {
+      queryClient.setQueryData(queryKey, state);
+      toast.success(t(state.enabled ? "expiryReminderOn" : "expiryReminderOff"));
+    },
+    onError: (err) => toast.error(errorMessage(err, t("expiryReminderFailed"))),
+  });
+
+  const reach = data?.reach == null ? t("expiryReminderReachUnknown") : t("expiryReminderReach", { count: data.reach });
+
+  return (
+    <SettingRow
+      icon={KeyRound}
+      tone={data?.enabled ? "green" : "neutral"}
+      title={t("expiryReminderTitle")}
+      hint={
+        <>
+          {t("expiryReminderHint")}{" "}
+          {error ? (
+            <span className="text-red-ink">{t("expiryReminderLoadFailed")}</span>
+          ) : isPending ? (
+            "..."
+          ) : (
+            <b className="text-ink">{reach}</b>
+          )}
+        </>
+      }
+    >
+      <Switch
+        aria-label={t("expiryReminderTitle")}
+        checked={data?.enabled ?? false}
+        disabled={!data || change.isPending}
+        onCheckedChange={(checked) => (checked ? setConfirming(true) : change.mutate(false))}
+        className="max-sm:flex-none!"
+      />
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("expiryReminderConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {reach} {t("expiryReminderConfirmText")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => change.mutate(true)}>{t("expiryReminderConfirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </SettingRow>
+  );
+}
+
 /** Where the semester is now: its name, its dates and how long is left. */
 function SemesterCard() {
   const t = useTranslations("settingsPage");
@@ -293,6 +368,7 @@ export default function SettingsPage() {
         {can("forms.admin") ? <GoogleFormsConnectionRow /> : null}
         <DriveStorageRow />
         {can("settings.template_form") ? <TemplateFormRow /> : null}
+        {can("settings.expiry_reminder") ? <ExpiryReminderRow /> : null}
         {can("cache.reset") ? (
           <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={t("cacheHint")}>
             <Button onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">

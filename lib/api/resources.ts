@@ -32,6 +32,7 @@ import type {
   CustomEmailTestResponse,
   EmailDashboardStats,
   EmailJobModel,
+  ExpiryReminder,
   GoogleFormSchema,
   ManualCertificateRequest,
   ManualCertificateResponse,
@@ -781,6 +782,11 @@ export function createApi(request: Requester) {
     resetLeaderboard: () => request.json<CacheResetResponse>("/cache/reset", { method: "POST" }),
   };
 
+  const expiryReminder = {
+    get: () => request.json<ExpiryReminder>("/expiry-reminder"),
+    set: (enabled: boolean) => request.json<ExpiryReminder>("/expiry-reminder", { method: "PUT", body: { enabled } }),
+  };
+
   const points = {
     monthly: (params?: { semester?: number; month?: string; top?: number }) =>
       request.json<MonthlyBestResponse>("/points/monthly", {
@@ -859,7 +865,7 @@ export function createApi(request: Requester) {
 
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, projects, pointRequests, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache,
+    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache, expiryReminder,
   };
 }
 

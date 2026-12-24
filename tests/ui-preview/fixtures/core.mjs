@@ -28,7 +28,7 @@ export const ALL_PERMS = [
   "emails.direct", "emails.blast", "emails.logs", "certificates.manual", "magazines.manage", "projects.review", "projects.review_all", "projects.hide", "projects.intake", "projects.feature", "projects.delete", "points.catalogue", "points.custom", "points.request", "points.request_review",
   "members.create", "members.edit", "club_structure.manage", "permissions.manage", "semesters.manage",
   "pipeline.request", "pipeline.bans", "pipeline.answer_exceptions", "pipeline.design", "pipeline.logistics", "pipeline.media", "pipeline.delete_any",
-  "kpi.view", "kpi.targets", "cache.reset", "forms.admin", "settings.template_form",
+  "kpi.view", "kpi.targets", "cache.reset", "forms.admin", "settings.template_form", "settings.expiry_reminder",
 ];
 
 const access = {
