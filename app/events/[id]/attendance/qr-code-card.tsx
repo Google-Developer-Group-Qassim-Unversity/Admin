@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { QRCodeSVG } from 'qrcode.react';
 import { Camera, Check, ChevronDown, Copy, Maximize, QrCode, RefreshCw, Timer } from 'lucide-react';
@@ -25,7 +25,7 @@ import {
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useEventContext } from '@/contexts/event-context';
 import type { EventDay } from '@/lib/api-types';
-import { cn } from '@/lib/utils';
+import { bringUp, cn } from '@/lib/utils';
 
 import { CameraScanPanel } from './camera-scan-panel';
 import { currentDay } from './day-labels';
@@ -83,6 +83,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const { event } = useEventContext();
   const t = useTranslations("attendance.qrCode");
   const { getToken } = useAuth();
+  const sectionRef = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<'qr' | 'camera'>('qr');
   const [scanDay, setScanDay] = useState(() => currentDay(days, Date.now()));
   const [expirationMinutes, setExpirationMinutes] = useState('15');
@@ -165,6 +166,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
       setTokenData(data);
       saveToken(eventId, data);
       toast.success(t('tokenGenerated'));
+      bringUp(sectionRef.current);
 
       window.open(qrDisplayUrl(data.attendanceUrl, event?.name), '_blank');
     } catch (error) {
@@ -202,7 +204,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const live = tokenData && !isExpired;
 
   return (
-    <section aria-labelledby="attendance-take" className="panel flex min-w-0 flex-col gap-5">
+    <section ref={sectionRef} aria-labelledby="attendance-take" className="panel scroll-mt-20 flex min-w-0 flex-col gap-5">
       <h2 id="attendance-take" className="sr-only">{t('title')}</h2>
       <SegmentedControl
         label={t('modeLabel')}

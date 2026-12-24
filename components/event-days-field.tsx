@@ -73,11 +73,8 @@ function TimeSelect({
           <Select value={value} onValueChange={onChange}>
         <SelectTrigger aria-label={label} className="w-full justify-between font-medium tabular-nums">
           <span className="flex items-center gap-2">
-            <ClockIcon className="size-3.5 shrink-0 text-ink-2" />
-            {/* The label is always Latin ("10:00 AM"), so keep it LTR in Arabic. */}
-            <span dir="ltr">
-              <SelectValue />
-            </span>
+            <ClockIcon className="size-3.5 shrink-0 text-ink-2 max-[380px]:hidden" />
+            <SelectValue />
           </span>
         </SelectTrigger>
         <SelectContent
@@ -88,7 +85,7 @@ function TimeSelect({
         >
           {options.map((option) => (
             <SelectItem key={option} value={option} className="tabular-nums">
-              <span dir="ltr">{formatTimeLabel(option, dateLocale)}</span>
+              {formatTimeLabel(option, dateLocale)}
             </SelectItem>
           ))}
         </SelectContent>

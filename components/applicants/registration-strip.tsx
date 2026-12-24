@@ -88,13 +88,14 @@ export function RegistrationStrip({
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
       <div className="panel flex flex-wrap items-center gap-x-4 gap-y-3">
+        {/* On a phone the button says the rest, and the applicants start sooner. */}
         <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
           <StateDot tone={TONE[state]} className="mt-2 size-3" />
           <div className="min-w-0">
             <h2 id={`${id}-title`} className="text-[17px] font-extrabold">
               {t(`state.${state}.title`)}
             </h2>
-            <p className="text-ink-2 text-[14px] text-pretty">{t(`state.${state}.body`)}</p>
+            <p className={cn("text-ink-2 text-[14px] text-pretty", toggles && "max-sm:hidden")}>{t(`state.${state}.body`)}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:flex-1">

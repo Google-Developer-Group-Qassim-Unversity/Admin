@@ -54,7 +54,7 @@ export function DriveStorageBadge({ className }: DriveStorageBadgeProps) {
       ) : (
         <HardDrive className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
       )}
-      <span>{label}</span>
+      <bdi dir="ltr">{label}</bdi>
       {isWarning && percentage != null && (
         <span className="text-[11px] max-sm:text-xs font-bold opacity-90">({Math.round(percentage)}%)</span>
       )}

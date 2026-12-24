@@ -1076,7 +1076,7 @@
       "hint": "Point the camera at a member's card",
       "startCamera": "Start the camera",
       "stopCamera": "Stop the camera",
-      "cameraStartFailed": "Could not start camera: {error}",
+      "cameraStartFailed": "Couldn't start the camera. Allow your browser to use it, or record people by name.",
       "notFound": "That code isn't right",
       "mute": "Mute",
       "unmute": "Unmute",
