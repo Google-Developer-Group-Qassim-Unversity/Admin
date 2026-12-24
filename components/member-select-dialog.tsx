@@ -189,7 +189,7 @@ export function MemberSelectDialog({
                       placeholder={t("searchPlaceholder")}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="ps-8 h-8 pointer-coarse:h-10"
+                      className="ps-8 h-8 pointer-coarse:h-11"
                     />
                   </div>
                   {(showLimitHint || showSearchLimitHint) && (

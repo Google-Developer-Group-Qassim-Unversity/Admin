@@ -1,5 +1,6 @@
 'use client';
 
+import { ByPointer } from "@/components/by-pointer";
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { FileText, Loader2, Plus, Upload, X } from 'lucide-react';
@@ -285,7 +286,7 @@ export function SlidesDropzone({ eventId, onDriveUnconfigured }: SlidesDropzoneP
           )}
         />
         <p className="text-sm font-medium text-foreground">
-          {isDropzoneDragging ? t('dropFilesToAdd') : t('dropzoneTitle')}
+          {isDropzoneDragging ? t('dropFilesToAdd') : <ByPointer mouse={t('dropzoneTitle')} touch={t('dropzoneTitleTouch')} />}
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">{t('dropzoneHint')}</p>
       </div>

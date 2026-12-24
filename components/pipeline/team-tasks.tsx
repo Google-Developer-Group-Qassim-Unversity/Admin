@@ -177,11 +177,12 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
         <Hourglass className="size-[18px]" aria-hidden="true" />
         {state?.expected_on ? t(late ? "lateBy" : "due", { day: words.day(state.expected_on) }) : summary.start_date ? t("eventOn", { day: words.day(summary.start_date) }) : t("next")}
       </FloodCard>
-      <div className="flex gap-6 p-5 max-sm:flex-col sm:p-7">
-        <Poster src={poster} seed={summary.department.id} sizes="190px" label={poster ? undefined : tj("noPoster")} className="w-28 self-start rounded-[20px] sm:w-[190px]" />
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div>
-            <h2 id="next-task" className="text-[25px] leading-tight font-black text-balance sm:text-[30px]">
+      {/* On a phone the poster stands beside the name and the rest runs under both. */}
+      <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 sm:flex sm:gap-6 sm:p-7">
+        <Poster src={poster} seed={summary.department.id} sizes="190px" label={poster ? undefined : tj("noPoster")} className="w-[72px] self-start rounded-xl sm:w-[190px] sm:rounded-[20px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-4 max-sm:contents">
+          <div className="max-sm:self-center">
+            <h2 id="next-task" className="text-[21px] leading-tight font-black text-balance sm:text-[30px]">
               <bdi>{summary.title || tj("noTitle")}</bdi>
             </h2>
             <p className="text-ink-2 mt-1 text-[16px]">
@@ -189,8 +190,10 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
               {summary.start_date ? `، ${words.day(summary.start_date)}` : null}
             </p>
           </div>
-          {request ? <Brief request={request} team={team} /> : <Skeleton className="h-24 w-full rounded-xl" />}
-          <div className="mt-auto flex flex-wrap items-center gap-3">
+          <div className="max-sm:col-span-2">
+            {request ? <Brief request={request} team={team} /> : <Skeleton className="h-24 w-full rounded-xl" />}
+          </div>
+          <div className="mt-auto max-sm:col-span-2 flex flex-wrap items-center gap-3">
             <Button asChild size="xl" className="max-sm:w-full">
               <Link href={`/pipeline/requests/${summary.id}`}>
                 {t(mine ? `do.${team}` : "open")}
@@ -198,7 +201,11 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
               </Link>
             </Button>
           </div>
-          {request ? <TaskHolder request={request} team={team} mine={mine} /> : null}
+          {request ? (
+            <div className="max-sm:col-span-2">
+              <TaskHolder request={request} team={team} mine={mine} />
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

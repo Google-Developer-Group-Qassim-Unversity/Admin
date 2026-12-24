@@ -1,5 +1,6 @@
 "use client";
 
+import { ByPointer } from "@/components/by-pointer";
 import * as React from "react";
 import { toast } from "sonner";
 import {
@@ -171,7 +172,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
                 onChange={(e) => handleRowChange(index, "name", e.target.value)}
                 placeholder={tsc("fullNamePlaceholder")}
                 disabled={disabled}
-                className="h-8 bg-background text-xs pointer-coarse:h-10 pointer-coarse:text-sm"
+                className="h-8 bg-background text-xs pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>
             <div className="md:col-span-4">
@@ -183,7 +184,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
                 onChange={(e) => handleRowChange(index, "email", e.target.value)}
                 placeholder={t("emailPlaceholder")}
                 disabled={disabled}
-                className="h-8 bg-background text-xs pointer-coarse:h-10 pointer-coarse:text-sm"
+                className="h-8 bg-background text-xs pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>
             <div className="md:col-span-3">
@@ -192,7 +193,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
                 onValueChange={(v) => handleRowChange(index, "gender", v as "Male" | "Female")}
                 disabled={disabled}
               >
-                <SelectTrigger className="h-8 w-full bg-background text-xs pointer-coarse:h-10 pointer-coarse:text-sm">
+                <SelectTrigger className="h-8 w-full bg-background text-xs pointer-coarse:h-11 pointer-coarse:text-base">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -477,7 +478,7 @@ export function SendCustomEmailDialog({
               <FileUploadDropzone className="min-h-20 flex-col">
                 <Upload className="h-6 w-6 text-ink-2" />
                 <p className="mt-1 text-xs text-ink-2">
-                  {td("dropzoneHint")}
+                  <ByPointer mouse={td("dropzoneHint")} touch={td("dropzoneHintTouch")} />
                 </p>
                 <p className="text-xs text-ink-2">
                   {td("dropzoneLimits", { max: MAX_ATTACHMENT_FILES, size: formatSize(MAX_ATTACHMENT_FILE_SIZE) })}

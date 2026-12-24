@@ -11,7 +11,8 @@ node tests/ui-preview/shoot.mjs --routes /,/pipeline,/events/209 \
 ```
 
 Every capture checks for horizontal page overflow and exits non-zero on failure.
-Use `--viewports phone-small` to check 360px screens as well.
+Use `--viewports phone-small` to check 360px screens as well, and `phone-large`
+for 430px ones.
 
 Options: `--out dir` (default `.preview-shots/`, git-ignored), `--full` for a
 full-page capture, `--scroll 600` to capture lower down. It uses

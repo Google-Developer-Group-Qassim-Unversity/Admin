@@ -92,7 +92,7 @@ export function MemberSelectionTab({
                 placeholder={t("search")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 ps-8 text-sm pointer-coarse:h-10"
+                className="h-8 ps-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>
             {showLimitHint && (
@@ -175,7 +175,7 @@ export function MemberSelectionTab({
                       size="icon-sm"
                       onClick={() => onRemove(member.id)}
                       aria-label={`${tc("remove")} ${member.name}`}
-                      className="pointer-coarse:size-10"
+                      className="pointer-coarse:size-11"
                     >
                       <X className="h-4 w-4" />
                     </Button>

@@ -73,11 +73,8 @@ function TimeSelect({
           <Select value={value} onValueChange={onChange}>
         <SelectTrigger aria-label={label} className="w-full justify-between font-medium tabular-nums">
           <span className="flex items-center gap-2">
-            <ClockIcon className="size-3.5 shrink-0 text-ink-2" />
-            {/* The label is always Latin ("10:00 AM"), so keep it LTR in Arabic. */}
-            <span dir="ltr">
-              <SelectValue />
-            </span>
+            <ClockIcon className="size-3.5 shrink-0 text-ink-2 max-[380px]:hidden" />
+            <SelectValue />
           </span>
         </SelectTrigger>
         <SelectContent
@@ -88,7 +85,7 @@ function TimeSelect({
         >
           {options.map((option) => (
             <SelectItem key={option} value={option} className="tabular-nums">
-              <span dir="ltr">{formatTimeLabel(option, dateLocale)}</span>
+              {formatTimeLabel(option, dateLocale)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -130,7 +127,7 @@ function DayCalendar({ day, others, onPick }: { day: Date; others: Date[]; onPic
         onMonthChange={setMonth}
         disabled={[...others, (date: Date) => closed.has(key(date))]}
         onSelect={onPick}
-        className="p-3 max-sm:[--cell-size:--spacing(10)]"
+        className="p-3 max-sm:[--cell-size:--spacing(11)]"
       />
       {closed.size ? <p className="text-ink-2 border-line border-t px-4 py-2.5 text-[13px]">{t("closed", { count: closed.size })}</p> : null}
     </>

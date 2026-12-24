@@ -324,7 +324,7 @@ function GiveForm({
           {" · "}
           <bdi>{eventName ? t("atEvent", { event: eventName }) : t("noEventShort")}</bdi>
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:*:[button]:flex-1">
           {bonusId ? (
             <Button
               type="button"

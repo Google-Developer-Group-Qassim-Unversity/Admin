@@ -216,7 +216,7 @@ export function BackfillTab({
         href={config.sheetProcessorUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-ink inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
+        className="tap-area text-blue-ink inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
       >
         {t("getExportToken")}
         <ExternalLink className="h-3.5 w-3.5" />
@@ -234,7 +234,7 @@ export function BackfillTab({
           }}
           rows={4}
           wrap="off"
-          className="overflow-x-auto whitespace-nowrap font-mono text-xs"
+          className="overflow-x-auto whitespace-nowrap font-mono text-base sm:text-xs"
           disabled={isVerifying || isVerified}
         />
         {verifyError && !isVerified && (

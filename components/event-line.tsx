@@ -98,7 +98,8 @@ function useStepWord() {
 /**
  * The event's line: a circle for every real step, on one thick bar like the
  * logo's, straight on the block it sits in. The group that matters is open; the
- * others shrink to a short bar a step, still on the same line.
+ * others shrink to a short bar a step, still on the same line. A phone stacks them:
+ * the open group takes the width, closed ones beside each other share a row.
  * What is happening now is painted in the colour of whose turn it is. Design
  * then Media, and Logistics beside them, run on two tracks that meet at
  * publishing, because that is how they work. The step being looked at is
@@ -127,7 +128,7 @@ export function EventLine({
   const open = picked?.at === at ? picked.key : usual;
 
   return (
-    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-col gap-1 md:flex-row md:gap-3", className)}>
+    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-wrap gap-x-2 gap-y-1 md:flex-nowrap md:gap-3", className)}>
       {chapters.map((chapter) => {
         const done = chapter.steps.every((step) => line[step] === "done");
         if (chapter.key !== open) {
@@ -137,7 +138,7 @@ export function EventLine({
               type="button"
               aria-expanded={false}
               onClick={() => setPicked({ at, key: chapter.key })}
-              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 items-center justify-between gap-x-3 rounded-xl px-2 text-start transition-colors outline-none focus-visible:outline-2 md:flex-1 md:flex-col md:items-stretch md:justify-start md:py-3"
+              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-xl px-2 py-1.5 text-start transition-colors outline-none focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
             >
               <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold md:mb-3.5", done && "text-green-ink")}>
                 {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
@@ -148,7 +149,7 @@ export function EventLine({
           );
         }
         return (
-          <section key={chapter.key} aria-label={t(`chapters.${chapter.key}`)} className="min-w-0 py-2 md:flex-[3.4] md:py-3">
+          <section key={chapter.key} aria-label={t(`chapters.${chapter.key}`)} className="min-w-0 py-2 max-md:basis-full md:flex-[3.4] md:py-3">
             <h2 className="mb-3.5 px-2 text-[15px] leading-tight font-bold">{t(`chapters.${chapter.key}`)}</h2>
             {chapter.key === "teams" ? (
               <Tracks line={line} looking={looking} steps={steps} />

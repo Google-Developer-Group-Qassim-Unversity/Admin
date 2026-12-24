@@ -161,7 +161,7 @@ export function DepartmentForm({
                 aria-pressed={values.color.toLowerCase() === color}
                 onClick={() => setValues({ ...values, color })}
                 className={cn(
-                  "size-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "size-10 pointer-coarse:size-11 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   values.color.toLowerCase() === color && "ring-foreground ring-offset-background ring-2 ring-offset-2",
                 )}
                 style={{ backgroundColor: color }}

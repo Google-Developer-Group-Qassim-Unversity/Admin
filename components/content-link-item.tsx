@@ -177,7 +177,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
               disabled={pending}
               aria-label={t('urlAria')}
               enterKeyHint="done"
-              className="text-ink-2 text-[13px] md:text-[13px]"
+              className="text-ink-2 text-base md:text-[13px]"
             />
             {isDirty && !canSave && !pending && (
               <p className="text-red-ink text-[13px]" dir="auto">

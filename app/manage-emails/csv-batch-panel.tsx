@@ -538,7 +538,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   <Globe className="h-3 w-3 text-muted-foreground" />
                   <Badge
                     variant={batchSelectedEvent.is_official ? "default" : "secondary"}
-                    className="text-[11px] px-1.5 py-0 h-5"
+                    className="text-[11px] max-sm:text-xs px-1.5 py-0 h-5"
                   >
                     {batchSelectedEvent.is_official ? tSend("official") : tSend("unofficial")}
                   </Badge>
@@ -675,11 +675,11 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                               {row.eventName || "\u2014"}
                             </span>
                             {row.matchedEvent ? (
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.green}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] max-sm:text-xs font-semibold ${SOFT.green}`}>
                                 {t("matched")}
                               </span>
                             ) : row.eventName ? (
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SOFT.yellow}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] max-sm:text-xs font-semibold ${SOFT.yellow}`}>
                                 {t("unmatched")}
                               </span>
                             ) : null}
@@ -813,11 +813,11 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                                 {row.eventName || "\u2014"}
                               </div>
                               {row.matchedEvent ? (
-                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.green}`}>
+                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] max-sm:text-xs font-semibold ${SOFT.green}`}>
                                   {t("matched")}
                                 </span>
                               ) : row.eventName ? (
-                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] font-semibold ${SOFT.yellow}`}>
+                                <span className={`w-fit rounded-full px-1.5 text-[10.5px] max-sm:text-xs font-semibold ${SOFT.yellow}`}>
                                   {t("unmatched")}
                                 </span>
                               ) : null}

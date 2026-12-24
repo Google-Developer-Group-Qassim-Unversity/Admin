@@ -615,9 +615,11 @@
     "replaceHint": "ارفع صورة جديدة عشان تستبدلها",
     "uploading": "جاري رفع الصورة...",
     "dropHint": "اسحب صورة وأفلتها هنا، أو اضغط عشان تختار",
+    "dropHintTouch": "اختر صورة",
     "sizeHint": "بحد أقصى 5 ميجا، صور فقط",
     "uploadingShort": "جاري الرفع...",
     "dropReplaceHint": "أفلت الصورة الجديدة هنا أو اضغط عشان تختار",
+    "dropReplaceHintTouch": "اختر صورة ثانية",
     "remove": "إزالة الصورة"
   },
   "manageEmails": {
@@ -842,6 +844,7 @@
       "subject": "الموضوع",
       "subjectPlaceholder": "اكتب موضوع البريد...",
       "dropzoneHint": "اسحب وأفلت صور أو ملفات PDF، أو اضغط للاستعراض",
+      "dropzoneHintTouch": "اختر صور أو ملفات PDF",
       "dropzoneLimits": "حتى {max} ملفات، بحد أقصى {size} لكل ملف"
     },
     "csvBatch": {
@@ -1074,7 +1077,7 @@
       "hint": "وجه الكاميرا على رمز بطاقة العضو",
       "startCamera": "شغل الكاميرا",
       "stopCamera": "وقف الكاميرا",
-      "cameraStartFailed": "تعذر تشغيل الكاميرا: {error}",
+      "cameraStartFailed": "ما قدرنا نشغل الكاميرا. اسمح للمتصفح يستخدمها، أو سجل الحضور بالاسم.",
       "notFound": "الرمز غير صحيح",
       "mute": "اكتم الصوت",
       "unmute": "شغل الصوت",
@@ -1847,6 +1850,7 @@
     "privateRecordingHint": "الملف خاص في Google Drive. خله متاح للكل عشان يشوفه الحضور.",
     "retry": "حاول مرة ثانية",
     "dropzoneTitle": "اسحب الشرائح أو الملفات هنا، أو اختر ملف",
+    "dropzoneTitleTouch": "اختر الشرائح أو الملفات",
     "dropzoneHint": "PDF أو PPTX أو Keynote (حتى 100 ميقا)",
     "uploadModalTitle": "ارفع الملفات",
     "uploadModalDescription": "راجع الملفات قبل ما تنرفع وتظهر في صفحة الفعالية.",
@@ -1885,8 +1889,10 @@
     "addMediaLink": "أضف رابط",
     "mediaKindSwitchAria": "نوع الملف",
     "mediaReportDropzoneTitle": "اسحب تقارير الفعالية هنا، أو اختر ملف",
+    "mediaReportDropzoneTitleTouch": "اختر تقارير الفعالية",
     "mediaReportDropzoneHint": "PDF أو DOCX أو DOC أو PPTX أو PPT أو XLSX (حتى 25 ميقا)",
     "mediaPhotoDropzoneTitle": "اسحب صور الفعالية هنا، أو اختر صور",
+    "mediaPhotoDropzoneTitleTouch": "اختر صور الفعالية",
     "mediaPhotoDropzoneHint": "PNG أو JPG أو JPEG أو WebP (حتى 15 ميقا)",
     "mediaReportSizeLimit": "الحد الأعلى للتقرير 25 ميقا.",
     "mediaPhotoSizeLimit": "الحد الأعلى للصورة 15 ميقا.",

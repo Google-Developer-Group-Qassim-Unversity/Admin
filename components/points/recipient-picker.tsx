@@ -90,7 +90,7 @@ export function RecipientPicker({
                   e.stopPropagation();
                   onChange(value.filter((v) => v !== recipient));
                 }}
-                className="text-ink-2 hover:text-foreground grid size-8 place-items-center rounded-full"
+                className="text-ink-2 hover:text-foreground tap-area grid size-8 place-items-center rounded-full"
                 aria-label={t("remove", { name: label })}
               >
                 <XIcon className="size-3.5" />

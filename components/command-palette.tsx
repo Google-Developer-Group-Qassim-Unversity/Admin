@@ -147,7 +147,7 @@ function ItemPlate({ icon: Icon, yellow = false }: { icon: LucideIcon; yellow?: 
       aria-hidden="true"
       className={
         yellow
-          ? "bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-[12px]"
+          ? "bg-primary text-primary-foreground [&_svg]:text-primary-foreground! grid size-9 shrink-0 place-items-center rounded-[12px]"
           : "bg-surface-2 text-ink-2 grid size-9 shrink-0 place-items-center rounded-[12px]"
       }
     >

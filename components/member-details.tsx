@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, useState, type ReactElement, type ReactNode } from "react";
+import { Fragment, cloneElement, useState, type ReactElement, type ReactNode } from "react";
 import { Slot } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -63,7 +63,7 @@ export function MemberDetailsTrigger({
         aria-label={t("open", { name: member.name })}
         aria-haspopup="dialog"
         className={cn(
-          "group/member min-w-0 cursor-pointer rounded-sm text-start underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "group/member tap-area min-w-0 cursor-pointer rounded-sm text-start underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           className,
         )}
         onClick={(event) => {
@@ -216,11 +216,12 @@ function Field({
 
   return (
     <div className="border-line flex min-h-12 items-center gap-3 border-b py-1.5 last:border-b-0">
-      <dt className="text-ink-2 w-28 shrink-0 text-[15px]">{label}</dt>
+      <dt className="text-ink-2 w-28 shrink-0 text-[15px] max-sm:w-24">{label}</dt>
       <dd className="min-w-0 flex-1 text-[15px] font-bold">
         {value ? (
           <span className={cn("wrap-anywhere", ltr && "tabular")} dir={ltr ? "ltr" : "auto"}>
-            {value}
+            {/* An address that has to break breaks at the @, not inside a word. */}
+            {value.split("@").map((part, i) => (i ? <Fragment key={i}><wbr />@{part}</Fragment> : part))}
           </span>
         ) : (
           <span className="text-ink-3 font-normal">{t("notProvided")}</span>

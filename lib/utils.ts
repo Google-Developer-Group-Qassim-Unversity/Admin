@@ -49,3 +49,9 @@ export function formatBytes(bytes: number, decimals: number = 1): string {
 export function inARow(dates: string[]): boolean {
   return dates.every((d, i) => i === 0 || Date.parse(`${d}T00:00:00Z`) - Date.parse(`${dates[i - 1]}T00:00:00Z`) === 86_400_000);
 }
+
+/** On a phone, scrolls what a tap just opened to the top of the screen, after it is drawn. */
+export function bringUp(element: HTMLElement | null) {
+  if (!element || !window.matchMedia("(width < 40rem)").matches) return;
+  requestAnimationFrame(() => element.scrollIntoView({ block: "start", behavior: "smooth" }));
+}

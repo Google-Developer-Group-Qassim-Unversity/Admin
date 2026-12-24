@@ -520,7 +520,7 @@ export function EventForm({
         <Button
           type="submit"
           className="md:min-w-40"
-          disabled={isSubmitting || Object.keys(errors).length > 0}
+          disabled={isSubmitting}
         >
           {isSubmitting ? (
             <>

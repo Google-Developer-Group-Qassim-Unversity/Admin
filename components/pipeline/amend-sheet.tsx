@@ -745,7 +745,7 @@ export function AmendSheet({
             </FormSection>
           </div>
 
-          <SheetFooter className="border-line bg-card flex-row items-center justify-end gap-2 border-t px-5 py-3.5">
+          <SheetFooter className="border-line bg-card flex-row items-center justify-end gap-2 border-t px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("cancel")}
             </Button>

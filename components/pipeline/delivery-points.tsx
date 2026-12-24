@@ -81,7 +81,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
         <h3 id={`kpi-${team}`} className="text-base font-bold">
           {t("title", { team: isolate(tt(team)) })}
         </h3>
-        <span className="text-ink-2 inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11.5px] font-bold">
+        <span className="text-ink-2 inline-flex shrink-0 items-center gap-1 pt-0.5 text-[11.5px] max-sm:text-xs font-bold">
           <EyeOff className="size-[13px]" aria-hidden="true" />
           {t("onlyYou")}
         </span>
@@ -175,7 +175,7 @@ function Tag({ tone, children }: { tone?: "yellow"; children: React.ReactNode })
   return (
     <span
       className={cn(
-        "ms-1.5 inline-flex h-5 items-center rounded-full px-2 align-[2px] text-[11.5px] font-bold whitespace-nowrap",
+        "ms-1.5 inline-flex h-5 items-center rounded-full px-2 align-[2px] text-[11.5px] max-sm:text-xs font-bold whitespace-nowrap",
         tone === "yellow" ? "bg-yellow-soft text-yellow-ink" : "bg-surface-2 text-ink-2",
       )}
     >
@@ -334,7 +334,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
         title={
           <span className="inline-flex flex-wrap items-center gap-2">
             {t("title")}
-            <span className="bg-surface-2 text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
+            <span className="bg-surface-2 text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] max-sm:text-xs font-bold">
               {t("optional")}
             </span>
             <PointsTag request={request} team="design" item="template" />

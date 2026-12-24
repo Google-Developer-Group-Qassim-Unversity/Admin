@@ -245,7 +245,7 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
           <bdi>{name}</bdi>
         </p>
         {otherName ? (
-          <p className="text-ink-2 truncate text-[13px]">
+          <p className="text-ink-2 line-clamp-2 text-[13px]">
             <bdi>{otherName}</bdi>
           </p>
         ) : null}

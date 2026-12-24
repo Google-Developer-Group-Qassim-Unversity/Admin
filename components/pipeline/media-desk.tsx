@@ -151,7 +151,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
                       {platform === "whatsapp_telegram" ? (
-                        <span className="bg-yellow-soft text-yellow-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-bold">
+                        <span className="bg-yellow-soft text-yellow-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] max-sm:text-xs font-bold">
                           {ts("required")}
                         </span>
                       ) : null}

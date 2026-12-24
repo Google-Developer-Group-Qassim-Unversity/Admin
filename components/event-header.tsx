@@ -61,13 +61,13 @@ export function EventHeader({
   const tj = useTranslations("journey");
   const words = useJourneyWords();
   const wait = words.wait(j);
-  const frame = "w-[92px] rounded-[14px] sm:w-[156px] sm:rounded-2xl";
+  const frame = "w-[68px] rounded-xl sm:w-[156px] sm:rounded-2xl";
   const poster = <Poster src={j.image} seed={j.departmentId} sizes="160px" label={j.image ? undefined : tj("noPoster")} className={frame} />;
 
   return (
     <header className="flood group/head relative overflow-hidden rounded-4xl" data-tone={j.tone}>
       <PageBack {...back} />
-      <div className="flex items-start gap-4 px-4 pt-4 sm:gap-7 sm:px-7 sm:pt-7">
+      <div className="flex items-start gap-3.5 px-4 pt-4 max-sm:pt-3.5 sm:gap-7 sm:px-7 sm:pt-7">
         {j.image ? (
           <a
             href={j.image}
@@ -81,9 +81,9 @@ export function EventHeader({
         ) : (
           poster
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-3">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="min-w-0 text-[24px] leading-[1.3] font-bold text-balance sm:text-[40px] sm:leading-[1.2]">
+            <h1 className="min-w-0 text-[21px] leading-[1.3] font-bold text-balance sm:text-[40px] sm:leading-[1.2]">
               <bdi>{words.title(j)}</bdi>
             </h1>
             {actions ? <div className="hidden shrink-0 items-center gap-2 lg:flex">{actions}</div> : null}
@@ -116,12 +116,12 @@ export function EventHeader({
         </div>
       </div>
       {link || actions ? (
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-7 lg:hidden">
-          {link ? <EventLink id={link.id} open={link.open} name={words.title(j)} className="min-w-0 flex-1 basis-60 sm:hidden" /> : null}
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 sm:px-7 sm:pt-4 lg:hidden">
+          {link ? <EventLink id={link.id} open={link.open} name={words.title(j)} className="sm:hidden" /> : null}
           {actions}
         </div>
       ) : null}
-      <EventLine ref={lineRef} line={j.line} looking={looking} steps={steps} className="p-2.5 pt-5 sm:p-4 sm:pt-6" />
+      <EventLine ref={lineRef} line={j.line} looking={looking} steps={steps} className="p-2.5 sm:p-4 sm:pt-6" />
       <div ref={actionRef} />
     </header>
   );
@@ -141,24 +141,25 @@ function EventLink({ id, open, name, className }: { id: number; open: boolean; n
   };
   return (
     <div className={className}>
-      <div role="group" aria-label={tp("eventLink")} className="bg-card flex w-full items-center gap-0.5 rounded-xl p-1 sm:w-fit sm:max-w-full">
-        <span dir="ltr" className="tabular min-w-0 flex-1 truncate ps-3 pe-2 text-[14px] font-medium">
+      <div role="group" aria-label={tp("eventLink")} className="bg-card flex w-fit items-center gap-0.5 rounded-xl sm:p-1 sm:max-w-full">
+        {/* A phone keeps the buttons and drops the address, so all of this is one row. */}
+        <span dir="ltr" className="tabular min-w-0 flex-1 truncate ps-3 pe-2 text-[14px] font-medium max-sm:hidden">
           {url.replace(/^https?:\/\//, "")}
         </span>
-        <Button variant="ghost" size="icon-sm" className="pointer-coarse:size-11" onClick={copy} title={tp("copyLink")} aria-label={tp("copyLink")}>
+        <Button variant="ghost" size="icon-sm" className="max-sm:size-11 pointer-coarse:size-11" onClick={copy} title={tp("copyLink")} aria-label={tp("copyLink")}>
           <Copy />
         </Button>
         <EventQrCodeDialog
           url={url}
           eventName={name}
           trigger={
-            <Button variant="ghost" size="icon-sm" className="pointer-coarse:size-11" title={tp("showQr")} aria-label={tp("showQr")}>
+            <Button variant="ghost" size="icon-sm" className="max-sm:size-11 pointer-coarse:size-11" title={tp("showQr")} aria-label={tp("showQr")}>
               <QrCode />
             </Button>
           }
         />
         {open ? (
-          <Button variant="ghost" size="icon-sm" className="pointer-coarse:size-11" asChild>
+          <Button variant="ghost" size="icon-sm" className="max-sm:size-11 pointer-coarse:size-11" asChild>
             <a href={url} target="_blank" rel="noopener noreferrer" title={tp("openEvent")} aria-label={tp("openEvent")}>
               <ExternalLink />
             </a>

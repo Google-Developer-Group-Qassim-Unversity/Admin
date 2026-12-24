@@ -115,7 +115,7 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
           status={cancelled ? <span className="text-red-ink">{t("cancelled")}</span> : undefined}
           actions={
             !held && can("events.edit", event.department_id) ? (
-              <Button asChild variant="outline" className="shrink-0 max-sm:size-[52px] max-sm:p-0">
+              <Button asChild variant="outline" className="shrink-0 max-sm:size-11 max-sm:p-0">
                 <Link href={`${root}/edit`} aria-current={pathname === `${root}/edit` ? "page" : undefined}>
                   <Pencil />
                   <span className="max-sm:sr-only">{t("edit")}</span>
