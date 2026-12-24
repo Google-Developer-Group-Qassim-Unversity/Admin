@@ -23,7 +23,7 @@ import { TaskHolder } from "@/components/pipeline/task-holder";
 import { StateCard, INK, StateDot, SectionHead } from "@/components/gdg";
 import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
-import { useRangePicker } from "@/hooks/use-range-picker";
+import { useDayPicker } from "@/hooks/use-day-picker";
 import { useBookOver } from "@/components/pipeline/override-dialog";
 import { Countdown } from "@/components/pipeline/countdown";
 import { DesignBriefForm, LogisticsBriefForm } from "@/components/pipeline/brief-forms";
@@ -48,7 +48,7 @@ import {
   whoseTurn,
   type PipelineRole,
 } from "@/components/pipeline/roles";
-import { isBookable, TEAM_ICON, useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { isBookable, TEAM_ICON, useDepartmentName, useFormatDays } from "@/components/pipeline/shared";
 import {
   Handoff,
   NextOnDesk,
@@ -151,6 +151,7 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
 
 interface StepContext {
   request: EventRequestDetail;
+  me: PipelineMe;
   role: PipelineRole;
   /** Where the step showing stands. */
   state: StepState;
@@ -226,7 +227,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   const goNext = FORMS.slice(formIndex + 1).concat(FORMS.slice(0, Math.max(formIndex, 0))).find((f) => formsLeft.includes(f.step))?.step ?? null;
 
   const context: StepContext = {
-    request,
+    request, me,
     role,
     state,
     mine,
@@ -517,7 +518,7 @@ function DesignStep({ request, role, state, mine }: StepContext) {
   );
 }
 
-function LogisticsStep({ request, role, state, mine }: StepContext) {
+function LogisticsStep({ request, me, role, state, mine }: StepContext) {
   const t = useTranslations("pipeline.stations");
   const departmentName = useDepartmentName();
   const line = useTeamLine(request, "logistics", mine);
@@ -542,7 +543,7 @@ function LogisticsStep({ request, role, state, mine }: StepContext) {
         main={
           <>
             {shows ? (
-              <LogisticsConfirmation request={request} />
+              <LogisticsConfirmation request={request} me={me} />
             ) : (
               <StationNote tone="blue" icon={TEAM_ICON.logistics}>
                 <p className="font-bold">{t("receives.confirmed")}</p>
@@ -940,7 +941,7 @@ const LOST_DATES = {
 function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const t = useTranslations("pipeline.request");
   const tb = useTranslations("pipeline.book");
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const { can } = useAccess();
   const [open, setOpen] = React.useState(false);
   const bookable = React.useCallback(
@@ -952,18 +953,18 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       }),
     [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
   );
-  const range = useRangePicker(me.rules.max_booking_days, bookable);
+  const picker = useDayPicker(me.rules.max_booking_days, bookable);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);
 
   const onSave = async () => {
-    if (!range.start || !range.end) return;
-    const [start, end] = [range.start, range.end];
+    const dates = picker.days;
+    if (!dates.length) return;
     try {
-      await bookOver.guard(start, end, request.id, async (bumps) => {
+      await bookOver.guard(dates, request.id, async (bumps) => {
         try {
-          await redate.mutateAsync({ start, end, bumps });
+          await redate.mutateAsync({ dates, bumps });
           toast.success(t("redated"));
           setOpen(false);
         } catch (error) {
@@ -1014,23 +1015,22 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       {open ? (
         <section className="bg-card ring-yellow flex flex-col gap-4 rounded-xl p-4 ring-2 sm:p-5">
           <BookingCalendar
-            selected={range.selected}
-            range={{ start: range.start, end: range.end }}
-            flash={range.flash}
-            onDayClick={range.onDayClick}
+            selected={picker.selected}
+            flash={picker.flash}
+            onDayClick={picker.onDayClick}
             isSelectable={bookable}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
-              {range.start && range.end
-                ? formatRange(range.start, range.end)
+            <span className={cn("flex-1 text-sm", picker.days.length ? "tabular text-[17px] font-bold" : "text-ink-2")}>
+              {picker.days.length
+                ? formatDays(picker.days)
                 : tb("hint", { max: me.rules.max_booking_days })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>
                 {t("redateCancel")}
               </Button>
-              <Button variant="default" size="lg" onClick={onSave} disabled={!range.start || redate.isPending}>
+              <Button variant="default" size="lg" onClick={onSave} disabled={!picker.days.length || redate.isPending}>
                 <CalendarCheck />
                 {t("redateSave")}
               </Button>

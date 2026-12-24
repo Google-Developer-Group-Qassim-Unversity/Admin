@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
 import type { Tone } from "@/components/gdg";
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDays } from "@/components/pipeline/shared";
+import { daysBetween } from "@/lib/days";
 import { useListFormat } from "@/lib/format";
 import type { EventRequestDetail, EventRequestStage, HistoryItem, PipelineTeam } from "@/lib/pipeline-types";
 
@@ -56,10 +57,12 @@ function useDescribe() {
   const ts = useTranslations("pipeline.stage");
   const tl = useTranslations("eventLevels");
   const list = useListFormat();
-  const formatRange = useFormatDateRange();
-  const range = (pair: unknown) => {
-    const [start, end] = (Array.isArray(pair) ? pair : []) as (string | null)[];
-    return start ? formatRange(start, end) : "-";
+  const formatDays = useFormatDays();
+  /** A row keeps the first and last day, and every day when they are apart. */
+  const dates = (ends: unknown, each?: unknown) => {
+    if (Array.isArray(each)) return formatDays(each as string[]);
+    const [start, end] = (Array.isArray(ends) ? ends : []) as (string | null | undefined)[];
+    return formatDays(start ? daysBetween(start, end ?? start) : null);
   };
 
   return (item: HistoryItem): { text: string; note?: string } => {
@@ -67,9 +70,9 @@ function useDescribe() {
     const team = typeof d.team === "string" ? tt(d.team as PipelineTeam) : "";
     switch (item.action) {
       case "booked":
-        return { text: t("booked", { dates: range([d.start_date, d.end_date]) }) };
+        return { text: t("booked", { dates: dates([d.start_date, d.end_date], d.dates) }) };
       case "redated":
-        return { text: t("redated", { dates: range(d.to) }) };
+        return { text: t("redated", { dates: dates(d.to, d.to_dates) }) };
       case "details_edited": {
         // The event's own settings, set from the Publish station: each as `[before, after]`.
         const event = (d.event ?? null) as Record<string, [string, string]> | null;
@@ -93,7 +96,7 @@ function useDescribe() {
         };
       case "dates_moved":
         return {
-          text: t("datesMoved", { from: range(d.from), to: range(d.to) }),
+          text: t("datesMoved", { from: dates(d.from, d.from_dates), to: dates(d.to, d.to_dates) }),
           note: typeof d.reason === "string" ? d.reason : undefined,
         };
       case "poster_uploaded":
@@ -107,7 +110,7 @@ function useDescribe() {
         return { text: t("holdExpired") };
       case "dates_banned":
         return {
-          text: t("datesBanned", { dates: range([d.start_date, d.end_date]) }),
+          text: t("datesBanned", { dates: dates([d.start_date, d.end_date], d.dates) }),
           note: typeof d.reason === "string" ? d.reason : undefined,
         };
       case "penalty_grown":
@@ -115,14 +118,14 @@ function useDescribe() {
       case "cancelled":
         return {
           text: typeof d.stage === "string" ? t("cancelledAt", { stage: ts(d.stage as EventRequestStage) }) : t("cancelled"),
-          note: Array.isArray(d.dates) && d.dates[0] ? range(d.dates) : undefined,
+          note: Array.isArray(d.dates) && d.dates[0] ? dates(d.dates, d.days) : undefined,
         };
       case "event_deleted":
         return { text: t("eventDeleted", { id: Number(d.event_id) }) };
       case "overridden":
         return {
           text: t(d.outcome === "cancel" ? "overriddenCancelled" : "overriddenRescheduled", {
-            dates: range([d.start_date, d.end_date]),
+            dates: dates([d.start_date, d.end_date], d.dates),
           }),
         };
       case "amended": {

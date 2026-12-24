@@ -100,7 +100,7 @@ export function EventHeader({
           {/* Each fact starts with a thin bar; the one that opens a row is clipped away. */}
           <div className="overflow-hidden">
             <ul className="tabular -ms-3 flex flex-wrap gap-y-1.5 text-[14px] font-medium sm:-ms-4 sm:text-[16px]">
-              <HeadFact icon={CalendarDays}>{words.dates(j.dates)}</HeadFact>
+              <HeadFact icon={CalendarDays}>{words.dates(j.dates, { weekdays: true })}</HeadFact>
               {j.time ? <HeadFact icon={Clock}>{words.time(j.time)}</HeadFact> : null}
               {place ? (
                 <HeadFact icon={online ? Globe : MapPin}>

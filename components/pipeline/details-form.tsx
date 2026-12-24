@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useAutosavedDraft } from "@/components/pipeline/draft-autosave";
@@ -25,15 +24,6 @@ import {
 import { intlLocale } from "@/lib/format";
 import { isAllOnlineDayModes, pipelineOfficialBlockReason } from "@/lib/official-event";
 
-function bookedDays(request: EventRequestDetail): string[] {
-  if (!request.start_date || !request.end_date) return [];
-  const days = [];
-  for (let d = parseISO(request.start_date); format(d, "yyyy-MM-dd") <= request.end_date; d = addDays(d, 1)) {
-    days.push(format(d, "yyyy-MM-dd"));
-  }
-  return days;
-}
-
 type DetailsDraft = { details: EventDetails; partners: number[] };
 
 /** The event itself, filled in once by the requesting team. Nothing is required until submit; it saves as you type. */
@@ -46,7 +36,7 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
   // Partners come from this semester's departments, the same list an event's departments are picked from.
   const [today] = React.useState(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date()));
   const { data: departments } = useDepartments(today);
-  const days = bookedDays(request);
+  const days = request.dates ?? [];
   const api = useApi();
   // The points tiers are the composite action pairs, the same list the admin event form offers.
   const { data: actions } = useQuery({ queryKey: ["actions"], queryFn: () => api.actions.list() });

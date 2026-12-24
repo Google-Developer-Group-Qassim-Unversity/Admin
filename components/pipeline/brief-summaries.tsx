@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, Download, ExternalLink, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 
 import { Fact } from "@/components/gdg";
-import { useDepartmentName, useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
+import { useDepartmentName, useFormatDays, useFormatTimeRange } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -23,16 +22,6 @@ import type { DesignBrief, EventRequestDetail, LogisticsBrief } from "@/lib/pipe
  * request is sent nobody can change it, so the teams get facts and text they
  * can copy, not a form with every control greyed out.
  */
-
-
-function daysOf(start: string | null, end: string | null): string[] {
-  if (!start || !end || end < start) return [];
-  const days = [];
-  for (let d = parseISO(start); format(d, "yyyy-MM-dd") <= end && days.length < 14; d = addDays(d, 1)) {
-    days.push(format(d, "yyyy-MM-dd"));
-  }
-  return days;
-}
 
 /** A term and its value; an unanswered one says so quietly instead of leaving a gap. */
 function Row({ term, value }: { term: string; value: React.ReactNode }) {
@@ -113,7 +102,7 @@ function DayModes({ request }: { request: EventRequestDetail }) {
   const td = useTranslations("pipeline.details");
   const locale = useLocale();
   const label = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
-  const days = daysOf(request.start_date, request.end_date);
+  const days = request.dates ?? [];
   if (!days.length) return null;
   return (
     <span className="flex flex-col gap-0.5">
@@ -139,7 +128,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
   const t = useTranslations("pipeline.details");
   const ts = useTranslations("pipeline.stations");
   const locale = useLocale();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const formatTimes = useFormatTimeRange();
   const departmentName = useDepartmentName();
   const api = useApi();
@@ -167,9 +156,9 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
         <Row
           term={ts("perDay")}
           value={
-            request.start_date ? (
+            request.dates ? (
               <span className="flex flex-col gap-1">
-                <span className="tabular font-bold">{formatRange(request.start_date, request.end_date)}</span>
+                <span className="tabular font-bold">{formatDays(request.dates)}</span>
                 <DayModes request={request} />
               </span>
             ) : null

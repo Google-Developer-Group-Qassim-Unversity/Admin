@@ -1992,7 +1992,7 @@
     "book": {
       "start": "Book dates",
       "hint": "Pick the new days on the calendar.",
-      "limit": "A booking is at most {max} days",
+      "limit": "An event is at most {max} days",
       "range": "{start} → {end}",
       "pickDepartment": "Which department?",
       "book": "Book",
@@ -2159,7 +2159,7 @@
       "logistics_venue": "Logistics: venue",
       "logistics_buses_needed": "Logistics: buses",
       "details_points_tier": "Points tier",
-      "confirm_start_date": "Confirmation: first day",
+      "confirm_start_date": "Confirmation: the event's days",
       "confirm_end_date": "Confirmation: last day",
       "confirm_day_modes": "Confirmation: each day's mode",
       "confirm_daily_start_time": "Confirmation: start time",
@@ -2386,8 +2386,6 @@
         "where": "Where",
         "what": "What"
       },
-      "startDate": "First day",
-      "endDate": "Last day",
       "datesMoved": "Requested for {requested}. Confirming other dates moves the request on the calendar and emails the department.",
       "requestedTime": "Requested: {time}",
       "meetLink": "Google Meet link",
@@ -2400,14 +2398,14 @@
         "title": "Confirmed by Logistics",
         "by": "Confirmed by {name}",
         "dates": "Dates",
-        "time": "Time (every day)",
+        "time": "Time",
         "mode": "Mode",
         "place": "Place",
         "meet": "Google Meet",
         "type": "Event type",
         "reason": "Why it differs"
       },
-      "pickDates": "Set the start and end dates first.",
+      "pickDates": "Set the event's days first.",
       "titleFor": "Logistics' turn: confirm the event",
       "hintFor": "Logistics confirms what was actually booked. The form below is theirs; you can fill it in and confirm for them.",
       "asSuperAdmin": "Confirming for Logistics, as a super admin",
@@ -2418,8 +2416,7 @@
       "reason": "Reason for the change",
       "reasonPlaceholder": "The hall was taken that day, so the university offered…",
       "fields": {
-        "start_date": "first day",
-        "end_date": "last day",
+        "dates": "days",
         "day_modes": "each day's mode",
         "daily_start_time": "start time",
         "daily_end_time": "end time",
@@ -2766,13 +2763,14 @@
         "none": "Nothing changes"
       },
       "fields": {
+        "dates": "Days",
+        "start_date": "Start date",
+        "end_date": "End date",
         "title": "Event title",
         "description": "Description",
         "event_type": "Event type",
         "presenter_name": "Presenter",
         "presenter_email": "Presenter email",
-        "start_date": "Start date",
-        "end_date": "End date",
         "day_modes": "Attendance mode",
         "daily_start_time": "Start time",
         "daily_end_time": "End time",
@@ -3589,9 +3587,10 @@
     },
     "failed": "That didn't save. Try again.",
     "days": "{count, plural, one {One day} other {# days}}",
+    "daysApart": "{count, plural, other {# separate days}}",
     "book": {
       "start": "When is it?",
-      "hint": "Pick its day on the calendar, or its days if it takes more than one.",
+      "hint": "Pick its day on the calendar. If it takes more than one, pick the first day and the last.",
       "means": "We hold them for you until <b>{when}</b>. Send the event's details before then, or the days open up for others.",
       "button": "Hold and add details",
       "done": "Held for you. Add the details now"
@@ -3614,7 +3613,8 @@
       "ask": "Ask for an exception",
       "reopen": "Open this day",
       "reopened": "The day is open",
-      "reopenFailed": "Couldn't open the day. Try again."
+      "reopenFailed": "Couldn't open the day. Try again.",
+      "back": "Back to your days"
     },
     "ask": {
       "title": "Exception for {day}",
@@ -3624,7 +3624,8 @@
       "back": "Back",
       "sent": "Logistics has your request. The answer comes by email and here.",
       "failed": "The request didn't go out. Try again.",
-      "already": "Your department is waiting for an answer. You can ask for another day after that."
+      "already": "Your department is waiting for an answer. You can ask for another day after that.",
+      "titleDays": "{count, plural, other {Exception for # days}}"
     },
     "close": {
       "start": "Closing days?",
@@ -3760,7 +3761,7 @@
       },
       "late": {
         "q": "How many days can I book?",
-        "a": "Up to {max} days per event. A department holds one draft at a time: send or cancel it before the next."
+        "a": "Up to {max} days per event, in a row or apart. A department holds one draft at a time: send or cancel it before the next."
       },
       "hold": {
         "q": "My event lost its days. What now?",

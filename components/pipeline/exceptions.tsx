@@ -59,15 +59,10 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
   );
 }
 
-function useDates() {
-  const words = useJourneyWords();
-  return (x: BookingException) => (x.start_date === x.end_date ? words.day(x.start_date) : `${words.day(x.start_date)} - ${words.day(x.end_date)}`);
-}
-
 function Answer({ item: x }: { item: BookingException }) {
   const t = useTranslations("booking.exceptions");
   const departmentName = useDepartmentName();
-  const dates = useDates();
+  const words = useJourneyWords();
   const timeAgo = useTimeAgo();
   const answer = useAnswerException();
   const [declining, setDeclining] = React.useState(false);
@@ -85,7 +80,7 @@ function Answer({ item: x }: { item: BookingException }) {
     <li className="bg-surface flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[20px] p-4">
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-[17px] leading-snug font-extrabold">
-          <bdi>{departmentName(x.department)}</bdi> {t("wants", { day: dates(x) })}
+          <bdi>{departmentName(x.department)}</bdi> {t("wants", { day: words.dates(x.dates, { weekdays: true }) })}
         </p>
         <p className="mt-0.5 text-[15px] leading-relaxed">
           <bdi>{x.reason}</bdi>
@@ -131,7 +126,7 @@ const TONE = { pending: "blue", approved: "green", declined: "red", withdrawn: "
 
 function Asked({ item: x }: { item: BookingException }) {
   const t = useTranslations("booking.exceptions");
-  const dates = useDates();
+  const words = useJourneyWords();
   const withdraw = useWithdrawException();
   const onWithdraw = async () => {
     try {
@@ -144,7 +139,7 @@ function Asked({ item: x }: { item: BookingException }) {
   return (
     <li className="border-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3.5 last:border-b-0 sm:px-5">
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-[16px] font-extrabold">{dates(x)}</p>
+        <p className="text-[16px] font-extrabold">{words.dates(x.dates, { weekdays: true })}</p>
         <p className="text-ink-2 text-[14px]">
           <bdi>{x.answer || x.reason}</bdi>
         </p>

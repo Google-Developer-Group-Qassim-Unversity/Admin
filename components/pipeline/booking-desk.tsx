@@ -21,7 +21,8 @@ import { useAccess } from "@/hooks/use-access";
 import { useAskException, useBookingExceptions } from "@/hooks/use-booking-exceptions";
 import { useNow } from "@/hooks/use-now";
 import { useBanDays, useBlockMutation, useBookRequest } from "@/hooks/use-pipeline";
-import { useRangePicker } from "@/hooks/use-range-picker";
+import { useDayPicker } from "@/hooks/use-day-picker";
+import { isApart } from "@/lib/days";
 import { isolate, useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CalendarDay, PipelineMe } from "@/lib/pipeline-types";
@@ -86,7 +87,7 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
   const { max_booking_days: max, hold_hours: hours, lockout_days: lockout } = me.rules;
   const options = { overrideLockout: can("pipeline.override_lockout"), overrideBookings: can("pipeline.override_bookings") };
   const bookable = (day: CalendarDay) => canBook && isBookable(day, me, options);
-  const range = useRangePicker(max, bookable);
+  const picker = useDayPicker(max, bookable);
   const [refused, setRefused] = React.useState<CalendarDay | null>(null);
   const [asking, setAsking] = React.useState(false);
   const book = useBookRequest();
@@ -96,26 +97,24 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
   const own = me.departments.filter((d) => ownIds.has(d.id));
   const others = me.is_super_admin ? me.departments.filter((d) => !ownIds.has(d.id)) : [];
   const [departmentId, setDepartmentId] = React.useState(() => (own[0] ? String(own[0].id) : ""));
-  const days = [...range.selected].sort();
+  const days = picker.days;
 
+  // Looking at a day that can't be booked never costs the days already picked.
   const onDayClick = (day: CalendarDay, all: ReadonlyMap<string, CalendarDay>) => {
     setAsking(false);
-    if (bookable(day)) {
-      setRefused(null);
-      range.onDayClick(day, all);
-    } else {
-      range.reset();
-      setRefused(day);
-    }
+    if (!bookable(day)) return setRefused(day);
+    setRefused(null);
+    // From that answer, a picked day is the way back to the pick, not a day to leave out.
+    if (refused && picker.selected.has(day.date)) return;
+    picker.onDayClick(day, all);
   };
 
   const onBook = async () => {
-    if (!range.start || !range.end || !departmentId) return;
-    const [start, end] = [range.start, range.end];
+    if (!days.length || !departmentId) return;
     try {
-      await over.guard(start, end, undefined, async (bumps) => {
+      await over.guard(days, undefined, async (bumps) => {
         try {
-          const request = await book.mutateAsync({ departmentId: Number(departmentId), start, end, bumps });
+          const request = await book.mutateAsync({ departmentId: Number(departmentId), dates: days, bumps });
           toast.success(t("book.done"));
           router.push(`/pipeline/requests/${request.id}`);
         } catch (error) {
@@ -166,7 +165,15 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
   const until = words.when(new Date(now + hours * 3_600_000).toISOString());
   const panel = refused ? (
     asking && departmentId ? (
-      <AskPanel day={refused} departmentId={Number(departmentId)} department={pickDepartment} onDone={() => { setAsking(false); setRefused(null); }} />
+      <AskPanel
+        // With the days already picked, when they still fit one event together.
+        dates={days.length < max ? [...days, refused.date].sort() : [refused.date]}
+        departmentId={Number(departmentId)} department={pickDepartment} onDone={(sent) => {
+          setAsking(false);
+          setRefused(null);
+          if (sent) picker.reset();
+        }}
+      />
     ) : (
       <Refused
         day={refused}
@@ -175,12 +182,13 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
         onAsk={() => setAsking(true)}
         onReopened={() => {
           setRefused(null);
-          range.pick(refused.date);
+          if (days.length < max) picker.pick([...days, refused.date].sort());
         }}
+        onBack={days.length ? () => setRefused(null) : undefined}
       />
     )
   ) : days.length ? (
-    <Panel tone="yellow" title={t("days", { count: days.length })}>
+    <Panel tone="yellow" title={t(isApart(days) ? "daysApart" : "days", { count: days.length })}>
       <DayTiles days={days} />
       {pickDepartment}
       <p className="text-[16px] leading-relaxed font-medium text-pretty">{t.rich("book.means", { when: until, b: (c) => <b>{c}</b> })}</p>
@@ -202,9 +210,9 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
         answered={refused ? `no-${refused.date}-${asking}` : days.join()}
         calendar={
           <BookingCalendar
-            selected={refused ? new Set([refused.date]) : range.selected}
-            range={{ start: range.start, end: range.end }}
-            flash={range.flash}
+            // Only days that will be booked are marked as picked; the panel names the refused one.
+            selected={refused && !days.length ? new Set([refused.date]) : picker.selected}
+            flash={picker.flash}
             onDayClick={onDayClick}
             showNotes={false}
             ownIds={ownIds}
@@ -228,12 +236,15 @@ function Refused({
   canAsk,
   onAsk,
   onReopened,
+  onBack,
 }: {
   day: CalendarDay;
   lockout: number;
   canAsk: boolean;
   onAsk: () => void;
   onReopened: () => void;
+  /** Back to the days already picked. */
+  onBack?: () => void;
 }) {
   const t = useTranslations("booking.no");
   const words = useJourneyWords();
@@ -266,6 +277,7 @@ function Refused({
             </Link>
           </Button>
         ) : null}
+        {onBack ? <BackToDays onBack={onBack} /> : null}
       </Panel>
     );
   }
@@ -296,12 +308,32 @@ function Refused({
           </Button>
         </>
       ) : null}
+      {onBack ? <BackToDays onBack={onBack} /> : null}
     </Panel>
   );
 }
 
+function BackToDays({ onBack }: { onBack: () => void }) {
+  const t = useTranslations("booking.no");
+  return (
+    <Button size="xl" variant="ghost" onClick={onBack}>
+      {t("back")}
+    </Button>
+  );
+}
+
 /** Asking Logistics for a day that is too soon or closed. */
-function AskPanel({ day, departmentId, department, onDone }: { day: CalendarDay; departmentId: number; department: React.ReactNode; onDone: () => void }) {
+function AskPanel({
+  dates,
+  departmentId,
+  department,
+  onDone,
+}: {
+  dates: string[];
+  departmentId: number;
+  department: React.ReactNode;
+  onDone: (sent: boolean) => void;
+}) {
   const t = useTranslations("booking.ask");
   const words = useJourneyWords();
   const ask = useAskException();
@@ -310,16 +342,17 @@ function AskPanel({ day, departmentId, department, onDone }: { day: CalendarDay;
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await ask.mutateAsync({ department_id: departmentId, start_date: day.date, end_date: day.date, reason: reason.trim() });
+      await ask.mutateAsync({ department_id: departmentId, dates, reason: reason.trim() });
       toast.success(t("sent"));
-      onDone();
+      onDone(true);
     } catch (error) {
       toast.error(message(error, t("failed")));
     }
   };
   return (
-    <Panel tone="blue" title={t("title", { day: words.day(day.date) })}>
+    <Panel tone="blue" title={dates.length > 1 ? t("titleDays", { count: dates.length }) : t("title", { day: words.day(dates[0]) })}>
       <form onSubmit={send} className="flex flex-col gap-4">
+        {dates.length > 1 ? <DayTiles days={dates} /> : null}
         {department}
         {waiting ? (
           <p className="text-[16px] font-medium">{t("already")}</p>
@@ -334,7 +367,7 @@ function AskPanel({ day, departmentId, department, onDone }: { day: CalendarDay;
             {ask.isPending ? <Loader2 className="animate-spin" /> : <Send className="rtl:-scale-x-100" />}
             {t("send")}
           </Button>
-          <Button type="button" size="xl" variant="ghost" onClick={onDone}>
+          <Button type="button" size="xl" variant="ghost" onClick={() => onDone(false)}>
             {t("back")}
           </Button>
         </div>
@@ -348,22 +381,23 @@ export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
   const t = useTranslations("booking");
   const today = new Date().toLocaleDateString("en-CA");
   const closable = (day: CalendarDay) => day.date >= today && day.status !== "banned";
-  const range = useRangePicker(null, closable);
+  const words = useJourneyWords();
+  const picker = useDayPicker(null, closable);
   const [closed, setClosed] = React.useState<CalendarDay | null>(null);
   const [taken, setTaken] = React.useState<ReadonlySet<string>>(new Set());
   const [reason, setReason] = React.useState("");
   const ban = useBanDays();
-  const days = [...range.selected].sort();
+  const days = picker.days;
   const hit = days.filter((d) => taken.has(d)).length;
 
   const onDayClick = (day: CalendarDay, all: ReadonlyMap<string, CalendarDay>) => {
     setTaken((current) => new Set([...current, ...[...all.values()].filter((d) => d.requests?.length).map((d) => d.date)]));
     if (day.status === "banned") {
-      range.reset();
+      picker.reset();
       setClosed(day);
     } else {
       setClosed(null);
-      range.onDayClick(day, all);
+      picker.onDayClick(day, all);
     }
   };
   const close = async (e: React.FormEvent) => {
@@ -371,7 +405,7 @@ export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
     try {
       const result = await ban.mutateAsync({ dates: days, reason: reason.trim() });
       toast.success(t("close.done", { count: result.count }));
-      range.reset();
+      picker.reset();
       setReason("");
     } catch (error) {
       toast.error(message(error, t("failed")));
@@ -383,8 +417,7 @@ export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
       answered={closed ? `closed-${closed.date}` : days.join()}
       calendar={
         <BookingCalendar
-          selected={closed ? new Set([closed.date]) : range.selected}
-          range={{ start: range.start, end: range.end }}
+          selected={closed ? new Set([closed.date]) : picker.selected}
           onDayClick={onDayClick}
           isSelectable={(day) => day.date >= today}
           ownIds={ownIds}
@@ -396,7 +429,7 @@ export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
         ) : days.length ? (
           <Panel tone="red" title={t("days", { count: days.length })}>
             <form onSubmit={close} className="flex flex-col gap-4">
-              {days.length <= 6 ? <DayTiles days={days} /> : <DayTiles days={[days[0], days[days.length - 1]]} />}
+              {days.length <= 6 ? <DayTiles days={days} /> : <p className="tabular text-[17px] font-bold text-pretty">{words.dates(days)}</p>}
               {hit ? (
                 <p className="bg-surface flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[15px] font-bold">
                   <CalendarX2 className="mt-1 size-4 shrink-0" aria-hidden="true" />

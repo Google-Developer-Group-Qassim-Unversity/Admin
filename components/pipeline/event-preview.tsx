@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarDays,
   Clock,
@@ -25,6 +25,8 @@ import {
   type EventLevel,
   type MeetingUrlVisibility,
 } from "@/lib/api-types";
+import { daysText, isApart } from "@/lib/days";
+import { intlLocale } from "@/lib/format";
 import type {
   EventRequestDetail,
   LogisticsConfirmation,
@@ -194,6 +196,9 @@ export function EventPreview({
   const url = posterUrl(event);
   const start = parseLocalDateTime(event.start_datetime);
   const end = parseLocalDateTime(event.end_datetime);
+  const locale = useLocale();
+  const eventDays = event.days.map((day) => day.date);
+  const apart = isApart(eventDays);
   const online = event.location_type === "online";
   const link =
     shownVisibility(event) === "hidden"
@@ -244,7 +249,7 @@ export function EventPreview({
           </h4>
           <dl className="flex flex-col gap-1.5 text-[14px]">
             <PreviewFact icon={CalendarDays} label={t("factWhen")}>
-              {dates.range(start, end)}
+              {apart ? daysText(eventDays, intlLocale(locale), { weekdays: true }) : dates.range(start, end)}
             </PreviewFact>
             <PreviewFact icon={Clock} label={t("factTime")}>
               <span className="tabular">

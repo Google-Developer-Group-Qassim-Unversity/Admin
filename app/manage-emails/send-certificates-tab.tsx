@@ -56,7 +56,7 @@ import { useFormatters } from "@/lib/format";
 
 /** "9 Oct 2026", or a range written the way the reader's language writes ranges. */
 function formatEventDate(event: Event, fmt: ReturnType<typeof useFormatters>): string {
-  return fmt.range(event.start_datetime, event.end_datetime);
+  return fmt.eventDays(event);
 }
 
 function toDateString(datetime: string): string {

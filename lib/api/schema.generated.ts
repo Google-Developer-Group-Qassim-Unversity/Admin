@@ -2788,7 +2788,7 @@ export interface paths {
         };
         /**
          * Get Pipeline Overlaps
-         * @description The requests a super admin would bump by booking ``from``..``to``, and who each email goes to.
+         * @description The requests a super admin would bump by booking ``dates`` (or ``from``..``to``), and who each email goes to.
          */
         get: operations["get_pipeline_overlaps_pipeline_overlaps_get"];
         put?: never;
@@ -3030,7 +3030,7 @@ export interface paths {
         put?: never;
         /**
          * Book Event Request
-         * @description Book a date range: a new draft that holds those days for 24 hours.
+         * @description Book days, in a row or not: a new draft that holds them for 24 hours.
          *
          *     A super admin may book over other requests, saying in ``bumps`` what happens to each.
          */
@@ -3945,6 +3945,8 @@ export interface components {
             member_action_id?: number | null;
             /** Partner Department Ids */
             partner_department_ids?: number[] | null;
+            /** Dates */
+            dates?: string[] | null;
             /** Start Date */
             start_date?: string | null;
             /** End Date */
@@ -3998,18 +4000,14 @@ export interface components {
          * @description Ask for days the department can't book itself.
          */
         AskExceptionRequest: {
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
             /** Department Id */
             department_id: number;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
             /** Reason */
             reason: string;
         };
@@ -4466,18 +4464,14 @@ export interface components {
         };
         /** BookRequest */
         BookRequest: {
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
             /** Department Id */
             department_id: number;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
             /** Bumps */
             bumps?: {
                 [key: string]: components["schemas"]["BumpOutcome"];
@@ -4488,6 +4482,8 @@ export interface components {
             /** Id */
             id: string;
             department: components["schemas"]["PipelineDepartment"];
+            /** Dates */
+            dates: string[];
             /**
              * Start Date
              * Format: date
@@ -5920,6 +5916,8 @@ export interface components {
             stage: components["schemas"]["EventRequestStage"];
             /** Title */
             title: string | null;
+            /** Dates */
+            dates: string[] | null;
             /** Start Date */
             start_date: string | null;
             /** End Date */
@@ -6020,6 +6018,8 @@ export interface components {
             stage: components["schemas"]["EventRequestStage"];
             /** Title */
             title: string | null;
+            /** Dates */
+            dates: string[] | null;
             /** Start Date */
             start_date: string | null;
             /** End Date */
@@ -7386,7 +7386,7 @@ export interface components {
         };
         /**
          * OverlapResponse
-         * @description What booking ``from``..``to`` would bump. A published event cannot be bumped: the booking is refused.
+         * @description What booking these days would bump. A published event cannot be bumped: the booking is refused.
          */
         OverlapResponse: {
             /** Requests */
@@ -7632,6 +7632,8 @@ export interface components {
             occurred_at: string;
             /** End Datetime */
             end_datetime?: string | null;
+            /** Dates */
+            dates?: string[] | null;
             /** Event Id */
             event_id?: number | null;
             /** Bonus Id */
@@ -7761,16 +7763,12 @@ export interface components {
         PushKind: "reminder" | "accepted" | "points" | "new_event" | "broadcast" | "event_updated" | "event_cancelled" | "event_live" | "registration_closing" | "certificate" | "event_content" | "weekly_summary" | "welcome" | "rank_top5" | "rank_first" | "rank_left";
         /** RedateRequest */
         RedateRequest: {
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
+            /** Dates */
+            dates?: string[] | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
             /** Bumps */
             bumps?: {
                 [key: string]: components["schemas"]["BumpOutcome"];
@@ -7928,6 +7926,8 @@ export interface components {
              * Format: date-time
              */
             end_datetime: string;
+            /** Days */
+            days: components["schemas"]["EventDay_model"][];
             /** Image Url */
             image_url: string | null;
             /** Meeting Url */
@@ -15052,9 +15052,11 @@ export interface operations {
     };
     get_pipeline_overlaps_pipeline_overlaps_get: {
         parameters: {
-            query: {
-                from: string;
-                to: string;
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                /** @description The exact days, one each */
+                dates?: string[] | null;
                 /** @description The request being re-dated, which never bumps itself */
                 ignore?: string | null;
             };

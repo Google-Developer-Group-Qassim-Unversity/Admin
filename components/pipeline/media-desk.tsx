@@ -11,7 +11,7 @@ import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/p
 import { Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { PointsTag } from "@/components/pipeline/delivery-points";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
+import { useFormatDays, useFormatTimeRange } from "@/components/pipeline/shared";
 import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -304,7 +304,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
   const tc = useTranslations("pipeline.confirm.summary");
   const tp = useTranslations("pipeline.poster");
   const td = useTranslations("pipeline.details");
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const formatTimes = useFormatTimeRange();
   const design = request.tasks.find((x) => x.team === "design");
   const logistics = request.tasks.find((x) => x.team === "logistics");
@@ -342,7 +342,7 @@ export function MediaReceives({ request }: { request: EventRequestDetail }) {
           {confirmed ? (
             <dl className="grid grid-cols-[fit-content(55%)_minmax(0,1fr)] gap-x-1">
               <Fact term={tc("dates")}>
-                <span className="tabular">{confirmed.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : "-"}</span>
+                <span className="tabular">{formatDays(confirmed.dates)}</span>
               </Fact>
               <Fact term={tc("time")}>
                 <span className="tabular">{formatTimes(confirmed.daily_start_time, confirmed.daily_end_time)}</span>

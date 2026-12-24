@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleCheck, ExternalLink, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -12,34 +11,26 @@ import { DraftSaveStatus, useAutosavedDraft, useDraftSave } from "@/components/p
 import { Choice, ChoiceSelect, Field, FormSection, MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { MeetMark } from "@/components/pipeline/meet-mark";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
-import { useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
+import { isBookable, useFormatDays, useFormatTimeRange } from "@/components/pipeline/shared";
+import { DatesField, modesFor } from "@/components/pipeline/dates-field";
 import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAccess } from "@/hooks/use-access";
 import { pipelineKeys, useCompleteTask, useGenerateMeet, useSaveDeliverable } from "@/hooks/use-pipeline";
 import {
   EVENT_TYPES,
   VENUES,
   type ConfirmedField,
+  type CalendarDay,
   type DayMode,
   type EventRequestDetail,
   type LogisticsConfirmation as Confirmation,
+  type PipelineMe,
 } from "@/lib/pipeline-types";
 import { intlLocale, isolate } from "@/lib/format";
 import { isOfficialAllOnlineConflict } from "@/lib/official-event";
-
-// A typo in a date field must not render a year of day rows.
-const MAX_DAY_ROWS = 14;
-
-function daysBetween(start: string | null, end: string | null): string[] {
-  if (!start || !end || end < start) return [];
-  const days = [];
-  for (let d = parseISO(start); format(d, "yyyy-MM-dd") <= end && days.length < MAX_DAY_ROWS; d = addDays(d, 1)) {
-    days.push(format(d, "yyyy-MM-dd"));
-  }
-  return days;
-}
 
 const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
@@ -55,21 +46,21 @@ const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
  * that email too; for an online day, a Meet link can be made on the club's
  * calendar instead of pasted.
  */
-export function LogisticsConfirmation({ request }: { request: EventRequestDetail }) {
+export function LogisticsConfirmation({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const task = request.tasks.find((t) => t.team === "logistics");
   if (!task || task.status === "brief" || !task.deliverable) return null;
-  if (request.actions.complete.includes("logistics")) return <ConfirmationForm request={request} />;
+  if (request.actions.complete.includes("logistics")) return <ConfirmationForm request={request} me={me} />;
   if (task.status === "done") return <ConfirmationSummary request={request} />;
   return null;
 }
 
-function ConfirmationForm({ request }: { request: EventRequestDetail }) {
+function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const t = useTranslations("pipeline.confirm");
   const td = useTranslations("pipeline.details");
   const tb = useTranslations("pipeline.briefs");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const task = request.tasks.find((x) => x.team === "logistics")!;
   const save = useSaveDeliverable(request.id, "logistics");
   const complete = useCompleteTask(request.id);
@@ -84,11 +75,8 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
     server: task.deliverable as unknown as Confirmation,
     enabled: true,
     save: (value) => {
-      const days = daysBetween(value.start_date, value.end_date);
-      const modes = Object.fromEntries(Object.entries(value.day_modes ?? {}).filter(([day]) => days.includes(day)));
       return save.mutateAsync({
         ...value,
-        day_modes: Object.keys(modes).length ? modes : null,
         venue: value.venue || null,
         room: value.room || null,
         meet_link: value.meet_link?.trim() || null,
@@ -101,16 +89,20 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
   const set = <K extends keyof Confirmation>(key: K, value: Confirmation[K]) =>
     draft.update((d) => ({ ...d, [key]: value }));
 
-  const days = daysBetween(form.start_date, form.end_date);
+  const days = form.dates ?? [];
   const modes = new Set(days.map((day) => form.day_modes?.[day]).filter(Boolean));
   const officialAllOnline = isOfficialAllOnlineConflict(request.details.is_official, form.day_modes, days);
   const venueIsListed = !form.venue || VENUES.includes(form.venue);
   const [otherVenue, setOtherVenue] = React.useState(!venueIsListed);
   const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
-  const datesMoved =
-    !!form.start_date &&
-    !!form.end_date &&
-    (form.start_date !== request.start_date || form.end_date !== request.end_date);
+  const datesMoved = !!request.dates && days.length > 0 && days.join() !== request.dates.join();
+  const { can } = useAccess();
+  const isSelectable = (day: CalendarDay) =>
+    isBookable(day, me, {
+      overrideLockout: request.actions.can_override_lockout ?? can("pipeline.override_lockout"),
+      overrideBookings: false,
+      ownRequestId: request.id,
+    });
   const formatTimes = useFormatTimeRange();
   const requestedTime = formatTimes(request.details.daily_start_time, request.details.daily_end_time);
   const timeChanged =
@@ -119,12 +111,15 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
   const busy = state === "saving" || complete.isPending || generateMeet.isPending;
   // What differs from the request: the backend's list from the last save, plus what is typed and not saved yet.
   const changed = new Set<ConfirmedField>(task.confirmation_changes as ConfirmedField[]);
-  if (request.start_date && form.start_date && form.start_date !== request.start_date) changed.add("start_date");
-  if (request.end_date && form.end_date && form.end_date !== request.end_date) changed.add("end_date");
+  // The backend names the first and last day beside the days themselves; here they are one thing.
+  changed.delete("start_date");
+  changed.delete("end_date");
+  if (datesMoved) changed.add("dates");
+  else changed.delete("dates");
   if (request.details.daily_start_time && form.daily_start_time && hhmm(form.daily_start_time) !== hhmm(request.details.daily_start_time)) changed.add("daily_start_time");
   if (request.details.daily_end_time && form.daily_end_time && hhmm(form.daily_end_time) !== hhmm(request.details.daily_end_time)) changed.add("daily_end_time");
   const canGenerate =
-    !!form.start_date && !!form.end_date && !!form.daily_start_time && !!form.daily_end_time && !busy;
+    days.length > 0 && !!form.daily_start_time && !!form.daily_end_time && !busy;
 
   const onGenerateMeet = async () => {
     // The link is made from the saved dates and times, so they go up first.
@@ -189,20 +184,30 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 
         <div className="bg-card ring-line flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
           <FormSection title={t("sections.when")}>
-            <div className="grid grid-cols-2 gap-4 md:max-w-md">
-              <Field label={t("startDate")} name="confirm.start_date">
-                <FieldChangedTag change={lastChange} field="start_date" />
-                <Input type="date" value={form.start_date ?? ""} onChange={(e) => set("start_date", e.target.value || null)} />
-              </Field>
-              <Field label={t("endDate")} name="confirm.end_date">
-                <FieldChangedTag change={lastChange} field="end_date" />
-                <Input type="date" value={form.end_date ?? ""} onChange={(e) => set("end_date", e.target.value || null)} />
-              </Field>
-            </div>
-            {datesMoved && request.start_date ? (
+            <Field label={t("summary.dates")} name="confirm.start_date">
+              {/* Only the first or only the last day moving is said on its own. */}
+              {["dates", "start_date", "end_date"].map((field) => (
+                <FieldChangedTag key={field} change={lastChange} field={field} />
+              ))}
+              <DatesField
+                value={days}
+                onChange={(dates) =>
+                  draft.update((d) => ({
+                    ...d,
+                    dates,
+                    start_date: dates[0],
+                    end_date: dates[dates.length - 1],
+                    day_modes: modesFor<DayMode>(dates, d.day_modes, "on_site"),
+                  }))
+                }
+                maxDays={me.rules.max_booking_days}
+                isSelectable={isSelectable}
+              />
+            </Field>
+            {datesMoved ? (
               <p className="bg-yellow-soft text-yellow-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
                 <Info className="mt-0.5 size-4 shrink-0" />
-                <span className="tabular">{t("datesMoved", { requested: formatRange(request.start_date, request.end_date) })}</span>
+                <span className="tabular">{t("datesMoved", { requested: formatDays(request.dates) })}</span>
               </p>
             ) : null}
             <Field label={td("dayModes")} name="confirm.day_modes">
@@ -383,7 +388,7 @@ function ConfirmationForm({ request }: { request: EventRequestDetail }) {
 function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.confirm");
   const td = useTranslations("pipeline.details");
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const formatTimes = useFormatTimeRange();
   const task = request.tasks.find((x) => x.team === "logistics")!;
   const confirmed = task.deliverable as unknown as Confirmation;
@@ -391,7 +396,7 @@ function ConfirmationSummary({ request }: { request: EventRequestDetail }) {
   const place = [confirmed.venue, confirmed.room].filter(Boolean).join(" · ");
 
   const rows: [string, React.ReactNode][] = [
-    [t("summary.dates"), <span key="dates" className="tabular">{confirmed.start_date ? formatRange(confirmed.start_date, confirmed.end_date) : "-"}</span>],
+    [t("summary.dates"), <span key="dates" className="tabular">{formatDays(confirmed.dates)}</span>],
     [t("summary.time"), <span key="time" className="tabular">{formatTimes(confirmed.daily_start_time, confirmed.daily_end_time)}</span>],
     [t("summary.mode"), [...modes].map((m) => td(`modes.${m}`)).join(" + ") || "-"],
   ];
