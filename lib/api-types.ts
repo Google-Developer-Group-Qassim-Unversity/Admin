@@ -498,3 +498,11 @@ export type DeletionResourcePage = Schema<"DeletionResourcePage">;
 export type GoogleFormsAuthSource = Schema<"GoogleFormsAuthStatusResponse">["source"];
 export type GoogleFormsAuthStatus = Required<Schema<"GoogleFormsAuthStatusResponse">>;
 export type GoogleFormsAuthStartResponse = Schema<"GoogleFormsAuthStartResponse">;
+
+/** The emails that ask members to connect a personal account before their university email ends. */
+export interface ExpiryReminder {
+  enabled: boolean;
+  changed_at: string | null;
+  /** How many members would get one today; null when it couldn't be counted. */
+  reach: number | null;
+}
