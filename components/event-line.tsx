@@ -138,7 +138,7 @@ export function EventLine({
               type="button"
               aria-expanded={false}
               onClick={() => setPicked({ at, key: chapter.key })}
-              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-xl px-2 py-1.5 text-start transition-colors outline-none focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
+              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 flex-auto flex-col justify-center gap-1.5 rounded-xl px-2 py-1.5 text-start transition-colors outline-none focus-visible:outline-2 md:flex-1 md:items-stretch md:justify-start md:gap-0 md:py-3"
             >
               <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold md:mb-3.5", done && "text-green-ink")}>
                 {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
