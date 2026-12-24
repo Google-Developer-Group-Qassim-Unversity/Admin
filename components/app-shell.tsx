@@ -215,16 +215,20 @@ function useWaiting(): Record<string, number> {
 /** What starts every event: the booking calendar, in booking mode. */
 const BOOK_HREF = "/pipeline?book=1";
 
-function BrandBlock({ size = "md" }: { size?: "md" | "lg" }) {
+const BRAND_LINK =
+  "hover:bg-surface-3/60 focus-visible:outline-ring rounded-lg transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2";
+
+/** The logo and the club's name: one link home. */
+function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigate?: () => void }) {
   const t = useTranslations("nav");
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <Link href="/" onClick={onNavigate} aria-label={t("goHome")} className={cn(BRAND_LINK, "flex w-fit max-w-full min-w-0 items-center gap-3 px-2 py-1.5 text-start")}>
       <GdgLogo height={size === "lg" ? 26 : 22} priority />
-      <div className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-col">
         <span className="truncate text-lg leading-[22px] font-extrabold">{t("brand")}</span>
         <span className="text-ink-3 truncate text-[13px] leading-4 font-medium">{t("consoleLabel")}</span>
-      </div>
-    </div>
+      </span>
+    </Link>
   );
 }
 
@@ -235,9 +239,7 @@ function Sidebar() {
   return (
     <aside className="bg-sidebar z-[41] w-[256px] shrink-0 max-lg:hidden">
       <div className="sticky top-0 flex h-svh flex-col gap-5 px-4 pt-6 pb-4">
-      <div className="px-2">
-        <BrandBlock size="lg" />
-      </div>
+      <BrandBlock size="lg" />
       {can("pipeline.request") ? (
         <Button asChild size="lg" className="w-full">
           <Link href={BOOK_HREF} prefetch>
@@ -376,10 +378,9 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
       closeLabel={tc("actions.close")}
       className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-4xl border-t-0 p-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      <SheetHeader className="px-5 pt-3 pb-4">
-        <SheetTitle>
-          <BrandBlock />
-        </SheetTitle>
+      <SheetHeader className="px-3 pt-3 pb-4">
+        <SheetTitle className="sr-only">{t("more")}</SheetTitle>
+        <BrandBlock onNavigate={onNavigate} />
         <SheetDescription className="sr-only">{t("more")}</SheetDescription>
       </SheetHeader>
 
@@ -435,7 +436,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
   return (
     <header className="bg-background sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-20 lg:ps-7 lg:pe-7">
-        <Link href="/" className="-ms-1 flex shrink-0 rounded-lg p-1 lg:hidden" aria-label={t("brand")}>
+        <Link href="/" className={cn(BRAND_LINK, "-ms-2 grid size-11 shrink-0 place-items-center lg:hidden")} aria-label={t("goHome")}>
           <GdgLogo height={24} priority />
         </Link>
 

@@ -239,6 +239,7 @@
     }
   },
   "nav": {
+    "goHome": "GDG Qassim, go to home",
     "bookShort": "Book",
     "searchShort": "Search",
     "clubStructure": "Club Structure",
