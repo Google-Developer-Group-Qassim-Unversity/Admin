@@ -125,7 +125,7 @@ function JourneyList({ journeys, empty, isPending, showDepartment }: { journeys:
           <JourneyHead />
           <ul>
             {journeys.map((j) => (
-              <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} />
+              <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} plain />
             ))}
           </ul>
         </>

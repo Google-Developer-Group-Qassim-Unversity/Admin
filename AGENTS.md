@@ -34,7 +34,7 @@ this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.
 
 ## UI work follows DESIGN.md
 
-Admin has one look, الشريط. Read `DESIGN.md` before touching UI, and finish with its §7 checklist. Extend
+Admin has one look, taken from the club's posters. Read `DESIGN.md` before touching UI, and finish with its §7 checklist. Extend
 that look; don't invent another one.
 A feature change isn't done until its line on the help page is right: `/guide` ("كيف يمشي النادي"), whose
 text is under `guide` in both message files.

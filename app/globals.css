@@ -474,19 +474,6 @@
   }
 }
 
-/* The ribbon draws itself once when a page opens, up to where the event is. */
-@keyframes ribbon-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@utility animate-ribbon {
-  stroke-dasharray: 1;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ribbon-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
-    animation-delay: var(--delay, 0ms);
-  }
-}
 /* The coin answers a tap on the points stepper. */
 @keyframes coin-bump {
   40% {

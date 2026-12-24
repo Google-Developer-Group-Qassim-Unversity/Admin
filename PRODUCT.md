@@ -80,10 +80,10 @@ with a penalty clock) rather than a generic event tool.
 
 - The GDG logo (`public/gdg.png`, the four-colour chevrons) is the
   app's main logo.
-- The visual identity is **الشريط**, the console's own look in the club's colours.
-  It is recorded in `DESIGN.md`; new work extends it. It should be rich and
-  polished, and never brown or muddy.
-- Fonts: Tajawal for Arabic, Google Sans for Latin and digits.
+- The visual identity follows the club's posters: flat colour, the club's shapes,
+  no effects. It is recorded in `DESIGN.md`; new work extends it. It should be
+  lively, and never brown, muddy, grey or shiny.
+- Font: IBM Plex Sans Arabic, for both scripts.
 
 ## Evidence on Hand
 

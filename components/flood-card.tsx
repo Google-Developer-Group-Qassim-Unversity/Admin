@@ -20,14 +20,6 @@ export function FloodCard({
   return <Comp data-tone={tone} className={cn("flood relative isolate overflow-hidden rounded-4xl", className)} {...props} />;
 }
 
-// TEMP until event-flow lands: components/journey.tsx still imports these.
-export function LoopArt(_: { className?: string }) {
-  return null;
-}
-export function LoopArtWide(_: { className?: string }) {
-  return null;
-}
-
 /** The club's four faces. `happy` when all is done, `sleep` when nothing is on, `lost` when a page isn't there. */
 export function Faces({ mood = "happy", className }: { mood?: "happy" | "sleep" | "lost"; className?: string }) {
   const at = {
