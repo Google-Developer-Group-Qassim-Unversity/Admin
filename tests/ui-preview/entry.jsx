@@ -39,6 +39,8 @@ import PointsManagePage from "@/app/points/manage/page";
 import MonthlyTargetsPage from "@/app/points/targets/page";
 import ManageEmailsPage from "@/app/manage-emails/page";
 import MagazinesPage from "@/app/magazines/page";
+import ProjectsPage from "@/app/projects/page";
+import ProjectPage from "@/app/projects/[id]/page";
 import SettingsPage from "@/app/settings/page";
 import SemestersPage from "@/app/settings/semesters/page";
 import QRDisplayPage from "@/app/(minimal)/qr-display/page";
@@ -99,6 +101,8 @@ const ROUTES = [
   ["/points/targets", points(MonthlyTargetsPage)],
   ["/manage-emails", ManageEmailsPage],
   ["/magazines", MagazinesPage],
+  ["/projects", ProjectsPage],
+  ["/projects/:id", ProjectPage],
   ["/settings", SettingsPage],
   ["/settings/semesters", SemestersPage],
 ];

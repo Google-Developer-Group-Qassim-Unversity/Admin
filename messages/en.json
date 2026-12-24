@@ -275,7 +275,8 @@
       "media": "Media tasks"
     },
     "tasksShort": "Tasks",
-    "clubShort": "Club"
+    "clubShort": "Club",
+    "projects": "Projects"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -2943,7 +2944,8 @@
         "points": "Points",
         "people": "People and structure",
         "pipeline": "Booking and preparing events",
-        "system": "System"
+        "system": "System",
+        "projects": "Projects"
       },
       "lockedStaff": "Everyone on staff has this",
       "lockedShared": "Every leader has this",
@@ -2997,7 +2999,8 @@
         "points": "Points",
         "people": "People and structure",
         "pipeline": "Booking and preparing events",
-        "system": "System"
+        "system": "System",
+        "projects": "Projects"
       },
       "heldLabel": "Permissions held",
       "heldValue": "{held} of {total}",
@@ -3787,6 +3790,10 @@
         "q": "How do points work?",
         "a": "Every event has a value per person and one for the department. They count as soon as attendance is recorded, and you can change them at the Points stop on the event's page."
       },
+      "projects": {
+        "q": "How do members' projects get in the gallery?",
+        "a": "A member sends a project from the course or bootcamp's page on the site, and the event's department sees it on the Projects page. Read it and publish it, or send it back with the reason. A published project can be hidden from its own page."
+      },
       "direct": {
         "q": "The event already happened. How do I record it?",
         "a": "On the booking page choose \"Set it up yourself\". You can pick a past day. Super admins and anyone allowed to skip the teams have it. Then attendance and points work as usual."
@@ -3926,5 +3933,171 @@
     "showAll": "All {count}",
     "practical": "Specialised departments",
     "administrative": "Administrative departments"
+  },
+  "projects": {
+    "title": "Projects",
+    "comma": ", ",
+    "views": {
+      "label": "What to look at",
+      "projects": "Projects",
+      "events": "Events",
+      "numbers": "Numbers"
+    },
+    "filterLabel": "Project status",
+    "filters": {
+      "pending": "Waiting for review",
+      "approved": "In the gallery",
+      "hidden": "Hidden",
+      "rejected": "Sent back"
+    },
+    "empty": {
+      "pending": "No project is waiting for review.",
+      "approved": "No projects in the gallery yet.",
+      "hidden": "No hidden projects.",
+      "rejected": "No projects are back with their owners."
+    },
+    "noMatch": "No project matches.",
+    "search": "Search by project or owner",
+    "event": "Event",
+    "allEvents": "All events",
+    "sentAgo": "Sent {ago}",
+    "publishedAgo": "Published {ago}",
+    "round": "Attempt {round}",
+    "featured": "Featured",
+    "editedSince": "Edited since",
+    "editedAgo": "The owner edited it {ago}",
+    "loadFailed": "Couldn't load the projects",
+    "projectLoadFailed": "Couldn't load the project",
+    "notFound": "This project isn't here. Its owner may have deleted it.",
+    "checkConnection": "Check your connection and try again.",
+    "saveFailed": "The change wasn't saved. Try again.",
+    "refused": {
+      "project_changed": "The owner edited the project while you were reading. This is the new version.",
+      "project_not_pending": "Someone already reviewed this project.",
+      "own_project": "This is your own project, so someone else has to review it.",
+      "project_not_published": "This project isn't in the gallery right now."
+    },
+    "backToList": "All projects",
+    "approve": "Publish",
+    "reject": "Send back",
+    "approved": "Published in the gallery",
+    "rejected": "Sent back to its owner",
+    "state": {
+      "yours": "Waiting for your decision",
+      "sent": "Sent {ago}",
+      "sentAgain": "Attempt {round}, sent {ago}"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending": "Waiting for review",
+      "approved": "In the gallery",
+      "rejected": "Sent back",
+      "hidden": "Hidden"
+    },
+    "openPublic": "Open on the site",
+    "imageAlt": "Project image {number}",
+    "links": "Links",
+    "code": "Code on GitHub",
+    "facts": {
+      "owner": "Owner",
+      "teammates": "Team",
+      "event": "Event",
+      "department": "Department",
+      "type": "Type",
+      "sent": "Sent"
+    },
+    "types": {
+      "software": "Software",
+      "ai": "AI",
+      "hardware": "Hardware",
+      "design": "Design",
+      "research": "Research",
+      "other": "Other"
+    },
+    "controls": "Project options",
+    "visible": "Shown in the gallery",
+    "feature": "Featured at the top",
+    "shown": "Now shown in the gallery",
+    "hidden": "Hidden from the gallery",
+    "nowFeatured": "Featured at the top of the gallery",
+    "notFeatured": "No longer featured",
+    "saving": "Saving...",
+    "delete": "Delete project",
+    "deleted": "Project deleted",
+    "approveDialog": {
+      "title": "Publish this project?",
+      "body": "{team, plural, =0 {“{name}” goes in the gallery, and its owner gets an email.} other {“{name}” goes in the gallery, and its owner and team get an email.}}"
+    },
+    "rejectDialog": {
+      "title": "What does it need?",
+      "body": "{owner} gets your note by email, and can edit the project and send it again.",
+      "reason": "Reason",
+      "placeholder": "For example: add a picture of it running, and explain how to start it."
+    },
+    "deleteDialog": {
+      "title": "Delete this project?",
+      "body": "“{name}” and its images are deleted for good. This can't be undone."
+    },
+    "history": {
+      "title": "History",
+      "showAll": "Show all {count}",
+      "sent": "sent the project",
+      "sentAgain": "sent it again",
+      "approved": "published the project",
+      "rejected": "sent the project back",
+      "unknown": "Someone"
+    },
+    "events": {
+      "intro": "Courses and bootcamps take projects by themselves. Turn it on for any other event, or off to stop one.",
+      "search": "Search events",
+      "loadFailed": "Couldn't load the events",
+      "empty": "No published events.",
+      "noMatch": "No event by that name.",
+      "count": "{count, plural, one {# project} other {# projects}}",
+      "opened": "It now takes projects",
+      "closed": "It stopped taking projects"
+    },
+    "numbers": {
+      "loadFailed": "Couldn't load the numbers",
+      "none": "None yet",
+      "of": "{part} of {whole}",
+      "underHour": "Under an hour",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "reviewTime": {
+        "title": "Time to a decision",
+        "empty": "Shows after the first decision.",
+        "context": "Median of {decided, plural, one {# decision} other {# decisions}}. The longest took {longest}."
+      },
+      "waiting": {
+        "title": "Waiting for review now",
+        "empty": "Nothing is waiting.",
+        "context": "The oldest has waited {oldest}."
+      },
+      "resubmitted": {
+        "title": "Sent back, then approved",
+        "empty": "No project was sent back.",
+        "context": "{again, plural, =0 {None were sent again.} one {# was sent again.} other {# were sent again.}}"
+      },
+      "visits": {
+        "title": "Gallery visits",
+        "context": "Last {days} days, plus {projects, plural, =0 {no visits} one {# visit} other {# visits}} to project pages."
+      },
+      "rate": {
+        "title": "How many shared a project",
+        "empty": "Events that take projects show here once they start.",
+        "context": "{submitted} of {registered} registered sent one, {published} published."
+      },
+      "months": {
+        "title": "Published each month",
+        "context": "{count, plural, =0 {Nothing published in the last 12 months.} one {# project in the last 12 months.} other {# projects in the last 12 months.}}"
+      },
+      "top": {
+        "title": "Most visited projects",
+        "empty": "No visits yet.",
+        "visits": "{count, plural, one {# visit} other {# visits}}",
+        "context": "Last {days} days. A person counts once per browsing session."
+      }
+    }
   }
 }

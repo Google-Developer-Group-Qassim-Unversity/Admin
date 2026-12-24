@@ -31,6 +31,7 @@ export function useFormatters() {
     const dateTime = make({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
     const time = make({ hour: "numeric", minute: "2-digit" });
     const number = new Intl.NumberFormat(loc);
+    const percent = new Intl.NumberFormat(loc, { style: "percent" });
     return {
       locale: loc,
       /** "9 Oct 2026" / "9 أكتوبر 2026" */
@@ -48,6 +49,8 @@ export function useFormatters() {
       },
       /** "1,284" */
       number: (value: number) => number.format(value),
+      /** "14%", from 0.14 */
+      percent: (value: number) => percent.format(value),
       /** Any other shape of date. */
       custom: (value: DateInput, options: Intl.DateTimeFormatOptions) => make(options).format(toDate(value)),
     };

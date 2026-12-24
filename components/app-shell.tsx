@@ -10,6 +10,7 @@ import {
   CalendarPlus,
   CalendarRange,
   ChevronRight,
+  FolderHeart,
   KeyRound,
   House,
   LifeBuoy,
@@ -49,6 +50,7 @@ import { AccessDenied } from "@/components/ui/access-denied";
 import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import { useInbox, usePipelineOverview } from "@/hooks/use-pipeline";
+import { useWaitingProjects } from "@/hooks/use-projects";
 import type { Perm } from "@/lib/access";
 import { isAbandoned, journeyOfRequest } from "@/lib/journey";
 import type { PipelineTeam } from "@/lib/pipeline-types";
@@ -99,6 +101,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "engage",
     items: [
       { href: "/points", key: "points", icon: Trophy },
+      { href: "/projects", key: "projects", icon: FolderHeart },
       { href: "/points/manage", key: "managePoints", icon: ListOrdered, tabOf: "/points" },
       { href: "/manage-emails", key: "emails", icon: Mail },
       { href: "/magazines", key: "magazines", icon: BookOpen },
@@ -192,16 +195,18 @@ function NavLinks() {
 
 /**
  * What waits on the signed-in person, by the menu entry that shows it: each of
- * their teams' open tasks, and their own departments' requests. A super admin
- * counts only their own: other teams' lists are not their chores.
+ * their teams' open tasks, their own departments' requests, and the projects
+ * they review. A super admin counts only their own tasks and requests: other
+ * teams' lists are not their chores.
  */
 function useWaiting(): Record<string, number> {
   const { reader, role, pipeline } = useReader();
   const inbox = useInbox(pipeline && role.ownTeams.length > 0);
   const overview = usePipelineOverview(pipeline);
+  const projects = useWaitingProjects();
   const [now] = React.useState(() => Date.now());
   return React.useMemo(() => {
-    const out: Record<string, number> = {};
+    const out: Record<string, number> = { "/projects": projects };
     for (const item of inbox.data ?? []) {
       if (item.status === "open" && role.ownsTeam(item.team)) out[`/pipeline/${item.team}`] = (out[`/pipeline/${item.team}`] ?? 0) + 1;
     }
@@ -209,7 +214,7 @@ function useWaiting(): Record<string, number> {
       (r) => !isAbandoned(r, now) && reader.ownsDepartment(r.department.id) && journeyOfRequest(r, { ...reader, ownsTeam: () => false }, now)?.action,
     ).length;
     return out;
-  }, [inbox.data, overview.data, reader, role, now]);
+  }, [inbox.data, overview.data, projects, reader, role, now]);
 }
 
 /** What starts every event: the booking calendar, in booking mode. */

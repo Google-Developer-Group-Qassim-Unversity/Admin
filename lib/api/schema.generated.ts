@@ -3692,6 +3692,433 @@ export interface paths {
         patch: operations["update_magazine_magazines__magazine_id__patch"];
         trace?: never;
     };
+    "/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Projects
+         * @description Published projects, featured first and then newest first. ``member_id`` is owner or teammate.
+         */
+        get: operations["list_projects_projects_get"];
+        put?: never;
+        /**
+         * Create Project
+         * @description Start a private draft.
+         */
+        post: operations["create_project_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Filters
+         * @description The courses, departments and years that have something in the gallery.
+         */
+        get: operations["get_filters_projects_filters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Visit
+         * @description Count one opening of the gallery, or of a published project's page. Nothing about the visitor is kept.
+         */
+        post: operations["count_visit_projects_visits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Projects
+         * @description The caller's projects in any state, newest first.
+         */
+        get: operations["list_own_projects_projects_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/mine/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Project */
+        get: operations["get_own_project_projects_mine__project_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/events/{event_id}/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Eligibility
+         * @description Whether the caller can add a project for this event, or the one they already have.
+         */
+        get: operations["get_eligibility_projects_events__event_id__eligibility_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/events/{event_id}/teammates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Teammates
+         * @description People registered for the same event, by their public name. Only for someone registered for it too.
+         */
+        get: operations["search_teammates_projects_events__event_id__teammates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import From Github
+         * @description A public repository's name and README, for the owner to edit. Nothing is saved.
+         */
+        post: operations["import_from_github_projects_github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project
+         * @description A published project, for anyone. One that isn't is a 404 except to its owner and its reviewers.
+         */
+        get: operations["get_project_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Own Project */
+        delete: operations["delete_own_project_projects__project_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Save Project
+         * @description Save the owner's changes. A published project changes at once, and its department is told.
+         */
+        patch: operations["save_project_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/projects/{project_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Project
+         * @description Send a draft, or a rejected project, to review.
+         */
+        post: operations["submit_project_projects__project_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Image
+         * @description Store a picture. It is on the project only once ``image_ids`` names it.
+         */
+        post: operations["upload_image_projects__project_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/teammates/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave Project
+         * @description Take the caller's name off a project someone else added them to.
+         */
+        delete: operations["leave_project_projects__project_id__teammates_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List For Review
+         * @description The projects the caller reviews or looks after, the longest waiting first.
+         */
+        get: operations["list_for_review_projects_admin_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Stats
+         * @description How the gallery is doing, for the departments whose projects the caller reviews.
+         */
+        get: operations["get_stats_projects_admin_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Project Events
+         * @description Published events and whether each takes projects, the ones that do first.
+         */
+        get: operations["list_project_events_projects_admin_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Event Intake
+         * @description Open or close an event to new projects. The ones it already has are not touched.
+         */
+        put: operations["set_event_intake_projects_admin_events__event_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get For Review */
+        get: operations["get_for_review_projects_admin__project_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Project
+         * @description Delete a project and its pictures for good.
+         */
+        delete: operations["delete_project_projects_admin__project_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/{project_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Project
+         * @description Publish it. ``version`` is the one the reviewer read: 409 ``project_changed`` when the owner saved since.
+         */
+        post: operations["approve_project_projects_admin__project_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/{project_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Project
+         * @description Send it back to its owner with the reason.
+         */
+        post: operations["reject_project_projects_admin__project_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/{project_id}/hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Hide Project
+         * @description Take a published project out of every public page, or put it back. Hiding also stops featuring it.
+         */
+        put: operations["hide_project_projects_admin__project_id__hidden_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/admin/{project_id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Feature Project
+         * @description Show a published project at the top of the gallery, or stop.
+         */
+        put: operations["feature_project_projects_admin__project_id__featured_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/recommendations": {
         parameters: {
             query?: never;
@@ -3900,6 +4327,81 @@ export interface components {
             /** Member Id */
             member_id: number;
         };
+        /** AdminProject */
+        AdminProject: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
+            /** Excerpt */
+            excerpt: string;
+            cover: components["schemas"]["ProjectImage"] | null;
+            event: components["schemas"]["ProjectEvent"];
+            department: components["schemas"]["ProjectDepartment"] | null;
+            owner: components["schemas"]["ProjectPerson"];
+            /** Teammates */
+            teammates: components["schemas"]["ProjectPerson"][];
+            /** Is Featured */
+            is_featured: boolean;
+            /** Published At */
+            published_at: string | null;
+            /** Content Html */
+            content_html: string;
+            /** Images */
+            images: components["schemas"]["ProjectImage"][];
+            /** References */
+            references: components["schemas"]["ProjectReference"][];
+            /** Github Url */
+            github_url: string | null;
+            /** Edited At */
+            edited_at: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Version */
+            version: number;
+            /** Owner Full Name */
+            owner_full_name: string;
+            /** Reviews */
+            reviews: components["schemas"]["ProjectReviewRound"][];
+            can: components["schemas"]["ProjectActions"];
+        };
+        /** AdminProjectList */
+        AdminProjectList: {
+            /** Items */
+            items: components["schemas"]["AdminProjectRow"][];
+            meta: components["schemas"]["PaginationMeta_model"];
+        };
+        /** AdminProjectRow */
+        AdminProjectRow: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
+            /** Excerpt */
+            excerpt: string;
+            cover: components["schemas"]["ProjectImage"] | null;
+            event: components["schemas"]["ProjectEvent"];
+            department: components["schemas"]["ProjectDepartment"] | null;
+            owner: components["schemas"]["ProjectPerson"];
+            /** Teammates */
+            teammates: components["schemas"]["ProjectPerson"][];
+            /** Is Featured */
+            is_featured: boolean;
+            /** Published At */
+            published_at: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Round */
+            round: number;
+            /** Edited At */
+            edited_at: string | null;
+        };
         /** AllMembers */
         AllMembers: {
             /**
@@ -3994,6 +4496,11 @@ export interface components {
              * @default []
              */
             roles: string[];
+        };
+        /** ApproveProjectRequest */
+        ApproveProjectRequest: {
+            /** Version */
+            version: number;
         };
         /**
          * AskExceptionRequest
@@ -4329,6 +4836,11 @@ export interface components {
         };
         /** Body_upload_file_upload__post */
         Body_upload_file_upload__post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_image_projects__project_id__images_post */
+        Body_upload_image_projects__project_id__images_post: {
             /** File */
             file: string;
         };
@@ -4981,6 +5493,14 @@ export interface components {
             member_ids?: number[];
             /** Department Ids */
             department_ids?: number[];
+        };
+        /** CreateProjectRequest */
+        CreateProjectRequest: {
+            /** Event Id */
+            event_id: number;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
         };
         /** CreateRecommendationRequest */
         CreateRecommendationRequest: {
@@ -5871,6 +6391,24 @@ export interface components {
             /** Department Id */
             department_id: number;
         };
+        /** EventRateStat */
+        EventRateStat: {
+            /** Event Id */
+            event_id: number;
+            /** Event Name */
+            event_name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Registered */
+            registered: number;
+            /** Submitted */
+            submitted: number;
+            /** Published */
+            published: number;
+        };
         /** EventRecommendationResponse */
         EventRecommendationResponse: {
             /** Id */
@@ -6347,6 +6885,11 @@ export interface components {
             days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
         };
+        /** FeatureProjectRequest */
+        FeatureProjectRequest: {
+            /** Featured */
+            featured: boolean;
+        };
         /** FeedItemResponse */
         FeedItemResponse: {
             /** Id */
@@ -6492,6 +7035,22 @@ export interface components {
              */
             recommendations: components["schemas"]["SubmissionRecommendation_model"][];
         };
+        /** GitHubImport */
+        GitHubImport: {
+            /** Url */
+            url: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Readme */
+            readme: string;
+        };
+        /** GitHubImportRequest */
+        GitHubImportRequest: {
+            /** Url */
+            url: string;
+        };
         /**
          * GoogleFormsAuthStartResponse
          * @description Google OAuth consent URL for reconnecting the club Google Forms account.
@@ -6610,6 +7169,11 @@ export interface components {
             granted_by: components["schemas"]["PersonRef"] | null;
             /** Granted At */
             granted_at: string | null;
+        };
+        /** HideProjectRequest */
+        HideProjectRequest: {
+            /** Hidden */
+            hidden: boolean;
         };
         /**
          * HistoryItem
@@ -7183,6 +7747,16 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** MonthStat */
+        MonthStat: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Published */
+            published: number;
+        };
         /** MonthlyBestEntry_model */
         MonthlyBestEntry_model: {
             /** Month */
@@ -7392,6 +7966,58 @@ export interface components {
             /** Requests */
             requests: components["schemas"]["OverlapEntry"][];
         };
+        /**
+         * OwnProject
+         * @description Everything about the owner's project, with the Markdown as they wrote it.
+         */
+        OwnProject: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
+            /** Excerpt */
+            excerpt: string;
+            cover: components["schemas"]["ProjectImage"] | null;
+            event: components["schemas"]["ProjectEvent"];
+            department: components["schemas"]["ProjectDepartment"] | null;
+            owner: components["schemas"]["ProjectPerson"];
+            /** Teammates */
+            teammates: components["schemas"]["ProjectPerson"][];
+            /** Is Featured */
+            is_featured: boolean;
+            /** Published At */
+            published_at: string | null;
+            /** Content Html */
+            content_html: string;
+            /** Images */
+            images: components["schemas"]["ProjectImage"][];
+            /** References */
+            references: components["schemas"]["ProjectReference"][];
+            /** Github Url */
+            github_url: string | null;
+            /** Edited At */
+            edited_at: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Content */
+            content: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** PaginatedEventRequests */
         PaginatedEventRequests: {
             /** Items */
@@ -7439,6 +8065,20 @@ export interface components {
             total: number;
             /** Unread */
             unread: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total Pages */
+            total_pages: number;
+        };
+        /**
+         * PaginationMeta_model
+         * @description Shared page metadata for the paginated list endpoints.
+         */
+        PaginationMeta_model: {
+            /** Total */
+            total: number;
             /** Page */
             page: number;
             /** Page Size */
@@ -7664,6 +8304,254 @@ export interface components {
              */
             showBio: boolean | null;
         };
+        /**
+         * ProjectActions
+         * @description What the caller may do to this project now.
+         */
+        ProjectActions: {
+            /** Review */
+            review: boolean;
+            /** Hide */
+            hide: boolean;
+            /** Feature */
+            feature: boolean;
+            /** Delete */
+            delete: boolean;
+        };
+        /** ProjectCard */
+        ProjectCard: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
+            /** Excerpt */
+            excerpt: string;
+            cover: components["schemas"]["ProjectImage"] | null;
+            event: components["schemas"]["ProjectEvent"];
+            department: components["schemas"]["ProjectDepartment"] | null;
+            owner: components["schemas"]["ProjectPerson"];
+            /** Teammates */
+            teammates: components["schemas"]["ProjectPerson"][];
+            /** Is Featured */
+            is_featured: boolean;
+            /** Published At */
+            published_at: string | null;
+        };
+        /**
+         * ProjectDecision
+         * @enum {string}
+         */
+        ProjectDecision: "approved" | "rejected";
+        /** ProjectDepartment */
+        ProjectDepartment: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Ar Name */
+            ar_name: string;
+        };
+        /**
+         * ProjectDetail
+         * @description ``content_html`` is already safe to put on the page. ``status`` is only ever not approved for its owner and
+         *     reviewers, who are the only ones to get such a project at all.
+         */
+        ProjectDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            type: components["schemas"]["ProjectType"];
+            /** Excerpt */
+            excerpt: string;
+            cover: components["schemas"]["ProjectImage"] | null;
+            event: components["schemas"]["ProjectEvent"];
+            department: components["schemas"]["ProjectDepartment"] | null;
+            owner: components["schemas"]["ProjectPerson"];
+            /** Teammates */
+            teammates: components["schemas"]["ProjectPerson"][];
+            /** Is Featured */
+            is_featured: boolean;
+            /** Published At */
+            published_at: string | null;
+            /** Content Html */
+            content_html: string;
+            /** Images */
+            images: components["schemas"]["ProjectImage"][];
+            /** References */
+            references: components["schemas"]["ProjectReference"][];
+            /** Github Url */
+            github_url: string | null;
+            /** Edited At */
+            edited_at: string | null;
+            status: components["schemas"]["ProjectStatus"];
+            /** Is Hidden */
+            is_hidden: boolean;
+        };
+        /**
+         * ProjectEligibility
+         * @description Whether the caller can add a project for the event.
+         *
+         *     ``closed``: the event takes none. ``sign_in``: nobody is signed in.
+         *     ``has_project``: they have one, and ``project_id`` is it.
+         */
+        ProjectEligibility: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "sign_in" | "closed" | "not_started" | "not_registered" | "open" | "has_project";
+            /** Project Id */
+            project_id?: string | null;
+            project_status?: components["schemas"]["ProjectStatus"] | null;
+        };
+        /**
+         * ProjectEvent
+         * @description ``id`` is null when the event was deleted or is not public, and only its name is left.
+         */
+        ProjectEvent: {
+            /** Id */
+            id: number | null;
+            /** Name */
+            name: string;
+            /** Image Url */
+            image_url?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+        };
+        /** ProjectEventRow */
+        ProjectEventRow: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Start Datetime
+             * Format: date-time
+             */
+            start_datetime: string;
+            department: components["schemas"]["ProjectDepartment"] | null;
+            /** Accepts Projects */
+            accepts_projects: boolean;
+            /** Projects */
+            projects: number;
+            /** Can Change */
+            can_change: boolean;
+        };
+        /** ProjectFilterOption */
+        ProjectFilterOption: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Ar Name */
+            ar_name?: string | null;
+            /** Projects */
+            projects: number;
+        };
+        /** ProjectFilters */
+        ProjectFilters: {
+            /** Events */
+            events: components["schemas"]["ProjectFilterOption"][];
+            /** Departments */
+            departments: components["schemas"]["ProjectFilterOption"][];
+            /** Years */
+            years: number[];
+        };
+        /** ProjectImage */
+        ProjectImage: {
+            /** Id */
+            id: string;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
+        /** ProjectIntakeRequest */
+        ProjectIntakeRequest: {
+            /** Accepts Projects */
+            accepts_projects: boolean;
+        };
+        /** ProjectListResponse */
+        ProjectListResponse: {
+            /** Items */
+            items: components["schemas"]["ProjectCard"][];
+            meta: components["schemas"]["PaginationMeta_model"];
+        };
+        /**
+         * ProjectPerson
+         * @description ``id`` is null once the account was deleted: there is no profile to open.
+         */
+        ProjectPerson: {
+            /** Id */
+            id: number | null;
+            /** Name */
+            name: string;
+        };
+        /** ProjectReference */
+        ProjectReference: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
+        /** ProjectReviewRound */
+        ProjectReviewRound: {
+            /** Round */
+            round: number;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            decision: components["schemas"]["ProjectDecision"] | null;
+            /** Reason */
+            reason: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+        };
+        /** ProjectStats */
+        ProjectStats: {
+            /** Events */
+            events: components["schemas"]["EventRateStat"][];
+            /** Months */
+            months: components["schemas"]["MonthStat"][];
+            review_time: components["schemas"]["ReviewTimeStat"];
+            resubmissions: components["schemas"]["ResubmissionStat"];
+            visits: components["schemas"]["VisitStat"];
+        };
+        /**
+         * ProjectStatus
+         * @enum {string}
+         */
+        ProjectStatus: "draft" | "pending" | "approved" | "rejected";
+        /**
+         * ProjectType
+         * @enum {string}
+         */
+        ProjectType: "software" | "ai" | "hardware" | "design" | "research" | "other";
+        /**
+         * ProjectVisitRequest
+         * @description ``project_id`` is null for the gallery itself.
+         */
+        ProjectVisitRequest: {
+            /** Project Id */
+            project_id?: string | null;
+        };
+        /** ProjectVisitStat */
+        ProjectVisitStat: {
+            /** Project Id */
+            project_id: string;
+            /** Name */
+            name: string;
+            /** Visits */
+            visits: number;
+        };
         /** PublicClubDepartmentResponse */
         PublicClubDepartmentResponse: {
             /** Id */
@@ -7773,6 +8661,13 @@ export interface components {
             bumps?: {
                 [key: string]: components["schemas"]["BumpOutcome"];
             };
+        };
+        /** RejectProjectRequest */
+        RejectProjectRequest: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
         };
         /** RemovedResponse */
         RemovedResponse: {
@@ -7968,6 +8863,15 @@ export interface components {
             /** Practical */
             practical: components["schemas"]["Department_points_model"][];
         };
+        /** ResubmissionStat */
+        ResubmissionStat: {
+            /** Rejected */
+            rejected: number;
+            /** Resubmitted */
+            resubmitted: number;
+            /** Approved */
+            approved: number;
+        };
         /** ReturnRequest */
         ReturnRequest: {
             /** Notes */
@@ -7977,6 +8881,19 @@ export interface components {
         ReviewPointRequestBody: {
             /** Review Note */
             review_note?: string | null;
+        };
+        /** ReviewTimeStat */
+        ReviewTimeStat: {
+            /** Decided */
+            decided: number;
+            /** Median Hours */
+            median_hours: number | null;
+            /** Longest Hours */
+            longest_hours: number | null;
+            /** Waiting */
+            waiting: number;
+            /** Oldest Waiting Hours */
+            oldest_waiting_hours: number | null;
         };
         /**
          * RoleSeatsResponse
@@ -8023,6 +8940,25 @@ export interface components {
             deliverable: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * SaveProjectRequest
+         * @description Only the fields that are sent change. ``image_ids`` is every image to keep, in order, the cover first.
+         */
+        SaveProjectRequest: {
+            /** Name */
+            name?: string | null;
+            type?: components["schemas"]["ProjectType"] | null;
+            /** Content */
+            content?: string | null;
+            /** Github Url */
+            github_url?: string | null;
+            /** References */
+            references?: components["schemas"]["ProjectReference"][] | null;
+            /** Teammate Ids */
+            teammate_ids?: number[] | null;
+            /** Image Ids */
+            image_ids?: string[] | null;
         };
         /** ScanAttendanceRequest */
         ScanAttendanceRequest: {
@@ -8913,6 +9849,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VisitStat */
+        VisitStat: {
+            /** Days */
+            days: number;
+            /** Gallery */
+            gallery: number;
+            /** Projects */
+            projects: number;
+            /** Top */
+            top: components["schemas"]["ProjectVisitStat"][];
         };
         /** WalletHealthResponse */
         WalletHealthResponse: {
@@ -16798,6 +17745,795 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MagazineResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_projects_projects_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                event_id?: number | null;
+                department_id?: number | null;
+                year?: number | null;
+                member_id?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_filters_projects_filters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFilters"];
+                };
+            };
+        };
+    };
+    count_visit_projects_visits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_own_projects_projects_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"][];
+                };
+            };
+        };
+    };
+    get_own_project_projects_mine__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_eligibility_projects_events__event_id__eligibility_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEligibility"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_teammates_projects_events__event_id__teammates_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPerson"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_from_github_projects_github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubImport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_own_project_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_project_projects__project_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_project_projects__project_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_image_projects__project_id__images_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_image_projects__project_id__images_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectImage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_project_projects__project_id__teammates_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_for_review_projects_admin_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ProjectStatus"] | null;
+                hidden?: boolean | null;
+                event_id?: number | null;
+                search?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProjectList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stats_projects_admin_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStats"];
+                };
+            };
+        };
+    };
+    list_project_events_projects_admin_events_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEventRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_event_intake_projects_admin_events__event_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectIntakeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_for_review_projects_admin__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_projects_admin__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_project_projects_admin__project_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_project_projects_admin__project_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_project_projects_admin__project_id__hidden_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feature_project_projects_admin__project_id__featured_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProject"];
                 };
             };
             /** @description Validation Error */

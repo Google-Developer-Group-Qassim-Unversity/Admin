@@ -13,6 +13,11 @@ import type {
 } from "@/lib/permissions-types";
 import type {
   AcceptanceBlastResponse,
+  AdminProject,
+  AdminProjectList,
+  ProjectEventRow,
+  ProjectStats,
+  ProjectStatus,
   Action,
   ActionsResponse,
   ActionWithUsage,
@@ -806,6 +811,26 @@ export function createApi(request: Requester) {
       request.json<{ message: string }>(`/magazines/${id}`, { method: "DELETE" }),
   };
 
+  const projects = {
+    list: (query: { status?: ProjectStatus; hidden?: boolean; event_id?: number; search?: string; page?: number; page_size?: number }) =>
+      request.json<AdminProjectList>("/projects/admin", { query }),
+    get: (id: string) => request.json<AdminProject>(`/projects/admin/${id}`),
+    stats: () => request.json<ProjectStats>("/projects/admin/stats"),
+    events: (search?: string) => request.json<ProjectEventRow[]>("/projects/admin/events", { query: { search } }),
+    setIntake: (eventId: number, accepts_projects: boolean) =>
+      request.json<{ message: string }>(`/projects/admin/events/${eventId}`, { method: "PUT", body: { accepts_projects } }),
+    /** `version` is the one that was read: the backend refuses when the owner saved since. */
+    approve: (id: string, version: number) =>
+      request.json<AdminProject>(`/projects/admin/${id}/approve`, { method: "POST", body: { version } }),
+    reject: (id: string, version: number, reason: string) =>
+      request.json<AdminProject>(`/projects/admin/${id}/reject`, { method: "POST", body: { version, reason } }),
+    setHidden: (id: string, hidden: boolean) =>
+      request.json<AdminProject>(`/projects/admin/${id}/hidden`, { method: "PUT", body: { hidden } }),
+    setFeatured: (id: string, featured: boolean) =>
+      request.json<AdminProject>(`/projects/admin/${id}/featured`, { method: "PUT", body: { featured } }),
+    remove: (id: string) => request.json<{ message: string }>(`/projects/admin/${id}`, { method: "DELETE" }),
+  };
+
   const pointRequests = {
     list: (params?: { status?: PointRequestStatus; semester?: number; mine?: boolean }) =>
       request.json<PointRequest[]>("/point-requests", {
@@ -833,7 +858,7 @@ export function createApi(request: Requester) {
   };
 
   return {
-    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, pointRequests, departments, forms, members, clubStructure,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, projects, pointRequests, departments, forms, members, clubStructure,
     semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache,
   };
 }
