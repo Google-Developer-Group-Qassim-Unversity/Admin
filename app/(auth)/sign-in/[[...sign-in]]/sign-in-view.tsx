@@ -2,7 +2,7 @@
 
 import { SignIn } from "@clerk/nextjs";
 
-import { EntryShell } from "@/components/entry-shell";
+import { SignInShell } from "@/components/entry-shell";
 import { StagingSignIn, StagingSignInFooter } from "@/components/staging-sign-in";
 
 /**
@@ -22,7 +22,7 @@ import { StagingSignIn, StagingSignInFooter } from "@/components/staging-sign-in
  */
 export function SignInView({ staging }: { staging: boolean }) {
   return (
-    <EntryShell>
+    <SignInShell>
       {staging ? (
         <>
           <StagingSignIn />
@@ -40,7 +40,7 @@ export function SignInView({ staging }: { staging: boolean }) {
               cardBox: "w-full! max-w-none! rounded-none! border-0! shadow-none!",
               card: "w-full! rounded-none! border-0! bg-transparent! shadow-none!",
               header: "items-start! text-start!",
-              // The panel beside the form already carries the brand.
+              // The shell already carries the logo.
               logoBox: "hidden!",
               footer: "bg-none! bg-transparent!",
               // Staff never sign up here.
@@ -56,6 +56,6 @@ export function SignInView({ staging }: { staging: boolean }) {
           }}
         />
       )}
-    </EntryShell>
+    </SignInShell>
   );
 }

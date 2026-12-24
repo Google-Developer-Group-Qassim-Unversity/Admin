@@ -22,8 +22,8 @@ import { parseLocalDateTime } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
   { href: "/pipeline?book=1", key: "bookDates", icon: CalendarPlus },
-  { href: "/events/create", key: "newEvent", icon: CalendarCheck },
-  { href: "/points?give=1", key: "grantPoints", icon: Trophy },
+  { href: "/pipeline?mode=direct", key: "newEvent", icon: CalendarCheck },
+  { href: "/points/log?give=1", key: "grantPoints", icon: Trophy },
   { href: "/manage-members", key: "addMember", icon: UserPlus },
   { href: "/settings", key: "resetCache", icon: RotateCcw },
 ] as const;
@@ -50,7 +50,9 @@ export function CommandPalette({
       ? can("cache.reset")
       : action.key === "addMember"
         ? can("members.create")
-        : canOpen(action.href.split("?")[0]),
+        : action.key === "newEvent"
+          ? can("events.create_direct")
+          : canOpen(action.href.split("?")[0]),
   );
 
   // Only fetch once the palette has actually been opened.

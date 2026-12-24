@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CircleCheck, Clock, Crown, ListTodo, Send } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, Crown, ListTodo, PencilLine, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { DraftSaveStatus, useDraftSave } from "@/components/pipeline/draft-autosave";
@@ -158,7 +158,7 @@ export function DraftBar({
       return;
     }
     toast.success(request.hold_expires_at ? t("finishLaterSavedHold") : t("finishLaterSaved"));
-    router.push("/pipeline");
+    router.push("/events");
   };
 
   const left = request.missing.length;
@@ -182,10 +182,10 @@ export function DraftBar({
             <span className="max-md:hidden">{t("stillMissing", { count: left })}</span>
           </p>
         ) : (
-          <p className="text-green-ink flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm">
-            <CircleCheck className="size-[18px] shrink-0" />
-            <span className="md:hidden">{t("readyShort")}</span>
-            <span className="max-md:hidden">{t("complete")}</span>
+          <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-bold md:gap-2 md:text-sm", !isReturned && "text-green-ink")}>
+            {isReturned ? <PencilLine className="size-[18px] shrink-0" /> : <CircleCheck className="size-[18px] shrink-0" />}
+            <span className="md:hidden">{t(isReturned ? "returnedShort" : "readyShort")}</span>
+            <span className="max-md:hidden">{t(isReturned ? "returnedReady" : "complete")}</span>
           </p>
         )}
         <span className="max-md:hidden">

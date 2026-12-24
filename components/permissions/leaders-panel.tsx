@@ -39,9 +39,9 @@ export function LeadersPanel() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="panel flex flex-col gap-2">
-        <h2 className="text-base font-bold">{t("title")}</h2>
-        <p className="text-ink-2 max-w-[70ch] text-[13px]">{t("hint")}</p>
+      <div>
+        <h2 className="text-[20px] font-black">{t("title")}</h2>
+        <p className="text-ink-2 mt-1 max-w-[70ch] text-[15px]">{t("hint")}</p>
       </div>
 
       <div className="bg-surface-3 dark:bg-surface-2 flex flex-wrap gap-0.5 rounded-2xl p-1" role="radiogroup" aria-label={t("pickTarget")}>
@@ -220,8 +220,8 @@ function PermissionChecklist({
       <div
         data-action-bar={dirty ? "" : undefined}
         className={cn(
+          !dirty && "hidden",
           "bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24",
-          !dirty && "max-md:static",
         )}
       >
         <Button onClick={onSave} disabled={!dirty || pending}>

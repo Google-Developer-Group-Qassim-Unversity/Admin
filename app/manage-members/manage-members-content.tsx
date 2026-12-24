@@ -14,14 +14,9 @@ import {
   ArrowUpDown,
   AlertCircle,
   UserPlus,
-  Users,
   Upload,
   Columns3,
   ExternalLink,
-  BadgeCheck,
-  UserPen,
-  Mars,
-  Venus,
   Clock,
   EllipsisVertical,
   Mail,
@@ -56,12 +51,12 @@ import { PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
 import { ListCard } from "@/components/list-card";
-import { StateDot } from "@/components/gdg";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import { BatchImportDialog } from "@/components/manage-members/batch-import-dialog";
 import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
 
+import { useAccess } from "@/hooks/use-access";
 import { useMembersPaginated, useMemberStats, memberKeys } from "@/hooks/use-members";
 import type { Member } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
@@ -228,6 +223,7 @@ export function ManageMembersContent() {
   const fmt = useFormatters();
   const columns = React.useMemo(() => buildColumns(t, tf, fmt), [t, tf, fmt]);
 
+  const { can } = useAccess();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
   const [isBatchDialogOpen, setIsBatchDialogOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -300,55 +296,20 @@ export function ManageMembersContent() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")}>
-        <Button variant="outline" onClick={() => setIsBatchDialogOpen(true)}>
-          <Upload className="h-4 w-4" />
-          {t("batchImport")}
-        </Button>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <UserPlus className="h-4 w-4" />
-          {createMemberT("createMember")}
-        </Button>
+      <PageHeader title={t("title")}>
+        {can("members.create") ? (
+          <>
+            <Button variant="outline" onClick={() => setIsBatchDialogOpen(true)}>
+              <Upload />
+              {t("batchImport")}
+            </Button>
+            <Button onClick={() => setIsCreateDialogOpen(true)}>
+              <UserPlus />
+              {createMemberT("createMember")}
+            </Button>
+          </>
+        ) : null}
       </PageHeader>
-
-      {/* Phones: one quiet line, so search and the list come first. */}
-      <div className="text-ink-2 tabular text-[13px] sm:hidden">
-        {stats ? (
-          t("stats.summary", {
-            total: fmt.number(stats.total),
-            authenticated: fmt.number(stats.authenticated),
-            manual: fmt.number(stats.manual),
-          })
-        ) : (
-          <Skeleton className="h-4 w-56" />
-        )}
-      </div>
-
-      {/* Wider: one quiet strip of numbers. */}
-      <dl className="bg-line border-line hidden gap-px overflow-hidden rounded-xl border sm:grid sm:grid-cols-5">
-        {(
-          [
-            { key: "total", label: t("stats.total"), value: stats?.total, icon: Users },
-            { key: "authenticated", label: t("stats.authenticated"), value: stats?.authenticated, icon: BadgeCheck },
-            { key: "manual", label: t("stats.manual"), value: stats?.manual, icon: UserPen },
-            { key: "male", label: t("stats.male"), value: stats?.male, icon: Mars },
-            { key: "female", label: t("stats.female"), value: stats?.female, icon: Venus },
-          ] as const
-        ).map(({ key, label, value, icon: Icon }) => (
-          <div
-            key={key}
-            className="bg-card flex min-w-0 flex-col-reverse gap-0.5 px-4 py-3"
-          >
-            <dt className="text-ink-2 flex items-center gap-1.5 text-[13px]">
-              {key === "authenticated" ? <StateDot tone="green" /> : <Icon className="size-3.5" aria-hidden="true" />}
-              {label}
-            </dt>
-            <dd className="text-[21px] leading-tight font-bold tabular-nums">
-              {value === undefined ? <Skeleton className="my-1 h-5 w-14" /> : fmt.number(value)}
-            </dd>
-          </div>
-        ))}
-      </dl>
 
       <ListCard>
         <FilterBar
@@ -358,11 +319,12 @@ export function ManageMembersContent() {
           searchPlaceholder={t("searchPlaceholder")}
           trailing={
             <>
-              {/* Phones already show the total in the summary line; keep it here only while searching. */}
-              <span className={debouncedSearch.length > 0 ? "tabular" : "tabular max-sm:hidden"}>
-                {t("memberCount", { count: total })}
-                {debouncedSearch.length > 0 && stats && t("filteredFromTotal", { total: stats.total })}
-              </span>
+              {debouncedSearch.length > 0 ? (
+                <span className="tabular">
+                  {t("memberCount", { count: total })}
+                  {stats && t("filteredFromTotal", { total: stats.total })}
+                </span>
+              ) : null}
               {/* Columns only exist on the table; phones sort with a Select instead. */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -403,6 +365,17 @@ export function ManageMembersContent() {
             </>
           }
         />
+        {/* The club in one quiet line, under the search it is there to serve. */}
+        {stats && !debouncedSearch ? (
+          <p className="text-ink-2 border-line tabular border-b px-4 py-3 text-[15px]">
+            {t("stats.summary", {
+              total: stats.total,
+              manual: stats.manual,
+              male: fmt.number(stats.male),
+              female: fmt.number(stats.female),
+            })}
+          </p>
+        ) : null}
         {isError ? (
           <div className="p-4">
             <Alert variant="destructive">

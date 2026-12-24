@@ -85,6 +85,8 @@ import type {
   Member,
   MemberStats,
   MembersPageParams,
+  DepartmentPointsHistory,
+  DepartmentPointsTotals,
   MonthlyBestResponse,
   Paginated,
   PointRequest,
@@ -115,6 +117,8 @@ import type {
 } from "@/lib/club-structure-types";
 import type {
   AmendRequestInput,
+  AskExceptionInput,
+  BookingException,
   BumpOutcome,
   EventRequestDetail,
   EventSettingsInput,
@@ -655,6 +659,14 @@ export function createApi(request: Requester) {
     resubmit: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}/resubmit`, { method: "POST" }),
     complete: (id: string, team: PipelineTeam) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/complete`, { method: "POST" }),
+    /** Say you have a team's task, and when you expect to finish it. */
+    take: (id: string, team: PipelineTeam, expectedOn: string | null) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/taken`, {
+        method: "PUT",
+        body: { expected_on: expectedOn },
+      }),
+    leave: (id: string, team: PipelineTeam) =>
+      request.json<EventRequestDetail>(`/pipeline/requests/${id}/tasks/${team}/taken`, { method: "DELETE" }),
     inbox: () => request.json<InboxItem[]>("/pipeline/inbox"),
     /** Publishes the request's event. Registration opens with it unless `openRegistration` is false. */
     publish: (id: string, openRegistration = true) =>
@@ -674,6 +686,16 @@ export function createApi(request: Requester) {
         method: "POST",
         body: { reason },
       }),
+  };
+
+  /** Days past the booking deadline: a department asks, whoever may answer says yes or no. */
+  const bookingExceptions = {
+    list: ({ pending = false }: { pending?: boolean } = {}) =>
+      request.json<BookingException[]>("/pipeline/exceptions", { query: { pending: pending || undefined } }),
+    ask: (body: AskExceptionInput) => request.json<BookingException>("/pipeline/exceptions", { method: "POST", body }),
+    answer: (id: string, body: { approve: boolean; note: string | null }) =>
+      request.json<BookingException>(`/pipeline/exceptions/${id}/answer`, { method: "POST", body }),
+    withdraw: (id: string) => request.json<BookingException>(`/pipeline/exceptions/${id}/withdraw`, { method: "POST" }),
   };
 
   const access = {
@@ -763,6 +785,8 @@ export function createApi(request: Requester) {
           top: params?.top,
         },
       }),
+    departments: () => request.json<DepartmentPointsTotals>("/points/departments/total"),
+    department: (id: number) => request.json<DepartmentPointsHistory>(`/points/departments/${id}`),
   };
 
   const magazines = {
@@ -810,7 +834,7 @@ export function createApi(request: Requester) {
 
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, pointRequests, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bonuses, kpi, uploads, cache,
+    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache,
   };
 }
 

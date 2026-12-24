@@ -18,7 +18,12 @@ Regular members never reach this app; they use the public leaderboard site.
 - **Design, Logistics and Media team leaders/VPs** work an inbox of requests
   waiting on their team: mark their part done, or (Design) return it with notes.
   Logistics also closes and reopens calendar days.
+- **Team members** of those departments see their department's events, take
+  attendance and give their opinion on applicants, as their permissions allow.
 - **Super admins** can do anything in any department and skip every time rule.
+
+Everyone who can do a thing can do it because of a permission that can be given
+to and taken from any department.
 
 Much of this happens on a phone, between lectures or at an event. The phone
 jobs that matter most: starting or continuing a request, working the team
@@ -33,8 +38,11 @@ closed attendance and awarded points, members, the club structure
 The **event pipeline** is the main way an event gets created and the most used
 feature: book dates (held for 24 hours) → details + Design brief + Logistics
 brief → submit to Design and Logistics → (optional return with notes, 12-hour
-fix window, late-day point penalty) → Media → ready → publish, which creates the
-event in Events as a draft for admins to open.
+fix window, late-day point penalty) → Media → ready → publish. To the reader this
+is one line of five stops that carries on after publishing: prepare, applicants,
+attendance, points, wrap-up. Someone with `events.create_direct` can create an
+event without the pipeline, and a department can ask Logistics for a date the
+rules don't allow.
 
 Success: a leader can take an event from idea to published on a phone without
 help, and every team always knows what is waiting on it.
@@ -72,9 +80,9 @@ with a penalty clock) rather than a generic event tool.
 
 - The GDG logo (`public/gdg.png`, the four-colour chevrons) is the
   app's main logo.
-- The visual identity is the **GDG look** shared with the iOS app and the Website.
-  It is recorded in `DESIGN.md`; new work extends it.
-- Comfortable over loud: the user asked for "good, perfect, comfortable colors".
+- The visual identity is **الشريط**, the console's own look in the club's colours.
+  It is recorded in `DESIGN.md`; new work extends it. It should be rich and
+  polished, and never brown or muddy.
 - Fonts: Tajawal for Arabic, Google Sans for Latin and digits.
 
 ## Evidence on Hand

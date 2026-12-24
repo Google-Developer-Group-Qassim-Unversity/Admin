@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserPlus, UserMinus, Upload, Loader2, Mail } from "lucide-react";
+import { UserPlus, UserMinus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ import { MemberSelectionTab } from "./member-selection-tab";
 import { BackfillTab } from "./backfill-tab";
 import { DaySelectDialog } from "./day-select-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
-import { CertificateTab } from "./certificate-tab";
+import { currentDay, useDayLabels } from "./day-labels";
 import { useTranslations } from "next-intl";
 
 interface ManageAttendanceDialogProps {
@@ -60,8 +60,10 @@ export function ManageAttendanceDialog({
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedMemberIds, setSelectedMemberIds] = React.useState<Set<number>>(new Set());
   const isMultiDay = days.length > 1;
-  const [selectedDay, setSelectedDay] = React.useState(days[0].id);
-  const [backfillDay, setBackfillDay] = React.useState(days[0].id);
+  const labels = useDayLabels(days);
+  const [today] = React.useState(() => currentDay(days, Date.now()));
+  const [selectedDay, setSelectedDay] = React.useState(today);
+  const [backfillDay, setBackfillDay] = React.useState(today);
   const [daySelectDialogOpen, setDaySelectDialogOpen] = React.useState(false);
   const [confirmDialog, setConfirmDialog] = React.useState<ConfirmDialogState | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
@@ -89,8 +91,6 @@ export function ManageAttendanceDialog({
       fetchAllMembers();
     }
   }, [open, activeTab, allMembers.length, fetchAllMembers]);
-
-  const selectedDayNumber = days.findIndex((day) => day.id === selectedDay) + 1;
 
   const attendedMembers = React.useMemo(() => {
     if (activeTab !== "remove") return [];
@@ -170,8 +170,8 @@ export function ManageAttendanceDialog({
     const memberNames = selectedMembers.map((m) => m.name);
     setConfirmDialog({
       open: true,
-      title: t("removeTitle"),
-      description: t("removeDescription", { count: selectedMemberIds.size, day: selectedDayNumber }),
+      title: isMultiDay ? t("removeTitleDay", { day: labels.get(selectedDay)! }) : t("removeTitle"),
+      description: t("removeDescription", { count: selectedMemberIds.size }),
       items: memberNames,
       onConfirm: async () => {
         const ids = [...selectedMemberIds];
@@ -194,13 +194,6 @@ export function ManageAttendanceDialog({
     onOpenChange(false);
   };
 
-  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: "mark", label: t("tabs.mark"), icon: <UserPlus className="h-4 w-4" /> },
-    { id: "remove", label: t("tabs.remove"), icon: <UserMinus className="h-4 w-4" /> },
-    { id: "backfill", label: t("tabs.backfill"), icon: <Upload className="h-4 w-4" /> },
-    { id: "emails", label: t("tabs.emails"), icon: <Mail className="h-4 w-4" /> },
-  ];
-
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -208,41 +201,15 @@ export function ManageAttendanceDialog({
           if (open) return;
           setSelectedMemberIds(new Set());
           setSearchQuery("");
-          setActiveTab("mark");
-          setSelectedDay(days[0].id);
-          setBackfillDay(days[0].id);
+          setSelectedDay(today);
+          setBackfillDay(today);
         }} className="flex h-[88dvh] flex-col gap-4 overflow-hidden sm:h-[80vh] sm:max-w-3xl sm:gap-5">
           <DialogHeader>
-            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogTitle>{t(`job.${activeTab}.title`)}</DialogTitle>
             <DialogDescription>
-              {t("description")}
+              {t(`job.${activeTab}.description`)}
             </DialogDescription>
           </DialogHeader>
-
-          {/* Four tabs never fit a phone: the strip scrolls sideways instead of squashing. */}
-          <div className="no-scrollbar -mx-5 shrink-0 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-            <div role="tablist" className="bg-surface-3 dark:bg-surface-2 flex w-max min-w-full gap-0.5 rounded-2xl p-1">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSelectedMemberIds(new Set());
-                  setSearchQuery("");
-                }}
-                className={`focus-visible:outline-ring flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:outline-2 pointer-coarse:min-h-11 sm:flex-1 ${
-                  activeTab === tab.id ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground"
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-            </div>
-          </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto">
             {activeTab === "mark" && (
@@ -260,6 +227,21 @@ export function ManageAttendanceDialog({
                 selectedDay={selectedDay}
                 onDayChange={setSelectedDay}
                 onCreateMember={() => setIsCreateDialogOpen(true)}
+                shortcuts={
+                  isMultiDay && attendanceData.length ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-ink-2 text-[14px]">{t("sameAs")}</span>
+                      {days.map((day) => {
+                        const came = attendanceData.filter((record) => record.days.some((d) => d.event_day_id === day.id)).map((record) => record.Member.id);
+                        return came.length ? (
+                          <Button key={day.id} type="button" variant="outline" size="sm" onClick={() => setSelectedMemberIds((was) => new Set([...was, ...came]))}>
+                            {labels.get(day.id)} ({came.length})
+                          </Button>
+                        ) : null;
+                      })}
+                    </div>
+                  ) : undefined
+                }
               />
             )}
 
@@ -291,12 +273,9 @@ export function ManageAttendanceDialog({
               />
             )}
 
-            {activeTab === "emails" && (
-              <CertificateTab eventId={eventId} />
-            )}
           </div>
 
-          {activeTab !== "backfill" && activeTab !== "emails" && (
+          {activeTab !== "backfill" && (
             <DialogFooter className="border-line shrink-0 border-t pt-4">
               {/* The sheet already has a close button and swipes away; on a phone
                   the footer keeps only the action, full width and in thumb reach. */}
@@ -334,7 +313,6 @@ export function ManageAttendanceDialog({
                     <UserMinus />
                   )}
                   {t("removeButton", { count: selectedMemberIds.size })}
-                  {isMultiDay && t("forDay", { day: selectedDayNumber })}
                 </Button>
               )}
             </DialogFooter>

@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Star, Trash2 } from "lucide-react";
+import { Loader2, Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
-import { MemberDetailsTrigger } from "@/components/member-details";
+import { SectionHead } from "@/components/gdg";
+import { ListCard } from "@/components/list-card";
+import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
 import { RecommendMemberDialog } from "@/components/responses-tab-components/recommend-member-dialog";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/use-access";
@@ -15,7 +16,12 @@ import { errorMessage } from "@/lib/api/errors";
 import type { Event, EventRecommendation } from "@/lib/api-types";
 import { useTimeAgo } from "@/lib/format";
 
-export function EventRecommendationsSection({ event }: { event: Event }) {
+/**
+ * People recommended for an event who haven't applied: whoever has shows it on
+ * their own row. Somebody who can recommend but not read the applicants sees
+ * only this, with the recommendations they made while the page was open.
+ */
+export function EventRecommendationsSection({ event, applied }: { event: Event; applied?: ReadonlySet<number> }) {
   const t = useTranslations("recommendations");
   const { access, can } = useAccess();
   const ago = useTimeAgo();
@@ -24,37 +30,33 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
   const canRecommend = can("submissions.recommend");
   const canPickMember = canRecommend && can("members.view");
 
-  const recommendationsQuery = useEventRecommendations(event.id, canReview);
-  const removeMutation = useRemoveRecommendation(event.id);
+  const query = useEventRecommendations(event.id, canReview);
+  const remove = useRemoveRecommendation(event.id);
   const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [removingMemberId, setRemovingMemberId] = React.useState<number | null>(null);
-  // Staff recommending for another department's event may not hold `submissions.review`,
-  // so keep recommendations they just submitted in this session visible for quick undo.
   const [sessionRecs, setSessionRecs] = React.useState<EventRecommendation[]>([]);
 
   if (!canReview && !canPickMember) return null;
 
-  const items = canReview ? (recommendationsQuery.data ?? []) : sessionRecs;
+  const items = canReview ? (query.data ?? []).filter((rec) => !applied?.has(rec.member_id)) : sessionRecs;
+  // For a reviewer with nobody to show and nothing to add, the section is only noise.
+  if (canReview && !items.length && !canPickMember && !query.isError) return null;
 
   const handleRemove = async (rec: EventRecommendation) => {
-    setRemovingMemberId(rec.member_id);
     try {
-      await removeMutation.mutateAsync(rec.member_id);
+      await remove.mutateAsync(rec.member_id);
       setSessionRecs((prev) => prev.filter((item) => item.id !== rec.id));
       toast.success(t("removedSuccess", { name: rec.member_name }));
     } catch (err) {
       toast.error(errorMessage(err, t("removeFailed")));
-    } finally {
-      setRemovingMemberId(null);
     }
   };
 
   return (
-    <section aria-labelledby="event-recommendations" className="panel flex flex-col gap-3">
+    <section aria-labelledby="event-recommendations">
       <SectionHead
         id="event-recommendations"
-        title={t("sectionTitle")}
-        count={canReview && !recommendationsQuery.isPending ? items.length : undefined}
+        title={canReview ? t("notApplied") : t("sectionTitle")}
+        count={items.length || undefined}
         action={
           canPickMember ? (
             <Button type="button" variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
@@ -64,101 +66,50 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
           ) : undefined
         }
       />
-
-      {canReview ? (
-        recommendationsQuery.isPending ? (
-          <RowsSkeleton rows={2} />
-        ) : recommendationsQuery.isError ? (
-          <EmptyLine>{t("loadFailed")}</EmptyLine>
-        ) : items.length === 0 ? (
-          <EmptyLine>{t("empty")}</EmptyLine>
-        ) : (
-          <ul className="divide-line divide-y">
+      {query.isError ? (
+        <p className="text-red-ink text-[14px]">{t("loadFailed")}</p>
+      ) : items.length === 0 ? (
+        <p className="text-ink-2 max-w-[60ch] text-[14px] text-pretty">{t("crossDepartmentHint")}</p>
+      ) : (
+        <ListCard>
+          <ul>
             {items.map((rec) => {
-              const isMine =
-                canRecommend &&
-                access?.member_id != null &&
-                rec.recommended_by_id === access.member_id;
-              const isRemoving = removingMemberId === rec.member_id;
+              const isMine = canRecommend && access?.member_id != null && rec.recommended_by_id === access.member_id;
+              const isRemoving = remove.isPending && remove.variables === rec.member_id;
               return (
-                <li key={rec.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                  <div className="min-w-0 flex-1 space-y-0.5 text-start">
-                    <p className="text-[14.5px] font-bold">
-                      <bdi>
-                        <MemberDetailsTrigger member={{ id: rec.member_id, name: rec.member_name }} />
-                      </bdi>
-                    </p>
-                    <p className="text-ink-2 text-xs">
-                      {t("recommendedBy", {
-                        name: rec.recommended_by_name,
-                        when: ago(rec.created_at),
-                      })}
+                <li key={rec.id} className="border-line flex items-center gap-3 border-b px-4 py-3 last:border-b-0">
+                  <span aria-hidden="true" className="bg-yellow-soft text-yellow-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+                    {memberInitials(rec.member_name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[16px] font-bold">
+                      <MemberDetailsTrigger member={{ id: rec.member_id, name: rec.member_name }} />
                     </p>
                     {rec.note ? (
-                      <p className="text-sm break-words">
+                      <p className="text-[14px] break-words">
                         <bdi>{rec.note}</bdi>
                       </p>
                     ) : null}
+                    <p className="text-ink-2 text-[13px]">{t("recommendedBy", { name: rec.recommended_by_name, when: ago(rec.created_at) })}</p>
                   </div>
-                  {isMine && (
+                  {isMine ? (
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       disabled={isRemoving}
                       aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
                       onClick={() => void handleRemove(rec)}
-                      className="text-ink-2 hover:text-red-ink hover:bg-red-soft shrink-0"
+                      className="text-ink-2 shrink-0"
                     >
-                      {isRemoving ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
+                      {isRemoving ? <Loader2 className="animate-spin" /> : <X />}
                     </Button>
-                  )}
+                  ) : null}
                 </li>
               );
             })}
           </ul>
-        )
-      ) : sessionRecs.length > 0 ? (
-        <ul className="divide-line divide-y">
-          {sessionRecs.map((rec) => {
-            const isRemoving = removingMemberId === rec.member_id;
-            return (
-              <li key={rec.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                <div className="min-w-0 flex-1 space-y-0.5 text-start">
-                  <p className="text-[14.5px] font-bold">
-                    <bdi>{rec.member_name}</bdi>
-                  </p>
-                  {rec.note ? (
-                    <p className="text-sm break-words">
-                      <bdi>{rec.note}</bdi>
-                    </p>
-                  ) : null}
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={isRemoving}
-                  aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
-                  onClick={() => void handleRemove(rec)}
-                  className="text-ink-2 hover:text-red-ink hover:bg-red-soft shrink-0"
-                >
-                  {isRemoving ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="size-4" />
-                  )}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="text-ink-2 text-sm">{t("crossDepartmentHint")}</p>
+        </ListCard>
       )}
 
       {canPickMember && (
@@ -167,14 +118,10 @@ export function EventRecommendationsSection({ event }: { event: Event }) {
           onOpenChange={setDialogOpen}
           eventId={event.id}
           onRecommended={(created) => {
-            if (!canReview) {
-              setSessionRecs((prev) => [created, ...prev.filter((item) => item.id !== created.id)]);
-            }
+            if (!canReview) setSessionRecs((prev) => [created, ...prev.filter((item) => item.id !== created.id)]);
           }}
           onRemoved={(memberId) => {
-            if (!canReview) {
-              setSessionRecs((prev) => prev.filter((item) => item.member_id !== memberId));
-            }
+            if (!canReview) setSessionRecs((prev) => prev.filter((item) => item.member_id !== memberId));
           }}
         />
       )}

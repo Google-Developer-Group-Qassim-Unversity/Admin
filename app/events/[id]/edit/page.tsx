@@ -10,10 +10,10 @@ import { InPipelineNotice } from "@/components/publish-item";
 import { Button } from "@/components/ui/button";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { EventForm, type EventFormData } from "@/components/event-form";
+import { EventForm, eventDaysPayload, type EventFormData } from "@/components/event-form";
 import { useEventDetails, useActions, useUpdateEvent, useDepartments, useDepartment } from "@/hooks/use-event";
-import { shouldContactSupport } from "@/lib/api/errors";
-import { parseLocalDateTime, formatLocalDateTime } from "@/lib/utils";
+import { ApiRequestError, shouldContactSupport } from "@/lib/api/errors";
+import { parseLocalDateTime } from "@/lib/utils";
 import { useEventContext } from "@/contexts/event-context";
 import type { LocationType, EventAction, Action } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
@@ -71,15 +71,18 @@ export default function EventEditPage() {
       description: eventDetails.event.description,
       location_type: eventDetails.event.location_type as "online" | "on-site",
       location: eventDetails.event.location,
-      startDate: parseLocalDateTime(eventDetails.event.start_datetime),
-      endDate: parseLocalDateTime(eventDetails.event.end_datetime),
+      days: event?.days.map((day) => ({
+        id: day.id,
+        start: parseLocalDateTime(day.starts_at),
+        end: parseLocalDateTime(day.ends_at),
+      })),
       is_official: eventDetails.event.is_official === 1,
       level: eventDetails.event.level ?? undefined,
       image_url: eventDetails.event.image_url,
       department_id: departmentId ?? undefined,
       composite_action: compositeAction,
     };
-  }, [eventDetails, findCompositeAction]);
+  }, [event?.days, eventDetails, findCompositeAction]);
 
   if (!event) {
     return null;
@@ -108,15 +111,16 @@ export default function EventEditPage() {
         department_ar_name: selectedDepartment?.ar_name ?? "",
       };
 
+      const { span, days } = eventDaysPayload(data.days);
       const payload = {
+        days,
         event: {
           id: event.id,
           name: data.name.trim(),
           description: data.description?.trim() || null,
           location_type: data.location_type as LocationType,
           location: data.location,
-          start_datetime: formatLocalDateTime(data.startDate),
-          end_datetime: formatLocalDateTime(data.endDate),
+          ...span,
           status: event.status,
           level: data.level,
           image_url: data.image_url || null,
@@ -132,11 +136,9 @@ export default function EventEditPage() {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t("unknownError");
 
-      // This used to build an `apiError` literal with `isServerError: true`
-      // hardcoded, because the mutation threw a plain Error and the real status
-      // was gone - so this branch was always taken and the else below was dead.
-      // The API throws ApiRequestError now, so the status is the real one.
-      if (shouldContactSupport(error)) {
+      if (error instanceof ApiRequestError && error.code === "day_has_attendance") {
+        toast.error(t("dayHasAttendance"), { description: t("dayHasAttendanceBody"), duration: 10000 });
+      } else if (shouldContactSupport(error)) {
         toast.error(t("updateFailedContactSupport"), {
           description: t("errorDetail", { message: errorMessage }),
           duration: 10000,
@@ -182,7 +184,6 @@ export default function EventEditPage() {
             </h2>
             <p className="text-ink-2 mt-1 text-[13.5px]">{t("subtitle")}</p>
           </div>
-          <DeleteEventDialog event={event} />
         </div>
         {event.pipeline_request_id ? (
           <div className="bg-surface-2 flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -199,6 +200,8 @@ export default function EventEditPage() {
           </div>
         ) : null}
         <EventForm
+          // New days get their ids on save; the form then starts from them.
+          key={event.days.map((day) => day.id).join()}
           mode="edit"
           eventId={event.id}
           initialData={initialFormData}
@@ -208,6 +211,9 @@ export default function EventEditPage() {
           submitButtonText={t("saveChanges")}
           submittingText={t("saving")}
         />
+        <div className="flex justify-end pt-4">
+          <DeleteEventDialog event={event} />
+        </div>
     </section>
   );
 }

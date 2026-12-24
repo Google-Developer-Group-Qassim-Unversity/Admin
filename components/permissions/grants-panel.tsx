@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { History, UserMinus, UserPlus } from "lucide-react";
+import { UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
+import { FloodCard } from "@/components/flood-card";
+import { EmptyLine, SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
+import { Combobox } from "@/components/ui/combobox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -41,38 +44,35 @@ export function GrantsPanel() {
   }
 
   return (
-    <section className="panel flex flex-col gap-4">
-      <div className="border-line flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-base font-bold">{t("title")}</h2>
-          <p className="text-ink-2 max-w-[70ch] text-[13px]">{t("hint")}</p>
-        </div>
-        {departments.length > 1 ? (
-          <Select value={selected ? String(selected) : ""} onValueChange={(v) => setDepartmentId(Number(v))}>
-            <SelectTrigger className="w-full sm:w-64">
-              <SelectValue placeholder={t("pickDepartment")} />
-            </SelectTrigger>
-            <SelectContent>
-              {departments.map((d) => (
-                <SelectItem key={d.id} value={String(d.id)}>
-                  {locale === "ar" ? d.ar_name : d.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : null}
-      </div>
-      {selected !== null ? <DepartmentGrantsView departmentId={selected} history={history} /> : null}
-      <label className="text-ink-2 flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-sm font-medium">
-        <Switch checked={history} onCheckedChange={setHistory} />
-        <History className="h-4 w-4" />
-        {t("showHistory")}
-      </label>
-    </section>
+    <div className="flex flex-col gap-5">
+      {departments.length > 1 ? (
+        <Select value={selected ? String(selected) : ""} onValueChange={(v) => setDepartmentId(Number(v))}>
+          <SelectTrigger className="w-full sm:w-64" aria-label={t("pickDepartment")}>
+            <SelectValue placeholder={t("pickDepartment")} />
+          </SelectTrigger>
+          <SelectContent>
+            {departments.map((d) => (
+              <SelectItem key={d.id} value={String(d.id)}>
+                {locale === "ar" ? d.ar_name : d.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+      {selected !== null ? <DepartmentGrantsView key={selected} departmentId={selected} history={history} onHistory={setHistory} /> : null}
+    </div>
   );
 }
 
-function DepartmentGrantsView({ departmentId, history }: { departmentId: number; history: boolean }) {
+function DepartmentGrantsView({
+  departmentId,
+  history,
+  onHistory,
+}: {
+  departmentId: number;
+  history: boolean;
+  onHistory: (on: boolean) => void;
+}) {
   const t = useTranslations("permissions.grants");
   const label = usePermissionLabel();
   const { data, isPending } = useDepartmentGrants(departmentId, history);
@@ -103,52 +103,61 @@ function DepartmentGrantsView({ departmentId, history }: { departmentId: number;
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      {data.members.length === 0 ? (
-        <p className="text-ink-2 text-sm">{t("noMembers")}</p>
-      ) : (
-        <div className="bg-surface-2 flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:items-center">
-          <Select value={memberId} onValueChange={setMemberId}>
-            <SelectTrigger className="w-full sm:flex-1">
-              <SelectValue placeholder={t("pickMember")} />
-            </SelectTrigger>
-            <SelectContent>
-              {data.members.map((m) => (
-                <SelectItem key={m.member_id} value={String(m.member_id)}>
-                  <bdi>{m.name}</bdi>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={perm} onValueChange={setPerm}>
-            <SelectTrigger className="w-full sm:flex-1">
-              <SelectValue placeholder={t("pickPermission")} />
-            </SelectTrigger>
-            <SelectContent>
-              {data.grantable.map((p) => (
-                <SelectItem key={p} value={p}>
-                  {label(p)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="default" onClick={onGrant} disabled={!memberId || !perm || grant.isPending}>
-            <UserPlus className="h-4 w-4" />
-            {t("grant")}
-          </Button>
+    <>
+      <FloodCard tone="blue" aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
+        <div>
+          <h2 id="give-permission" className="text-[22px] leading-tight font-black sm:text-[26px]">{t("title")}</h2>
+          <p className="text-ink-2 mt-1 text-[16px] font-medium">{t("hint")}</p>
         </div>
-      )}
+        {data.members.length === 0 ? (
+          <p className="text-[16px]">{t("noMembers")}</p>
+        ) : (
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Combobox
+              label={t("pickMember")}
+              placeholder={t("pickMember")}
+              searchPlaceholder={t("searchMember")}
+              emptyMessage={t("noMatch")}
+              options={data.members.map((m) => ({ value: String(m.member_id), label: m.name }))}
+              value={memberId}
+              onChange={setMemberId}
+              className="sm:flex-1"
+            />
+            <Combobox
+              label={t("pickPermission")}
+              placeholder={t("pickPermission")}
+              searchPlaceholder={t("searchPermission")}
+              emptyMessage={t("noMatch")}
+              options={data.grantable.map((p) => ({ value: p, label: label(p) }))}
+              value={perm}
+              onChange={setPerm}
+              className="sm:flex-1"
+            />
+            <Button size="lg" onClick={onGrant} disabled={!memberId || !perm || grant.isPending}>
+              <UserPlus />
+              {t("grant")}
+            </Button>
+          </div>
+        )}
+      </FloodCard>
 
-      {data.grants.length === 0 ? (
-        <p className="text-ink-2 text-sm">{t("noGrants")}</p>
-      ) : (
-        <ul className="border-line flex flex-col border-t">
-          {data.grants.map((row) => (
-            <GrantRow key={row.id} row={row} onRevoke={() => onRevoke(row)} pending={revoke.isPending} />
-          ))}
-        </ul>
-      )}
-    </div>
+      <section aria-labelledby="have-extras" className="panel">
+        <SectionHead id="have-extras" title={t("listTitle")} />
+        {data.grants.length === 0 ? (
+          <EmptyLine>{t("noGrants")}</EmptyLine>
+        ) : (
+          <ul className="flex flex-col">
+            {data.grants.map((row) => (
+              <GrantRow key={row.id} row={row} onRevoke={() => onRevoke(row)} pending={revoke.isPending} />
+            ))}
+          </ul>
+        )}
+        <label className="text-ink-2 mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+          <Switch checked={history} onCheckedChange={onHistory} />
+          {t("showHistory")}
+        </label>
+      </section>
+    </>
   );
 }
 
@@ -162,11 +171,11 @@ function GrantRow({ row, onRevoke, pending }: { row: GrantEntry; onRevoke: () =>
   return (
     <li className="border-line flex min-h-18 items-center justify-between gap-4 border-b px-1 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className={`text-[15px] leading-relaxed font-bold ${revoked ? "text-ink-2 font-medium line-through" : ""}`}>
-          <MemberDetailsTrigger member={{ id: row.member.member_id, name: row.member.name }} /> ·{" "}
-          {label(row.permission)}
+        <span className={`text-[16px] leading-relaxed font-bold ${revoked ? "text-ink-2 font-medium line-through" : ""}`}>
+          <MemberDetailsTrigger member={{ id: row.member.member_id, name: row.member.name }} />
         </span>
-        <span className="text-ink-2 text-[13px] leading-relaxed">
+        <span className="text-[15px] font-medium">{label(row.permission)}</span>
+        <span className="text-ink-2 text-[14px] leading-relaxed">
           {t("grantedBy", { name: isolate(row.granted_by.name), date: when(row.granted_at) })}
           {revoked && row.revoked_by
             ? ` · ${t("revokedBy", { name: isolate(row.revoked_by.name), date: when(row.revoked_at as string) })}`
@@ -174,8 +183,8 @@ function GrantRow({ row, onRevoke, pending }: { row: GrantEntry; onRevoke: () =>
         </span>
       </div>
       {!revoked ? (
-        <Button size="sm" variant="destructive" onClick={onRevoke} disabled={pending}>
-          <UserMinus className="h-4 w-4" />
+        <Button size="sm" variant="outline" onClick={onRevoke} disabled={pending}>
+          <UserMinus />
           {t("revoke")}
         </Button>
       ) : null}

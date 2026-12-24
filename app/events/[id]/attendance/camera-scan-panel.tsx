@@ -16,6 +16,8 @@ import {
 import type { EventDay } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
 
+import { useDayLabels } from "./day-labels";
+
 import { useScanAttendance } from "@/hooks/use-event";
 import { ApiRequestError } from "@/lib/api/errors";
 import { isOversizedSig, parseCardQr } from "@/lib/card-qr";
@@ -37,7 +39,6 @@ interface CameraScanPanelProps {
   days: EventDay[];
   selectedDay: string;
   onDayChange: (day: string) => void;
-  disabled?: boolean;
 }
 
 type ScanStatus = "marked" | "already_marked" | "error";
@@ -72,9 +73,10 @@ function playBeep(kind: "success" | "warning" | "error") {
 }
 
 /** Two grid cells (camera box + controls) meant to sit directly inside QRCodeCard's two-column grid. */
-export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disabled = false }: CameraScanPanelProps) {
+export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: CameraScanPanelProps) {
   const isMultiDay = days.length > 1;
   const t = useTranslations("attendance.scan");
+  const labels = useDayLabels(days);
 
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const scannerRef = React.useRef<QrScanner | null>(null);
@@ -227,14 +229,14 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disab
       <div className="flex flex-col items-center justify-center">
         <div
           className={cn(
-            "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 md:size-64 md:max-w-none md:rounded-xl",
-            isCameraOn ? "ring-2 ring-green" : "border border-dashed border-line-strong"
+            "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 rounded-3xl",
+            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft"
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
 
           {!isCameraOn && !isStarting && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-ink-2 pointer-events-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-blue-ink pointer-events-none">
               <Camera className="mb-3 size-14" strokeWidth={1.25} />
               <p className="text-sm text-center px-4">{t("hint")}</p>
             </div>
@@ -244,7 +246,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disab
             className={cn(
               "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-4 text-center transition-opacity duration-100",
               flash ? "opacity-100" : "opacity-0 pointer-events-none",
-              flash?.status === "marked" && "bg-green text-primary-foreground",
+              flash?.status === "marked" && "bg-green text-white",
               flash?.status === "already_marked" && "bg-yellow text-pill-ink",
               flash?.status === "error" && "bg-red text-primary-foreground"
             )}
@@ -271,9 +273,9 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disab
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {days.map((day, index) => (
+              {days.map((day) => (
                 <SelectItem key={day.id} value={day.id}>
-                  {t("day", { number: index + 1 })}
+                  {labels.get(day.id)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -282,10 +284,10 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disab
 
         <Button
           onClick={toggleCamera}
-          disabled={disabled || isStarting}
+          disabled={isStarting}
           variant={isCameraOn ? "outline" : "default"}
-          size="lg"
-          className="h-12 w-full text-base"
+          size="xl"
+          className="w-full"
         >
           {isStarting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -303,10 +305,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange, disab
         </Button>
 
         <div className="space-y-2 pt-2 md:pt-0">
-          <p className="border-line tabular border-b pb-2 text-base font-bold">{t("scanCount", { count: entries.length })}</p>
-          {entries.length === 0 ? (
-            <p className="text-sm text-ink-2">{t("noScansYet")}</p>
-          ) : (
+          {entries.length === 0 ? null : (
             <div className="flex flex-col">
               {entries.map((entry) => (
                 <div key={entry.id} className="border-line flex min-h-11 items-center gap-2.5 border-b px-1 py-2 text-sm font-medium">

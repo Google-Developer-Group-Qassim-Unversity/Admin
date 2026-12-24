@@ -210,6 +210,11 @@ export type AmendRequestInput = Omit<Schema<"AmendRequest">, "reason" | "team_ac
   reason: string;
 };
 
+/** The numbers the pipeline's rules run on, for copy that states them. */
+export type PipelineRules = Schema<"PipelineRules">;
+export type BookingException = Schema<"BookingExceptionResponse">;
+export type AskExceptionInput = Schema<"AskExceptionRequest">;
+
 export type BumpOutcome = Schema<"BumpOutcome">;
 export type PipelineOverlaps = Schema<"OverlapResponse">;
 export type PipelineNotification = Schema<"NotificationItem">;

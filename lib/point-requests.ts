@@ -123,7 +123,8 @@ export function filterPointRequests(
  * instead of hitting a 403 on `GET /bonuses`.
  */
 export function firstAccessiblePointsRoute(access: AccessMe | null | undefined): string {
-  if (can(access, "points.custom")) return "/points";
+  if (access?.departments.length) return "/points";
+  if (can(access, "points.custom")) return "/points/log";
   if (can(access, "points.request") || can(access, "points.request_review")) return "/points/requests";
   if (can(access, "points.catalogue")) return "/points/manage";
   if (can(access, "kpi.targets")) return "/points/targets";

@@ -1,12 +1,14 @@
-// The Give points sheet on /points: typing part of a name completes it, a
+// The Give points sheet on /points/log: typing part of a name completes it, a
 // reason fills the amount, groups add and remove, and winners add three
 // placements. Leaves the sheet open, scrolled to the groups, for the shot.
 // Nothing is sent: the run stops before Give.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 export default async function ({ page, locale }) {
   const ar = locale === "ar";
-  await page.getByRole("link", { name: ar ? "منح نقاط" : "Give points" }).click();
+  const m = JSON.parse(await readFile(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8")).pointsLayout;
+  await page.getByRole("link", { name: m.give, exact: true }).click();
   const sheet = page.getByRole("dialog");
   const title = sheet.locator("#give-title");
   await title.waitFor();

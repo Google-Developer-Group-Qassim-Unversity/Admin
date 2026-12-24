@@ -41,7 +41,7 @@ export function NotionLink({ request, isSuperAdmin }: { request: EventRequestDet
 
   if (task.notion_url) {
     return (
-      <Button asChild variant="outline" size="sm" className="min-h-11">
+      <Button asChild variant="outline" >
         <a href={task.notion_url}
         target="_blank"
         rel="noreferrer"

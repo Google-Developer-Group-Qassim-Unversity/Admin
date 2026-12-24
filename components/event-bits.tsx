@@ -3,44 +3,11 @@
 import * as React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { CalendarDays } from "lucide-react";
 
-import type { StateTone } from "@/components/gdg";
-import { EVENT_LIFECYCLE_TONE, type Urgency } from "@/components/status-badge";
 import type { Event } from "@/lib/api-types";
-import { resolveLifecycleState } from "@/lib/event-lifecycle";
 import { parseLocalDateTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { intlLocale } from "@/lib/format";
-
-/**
- * An event's colour, bound strictly to its lifecycle state:
- *   - draft / ended / cancelled: grey
- *   - upcoming: blue
- *   - live: red, as in every live indicator
- */
-export function eventTone(
-  event: Pick<Event, "status" | "phase" | "start_datetime" | "end_datetime">,
-  now = Date.now(),
-): StateTone {
-  return EVENT_LIFECYCLE_TONE[resolveLifecycleState(event, now)];
-}
-
-/** The tone an urgency reads as; a step with no urgency is grey. */
-export function urgencyTone(urgency: Urgency | null): StateTone {
-  switch (urgency) {
-    case "waiting":
-      return "yellow";
-    case "overdue":
-      return "red";
-    case "info":
-      return "blue";
-    case "done":
-      return "green";
-    default:
-      return "gray";
-  }
-}
 
 /** The event's department in the reader's language, or null for a club-wide event. */
 export function useDepartmentName() {
@@ -95,57 +62,84 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
   return event.image_url?.startsWith("http") ? event.image_url : null;
 }
 
-// Red is left out: beside an event it means "live".
-const NO_POSTER = ["bg-blue-soft text-blue-ink", "bg-green-soft text-green-ink", "bg-yellow-soft text-yellow-ink"];
+/** Flat shapes from the club's posters, one per department, as a pale ghost where a poster will be. */
+const GHOSTS: { color: string; art: React.ReactNode }[] = [
+  { color: "blue", art: <path d="M74 92 34 134l40 42M126 92l40 42-40 42" stroke="currentColor" strokeWidth="22" fill="none" strokeLinecap="round" strokeLinejoin="round" /> },
+  {
+    color: "green",
+    art: (
+      <g fill="currentColor">
+        <rect x="26" y="150" width="30" height="74" rx="15" />
+        <rect x="66" y="112" width="30" height="112" rx="15" />
+        <rect x="106" y="134" width="30" height="90" rx="15" />
+        <rect x="146" y="70" width="30" height="154" rx="15" />
+        <circle cx="161" cy="42" r="13" />
+      </g>
+    ),
+  },
+  { color: "yellow", art: <path d="M-10 170C40 190 60 80 92 96s10 88-20 76 20-96 56-80 14 84-14 74 30-70 96-60" stroke="currentColor" strokeWidth="19" fill="none" /> },
+  { color: "red", art: <path d="M100 52q9 66 78 78-69 12-78 78-9-66-78-78 69-12 78-78z" fill="currentColor" /> },
+];
 
 /**
  * An event's picture, always in the 4:5 frame posters are made for. Another
- * shape is shown whole over a blurred copy of itself; with no picture, a tile
- * takes its place in a colour that stays the same for each department.
+ * shape is shown whole over a blurred copy of itself. With no picture, a pale
+ * drawing in a dashed frame takes its place, so nobody reads it as a poster.
  */
-export function EventPoster({
-  event,
+export function Poster({
+  src,
+  seed,
   sizes,
-  iconClassName = "size-6",
-  titled = false,
+  label,
   className,
 }: {
-  event: Pick<Event, "image_url" | "department_id" | "name">;
+  src: string | null;
+  /** Picks the drawing for a missing poster; the department, so it stays the same. */
+  seed?: number | null;
   sizes: string;
-  iconClassName?: string;
-  /** At full size, the tile for a missing picture carries the event's name. */
-  titled?: boolean;
+  /** Written on the drawing at full size: who the poster is waiting for. */
+  label?: React.ReactNode;
   className?: string;
 }) {
-  const url = posterUrl(event);
+  if (src) {
+    return (
+      <span className={cn("bg-surface-2 relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
+        <Image src={src} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
+        <Image src={src} alt="" fill sizes={sizes} className="object-contain" />
+      </span>
+    );
+  }
+  const ghost = GHOSTS[(seed ?? 0) % GHOSTS.length];
+  const color = `var(--st-${ghost.color})`;
   return (
     <span
-      className={cn(
-        "relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden",
-        url ? "bg-surface-2" : event.department_id == null ? "bg-surface-2 text-ink-3" : NO_POSTER[event.department_id % NO_POSTER.length],
-        className,
-      )}
+      className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}
+      style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${color} var(--ghost-mix), var(--ghost-a)), color-mix(in srgb, ${color} calc(var(--ghost-mix) * 1.6), var(--ghost-a)))` }}
     >
-      {url ? (
+      <svg viewBox="0 0 200 250" aria-hidden="true" className={cn("absolute inset-0 size-full", label ? "opacity-45" : "opacity-85")} style={{ color }}>
+        <g transform={label ? "translate(22 -6) scale(.78)" : undefined}>{ghost.art}</g>
+      </svg>
+      {label ? (
         <>
-          <Image src={url} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
-          <Image src={url} alt="" fill sizes={sizes} className="object-contain" />
+          <span className="absolute inset-0 rounded-[inherit] border-2 border-dashed" style={{ borderColor: color }} />
+          <span className="bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]">{label}</span>
         </>
-      ) : titled ? (
-        <span className="flex h-full w-full flex-col justify-between p-4">
-          <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
-          <span className="line-clamp-4 text-[21px] leading-snug font-extrabold text-balance" dir="auto" aria-hidden="true">
-            {event.name}
-          </span>
-        </span>
-      ) : (
-        <CalendarDays className={iconClassName} strokeWidth={1.75} aria-hidden="true" />
-      )}
+      ) : null}
     </span>
   );
 }
 
-/** The poster at list size, leading a row. */
-export function EventThumb({ event, className }: { event: Event; className?: string }) {
-  return <EventPoster event={event} sizes="48px" iconClassName="size-[18px]" className={cn("w-9 rounded-[10px]", className)} />;
+/** `Poster` for an event row. */
+export function EventPoster({
+  event,
+  sizes,
+  label,
+  className,
+}: {
+  event: Pick<Event, "image_url" | "department_id">;
+  sizes: string;
+  label?: React.ReactNode;
+  className?: string;
+}) {
+  return <Poster src={posterUrl(event)} seed={event.department_id} sizes={sizes} label={label} className={className} />;
 }

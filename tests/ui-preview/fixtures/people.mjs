@@ -155,6 +155,8 @@ export default [
   { path: /^\/members\/paginated$/, body: ({ query }) => ({ items: MEMBERS, total: 1284, page: Number(query.page || 1), page_size: Number(query.page_size || 50), total_pages: 26 }) },
   { path: /^\/members\/\d+$/, body: ({ pathname }) => MEMBERS[(Number(pathname.split("/").pop()) - 1) % MEMBERS.length] },
   { path: /^\/semesters$/, body: SEMESTERS },
+  { path: /^\/upload\/drive-storage-quota$/, body: { configured: true, usage: 88_046_829_568, limit: 107_374_182_400, usage_percentage: 82 } },
+  { path: /^\/forms\/google-auth\/status$/, body: { valid: true, reason: null, account_email: "club@example.com", connected_at: "2026-10-02T14:20:00", connected_by_name: "ريم الحربي", source: "database", can_reconnect: true, reconnect_unavailable_reason: null } },
   { path: /^\/club-structure$/, body: overview },
   { path: /^\/club-structure\/departments\/\d+$/, body: ({ pathname }) => CARDS.find((c) => String(c.id) === pathname.split("/").pop()) ?? CARDS[1] },
   { path: /^\/club-structure\/departments\/\d+\/roster$/, body: ({ pathname }) => roster(Number(pathname.split("/")[3])) },

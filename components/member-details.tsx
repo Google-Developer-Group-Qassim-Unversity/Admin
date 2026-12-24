@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { cloneElement, useState, type ReactElement, type ReactNode } from "react";
+import { Slot } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, KeyRound, Mail } from "lucide-react";
+import { Check, Copy, ExternalLink, KeyRound, Mail, X, type LucideIcon } from "lucide-react";
+import { FloodCard } from "@/components/flood-card";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { useAccess } from "@/hooks/use-access";
 import { useMemberDetails } from "@/hooks/use-members";
 import { config } from "@/lib/config";
@@ -96,24 +97,34 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md" closeLabel={common("actions.close")}>
-        <DialogHeader>
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="bg-blue-soft text-blue-ink flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-            >
-              {memberInitials(details?.name ?? member.name)}
-            </span>
-            <div className="min-w-0 space-y-1 text-start">
-              <DialogTitle className="wrap-anywhere" dir="auto">
-                {details?.name ?? member.name}
-              </DialogTitle>
-              <DialogDescription className="sr-only">{t("description")}</DialogDescription>
-              {details && <MemberStatePill authenticated={!!details.is_authenticated} />}
+      <DialogContent className="sm:max-w-md" showCloseButton={false}>
+        <FloodCard as="div" tone="blue" className="-mx-(--dialog-px) -mt-(--dialog-pt) rounded-b-none! px-(--dialog-px) pt-8 pb-6 sm:pt-7">
+          <DialogClose asChild>
+            <Button variant="ghost" size="icon" className="absolute end-3 top-3">
+              <X />
+              <span className="sr-only">{common("actions.close")}</span>
+            </Button>
+          </DialogClose>
+          <DialogHeader>
+            <div className="flex min-w-0 items-center gap-3.5 pe-8">
+              <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-14 shrink-0 place-items-center rounded-full text-[17px] font-black">
+                {memberInitials(details?.name ?? member.name)}
+              </span>
+              <div className="min-w-0 text-start">
+                <DialogTitle className="text-[22px] font-black wrap-anywhere" dir="auto">
+                  {details?.name ?? member.name}
+                </DialogTitle>
+                <DialogDescription className="text-ink-2 mt-0.5 text-[15px] font-medium">
+                  {details
+                    ? [details.uni_college, details.uni_level != null ? t("levelNumber", { level: details.uni_level }) : null, details.is_authenticated ? null : t("notSignedUp")]
+                        .filter(Boolean)
+                        .join(t("comma"))
+                    : t("description")}
+                </DialogDescription>
+              </div>
             </div>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
+        </FloodCard>
 
         {query.isPending && (
           <div role="status" aria-label={common("states.loading")} className="space-y-3">
@@ -132,45 +143,49 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
         )}
         {details && (
           <>
-            <dl className="border-line flex flex-col border-t">
+            <div className="grid auto-cols-fr grid-flow-col gap-2">
+              {details.email && (
+                <Action icon={Mail} label={t("sendEmail")}>
+                  <a href={`mailto:${details.email}`} />
+                </Action>
+              )}
+              <Action icon={ExternalLink} label={t("memberPage")}>
+                <a href={`${config.memberAppUrl}/members/${details.id}`} target="_blank" rel="noopener noreferrer" />
+              </Action>
+              {isSuperAdmin && (
+                <Action icon={KeyRound} label={t("permissions")}>
+                  <Link href={`/permissions?tab=member&member=${details.id}`} onClick={onClose} />
+                </Action>
+              )}
+            </div>
+            <dl className="-mb-2 flex flex-col">
               <Field label={t("email")} value={details.email} copy ltr />
               <Field label={t("universityId")} value={details.uni_id} copy ltr />
               <Field label={t("phone")} value={details.phone_number} copy ltr />
               <Field label={t("gender")} value={gender && common(`fields.${gender === "Male" ? "male" : "female"}`)} />
-              <Field label={t("level")} value={details.uni_level != null ? String(details.uni_level) : null} />
-              <Field label={t("college")} value={details.uni_college} />
-              <Field label={t("memberId")} value={String(details.id)} ltr />
               <Field label={t("joined")} value={date(details.created_at)} />
-              <Field label={t("updated")} value={date(details.updated_at)} />
+              <Field label={t("memberId")} value={String(details.id)} ltr />
             </dl>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button variant="outline" asChild>
-                <a href={`${config.memberAppUrl}/members/${details.id}`} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink />
-                  {t("memberPage")}
-                </a>
-              </Button>
-              {isSuperAdmin && (
-                <Button variant="outline" asChild>
-                  <Link href={`/permissions?tab=member&member=${details.id}`} onClick={onClose}>
-                    <KeyRound />
-                    {t("permissions")}
-                  </Link>
-                </Button>
-              )}
-              {details.email && (
-                <Button asChild>
-                  <a href={`mailto:${details.email}`}>
-                    <Mail />
-                    {t("sendEmail")}
-                  </a>
-                </Button>
-              )}
-            </div>
           </>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** One thing to do with this person. `children` is the empty link it becomes. */
+function Action({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactElement }) {
+  return (
+    <Slot.Root className="bg-surface-2 hover:bg-surface-3 focus-visible:outline-ring flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-center text-[14px] font-bold outline-none focus-visible:outline-2">
+      {cloneElement(
+        children,
+        undefined,
+        <>
+          <Icon className="size-5" aria-hidden="true" />
+          {label}
+        </>,
+      )}
+    </Slot.Root>
   );
 }
 
@@ -200,9 +215,9 @@ function Field({
   }
 
   return (
-    <div className="border-line flex min-h-11 items-center gap-3 border-b px-1 py-1.5">
-      <dt className="text-ink-2 w-28 shrink-0 text-[13px]">{label}</dt>
-      <dd className="min-w-0 flex-1 text-sm font-medium">
+    <div className="border-line flex min-h-12 items-center gap-3 border-b py-1.5 last:border-b-0">
+      <dt className="text-ink-2 w-28 shrink-0 text-[15px]">{label}</dt>
+      <dd className="min-w-0 flex-1 text-[15px] font-bold">
         {value ? (
           <span className={cn("wrap-anywhere", ltr && "tabular")} dir={ltr ? "ltr" : "auto"}>
             {value}
@@ -215,7 +230,7 @@ function Field({
         <Button
           variant="ghost"
           size="icon"
-          className="text-ink-2 size-9 shrink-0"
+          className="text-ink-2 shrink-0"
           aria-label={t(copied ? "copied" : "copy", { field: label })}
           onClick={() => void copyValue()}
         >

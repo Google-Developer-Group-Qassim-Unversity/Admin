@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { LocationToggle } from "@/components/ui/location-toggle";
 import { RegistrationToggle } from "@/components/ui/registration-toggle";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
-import { DateTimeRangePicker } from "@/components/ui/datetime-range-picker";
+import { EventDaysField, newEventDay, type EventDayDraft } from "@/components/event-days-field";
 import { EventImageUpload } from "@/components/event-image-upload";
 import {
   Select,
@@ -36,6 +36,7 @@ import { isolate } from "@/lib/format";
 import { isEventFormOfficialAllowed } from "@/lib/official-event";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useTranslations } from "next-intl";
+import { addDays } from "date-fns";
 
 // Messages come from a translator, so the schema is built per render rather
 // than at module scope where `useTranslations` is unavailable.
@@ -49,8 +50,10 @@ export const buildEventFormSchema = (t: (key: string) => string) =>
     description: z.string().nullable(),
     location_type: z.enum(["online", "on-site"]),
     location: z.string().min(1, t("locationRequired")),
-    startDate: z.date({ message: t("startDateRequired") }),
-    endDate: z.date({ message: t("endDateRequired") }),
+    days: z
+      .array(z.object({ id: z.string().optional(), start: z.date(), end: z.date() }))
+      .min(1, t("daysRequired"))
+      .refine((days) => new Set(days.map((day) => day.start.toDateString())).size === days.length, t("daysRepeated")),
     is_official: z.boolean(),
     level: z.enum(EVENT_LEVELS),
     /** Create mode only: true requires registration to attend and earn points, false opens it to anyone. */
@@ -69,6 +72,23 @@ export const buildEventFormSchema = (t: (key: string) => string) =>
 export const eventFormSchema = buildEventFormSchema((key) => key);
 
 export type EventFormData = z.infer<typeof eventFormSchema>;
+
+/** From the first day's start to the last day's end. */
+function eventSpan(days: EventDayDraft[]) {
+  return {
+    start: new Date(Math.min(...days.map((day) => day.start.getTime()))),
+    end: new Date(Math.max(...days.map((day) => day.end.getTime()))),
+  };
+}
+
+/** The days as the API takes them, with the start and end the event itself still carries. */
+export function eventDaysPayload(days: EventDayDraft[]) {
+  const span = eventSpan(days);
+  return {
+    span: { start_datetime: formatLocalDateTime(span.start), end_datetime: formatLocalDateTime(span.end) },
+    days: days.map((day) => ({ id: day.id ?? null, starts_at: formatLocalDateTime(day.start), ends_at: formatLocalDateTime(day.end) })),
+  };
+}
 
 export interface EventFormProps {
   mode: "create" | "edit";
@@ -118,8 +138,7 @@ export function EventForm({
       description: initialData?.description ?? null,
       location_type: initialData?.location_type ?? "on-site",
       location: initialData?.location ?? "",
-      startDate: initialData?.startDate,
-      endDate: initialData?.endDate,
+      days: initialData?.days ?? [newEventDay(addDays(new Date(), 1))],
       is_official: initialData?.is_official ?? false,
       level: initialData?.level ?? "beginner",
       requireRegistration: initialData?.requireRegistration ?? true,
@@ -131,7 +150,7 @@ export function EventForm({
 
   const watchName = watch("name");
   const watchLocationType = watch("location_type");
-  const watchEndDate = watch("endDate");
+  const lastDay = eventSpan(watch("days")).end;
   const officialBlockedByOnline = !isEventFormOfficialAllowed(watchLocationType);
 
   const { isLoadingData, locationOptions } = useEventForm({
@@ -144,7 +163,7 @@ export function EventForm({
   // falls into (the same semester the event itself is filed under). It
   // refreshes as the end date changes; before a date is typed, today's
   // semester is the sensible default.
-  const departmentEndDate = formatLocalDateTime(watchEndDate ?? new Date()).slice(0, 10);
+  const departmentEndDate = formatLocalDateTime(lastDay).slice(0, 10);
 
   // Fetch actions and departments
   const { data: actionsData, isLoading: isLoadingActions } = useActions();
@@ -309,30 +328,15 @@ export function EventForm({
         <div className="space-y-2">
           <Label>{t("fields.dateTime")}</Label>
           <Controller
-            name="startDate"
+            name="days"
             control={control}
-            render={({ field: startField }) => (
-              <Controller
-                name="endDate"
-                control={control}
-                render={({ field: endField }) => (
-                  <DateTimeRangePicker
-                    value={{
-                      startDate: startField.value,
-                      endDate: endField.value,
-                    }}
-                    onChange={({ startDate, endDate }) => {
-                      startField.onChange(startDate);
-                      endField.onChange(endDate);
-                    }}
-                  />
-                )}
-              />
+            render={({ field }) => (
+              <EventDaysField value={field.value} onChange={field.onChange} describedBy={errors.days ? "days-error" : undefined} />
             )}
           />
-          {(errors.startDate || errors.endDate) && (
-            <p role="alert" className="text-sm text-destructive">
-              {errors.startDate?.message || errors.endDate?.message}
+          {errors.days && (
+            <p id="days-error" role="alert" className="text-sm text-destructive">
+              {errors.days.message ?? errors.days.root?.message}
             </p>
           )}
         </div>
@@ -488,6 +492,7 @@ export function EventForm({
                 {errors.composite_action.message}
               </p>
             )}
+            <p className="text-ink-2 text-[14px] text-pretty">{t("fields.departmentActionHint")}</p>
           </div>
         </div>
 

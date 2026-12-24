@@ -286,7 +286,12 @@ export interface paths {
         /** Get All Events */
         get: operations["get_all_events_events__get"];
         put?: never;
-        /** Create Event */
+        /**
+         * Create Event
+         * @description An event made directly, on any day, without a request or the teams.
+         *
+         *     Shipped app builds offer it to whoever holds ``events.create``: docs/DIRECT_EVENTS_COMPAT.md.
+         */
         post: operations["create_event_events__post"];
         delete?: never;
         options?: never;
@@ -2842,6 +2847,70 @@ export interface paths {
         patch: operations["edit_pipeline_block_pipeline_calendar_blocks__block_id__patch"];
         trace?: never;
     };
+    "/pipeline/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Booking Exceptions
+         * @description Requests for late or closed days, newest first: all of them for whoever answers, else the caller's departments'.
+         */
+        get: operations["list_booking_exceptions_pipeline_exceptions_get"];
+        put?: never;
+        /**
+         * Ask Booking Exception
+         * @description Ask for days the department can't book itself, with the reason.
+         */
+        post: operations["ask_booking_exception_pipeline_exceptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/exceptions/{exception_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Booking Exception
+         * @description Approve, which holds the days for the department, or decline.
+         */
+        post: operations["answer_booking_exception_pipeline_exceptions__exception_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/exceptions/{exception_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Booking Exception
+         * @description The department no longer needs the days.
+         */
+        post: operations["withdraw_booking_exception_pipeline_exceptions__exception_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pipeline/notifications": {
         parameters: {
             query?: never;
@@ -3301,6 +3370,30 @@ export interface paths {
          */
         post: operations["resubmit_event_request_pipeline_requests__request_id__resubmit_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/requests/{request_id}/tasks/{team}/taken": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Take Event Request Task
+         * @description The caller has the team's open part, and expects to finish it on ``expected_on``.
+         */
+        put: operations["take_event_request_task_pipeline_requests__request_id__tasks__team__taken_put"];
+        post?: never;
+        /**
+         * Leave Event Request Task
+         * @description The team's open part goes back to nobody in particular.
+         */
+        delete: operations["leave_event_request_task_pipeline_requests__request_id__tasks__team__taken_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3879,6 +3972,13 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** AnswerExceptionRequest */
+        AnswerExceptionRequest: {
+            /** Approve */
+            approve: boolean;
+            /** Note */
+            note?: string | null;
+        };
         /** ApplicantDepartment_model */
         ApplicantDepartment_model: {
             /** Department Id */
@@ -3892,6 +3992,26 @@ export interface components {
              * @default []
              */
             roles: string[];
+        };
+        /**
+         * AskExceptionRequest
+         * @description Ask for days the department can't book itself.
+         */
+        AskExceptionRequest: {
+            /** Department Id */
+            department_id: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Reason */
+            reason: string;
         };
         /** AssignmentsResponse */
         AssignmentsResponse: {
@@ -4363,6 +4483,47 @@ export interface components {
                 [key: string]: components["schemas"]["BumpOutcome"];
             };
         };
+        /** BookingExceptionResponse */
+        BookingExceptionResponse: {
+            /** Id */
+            id: string;
+            department: components["schemas"]["PipelineDepartment"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["BookingExceptionStatus"];
+            requested_by: components["schemas"]["PersonRef"];
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            answered_by: components["schemas"]["PersonRef"] | null;
+            /** Answered At */
+            answered_at: string | null;
+            /** Answer */
+            answer: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Can Answer */
+            can_answer: boolean;
+            /** Can Withdraw */
+            can_withdraw: boolean;
+        };
+        /**
+         * BookingExceptionStatus
+         * @enum {string}
+         */
+        BookingExceptionStatus: "pending" | "approved" | "declined" | "withdrawn";
         /**
          * BroadcastRequest
          * @description An announcement to members' phones. English is optional: English phones get the Arabic text without it.
@@ -5775,6 +5936,16 @@ export interface components {
             published_at: string | null;
             /** Task States */
             task_states: components["schemas"]["TaskState"][];
+            /** Event Id */
+            event_id?: number | null;
+            /** Poster Url */
+            poster_url?: string | null;
+            /** Daily Start Time */
+            daily_start_time?: string | null;
+            /** Submitted At */
+            submitted_at?: string | null;
+            /** Return Due At */
+            return_due_at?: string | null;
             requested_by: components["schemas"]["PersonRef"];
             submitted_by: components["schemas"]["PersonRef"] | null;
             returned_by: components["schemas"]["PersonRef"] | null;
@@ -5787,15 +5958,11 @@ export interface components {
             partners: components["schemas"]["PipelineDepartment"][];
             /** Within Official Hours */
             within_official_hours: boolean | null;
-            /** Submitted At */
-            submitted_at: string | null;
             /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
-            /** Event Id */
-            event_id: number | null;
             /** Event Url */
             event_url?: string | null;
             event?: components["schemas"]["RequestEvent"] | null;
@@ -5811,8 +5978,6 @@ export interface components {
             return_count: number;
             /** Return Notes */
             return_notes: string | null;
-            /** Return Due At */
-            return_due_at: string | null;
             /** Return Deadline */
             return_deadline: string | null;
             penalty: components["schemas"]["PenaltyResponse"] | null;
@@ -5866,6 +6031,16 @@ export interface components {
             published_at: string | null;
             /** Task States */
             task_states: components["schemas"]["TaskState"][];
+            /** Event Id */
+            event_id?: number | null;
+            /** Poster Url */
+            poster_url?: string | null;
+            /** Daily Start Time */
+            daily_start_time?: string | null;
+            /** Submitted At */
+            submitted_at?: string | null;
+            /** Return Due At */
+            return_due_at?: string | null;
         };
         /**
          * EventRequestTaskStatus
@@ -7317,12 +7492,31 @@ export interface components {
             own_department_ids: number[];
             /** Own Teams */
             own_teams: components["schemas"]["PipelineTeam"][];
+            rules: components["schemas"]["PipelineRules"];
         };
         /**
          * PipelineNotificationKind
          * @enum {string}
          */
-        PipelineNotificationKind: "request_received" | "dates_banned" | "hold_expired" | "returned" | "task_done" | "media_received" | "ready_to_publish" | "dates_changed" | "overridden" | "cancelled" | "confirmation_changed" | "request_amended" | "task_reopened";
+        PipelineNotificationKind: "request_received" | "dates_banned" | "hold_expired" | "returned" | "task_done" | "media_received" | "ready_to_publish" | "dates_changed" | "overridden" | "cancelled" | "confirmation_changed" | "request_amended" | "task_reopened" | "hold_ending";
+        /**
+         * PipelineRules
+         * @description The limits the pipeline enforces, for whoever explains them.
+         */
+        PipelineRules: {
+            /** Lockout Days */
+            lockout_days: number;
+            /** Max Booking Days */
+            max_booking_days: number;
+            /** Hold Hours */
+            hold_hours: number;
+            /** Hold Warning Hours */
+            hold_warning_hours: number;
+            /** Return Window Days */
+            return_window_days: number;
+            /** Fix Hours */
+            fix_hours: number;
+        };
         /**
          * PipelineTeam
          * @description The three departments every event request passes through.
@@ -8286,6 +8480,11 @@ export interface components {
              */
             expired_holds: number;
             /**
+             * Holds Warned
+             * @default 0
+             */
+            holds_warned: number;
+            /**
              * Penalties Grown
              * @default 0
              */
@@ -8305,6 +8504,11 @@ export interface components {
              * @default 0
              */
             calendar_synced: number;
+        };
+        /** TakeTaskRequest */
+        TakeTaskRequest: {
+            /** Expected On */
+            expected_on?: string | null;
         };
         /** Tap */
         Tap: {
@@ -8378,6 +8582,11 @@ export interface components {
             /** Done At */
             done_at: string | null;
             done_by: components["schemas"]["PersonRef"] | null;
+            taken_by?: components["schemas"]["PersonRef"] | null;
+            /** Taken At */
+            taken_at?: string | null;
+            /** Expected On */
+            expected_on?: string | null;
             /** Reopened At */
             reopened_at?: string | null;
             /** Last Change */
@@ -8410,6 +8619,9 @@ export interface components {
             opened_at: string | null;
             /** Done At */
             done_at: string | null;
+            taken_by?: components["schemas"]["PersonRef"] | null;
+            /** Expected On */
+            expected_on?: string | null;
         };
         /** TickRequest */
         TickRequest: {
@@ -9534,7 +9746,9 @@ export interface operations {
     create_event_events__post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-app-version"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -14990,6 +15204,136 @@ export interface operations {
             };
         };
     };
+    list_booking_exceptions_pipeline_exceptions_get: {
+        parameters: {
+            query?: {
+                pending?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_booking_exception_pipeline_exceptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskExceptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_booking_exception_pipeline_exceptions__exception_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerExceptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_booking_exception_pipeline_exceptions__exception_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingExceptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_pipeline_notifications_pipeline_notifications_get: {
         parameters: {
             query?: {
@@ -15789,6 +16133,74 @@ export interface operations {
             header?: never;
             path: {
                 request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_event_request_task_pipeline_requests__request_id__tasks__team__taken_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                team: components["schemas"]["PipelineTeam"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_event_request_task_pipeline_requests__request_id__tasks__team__taken_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                team: components["schemas"]["PipelineTeam"];
             };
             cookie?: never;
         };

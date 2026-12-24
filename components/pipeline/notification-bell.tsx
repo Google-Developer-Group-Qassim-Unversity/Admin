@@ -23,6 +23,7 @@ const KIND: Record<NotificationKind, { tone: Tone; icon: LucideIcon }> = {
   ready_to_publish: { tone: "yellow", icon: Send },
   returned: { tone: "red", icon: CornerUpLeft },
   dates_banned: { tone: "red", icon: Ban },
+  hold_ending: { tone: "yellow", icon: Hourglass },
   hold_expired: { tone: "red", icon: Hourglass },
   task_done: { tone: "green", icon: CheckCheck },
   // News, not a state: the dates moved, nothing is asked of the reader.

@@ -108,7 +108,7 @@ try {
   };
   const backToOverview = async (ar = false) => {
     await page.getByRole("link", { name: ar ? "رجوع" : "Back", exact: true }).click();
-    await expect(page.getByRole("button", { name: ar ? "تحديث" : "Refresh", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: ar ? "حدث" : "Refresh", exact: true })).toBeEnabled();
   };
   const tab = (name) => page.getByRole("tab", { name, exact: true }).click();
   const settledTabs = async () => {
@@ -151,7 +151,7 @@ try {
     await page.goto(baseURL + "/" + query);
     await expect(
       page.getByRole("button", {
-        name: query.includes("locale=ar") ? "تحديث" : "Refresh",
+        name: query.includes("locale=ar") ? "حدث" : "Refresh",
         exact: true,
       }),
     ).toBeEnabled();
@@ -393,7 +393,7 @@ try {
       await submitCreate.scrollIntoViewIfNeeded();
       await expect(submitCreate).toBeInViewport();
       await backToOverview(ar);
-      await click(ar ? "إدارة مختبر النادي" : "Manage " + departmentName + " Updated");
+      await click(ar ? "افتح مختبر النادي" : "Manage " + departmentName + " Updated");
       const drawerTabs = page.getByRole("dialog").getByRole("tab");
       await expect(drawerTabs).toHaveCount(3);
       await checkDrawerTabAlignment();
@@ -409,7 +409,7 @@ try {
       await page.screenshot({ path: path.join(artifacts, `settings-${locale}-${theme}.png`) });
       await tab(ar ? "الأعضاء" : "Roster");
       await expect(page.locator('[data-slot="sheet-content"]')).toHaveAttribute("data-side", ar ? "left" : "right");
-      await click(ar ? "إضافة عضو" : "Add member");
+      await click(ar ? "أضف عضو" : "Add member");
       await expect(page.getByRole("dialog").last().getByText(outsider.name, { exact: true })).toBeVisible();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const dialog = page.getByRole("dialog").last();
