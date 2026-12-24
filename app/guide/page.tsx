@@ -20,7 +20,7 @@ const STEPS: { key: string; icon: LucideIcon }[] = [
   { key: "wrap", icon: Award },
 ];
 
-const QUESTIONS = ["tomorrow", "late", "hold", "closed", "returned", "change", "access", "points", "direct"] as const;
+const QUESTIONS = ["tomorrow", "late", "hold", "closed", "returned", "change", "access", "points", "projects", "direct"] as const;
 
 /** Until the club's own numbers arrive, or for someone who can't open the booking page. */
 const USUAL: Pick<PipelineRules, "lockout_days" | "max_booking_days" | "hold_hours" | "fix_hours"> = { lockout_days: 4, max_booking_days: 4, hold_hours: 24, fix_hours: 12 };

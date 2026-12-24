@@ -271,6 +271,14 @@ export type MagazineFile = Schema<"MagazineFileResponse">;
 export type CreateMagazinePayload = Schema<"CreateMagazineRequest">;
 export type UpdateMagazinePayload = Schema<"UpdateMagazineRequest">;
 
+// Project gallery
+export type AdminProject = Schema<"AdminProject">;
+export type AdminProjectRow = Schema<"AdminProjectRow">;
+export type AdminProjectList = Schema<"AdminProjectList">;
+export type ProjectStatus = Schema<"ProjectStatus">;
+export type ProjectEventRow = Schema<"ProjectEventRow">;
+export type ProjectStats = Schema<"ProjectStats">;
+
 export type PointRequest = Schema<"PointRequestResponse">;
 export type PointRequestStatus = PointRequest["status"];
 export type CreatePointRequestPayload = Schema<"CreatePointRequestBody">;
