@@ -130,14 +130,14 @@ export function ApplicantSheet({
           </div>
         </div>
 
-        <footer className="border-line flex items-center gap-2 border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <footer className="border-line flex items-center gap-2 max-sm:flex-wrap max-sm:justify-end border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {row.is_accepted ? (
             <>
-              <p className="text-green-ink flex min-w-0 flex-1 items-center gap-2 text-[15px] font-bold">
+              <p className="text-green-ink flex min-w-0 flex-1 items-center max-sm:basis-full gap-2 text-[15px] font-bold">
                 {row.is_invited ? <MailCheck className="size-5 shrink-0" aria-hidden="true" /> : <Check className="size-5 shrink-0" aria-hidden="true" />}
                 {t(row.is_invited ? "acceptedEmailed" : "accepted")}
               </p>
-              <Button variant="ghost" onClick={() => onAccept(row, false)}>
+              <Button variant="ghost" className="max-sm:me-auto max-sm:-ms-3" onClick={() => onAccept(row, false)}>
                 <Undo2 />
                 {t("undo")}
               </Button>

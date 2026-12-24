@@ -172,7 +172,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
         <button
           type="button"
           onClick={() => onOpen(bonus.id)}
-          className="text-start text-[15px] font-bold hover:underline"
+          className="tap-area text-start text-[15px] font-bold hover:underline"
           aria-label={t("open", { title: bonus.title })}
         >
           <bdi>{bonus.title}</bdi>

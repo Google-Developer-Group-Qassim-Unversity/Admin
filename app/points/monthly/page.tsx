@@ -189,7 +189,7 @@ export default function MonthlyBestPage() {
                     <span className="flex items-center gap-2">
                       <span>{sem.name}</span>
                       {sem.is_current && (
-                        <Badge variant="outline" className="text-ink-2 px-1.5 py-0 text-[11px]">
+                        <Badge variant="outline" className="text-ink-2 px-1.5 py-0 text-[11px] max-sm:text-xs">
                           {t("current")}
                         </Badge>
                       )}

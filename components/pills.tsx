@@ -64,7 +64,7 @@ export function Pills<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              "focus-visible:outline-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-10",
+              "focus-visible:outline-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
               active ? "bg-primary text-primary-foreground" : "bg-surface-2 text-ink-2 hover:bg-surface-3",
             )}
           >

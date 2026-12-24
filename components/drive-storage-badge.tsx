@@ -56,7 +56,7 @@ export function DriveStorageBadge({ className }: DriveStorageBadgeProps) {
       )}
       <span>{label}</span>
       {isWarning && percentage != null && (
-        <span className="text-[11px] font-bold opacity-90">({Math.round(percentage)}%)</span>
+        <span className="text-[11px] max-sm:text-xs font-bold opacity-90">({Math.round(percentage)}%)</span>
       )}
     </Badge>
   );

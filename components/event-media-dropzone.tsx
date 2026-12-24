@@ -1,5 +1,6 @@
 "use client";
 
+import { ByPointer } from "@/components/by-pointer";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FileText, Image as ImageIcon, Loader2, Plus, Upload, X } from "lucide-react";
@@ -305,7 +306,9 @@ export function EventMediaDropzone({ eventId }: EventMediaDropzoneProps) {
         <p className="text-foreground text-sm font-medium">
           {isDropzoneDragging
             ? t("dropFilesToAdd")
-            : t(kind === "report" ? "mediaReportDropzoneTitle" : "mediaPhotoDropzoneTitle")}
+            : kind === "report"
+              ? <ByPointer mouse={t("mediaReportDropzoneTitle")} touch={t("mediaReportDropzoneTitleTouch")} />
+              : <ByPointer mouse={t("mediaPhotoDropzoneTitle")} touch={t("mediaPhotoDropzoneTitleTouch")} />}
         </p>
         <p className="text-ink-2 mt-0.5 text-xs">
           {t(kind === "report" ? "mediaReportDropzoneHint" : "mediaPhotoDropzoneHint")}

@@ -123,7 +123,7 @@ export function AttendanceVerifyDialog({
                     </div>
                   </TableCell>
                   <TableCell className="py-2">
-                    <Badge variant="outline" dir="auto" className={`text-[11px] border-transparent ${SOFT.yellow}`}>
+                    <Badge variant="outline" dir="auto" className={`text-[11px] max-sm:text-xs border-transparent ${SOFT.yellow}`}>
                       {row.eventName}
                     </Badge>
                   </TableCell>

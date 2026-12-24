@@ -313,7 +313,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                         value={requestedCount}
                         onChange={(e) => setCount(Math.min(poolSize, Math.max(countMin, Math.floor(Number(e.target.value) || 0))))}
                         disabled={busy || !poolSize || eligibleQuery.isPending}
-                        className="ms-auto w-20 text-sm md:text-sm"
+                        className="ms-auto w-20 text-base md:text-sm"
                       />
                     </div>
                     <div className="relative">
@@ -451,7 +451,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                   onChange={(e) => setHtml(e.target.value)}
                   disabled={busy}
                   className={cn(
-                    "h-[60dvh] min-h-80 resize-none font-mono text-[13px] md:text-[13px] lg:h-[667px]",
+                    "h-[60dvh] min-h-80 resize-none font-mono text-base md:text-[13px] lg:h-[667px]",
                     "transition-[opacity,visibility] duration-150 ease-out motion-reduce:transition-none max-lg:[grid-area:1/1]",
                     view === "preview" && "max-lg:invisible max-lg:pointer-events-none max-lg:opacity-0",
                   )}

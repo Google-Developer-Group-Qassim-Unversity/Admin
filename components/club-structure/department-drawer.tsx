@@ -135,8 +135,8 @@ function DepartmentRoster({
               <MemberDetailsTrigger member={entry.member} className="flex min-w-0 flex-1 items-center gap-3">
                 <MemberAvatar name={entry.member.name} />
                 <span className="block min-w-0 flex-1">
-                  <span className="block text-sm font-bold wrap-anywhere underline-offset-2 group-hover/member:underline" dir="auto">
-                    {entry.member.name}
+                  <span className="block text-sm font-bold wrap-anywhere underline-offset-2 group-hover/member:underline">
+                    <bdi>{entry.member.name}</bdi>
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {entry.roles.map((role) => (

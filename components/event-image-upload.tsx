@@ -1,5 +1,6 @@
 "use client";
 
+import { ByPointer } from "@/components/by-pointer";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import Image from "next/image";
@@ -101,7 +102,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
               type="button"
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 pointer-coarse:size-10"
+              className="h-8 w-8 shrink-0 pointer-coarse:size-11"
               onClick={handleFileRemove}
               aria-label={t("remove")}
             >
@@ -143,7 +144,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
               <>
                 <Upload className="h-8 w-8 text-ink-2" />
                 <p className="mt-2 text-sm text-ink-2 text-center">
-                  {t("dropHint")}
+                  <ByPointer mouse={t("dropHint")} touch={t("dropHintTouch")} />
                 </p>
                 <p className="text-[13px] text-ink-2">
                   {t("sizeHint")}
@@ -167,7 +168,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
               <>
                 <Upload className="h-6 w-6 text-ink-2" />
                 <p className="mt-1 text-[13px] text-ink-2 text-center">
-                  {t("dropReplaceHint")}
+                  <ByPointer mouse={t("dropReplaceHint")} touch={t("dropReplaceHintTouch")} />
                 </p>
               </>
             )}
@@ -184,7 +185,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 pointer-coarse:size-10"
+                  className="h-8 w-8 shrink-0 pointer-coarse:size-11"
                   aria-label={t("remove")}
                   onClick={() => {
                     setUploadedFile(null);

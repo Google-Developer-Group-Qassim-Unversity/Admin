@@ -78,7 +78,7 @@ export function BulkAcceptDialog({
             placeholder={t("emailsPlaceholder")}
             value={emailsText}
             onChange={(e) => setEmailsText(e.target.value)}
-            className="min-h-[150px] font-mono text-sm"
+            className="min-h-[150px] font-mono text-base sm:text-sm"
             disabled={isLoading}
           />
         </div>

@@ -234,7 +234,7 @@ export function BackfillTab({
           }}
           rows={4}
           wrap="off"
-          className="overflow-x-auto whitespace-nowrap font-mono text-xs"
+          className="overflow-x-auto whitespace-nowrap font-mono text-base sm:text-xs"
           disabled={isVerifying || isVerified}
         />
         {verifyError && !isVerified && (

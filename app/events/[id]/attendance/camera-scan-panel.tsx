@@ -230,7 +230,8 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
         <div
           className={cn(
             "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 rounded-3xl",
-            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft"
+            // Until the camera is on there is nothing to aim, so a phone keeps the button on the first screen.
+            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft max-sm:aspect-[5/2]"
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />

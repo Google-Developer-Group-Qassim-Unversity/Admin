@@ -614,9 +614,11 @@
     "replaceHint": "Upload a new image to replace",
     "uploading": "Uploading image...",
     "dropHint": "Drag & drop an image here, or click to browse",
+    "dropHintTouch": "Choose an image",
     "sizeHint": "Max 5MB, images only",
     "uploadingShort": "Uploading...",
     "dropReplaceHint": "Drop new image here or click to browse",
+    "dropReplaceHintTouch": "Choose another image",
     "remove": "Remove image"
   },
   "manageEmails": {
@@ -841,6 +843,7 @@
       "subject": "Subject",
       "subjectPlaceholder": "Enter email subject...",
       "dropzoneHint": "Drag & drop images or PDFs, or click to browse",
+      "dropzoneHintTouch": "Choose images or PDFs",
       "dropzoneLimits": "Up to {max} files, {size} each"
     },
     "csvBatch": {
@@ -1846,6 +1849,7 @@
     "privateRecordingHint": "This file is private in Google Drive. Make it public so attendees can watch it.",
     "retry": "Try again",
     "dropzoneTitle": "Drop slides or files here, or browse",
+    "dropzoneTitleTouch": "Choose slides or files",
     "dropzoneHint": "PDF, PPTX, or Keynote presentations (up to 100MB)",
     "uploadModalTitle": "Upload Slides & Files",
     "uploadModalDescription": "Review the selected files before uploading them to Google Drive and publishing to this event.",
@@ -1884,8 +1888,10 @@
     "addMediaLink": "Add a link",
     "mediaKindSwitchAria": "Upload type",
     "mediaReportDropzoneTitle": "Drop event reports here, or browse",
+    "mediaReportDropzoneTitleTouch": "Choose event reports",
     "mediaReportDropzoneHint": "PDF, DOCX, DOC, PPTX, PPT, or XLSX (up to 25 MB)",
     "mediaPhotoDropzoneTitle": "Drop event photos here, or browse",
+    "mediaPhotoDropzoneTitleTouch": "Choose event photos",
     "mediaPhotoDropzoneHint": "PNG, JPG, JPEG, or WebP (up to 15 MB)",
     "mediaReportSizeLimit": "Report exceeds the 25 MB limit.",
     "mediaPhotoSizeLimit": "Photo exceeds the 15 MB limit.",

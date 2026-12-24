@@ -28,7 +28,7 @@ export function AdminApplicantBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="outline" className="text-ink-2 gap-1 px-1.5 py-0 text-[11px] font-bold">
+        <Badge variant="outline" className="text-ink-2 gap-1 px-1.5 py-0 text-[11px] max-sm:text-xs font-bold">
           <ShieldCheck className="size-3" aria-hidden="true" />
           {t("adminBadge")}
         </Badge>
@@ -64,7 +64,7 @@ export function RecommendationBadge({
       <TooltipTrigger asChild>
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-bold",
+            "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] max-sm:text-xs leading-none font-bold",
             SOFT.yellow,
           )}
         >

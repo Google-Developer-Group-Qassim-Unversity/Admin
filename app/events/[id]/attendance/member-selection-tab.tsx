@@ -92,7 +92,7 @@ export function MemberSelectionTab({
                 placeholder={t("search")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 ps-8 text-sm pointer-coarse:h-10"
+                className="h-8 ps-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>
             {showLimitHint && (
