@@ -305,11 +305,12 @@ function PointRequestsContent() {
                         >
                           {signedPoints}
                         </span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${SOFT[tone]}`}
-                        >
-                          {t(`status.${req.status}`)}
-                        </span>
+                        {/* The filter already says it when it shows one state. */}
+                        {statusFilter === "all" ? (
+                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${SOFT[tone]}`}>
+                            {t(`status.${req.status}`)}
+                          </span>
+                        ) : null}
                       </div>
 
                       <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

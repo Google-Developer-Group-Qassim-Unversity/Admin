@@ -1,9 +1,10 @@
 // Sample-data interaction check for GDG-54, through the actual booking panel.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export default async function ({ page, locale, theme, viewport, out }) {
-  const ar = locale === "ar";
+  const { booking, pipeline: { override: m } } = JSON.parse(await readFile(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8"));
   const now = new Date();
   const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 20)).toISOString().slice(0, 10);
   const department = { id: 12, name: "Artificial Intelligence", ar_name: "الذكاء الاصطناعي" };
@@ -31,24 +32,24 @@ export default async function ({ page, locale, theme, viewport, out }) {
   const day = page.locator(`[data-date="${date}"]`);
   assert.equal(await day.isEnabled(), true, "super admins can select published days");
   await day.click();
-  await page.getByRole("button", { name: ar ? "احجز" : "Book", exact: true }).click();
+  await page.getByRole("button", { name: booking.book.button, exact: true }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.waitFor();
-  const confirm = dialog.getByRole("button", { name: ar ? "تأكيد الحجز" : "Confirm booking", exact: true });
+  const confirm = dialog.getByRole("button", { name: m.confirm, exact: true });
   assert.equal(await confirm.isDisabled(), true);
   const groups = dialog.getByRole("radiogroup");
   assert.equal(await groups.nth(0).getByRole("radio").count(), 3);
   assert.equal(await groups.nth(1).getByRole("radio").count(), 1, "published events can only be kept");
-  await groups.nth(0).getByRole("radio", { name: ar ? "إعادة الجدولة" : "Reschedule", exact: true }).click();
-  assert.equal(await dialog.getByRole("button", { name: ar ? "عرض الأسماء" : "Show names" }).count(), 1);
-  await groups.nth(0).getByRole("radio", { name: ar ? "إبقاء الحجز" : "Keep booking", exact: true }).click();
-  assert.equal(await dialog.getByRole("button", { name: ar ? "عرض الأسماء" : "Show names" }).count(), 0);
+  await groups.nth(0).getByRole("radio", { name: m.reschedule, exact: true }).click();
+  assert.equal(await dialog.getByRole("button", { name: m.showMore }).count(), 1);
+  await groups.nth(0).getByRole("radio", { name: m.keepBooking, exact: true }).click();
+  assert.equal(await dialog.getByRole("button", { name: m.showMore }).count(), 0);
   assert.equal(await confirm.isDisabled(), true);
   await groups.nth(1).getByRole("radio").click();
   assert.equal(await confirm.isEnabled(), true);
   assert.equal(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth), true, "dialog must not overflow");
   await page.screenshot({ path: path.join(out, `double-booking-${viewport}-${locale}-${theme}.png`) });
   await confirm.click();
-  await page.waitForURL("**/pipeline/requests/r1?*");
+  await page.waitForURL("**/pipeline/requests/r1*");
   assert.deepEqual(sent.bumps, { "existing-draft": "keep", "existing-published": "keep" });
 }

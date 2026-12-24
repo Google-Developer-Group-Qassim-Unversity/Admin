@@ -22,22 +22,15 @@ import {
 /**
  * The one status vocabulary. Colour is bound to state everywhere in the
  * console (DESIGN.md §1), so these maps are the only place a status gets a
- * colour: blue upcoming/informational, green published or done, a red dot live now, yellow waiting on
+ * colour: blue upcoming/informational, green published, live or done, yellow waiting on
  * someone, red returned/failed, grey draft, ended or cancelled.
  */
 export const EVENT_LIFECYCLE_TONE: Record<EventLifecycleState, StateTone> = {
   draft: "gray",
   upcoming: "blue",
-  live: "red",
+  live: "green",
   ended: "gray",
   cancelled: "gray",
-};
-
-/** Raw publication status tones (use `EVENT_LIFECYCLE_TONE` when phase is available). */
-export const EVENT_TONE: Record<EventStatus, StateTone> = {
-  draft: "gray",
-  published: "green",
-  cancelled: "red",
 };
 
 /** Registration state tones (rendered as a secondary pill/label beside lifecycle status). */
@@ -46,15 +39,6 @@ export const REGISTRATION_TONE: Record<EffectiveRegistrationStatus, Tone> = {
   not_open: "yellow",
   closed: "neutral",
   none: "neutral",
-};
-
-export type Urgency = "waiting" | "overdue" | "info" | "done";
-
-export const URGENCY_TONE: Record<Urgency, StateTone> = {
-  waiting: "yellow",
-  overdue: "red",
-  info: "blue",
-  done: "green",
 };
 
 
@@ -179,25 +163,6 @@ export function RegistrationBadge({
   );
 }
 
-export function UrgencyDot({ urgency, className }: { urgency: Urgency; className?: string }) {
-  return <span className={`${DOT} size-2.5 ${FILL[URGENCY_TONE[urgency]]} ${className ?? ""}`} aria-hidden="true" />;
-}
-
-/**
- * Events pipeline calendar days: grey for a day nobody can book, red closed,
- * yellow held by a draft, blue booked, green published.
- */
-export type PipelineDayStatus = "locked" | "banned" | "open" | "held" | "booked" | "published";
-
-export const PIPELINE_DAY_STYLES: Record<PipelineDayStatus, { dot: string; cell: string }> = {
-  locked: { dot: "bg-surface-2", cell: "bg-surface-2 text-ink-3" },
-  banned: { dot: "bg-red-soft", cell: "bg-red-soft text-red-ink" },
-  open: { dot: "bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]", cell: "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]" },
-  held: { dot: "bg-yellow-soft shadow-[inset_0_0_0_1.5px_var(--yellow)]", cell: "bg-yellow-soft text-yellow-ink shadow-[inset_0_0_0_1.5px_var(--yellow)]" },
-  booked: { dot: "bg-blue-soft shadow-[inset_0_0_0_1.5px_var(--blue)]", cell: "bg-blue-soft text-blue-ink shadow-[inset_0_0_0_1.5px_var(--blue)]" },
-  published: { dot: "bg-green-soft", cell: "bg-green-soft text-green-ink" },
-};
-
 /** Where an event request is. */
 export type RequestStage = "draft" | "in_review" | "returned" | "media" | "ready" | "published" | "cancelled";
 
@@ -274,7 +239,7 @@ export function StageBadge({
 
 /**
  * A pill for any state: a dot and a label in the state's tone. Something wrong
- * (red) gets a warning sign instead, since a red dot means "live now". Add a
+ * (red) gets a warning sign instead, since red alone reads as an error. Add a
  * new kind of status by mapping it to a tone in this file (like `STAGE_TONE`)
  * and rendering it with this, never with a page's own colours.
  */

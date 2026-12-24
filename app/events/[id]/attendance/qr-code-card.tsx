@@ -3,27 +3,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { QRCodeSVG } from 'qrcode.react';
-import {
-  Clock,
-  Copy,
-  QrCode,
-  Camera,
-  RefreshCw,
-  Check,
-  Timer,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  HelpCircle,
-  SlidersHorizontal,
-  ClipboardCheck,
-  type LucideIcon,
-} from 'lucide-react';
+import { Camera, Check, ChevronDown, Copy, Maximize, QrCode, RefreshCw, Timer } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { SectionHead } from '@/components/gdg';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -38,17 +22,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useEventContext } from '@/contexts/event-context';
 import type { EventDay } from '@/lib/api-types';
+import { cn } from '@/lib/utils';
 
 import { CameraScanPanel } from './camera-scan-panel';
+import { currentDay } from './day-labels';
 
 interface TokenResponse {
   token: string;
@@ -97,57 +77,14 @@ function qrDisplayUrl(url: string, name = '') {
 interface QRCodeCardProps {
   eventId: number;
   days: EventDay[];
-  disabled?: boolean;
-  children?: React.ReactNode;
 }
 
-interface GuardToggleRowProps {
-  id: string;
-  icon: LucideIcon;
-  label: string;
-  helpText: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}
-
-function GuardToggleRow({ id, icon: Icon, label, helpText, checked, onCheckedChange }: GuardToggleRowProps) {
-  const t = useTranslations("attendance.qrCode");
-  return (
-    <div className="border-line flex min-h-12 items-center justify-between gap-4 border-b py-2.5 last:border-b-0">
-      <div className="flex min-w-0 items-start gap-2 pointer-fine:items-center">
-        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-2 pointer-fine:mt-0" />
-        <div className="min-w-0">
-          <Label htmlFor={id} className="text-sm font-bold">
-            {label}
-          </Label>
-          {/* Tooltips need a hover; on touch the explanation is simply shown. */}
-          <p className="mt-1 hidden text-[13px] text-ink-2 pointer-coarse:block">{helpText}</p>
-        </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button type="button" className="text-ink-2 hover:text-foreground pointer-coarse:hidden">
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span className="sr-only">{t('whatDoesThisDo')}</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{helpText}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  );
-}
-
-export function QRCodeCard({ eventId, days, disabled = false, children }: QRCodeCardProps) {
+export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const { event } = useEventContext();
   const t = useTranslations("attendance.qrCode");
   const { getToken } = useAuth();
   const [mode, setMode] = useState<'qr' | 'camera'>('qr');
-  const [scanDay, setScanDay] = useState(days[0].id);
+  const [scanDay, setScanDay] = useState(() => currentDay(days, Date.now()));
   const [expirationMinutes, setExpirationMinutes] = useState('15');
   const [requireAttendanceRegistration, setRequireAttendanceRegistration] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -262,199 +199,126 @@ export function QRCodeCard({ eventId, days, disabled = false, children }: QRCode
 
   const isExpired = timeRemaining === t('expired');
 
-  const modeToggle = (
-    <SegmentedControl
-      label={t('modeLabel')}
-      value={mode}
-      onValueChange={(value) => setMode(value as 'qr' | 'camera')}
-      options={[
-        { value: 'qr', label: <span className="whitespace-nowrap">{t('modeQr')}</span>, icon: QrCode },
-        { value: 'camera', label: <span className="whitespace-nowrap">{t('modeCamera')}</span>, icon: Camera },
-      ]}
-      className="sm:w-auto"
-    />
-  );
+  const live = tokenData && !isExpired;
 
   return (
-    <section aria-labelledby="attendance-take" className="panel flex min-w-0 flex-col gap-4">
-      <SectionHead id="attendance-take" title={t('title')} action={<div className="hidden sm:block">{modeToggle}</div>} />
-      <p className="text-ink-2 -mt-2 text-[13.5px]">{t('description')}</p>
-      <div className={disabled ? "pointer-events-none opacity-50" : undefined} aria-disabled={disabled || undefined}>
-        <div className="mb-5 sm:hidden">{modeToggle}</div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {mode === 'camera' ? (
-            <CameraScanPanel
-              eventId={eventId}
-              days={days}
-              selectedDay={scanDay}
-              onDayChange={setScanDay}
-              disabled={disabled}
-            />
-          ) : (
+    <section aria-labelledby="attendance-take" className="panel flex min-w-0 flex-col gap-5">
+      <h2 id="attendance-take" className="sr-only">{t('title')}</h2>
+      <SegmentedControl
+        label={t('modeLabel')}
+        value={mode}
+        onValueChange={(value) => setMode(value as 'qr' | 'camera')}
+        options={[
+          { value: 'qr', label: t('modeQr'), icon: QrCode },
+          { value: 'camera', label: t('modeCamera'), icon: Camera },
+        ]}
+      />
+      <div className={cn("grid grid-cols-1 sm:grid-cols-2 sm:gap-6", (live || mode === "camera") && "gap-6")}>
+        {mode === 'camera' ? (
+          <CameraScanPanel eventId={eventId} days={days} selectedDay={scanDay} onDayChange={setScanDay} />
+        ) : (
           <>
-          <div className="flex flex-col items-center justify-center">
-            {tokenData && !isExpired ? (
-              // The QR sits on white in both themes: scanners need the contrast.
-              <div className="w-full max-w-[20rem] rounded-xl bg-white p-3 ring-1 ring-line sm:p-4 md:max-w-[17rem]">
-                <QRCodeSVG
-                  value={tokenData.attendanceUrl}
-                  size={240}
-                  className="block h-auto w-full"
-                  level="H"
-                  includeMargin
-                  imageSettings={{
-                    src: '/gdg.ico',
-                    height: 48,
-                    width: 48,
-                    excavate: true,
-                  }}
-                />
-              </div>
-            ) : (
-              <div className="flex aspect-square w-full max-w-[20rem] flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-2/50 text-ink-2 md:max-w-56">
-                <QrCode className="mb-3 size-14" strokeWidth={1.25} />
-                <p className="text-sm text-center px-4">
-                  {isExpired
-                    ? t('qrExpiredHint')
-                    : t('generateHint')}
-                </p>
-              </div>
-            )}
-
-            {tokenData && !isExpired && timeRemaining && (
-              <div className="mt-4 flex items-center gap-2 text-sm">
-                <Timer className="h-4 w-4 text-ink-2" />
-                <span className="text-ink-2">{t('expiresIn')}</span>
-                <span className="tabular font-bold text-yellow-ink">{timeRemaining}</span>
-              </div>
-            )}
-
-            {isExpired && (
-              <div className="mt-4 flex items-center gap-2 text-sm font-bold text-red-ink">
-                <Clock className="h-4 w-4" />
-                <span>{t('expiredNotice')}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-5 md:gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="qr-expiration" className="text-sm font-bold">{t('expirationTime')}</Label>
-              <Select value={expirationMinutes} onValueChange={setExpirationMinutes}>
-                <SelectTrigger id="qr-expiration" className="w-full">
-                  <SelectValue placeholder={t('selectExpirationTime')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {EXPIRATION_OPTIONS.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {t(`expirationOptions.${option}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-ink-2">
-                {t('expirationHint')}
-              </p>
-            </div>
-
-            <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-              <CollapsibleTrigger asChild>
-                <Button type="button" variant="outline" className="h-auto min-h-11 w-full justify-between py-2 text-start whitespace-normal">
-                  <span className="flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4" />
-                    {t('advancedRules')}
-                  </span>
-                  {advancedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="mt-3 space-y-3">
-                <GuardToggleRow
-                  id="require-registration"
-                  icon={ClipboardCheck}
-                  label={t('registration.label')}
-                  helpText={t('registration.help')}
-                  checked={requireAttendanceRegistration}
-                  onCheckedChange={setRequireAttendanceRegistration}
-                />
-              </CollapsibleContent>
-            </Collapsible>
-
-            <Button variant="default" size="lg" onClick={handleGenerateToken} disabled={disabled || isGenerating} className="h-12 w-full text-base">
-              {isGenerating ? (
-                <>
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                  {t('generating')}
-                </>
-              ) : tokenData ? (
-                <>
-                  <RefreshCw className="h-4 w-4" />
-                  {t('regenerate')}
-                </>
-              ) : (
-                <>
-                  <QrCode className="h-4 w-4" />
-                  {t('generate')}
-                </>
-              )}
-            </Button>
-
-            {tokenData && !isExpired && (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={handleCopyLink} className="flex-1">
-                  {copied ? (
-                    <>
-                      <Check className="h-4 w-4" />
-                      {t('copied')}
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      {t('copyLink')}
-                    </>
-                  )}
-                </Button>
-                <Button variant="outline" onClick={handleOpenFullscreen} className="flex-1">
-                  <ExternalLink className="h-4 w-4" />
-                  {t('openInTab')}
-                </Button>
-              </div>
-            )}
-
-            {tokenData && !isExpired && (
-              <div className="space-y-2">
-                <label className="text-sm font-bold">{t('attendanceLink')}</label>
-                {/* Click-to-copy, and `select-none` on purpose: hand-selecting this
-                    wrapped URL is how truncated links get shared, and a link that
-                    loses even one character no longer validates. */}
+            <div className="flex flex-col items-center gap-3 empty:hidden">
+              {live ? (
+                // The code sits on white in both themes: cameras need the contrast.
                 <button
                   type="button"
-                  onClick={handleCopyLink}
-                  aria-label={t('copyLink')}
-                  className="block w-full select-none rounded-lg bg-surface-2 p-3 text-start font-mono text-xs break-all text-ink-2 transition-colors hover:bg-line/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  onClick={handleOpenFullscreen}
+                  aria-label={t('openBig')}
+                  className="ring-line focus-visible:outline-ring w-full max-w-[18rem] rounded-3xl bg-white p-3 shadow-[var(--e2)] ring-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
-                  {tokenData.attendanceUrl}
-                  <span className="mt-2 flex items-center gap-1.5 font-sans text-xs text-ink-2">
-                    {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        {t('linkCopied')}
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        {t('clickToCopy')}
-                      </>
-                    )}
-                  </span>
+                  <QRCodeSVG
+                    value={tokenData.attendanceUrl}
+                    size={240}
+                    className="block h-auto w-full"
+                    level="H"
+                    includeMargin
+                    imageSettings={{ src: '/gdg.ico', height: 48, width: 48, excavate: true }}
+                  />
                 </button>
-              </div>
-            )}
-          </div>
-          </>
-          )}
-        </div>
+              ) : (
+                <div className="bg-blue-soft text-blue-ink grid aspect-square w-full max-w-[18rem] place-items-center rounded-3xl max-sm:hidden">
+                  <QrCode className="size-24" strokeWidth={1.25} aria-hidden="true" />
+                </div>
+              )}
+              {live && timeRemaining ? (
+                <p className="text-ink-2 flex items-center gap-1.5 text-[14px]">
+                  <Timer className="size-4" aria-hidden="true" />
+                  {t('expiresIn')} <span className="tabular text-foreground font-bold">{timeRemaining}</span>
+                </p>
+              ) : null}
+            </div>
 
-        {children && <div className="border-line mt-6 border-t pt-6 md:mt-8 md:pt-8">{children}</div>}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-[20px] leading-snug font-black text-balance">{t(isExpired ? 'expiredTitle' : live ? 'liveTitle' : 'startTitle')}</h3>
+                <p className="text-ink-2 text-[15px] text-pretty">{t(live ? 'liveBody' : 'startBody')}</p>
+              </div>
+              {live ? (
+                <>
+                  <Button size="xl" onClick={handleOpenFullscreen}>
+                    <Maximize />
+                    {t('openBig')}
+                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleCopyLink} className="flex-1">
+                      {copied ? <Check /> : <Copy />}
+                      {t(copied ? 'copied' : 'copyLink')}
+                    </Button>
+                    <Button variant="outline" onClick={handleGenerateToken} disabled={isGenerating} className="flex-1">
+                      <RefreshCw className={isGenerating ? 'animate-spin' : undefined} />
+                      {t('regenerate')}
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Button size="xl" onClick={handleGenerateToken} disabled={isGenerating}>
+                  {isGenerating ? <RefreshCw className="animate-spin" /> : <QrCode />}
+                  {t(isGenerating ? 'generating' : 'generate')}
+                </Button>
+              )}
+
+              <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
+                <CollapsibleTrigger asChild>
+                  <Button type="button" variant="ghost" size="sm" className="-ms-3">
+                    {t('options')}
+                    <ChevronDown className={cn('transition-transform motion-reduce:transition-none', advancedOpen && 'rotate-180')} />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="flex flex-col gap-4 pt-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="qr-expiration" className="text-[15px] font-bold">{t('expirationTime')}</Label>
+                    <Select value={expirationMinutes} onValueChange={setExpirationMinutes}>
+                      <SelectTrigger id="qr-expiration" className="w-36">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EXPIRATION_OPTIONS.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {t(`expirationOptions.${option}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Label htmlFor="require-registration" className="text-[15px] font-bold">{t('registration.label')}</Label>
+                      <p id="require-registration-help" className="text-ink-2 pt-0.5 text-[14px] text-pretty">{t('registration.help')}</p>
+                    </div>
+                    <Switch
+                      id="require-registration"
+                      aria-describedby="require-registration-help"
+                      checked={requireAttendanceRegistration}
+                      onCheckedChange={setRequireAttendanceRegistration}
+                    />
+                  </div>
+                  {live ? <p className="text-ink-2 text-[14px]">{t('optionsNote')}</p> : null}
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

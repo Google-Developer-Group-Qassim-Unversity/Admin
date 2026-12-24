@@ -187,7 +187,7 @@ export default function MonthlyBestPage() {
                 {visibleSemesters.map((sem) => (
                   <SelectItem key={sem.id} value={String(sem.hijri_code)}>
                     <span className="flex items-center gap-2">
-                      <span className="tabular">{sem.hijri_code}</span>
+                      <span>{sem.name}</span>
                       {sem.is_current && (
                         <Badge variant="outline" className="text-ink-2 px-1.5 py-0 text-[11px]">
                           {t("current")}

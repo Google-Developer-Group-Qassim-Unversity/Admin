@@ -17,6 +17,8 @@ import type { MemberSelectionTabProps } from "./types";
 import { DISPLAY_LIMIT } from "./types";
 import { useTranslations } from "next-intl";
 
+import { useDayLabels } from "./day-labels";
+
 export function MemberSelectionTab({
   isLoading,
   searchQuery,
@@ -32,8 +34,10 @@ export function MemberSelectionTab({
   onDayChange,
   isRemoveMode = false,
   onCreateMember,
+  shortcuts,
 }: MemberSelectionTabProps) {
   const t = useTranslations("attendance.memberSelection");
+  const labels = useDayLabels(days);
   const tc = useTranslations("common.actions");
   const showLimitHint =
     !isRemoveMode && totalAvailable > DISPLAY_LIMIT && searchQuery.trim() === "";
@@ -42,18 +46,20 @@ export function MemberSelectionTab({
     <div className="flex h-full flex-col gap-3 sm:gap-4">
       {days.length > 1 && isRemoveMode && (
         <Select value={selectedDay} onValueChange={onDayChange}>
-          <SelectTrigger className="w-full shrink-0 sm:w-[140px]">
+          <SelectTrigger className="w-full shrink-0 sm:w-64">
             <SelectValue placeholder={t("selectDay")} />
           </SelectTrigger>
           <SelectContent>
-            {days.map((day, index) => (
+            {days.map((day) => (
               <SelectItem key={day.id} value={day.id}>
-                {t("day", { number: index + 1 })}
+                {labels.get(day.id)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       )}
+
+      {shortcuts}
 
       {/* Phone: the (short) selected tray sits on top and the member list fills
           the rest of the sheet. sm+: the two lists side by side. */}

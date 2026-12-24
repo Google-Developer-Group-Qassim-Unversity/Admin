@@ -9,7 +9,7 @@
 //
 // Sample data only.
 
-import { ALL_PERMS, DEPARTMENTS, REQUESTS, at, detail, notifications } from "./core.mjs";
+import { ALL_PERMS, RULES, DEPARTMENTS, REQUESTS, at, detail, notifications } from "./core.mjs";
 import { withDeliveryPoints } from "./a-kpi.mjs";
 
 const H = 3_600_000;
@@ -28,7 +28,7 @@ const PERSONAS = {
   dept: { name: "Noura", dept: "ai", super: false, teams: [] },
 };
 
-const TEAM_PERMS = { design: ["pipeline.design"], logistics: ["pipeline.logistics", "pipeline.bans", "pipeline.delete_any"], media: ["pipeline.media", "events.media_upload"] };
+const TEAM_PERMS = { design: ["pipeline.design"], logistics: ["pipeline.logistics", "pipeline.bans", "pipeline.answer_exceptions", "pipeline.delete_any"], media: ["pipeline.media", "events.media_upload"] };
 
 function who(as) {
   return PERSONAS[as] ?? PERSONAS.super;
@@ -63,6 +63,7 @@ function pipelineMe(as) {
     ? Object.values(DEPARTMENTS)
     : [own, ...p.teams.map((t) => DEPARTMENTS[t]).filter((d) => d.id !== own.id)];
   return {
+    rules: RULES,
     member_id: 1,
     name: p.name,
     is_super_admin: p.super,

@@ -75,8 +75,8 @@ function ClerkWordmark() {
   );
 }
 
-// Clerk's card as the provider themes it (clerk-provider-wrapper.tsx), inside EntryShell.
-const card = "flex flex-col gap-8 px-6 py-8 sm:px-10";
+// Clerk's card as the provider themes it (clerk-provider-wrapper.tsx), inside SignInShell.
+const card = "flex flex-col gap-7 px-6 pt-5 pb-8 sm:px-10";
 const subtle = "text-ink-2 text-[13px] leading-[18px]";
 
 function Caret() {

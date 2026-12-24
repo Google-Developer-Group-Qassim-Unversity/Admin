@@ -24,6 +24,8 @@ import {
 import type { DaySelectDialogProps } from "./types";
 import { useTranslations } from "next-intl";
 
+import { useDayLabels } from "./day-labels";
+
 export function DaySelectDialog({
   open,
   onOpenChange,
@@ -33,6 +35,7 @@ export function DaySelectDialog({
   isSubmitting,
 }: DaySelectDialogProps) {
   const t = useTranslations("attendance.daySelect");
+  const labels = useDayLabels(days);
   const tc = useTranslations("common.actions");
   const [mode, setMode] = React.useState<"single" | "all">("single");
   const [selectedDay, setSelectedDay] = React.useState<string>();
@@ -69,13 +72,13 @@ export function DaySelectDialog({
               onValueChange={setSelectedDay}
               disabled={mode !== "single"}
             >
-              <SelectTrigger className="flex-1 sm:w-[140px] sm:flex-none">
+              <SelectTrigger className="flex-1 sm:w-64 sm:flex-none">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {days.map((day, index) => (
+                {days.map((day) => (
                   <SelectItem key={day.id} value={day.id}>
-                    {t("day", { number: index + 1 })}
+                    {labels.get(day.id)}
                   </SelectItem>
                 ))}
               </SelectContent>

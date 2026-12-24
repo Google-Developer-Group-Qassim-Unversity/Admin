@@ -31,29 +31,3 @@ export function Ribbon({ d, box: [width, height], stroke, className }: { d: stri
     </svg>
   );
 }
-
-/** The ribbon in a strip of its own, across the top of a card. */
-export function RibbonBand() {
-  return (
-    <Ribbon
-      box={[640, 40]}
-      stroke={11}
-      d="M660 -14 C 580 34, 500 36, 410 20 S 250 2, 170 20 S 40 38, -20 6"
-      className="block h-9 w-full"
-    />
-  );
-}
-
-/** The ribbon in one loop, in a column of its own beside the text of a wide card. */
-export function RibbonLoop({ className }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative shrink-0", className)}>
-      <Ribbon
-        box={[120, 158]}
-        stroke={13}
-        d="M106 -40 C 116 40, 80 46, 58 52 C 24 62, 24 104, 52 104 C 82 104, 80 60, 48 66 C 18 72, 8 130, 0 210"
-        className="absolute inset-0 size-full overflow-visible"
-      />
-    </span>
-  );
-}

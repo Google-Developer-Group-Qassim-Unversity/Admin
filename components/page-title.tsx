@@ -41,15 +41,33 @@ export function PageTitle({
         ? createPortal(
             <div className="flex min-w-0 items-center gap-1 max-lg:hidden">
               {arrow}
-              <h1 className="line-clamp-2 text-[25px] leading-[1.2] font-extrabold">{title}</h1>
+              <h1 className="line-clamp-2 text-[27px] leading-[1.2] font-black">{title}</h1>
             </div>,
             slot,
           )
         : null}
       <div className={cn("flex min-w-0 items-start gap-1", slot && "lg:hidden", className)}>
         {arrow}
-        <h1 className="min-h-11 content-center text-[26px] leading-[1.35] font-extrabold text-balance">{title}</h1>
+        <h1 className="min-h-11 content-center text-[28px] leading-[1.3] font-black text-balance">{title}</h1>
       </div>
     </>
   );
+}
+
+/**
+ * The way back, for a page that carries its own title (an event). It sits
+ * where other pages have theirs, in the top bar, and above the page on a phone.
+ */
+export function PageBack({ href, label }: { href: string; label: string }) {
+  const slot = React.useContext(TitleSlotContext);
+  const link = (
+    <Link
+      href={href}
+      className="text-ink-2 hover:text-foreground focus-visible:outline-ring inline-flex min-h-11 items-center gap-1.5 rounded-lg text-[16px] font-bold outline-none focus-visible:outline-2"
+    >
+      <ArrowLeft className="size-5 rtl:-scale-x-100" aria-hidden="true" />
+      {label}
+    </Link>
+  );
+  return slot ? createPortal(link, slot) : link;
 }

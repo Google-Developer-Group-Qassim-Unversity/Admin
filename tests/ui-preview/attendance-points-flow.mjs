@@ -1,59 +1,64 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 export default async function ({ page, locale }) {
-  await page.locator('#student-amount').waitFor();
-  assert.equal(await page.getByTestId('student-default').textContent(), '3');
-  assert.equal(await page.getByTestId('department-default').textContent(), '6');
-  const save = page.getByRole('button', { name: locale === 'ar' ? 'حفظ التعديلات' : 'Save adjustments', exact: true });
-  if (await save.count() === 0) {
-    assert.equal(await page.locator('#student-amount').isDisabled(), true);
-    return;
-  }
+  const m = JSON.parse(await readFile(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8")).eventPoints;
+  const student = page.getByTestId("student-total");
+  const department = page.getByTestId("department-total");
+  await student.waitFor();
+  const save = page.getByRole("button", { name: m.save, exact: true });
+  if (await student.isDisabled()) return assert.equal(await save.count(), 0, "read-only accounts get no save");
+
   let current = { department_id: 11, student: role(3, 2), department: role(6, -1) };
   const saves = [];
   let fail = false;
-  await page.route('http://api.test/events/209/points', async (route) => {
-    if (route.request().method() === 'PUT') {
+  await page.route("http://api.test/events/209/points", async (route) => {
+    if (route.request().method() === "PUT") {
       const payload = route.request().postDataJSON();
       saves.push(payload);
-      if (fail) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Save failed' }) });
+      if (fail) return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Save failed" }) });
       current = { ...current, student: role(3, payload.student_adjustment), department: role(6, payload.department_adjustment) };
     }
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(current) });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(current) });
   });
-  await page.locator('#department-amount').fill('100');
-  await page.getByTestId('department-bonus').click();
-  assert.equal(await page.getByTestId('student-total').textContent(), '5');
-  assert.equal(await page.getByTestId('department-total').textContent(), '106');
+  await page.reload();
+  await student.waitFor();
+  assert.equal(await student.inputValue(), "5");
+  assert.equal(await department.inputValue(), "5");
+  assert.equal(await save.count(), 0, "nothing to save yet");
+
   const submit = async () => {
-    const response = page.waitForResponse(r => r.url() === 'http://api.test/events/209/points' && r.request().method() === 'PUT');
+    const response = page.waitForResponse((r) => r.url() === "http://api.test/events/209/points" && r.request().method() === "PUT");
     await save.click();
     await response;
-    await page.waitForFunction(() => !document.querySelector('button[type="submit"]')?.disabled);
   };
-  await submit(); await submit();
-  assert.deepEqual(saves.slice(0, 2), [0, 1].map(() => ({ student_adjustment: 2, department_adjustment: 100 })));
-  await page.getByTestId('student-discount').click();
-  await page.locator('#student-amount').fill('1');
-  await page.getByTestId('department-discount').click();
-  await page.locator('#department-amount').fill('10');
-  assert.equal(await page.getByTestId('student-total').textContent(), '2');
-  assert.equal((await page.getByTestId('department-total').textContent()).replace(/\p{Cf}/gu, ''), '-4');
-  await page.locator('#student-amount').fill('');
-  assert.equal(await save.isDisabled(), true);
-  await page.locator('#student-amount').fill('1.5');
-  assert.equal(await save.isDisabled(), true);
-  await page.locator('#student-amount').fill('1');
-  fail = true; await submit();
-  assert.equal(await page.locator('#student-amount').inputValue(), '1');
-  fail = false; await submit();
-  assert.deepEqual(saves.at(-1), { student_adjustment: -1, department_adjustment: -10 });
+  const step = (input, name) => input.locator("xpath=..").getByRole("button", { name, exact: true });
+  await step(student, m.plus.replace("{by}", "5")).click();
+  await step(department, m.minus).click();
+  assert.equal(await student.inputValue(), "10");
+  assert.equal(await department.inputValue(), "4");
+  await submit();
+  await save.waitFor({ state: "detached" });
+  assert.deepEqual(saves[0], { student_adjustment: 7, department_adjustment: -2 });
+
+  await student.fill("");
+  assert.equal(await save.isDisabled(), true, "an empty amount can't be saved");
+  await student.fill("٤");
+  assert.equal(await student.inputValue(), "4", "Arabic digits are read as numbers");
+  fail = true;
+  await submit();
+  await page.getByText("Save failed").waitFor();
+  assert.equal(await student.inputValue(), "4", "a failed save keeps the edit");
+  fail = false;
+  await submit();
+  await save.waitFor({ state: "detached" });
+  assert.deepEqual(saves.at(-1), { student_adjustment: 1, department_adjustment: -2 });
+
   await page.reload();
-  await page.locator('#student-amount').waitFor();
-  assert.equal(await page.locator('#student-amount').inputValue(), '1');
-  assert.equal(await page.getByTestId('student-discount').getAttribute('aria-pressed'), 'true');
-  await page.getByRole('button', { name: locale === 'ar' ? 'إزالة التعديل' : 'Remove adjustment' }).first().click();
-  assert.equal(await page.getByTestId('student-total').textContent(), '3');
+  await student.waitFor();
+  assert.equal(await student.inputValue(), "4");
+  await page.getByRole("button", { name: m.backToUsual.replace("{points}", "3"), exact: true }).click();
+  assert.equal(await student.inputValue(), "3");
 }
 
 function role(base, adjustment) {

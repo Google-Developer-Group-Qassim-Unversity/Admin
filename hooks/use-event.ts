@@ -74,9 +74,9 @@ export const eventsPaginatedQuery = (api: Api, params: EventsPageParams) =>
   });
 
 // Hooks
-export function useEvent(id: number | string) {
+export function useEvent(id: number | string, enabled = true) {
   const api = useApi();
-  return useQuery(eventQuery(api, id));
+  return useQuery({ ...eventQuery(api, id), enabled });
 }
 
 /** Every event, optionally narrowed by semester or date range. */

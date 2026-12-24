@@ -223,7 +223,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
   const shares = (task.deliverable as unknown as MediaShares | null) ?? NO_SHARES;
 
   return (
-    <section aria-labelledby="media-shared" className="flex flex-col gap-3">
+    <section aria-labelledby="media-shared" className="panel flex flex-col gap-3">
       <SectionHead
         id="media-shared"
         title={

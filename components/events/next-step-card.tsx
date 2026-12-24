@@ -2,41 +2,49 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
-import { RelativeDay } from "@/components/events-table";
+import { STOP_ICON } from "@/components/event-ribbon";
 import { FeatureCard } from "@/components/feature-card";
+import { useJourneyWords } from "@/components/journey";
 import { Button } from "@/components/ui/button";
+import { useOwedCertificatesOf, useReader } from "@/hooks/use-journeys";
 import type { Event } from "@/lib/api-types";
-import { nextStepFor } from "@/lib/event-next-step";
-import { parseLocalDateTime } from "@/lib/utils";
+import { STOPS, journeyOfEvent } from "@/lib/journey";
 
-/** The one step the event is waiting for, at the head of its page. Nothing when it waits for nothing. */
-export function NextStepCard({ event, className }: { event: Event; className?: string }) {
-  const t = useTranslations("events");
+/** What the event waits on the reader for, when that happens on another of its pages. Nothing otherwise. */
+export function NextStepCard({ event }: { event: Event }) {
   const [now] = React.useState(() => Date.now());
-  const step = nextStepFor(event, new Date(now));
-  const start = parseLocalDateTime(event.start_datetime);
-  if (step.key === "done" || step.key === "cancelled") return null;
+  const pathname = usePathname();
+  const words = useJourneyWords();
+  const { reader } = useReader();
+  const owed = useOwedCertificatesOf(event, now);
+  const journey = journeyOfEvent(event, reader, now, owed);
+  if (!journey?.action || journey.action.href === pathname.replace(/\/$/, "") || journey.say.key === "registrationNotOpen") return null;
+  const Icon = STOP_ICON[STOPS[Math.min(journey.at, STOPS.length - 1)]];
 
   return (
     <FeatureCard
-      className={className}
+      tone={journey.tone}
       aria-labelledby="next-step"
+      lead={
+        <span className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-full" aria-hidden="true">
+          <Icon className="size-6" strokeWidth={2.2} />
+        </span>
+      }
       actions={
-        <Button asChild size="lg">
-          <Link href={step.href}>{t(`nextStep.${step.key}`)}</Link>
+        <Button asChild size="xl">
+          <Link href={journey.action.href}>
+            {words.action(journey)}
+            <ArrowLeft className="ltr:-scale-x-100" />
+          </Link>
         </Button>
       }
     >
-      <h2 id="next-step" className="text-xl leading-snug font-extrabold">
-        {t(`nextCard.${step.key}`)}
+      <h2 id="next-step" className="flex min-h-12 items-center text-[21px] leading-snug font-black">
+        {words.say(journey)}
       </h2>
-      {start.getTime() > now ? (
-        <p className="text-ink-2 text-[14px]">
-          {t("nextCard.starts")} <RelativeDay date={start} now={now} />
-        </p>
-      ) : null}
     </FeatureCard>
   );
 }

@@ -37,13 +37,17 @@ const submissions = (eventId) =>
     submission_id: 9000 + i,
     submitted_at: `${iso(-6 + Math.floor(i / 3))}T${String(9 + i).padStart(2, "0")}:12:00`,
     form_type: "registration",
-    submission_type: "none",
+    submission_type: "google",
     is_accepted: i < 6,
     is_invited: i < 4,
-    google_submission_value: "",
+    google_submission_value: {
+      q1: { textAnswers: { answers: [{ value: member.name }] } },
+      q2: { textAnswers: { answers: [{ value: ["أبي أتعلم من الصفر، وعندي فكرة تطبيق للكلية.", "سويت مشروعين قبل وأبي أكملها بشكل صحيح.", "حضرت الورشة الأولى وعجبتني."][i % 3] }] } },
+      q3: { textAnswers: { answers: [{ value: i % 2 ? "إيه" : "لا" }] } },
+    },
     event_id: eventId,
     form_id: 70,
-    google_form_id: "",
+    google_form_id: "1AbC",
     is_admin: i === 0 || i === 2,
     admin_departments:
       i === 0
@@ -126,7 +130,7 @@ export default [
       id: 70,
       event_id: Number(pathname.split("/")[2]),
       form_type: "registration",
-      google_form_id: null,
+      google_form_id: "1AbC",
       google_watch_id: null,
       google_responders_url: null,
       admin_google_email: null,
@@ -136,6 +140,16 @@ export default [
       effective_registration_status: "closed",
       is_registration_open: false,
     }),
+  },
+  {
+    path: /^\/forms\/\d+\/schema$/,
+    body: {
+      items: [
+        { title: "الاسم الكامل", questionItem: { question: { questionId: "q1", textQuestion: {} } } },
+        { title: "ليش تبي تحضر؟", questionItem: { question: { questionId: "q2", textQuestion: {} } } },
+        { title: "عندك لابتوب؟", questionItem: { question: { questionId: "q3", textQuestion: {} } } },
+      ],
+    },
   },
   { path: /^\/events\/submissions\/\d+$/, body: ({ pathname }) => submissions(Number(pathname.split("/").pop())) },
   {
@@ -195,7 +209,7 @@ export default [
     }),
   },
   { path: /^\/attendance\/\d+$/, body: ({ pathname, query }) => attendance(Number(pathname.split("/").pop()), query.type) },
-  { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible: 48, total: 52 } },
+  { path: /^\/emails\/certificate-event\/eligible-count\/\d+$/, body: { eligible_count: 7, sent_count: 0, eligible_members: MEMBERS.slice(0, 7) } },
   {
     path: /^\/departments$/,
     body: [

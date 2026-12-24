@@ -13,13 +13,13 @@ import ar from "@/messages/ar.json";
 
 import DashboardPage from "@/app/page";
 import PipelinePage from "@/app/pipeline/page";
-import PipelineGuidePage from "@/app/pipeline/guide/page";
+import TeamTasksPage from "@/app/pipeline/[team]/page";
+import GuidePage from "@/app/guide/page";
 import PipelineRequestPage from "@/app/pipeline/requests/[id]/page";
 import { EventsContent } from "@/app/events/events-content";
 import CreateEventPage from "@/app/events/create/page";
 import { EventLayoutContent } from "@/app/events/[id]/event-layout-content";
 import EventInfoPage from "@/app/events/[id]/page";
-import EventManagePage from "@/app/events/[id]/manage/page";
 import EventResponsesPage from "@/app/events/[id]/responses/page";
 import EventAttendancePage from "@/app/events/[id]/attendance/page";
 import EventPointsPage from "@/app/events/[id]/points/page";
@@ -31,6 +31,7 @@ import CreateDepartmentPage from "@/app/club-structure/create/page";
 import PermissionsPage from "@/app/permissions/page";
 import PointsLayout from "@/app/points/layout";
 import PointsPage from "@/app/points/page";
+import PointsLogPage from "@/app/points/log/page";
 import PointRequestsPage from "@/app/points/requests/page";
 import MonthlyBestPage from "@/app/points/monthly/page";
 import PointsManagePage from "@/app/points/manage/page";
@@ -73,12 +74,12 @@ const BARE = {
 const ROUTES = [
   ["/", DashboardPage],
   ["/pipeline", PipelinePage],
-  ["/pipeline/guide", PipelineGuidePage],
+  ["/guide", GuidePage],
   ["/pipeline/requests/:id", PipelineRequestPage],
+  ["/pipeline/:team", TeamTasksPage],
   ["/events", EventsContent],
   ["/events/create", CreateEventPage],
   ["/events/:id", event(EventInfoPage)],
-  ["/events/:id/manage", event(EventManagePage)],
   ["/events/:id/responses", event(EventResponsesPage)],
   ["/events/:id/attendance", event(EventAttendancePage)],
   ["/events/:id/edit", event(EventEditPage)],
@@ -89,6 +90,7 @@ const ROUTES = [
   ["/club-structure/create", CreateDepartmentPage],
   ["/permissions", PermissionsPage],
   ["/points", points(PointsPage)],
+  ["/points/log", points(PointsLogPage)],
   ["/points/requests", points(PointRequestsPage)],
   ["/points/monthly", points(MonthlyBestPage)],
   ["/points/manage", points(PointsManagePage)],

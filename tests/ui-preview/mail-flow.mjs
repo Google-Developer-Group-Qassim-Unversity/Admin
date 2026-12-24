@@ -33,7 +33,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await page.screenshot({ path: path.join(out, `${state}-${viewport}-${locale}-${theme}.png`) });
   };
   const close = async () => { await button(sheet(), actions.close).click(); await sheet().waitFor({ state: "hidden" }); };
-  const row = (subject) => main.locator("li button").filter({ hasText: subject });
+  const row = (subject) => main.locator("li[data-send-id] button").filter({ hasText: subject });
   // A send's details, at the top of the drawer and scrolled to one of its sections.
   const drawer = async (state, section) => {
     await capture(state);
@@ -41,7 +41,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await capture(`${state}-section`);
   };
   try {
-    await main.locator("li button").first().waitFor();
+    await main.locator("li[data-send-id] button").first().waitFor();
     await capture("all");
 
     // One row shape for every kind: the kind leads the meta line in All, and a plain success has no pill.
@@ -54,7 +54,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     const [hours, minutes] = newest.created_at.slice(11, 16).split(":");
     // Arabic shows a 12-hour clock, English a 24-hour one.
     const time = locale === "ar" ? `${Number(hours) % 12 || 12}:${minutes}` : `${Number(hours)}:${minutes}`;
-    assert.ok((await main.locator("section li").first().innerText()).includes(time), `newest row shows ${time}`);
+    assert.ok((await main.locator("li[data-send-id]").first().innerText()).includes(time), `newest row shows ${time}`);
     assert.equal(await main.locator("section h3").first().innerText(), m.feed.today, "day groups follow Riyadh's calendar");
 
     await main.getByRole("button", { name: m.feed.showMore, exact: true }).click();
@@ -95,7 +95,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     assert.ok(requests.some((r) => new URL(r.url()).searchParams.has("member_id")), "member lookup");
     await button(main, m.lookup.clear).click();
 
-    await main.locator("li button").first().click();
+    await main.locator("li[data-send-id] button").first().click();
     await sheet().getByRole("progressbar").waitFor();
     await capture("sending");
     // The detail id survives closing, so Radix can run its exit and return focus.
@@ -115,7 +115,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await page.screenshot({ path: path.join(out, `details-exit-${viewport}-${locale}-${theme}.png`) });
     await sheet().waitFor({ state: "hidden" });
     await page.waitForTimeout(50);
-    assert.equal(await main.locator("li button").first().evaluate((node) => node === document.activeElement), true, "details return focus to their row");
+    assert.equal(await main.locator("li[data-send-id] button").first().evaluate((node) => node === document.activeElement), true, "details return focus to their row");
     await page.emulateMedia({ reducedMotion: "reduce" });
 
     // Manual certificate content also remains present through its close animation.
@@ -140,7 +140,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     }
     for (const succeeded of [1, 0]) {
       const sample = certificates.find((s) => s.status === "succeeded" && s.succeeded === succeeded);
-      const title = main.locator("li button").filter({ hasText: sample.event.name }).first();
+      const title = main.locator("li[data-send-id] button").filter({ hasText: sample.event.name }).first();
       const certificateRow = title.locator("xpath=ancestor::li");
       assert.ok(!(await certificateRow.innerText()).includes(String(sample.total)), "finished count excludes skipped attendees");
       if (!succeeded) assert.ok((await certificateRow.innerText()).includes(locale === "ar" ? "ما فيه مستلمين" : "No recipients"));
@@ -197,7 +197,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await close();
 
     await filter(m.filters.teamNotification);
-    await main.locator("li button").first().waitFor();
+    await main.locator("li[data-send-id] button").first().waitFor();
     await capture("team");
 
     await filter(m.filters.teamNotification);
@@ -208,13 +208,13 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       await page.waitForTimeout(4200);
       assert.equal(requests.filter((r) => new URL(r.url()).pathname === "/emails/sends").length, beforeIdle, "terminal sends do not poll");
     }
-    await main.locator("li button").first().click();
+    await main.locator("li[data-send-id] button").first().click();
     await sheet().getByText(m.details.noContent, { exact: true }).waitFor();
     await sheet().getByText(m.details.noFailures, { exact: true }).waitFor();
     assert.equal(await sheet().locator("iframe").count(), 0, "historical null content has no empty iframe");
     await capture("historical");
     await close();
-    await main.locator("li button").last().click();
+    await main.locator("li[data-send-id] button").last().click();
     await button(sheet(), m.details.showAll.replace("{count}", "140")).waitFor();
     // Message before recipients, with the reuse action in its header.
     assert.ok(await sheet().locator("#send-message").evaluate((el) => !!(el.compareDocumentPosition(document.getElementById("send-recipients")) & Node.DOCUMENT_POSITION_FOLLOWING)), "message comes before recipients");
@@ -254,7 +254,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await close();
 
     await filter(m.filters.direct);
-    await main.locator("li button").first().click();
+    await main.locator("li[data-send-id] button").first().click();
     await sheet().getByText(m.details.noContent, { exact: true }).waitFor();
     assert.equal(await sheet().locator("iframe").count(), 0, "null html with known subject has no frame");
     await close();

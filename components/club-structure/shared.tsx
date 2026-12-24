@@ -87,7 +87,7 @@ export function DepartmentIcon({
 }
 
 /** A member's initials in a circle. */
-export function MemberAvatar({ name, small = false }: { name: string; small?: boolean }) {
+export function MemberAvatar({ name, small = false, className }: { name: string; small?: boolean; className?: string }) {
   const initials = memberInitials(name);
   return (
     <span
@@ -95,6 +95,7 @@ export function MemberAvatar({ name, small = false }: { name: string; small?: bo
       className={cn(
         "bg-surface-2 text-ink-2 flex shrink-0 items-center justify-center rounded-full font-bold",
         small ? "size-6 text-[10px]" : "size-9 text-xs",
+        className,
       )}
     >
       {initials}
@@ -153,7 +154,7 @@ export function ClubLoading({ overview = false }: { overview?: boolean }) {
   );
 }
 
-export function ClubRefresh({ size = "sm" }: { size?: "sm" | "default" }) {
+export function ClubRefresh() {
   const t = useTranslations("clubStructure");
   const fetching = useIsFetching({ queryKey: clubStructureKeys.all }) > 0;
   const saving = useIsMutating({ mutationKey: clubStructureKeys.all }) > 0;
@@ -161,13 +162,13 @@ export function ClubRefresh({ size = "sm" }: { size?: "sm" | "default" }) {
   return (
     <Button
       variant="outline"
-      size={size}
+      size="icon"
       aria-label={t(fetching ? "refreshing" : "refresh")}
       disabled={fetching || saving}
       onClick={() => void refresh()}
     >
       <RefreshCw aria-hidden="true" className={cn("size-4", fetching && "animate-spin motion-reduce:animate-none")} />
-      <span role="status">{t(fetching ? "refreshing" : "refresh")}</span>
+      <span role="status" className="sr-only">{t(fetching ? "refreshing" : "refresh")}</span>
     </Button>
   );
 }

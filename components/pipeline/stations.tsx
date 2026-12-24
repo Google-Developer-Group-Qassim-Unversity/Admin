@@ -336,7 +336,7 @@ export function StationRail({
 
   return (
     <div ref={railRef} className="scroll-mt-24">
-      <div role="tablist" aria-label={t("label")} className="bg-surface-3 dark:bg-surface-2 grid grid-cols-5 gap-0.5 rounded-2xl p-1">
+      <div role="tablist" aria-label={t("label")} className="bg-card border-line grid grid-cols-5 gap-1 rounded-xl border p-1.5 shadow-[var(--e1)]">
         {stations.map((s, i) => {
           const selected = s.key === current;
           return (
@@ -354,9 +354,9 @@ export function StationRail({
               onClick={() => onSelect(s.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "group relative flex min-h-[78px] min-w-0 flex-col items-center gap-1 rounded-lg px-0 pt-2 pb-2.5 sm:px-1 text-center transition-colors duration-150 outline-none",
+                "group relative flex min-h-[82px] min-w-0 flex-col items-center gap-1 rounded-[14px] px-0 pt-2 pb-2.5 sm:px-1 text-center transition-colors duration-150 outline-none",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
-                selected ? "bg-card dark:bg-surface-3 shadow-[var(--e1)]" : "hover:bg-card/60",
+                selected ? "bg-surface-3" : "hover:bg-surface-2",
                 // Design and Logistics run side by side: a wider joint before Design and after Logistics groups them.
                 s.key === "design" && "ms-0.5",
                 s.key === "media" && "ms-0.5",
@@ -557,7 +557,7 @@ export function StationColumns({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       {foldOnPhone ? (
-        <details className="group bg-card ring-line rounded-xl ring-1 lg:hidden">
+        <details className="group bg-card shadow-[var(--e1)] ring-line rounded-xl ring-1 lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             {t("show")}
             <ChevronDown className="text-ink-2 size-[18px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
@@ -571,7 +571,7 @@ export function StationColumns({
         <aside
           aria-label={asideTitle}
           className={cn(
-            "bg-card ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            "bg-card shadow-[var(--e1)] ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
             foldOnPhone && "max-lg:hidden",
           )}
         >
@@ -586,7 +586,7 @@ export function StationColumns({
 /** A quiet note inside a station for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+    <div className="bg-card shadow-[var(--e1)] ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
       {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
     </div>
@@ -646,7 +646,7 @@ export function NextOnDesk({ team, currentId, role }: { team: PipelineTeam; curr
           {t("title")}
         </h3>
         <Link
-          href={`/pipeline?view=${team}`}
+          href={`/pipeline/${team}`}
           className="text-ink-2 hover:text-foreground inline-flex min-h-8 items-center text-[13.5px] font-bold underline-offset-3 hover:underline"
         >
           {t("desk")}

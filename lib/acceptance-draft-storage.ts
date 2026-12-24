@@ -8,6 +8,8 @@ export interface AcceptanceEventSnapshot {
   name: string;
   start_datetime: string;
   end_datetime: string;
+  /** Each day with its hours: an event can be on days that don't follow each other. */
+  days?: { starts_at: string; ends_at: string }[];
   location: string;
   meeting_url?: string | null;
 }
@@ -40,7 +42,7 @@ export interface StorageLike {
 const KEY_PREFIX = "acceptance_email_draft:";
 
 /** Raise this when the template's markup or styles change: an edited body from before no longer fits them. */
-const TEMPLATE_VERSION = 2;
+const TEMPLATE_VERSION = 3;
 
 export function acceptanceDraftKey(eventId: number): string {
   return `${KEY_PREFIX}${eventId}`;
@@ -78,6 +80,7 @@ export function toEventSnapshot(
     name: event.name,
     start_datetime: event.start_datetime,
     end_datetime: event.end_datetime,
+    ...(event.days ? { days: event.days.map(({ starts_at, ends_at }) => ({ starts_at, ends_at })) } : {}),
     location: event.location,
     meeting_url: event.meeting_url?.trim() || null,
   };
@@ -92,6 +95,7 @@ export function eventSnapshotsEqual(
     a.name === b.name &&
     a.start_datetime === b.start_datetime &&
     a.end_datetime === b.end_datetime &&
+    JSON.stringify(a.days ?? null) === JSON.stringify(b.days ?? null) &&
     a.location === b.location &&
     (a.meeting_url?.trim() || null) === (b.meeting_url?.trim() || null)
   );

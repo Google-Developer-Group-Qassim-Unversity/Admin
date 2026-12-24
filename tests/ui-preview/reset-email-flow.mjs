@@ -23,25 +23,23 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     return route.fulfill({ json: { status: 'success' } });
   });
   await page.reload({ waitUntil: 'networkidle' });
-  const selectPage = page.locator('[role=checkbox]:visible').first();
-  await selectPage.click();
-  const reset = page.getByRole('button', { name: m.responses.clearEmailSent, exact: true }).filter({ visible: true });
-  await reset.waitFor();
-  assert.equal(await reset.isEnabled(), true);
-  await page.screenshot({ path: path.join(out, `selected-${viewport}-${locale}-${theme}.png`) });
-  if (viewport.startsWith('phone')) {
-    const box = await reset.boundingBox();
-    assert.ok(box.height >= 44);
-    assert.ok(box.x >= 0 && box.x + box.width <= 360);
-  }
-  await reset.click();
+  // Two of the three accepted applicants have had their email: both go back to "not emailed" at once.
+  const menu = page.locator('main').getByRole('button', { name: m.applicants.menu.label, exact: true });
+  const again = page.getByRole('menuitem', { name: m.applicants.menu.resend.replace('{count}', '2'), exact: true });
+  await menu.click();
+  await again.waitFor();
+  await page.screenshot({ path: path.join(out, `menu-${viewport}-${locale}-${theme}.png`) });
+  await page.waitForTimeout(250);
+  if (viewport.startsWith('phone')) assert.ok((await again.boundingBox()).height >= 44);
+  await again.click();
   await page.getByText('Wait for the current acceptance email send to finish', { exact: true }).waitFor();
-  assert.equal(await reset.isEnabled(), true, 'failure retains selection for retry');
   fail = false;
-  await reset.click();
-  await reset.waitFor({ state: 'hidden' });
+  await menu.click();
+  await again.click();
+  await page.waitForTimeout(300);
   assert.equal(requests.length, 2);
   assert.ok(rows.every(row => row.is_accepted && !row.is_invited));
-  await selectPage.click();
-  assert.equal(await reset.isDisabled(), true, 'cleared rows cannot be cleared again');
+  await menu.click();
+  await page.getByRole('menuitem', { name: m.applicants.menu.refresh, exact: true }).waitFor();
+  assert.equal(await page.getByRole('menuitem').filter({ hasText: m.applicants.menu.resend.split('(')[0] }).count(), 0, 'cleared rows cannot be cleared again');
 }

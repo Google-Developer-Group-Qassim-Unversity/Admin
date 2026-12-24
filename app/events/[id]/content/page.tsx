@@ -12,19 +12,22 @@ import { DriveStorageBadge } from '@/components/drive-storage-badge';
 import { EventMediaDropzone } from '@/components/event-media-dropzone';
 import { RecordingPickerDialog } from '@/components/recording-picker-dialog';
 import { SlidesDropzone } from '@/components/slides-dropzone';
-import { EmptyLine, RowsSkeleton, SectionHead } from '@/components/gdg';
+import { CertificatesCard } from '@/components/events/certificates-card';
+import { SectionHead } from '@/components/gdg';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEventContext } from '@/contexts/event-context';
 import { useAccess } from '@/hooks/use-access';
 import { useDriveStorageQuota, useEventDetails } from '@/hooks/use-event';
 import { ApiRequestError } from '@/lib/api/errors';
+import { isEventEnded } from '@/lib/event-lifecycle';
 import { canUploadEventMedia, isMediaKind } from '@/lib/event-media';
 import type { EventContentLink } from '@/lib/api-types';
 
 /**
- * The Content tab: slides, recordings, and Media's reports & photos for the event.
- * Event editors (`events.edit`) manage all sections; Media officers
- * (`events.media_upload`) manage reports and photos on any event while seeing
- * slides and recordings read-only.
+ * Closing an event: the certificates it still owes, its recording, then the
+ * files and photos people get afterwards. Event editors (`events.edit`) manage
+ * every section; Media officers (`events.media_upload`) see theirs first and
+ * the rest read-only.
  */
 export default function EventContentPage() {
   const t = useTranslations('eventContent');
@@ -63,8 +66,7 @@ export default function EventContentPage() {
   const mediaSection = (
     <section aria-labelledby="content-media" className="panel flex min-w-0 flex-col gap-4">
       <SectionHead
-        as="h3"
-        id="content-media"
+               id="content-media"
         title={t('mediaSection')}
         count={mediaItems.length}
         action={
@@ -83,7 +85,7 @@ export default function EventContentPage() {
       {canManageMedia && <EventMediaDropzone eventId={event.id} />}
 
       {mediaItems.length === 0 ? (
-        <EmptyLine>{t('mediaEmpty')}</EmptyLine>
+        <p className="text-ink-2 text-[15px]">{t('mediaEmpty')}</p>
       ) : (
         <ul className="flex flex-col">
           {mediaItems.map((link) => (
@@ -102,8 +104,7 @@ export default function EventContentPage() {
   const slidesSection = (
     <section aria-labelledby="content-slides" className="panel flex min-w-0 flex-col gap-4">
       <SectionHead
-        as="h3"
-        id="content-slides"
+               id="content-slides"
         title={t('slidesSection')}
         count={slides.length}
         action={
@@ -135,7 +136,7 @@ export default function EventContentPage() {
       )}
 
       {slides.length === 0 ? (
-        <EmptyLine>{t('slidesEmpty')}</EmptyLine>
+        <p className="text-ink-2 text-[15px]">{t('slidesEmpty')}</p>
       ) : (
         <ul className="flex flex-col">
           {slides.map((link) => (
@@ -149,8 +150,7 @@ export default function EventContentPage() {
   const recordingsSection = (
     <section aria-labelledby="content-recordings" className="panel flex min-w-0 flex-col gap-4">
       <SectionHead
-        as="h3"
-        id="content-recordings"
+               id="content-recordings"
         title={t('recordingsSection')}
         count={recordings.length}
         action={
@@ -169,7 +169,7 @@ export default function EventContentPage() {
       />
 
       {recordings.length === 0 ? (
-        <EmptyLine>{t('recordingsEmpty')}</EmptyLine>
+        <p className="text-ink-2 text-[15px]">{t('recordingsEmpty')}</p>
       ) : (
         <ul className="flex flex-col">
           {recordings.map((link) => (
@@ -181,21 +181,13 @@ export default function EventContentPage() {
   );
 
   return (
-    <section aria-labelledby="content-title" className="mx-auto flex w-full max-w-4xl flex-col gap-6 lg:mx-0">
-      <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="content-title" className="text-base font-bold">
-            {t('title')}
-          </h2>
-          <p className="text-ink-2 text-sm">{t('subtitle')}</p>
-        </div>
-        {canEditEvent && <DriveStorageBadge />}
-      </div>
+    <div className="flex w-full max-w-4xl flex-col gap-6">
+      {event.status === 'published' && isEventEnded(event) && can('emails.event', event.department_id) ? <CertificatesCard eventId={event.id} /> : null}
 
       {/* Loading, error and empty look nothing alike: a failed call must
           never read as "there are no links here". */}
       {isLoading ? (
-        <RowsSkeleton rows={3} />
+        <Skeleton className="h-60 w-full rounded-xl" />
       ) : error ? (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
@@ -207,19 +199,14 @@ export default function EventContentPage() {
             </Button>
           </AlertDescription>
         </Alert>
-      ) : mediaFirst ? (
-        <>
-          {mediaSection}
-          {slidesSection}
-          {recordingsSection}
-        </>
       ) : (
         <>
+          {mediaFirst ? mediaSection : recordingsSection}
           {slidesSection}
-          {recordingsSection}
-          {mediaSection}
+          {mediaFirst ? recordingsSection : mediaSection}
+          {canEditEvent ? <DriveStorageBadge className="self-start" /> : null}
         </>
       )}
-    </section>
+    </div>
   );
 }

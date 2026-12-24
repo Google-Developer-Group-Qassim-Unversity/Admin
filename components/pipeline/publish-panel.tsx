@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Ellipsis, ExternalLink, Eye, Globe, Loader2, PartyPopper, TriangleAlert } from "lucide-react";
+import { Copy, Ellipsis, Eye, Globe, Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { StateCard } from "@/components/gdg";
+import { Faces, FloodCard } from "@/components/flood-card";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import {
@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import { usePublishRequest } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
+import { config } from "@/lib/config";
 import { isolate } from "@/lib/format";
 
 /**
@@ -52,24 +53,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   const [checked, setChecked] = React.useState(false);
 
   if (request.stage === "published" && request.event_id) {
-    return (
-      <StateCard tone="green" aria-label={t("published")}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-center gap-2.5 text-[15px] font-bold">
-            <PartyPopper className="text-green size-5 shrink-0" />
-            {t("done", { id: request.event_id })}
-          </span>
-          {can("events.view") ? (
-            <Button asChild variant="outline">
-              <Link href={`/events/${request.event_id}`}>
-                <ExternalLink />
-                {t("open")}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
-      </StateCard>
-    );
+    return <Published eventId={request.event_id} />;
   }
   if (request.stage === "cancelled") return null;
 
@@ -111,7 +95,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
     <div className="flex flex-wrap items-center gap-2">
       <Button
         variant="default"
-        size="lg"
+        size="xl"
         className="max-sm:flex-1"
         onClick={() => setAsking({ openRegistration: true })}
         disabled={publish.isPending}
@@ -200,13 +184,57 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   }
 
   return (
-    <StateCard tone="yellow" aria-labelledby="publish-title">
-      <h2 id="publish-title" className="text-xl leading-snug font-extrabold">
-        {early ? t("titleEarly") : t("title")}
-      </h2>
-      <p className="text-sm font-medium">{early ? t("hintEarly") : t("hint")}</p>
-      {actions}
+    <FloodCard tone="yellow" aria-labelledby="publish-title" className="@container">
+      <div className="flex items-center gap-6 p-6 @max-[560px]:flex-col-reverse @max-[560px]:items-start sm:p-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h2 id="publish-title" className="text-[25px] leading-tight font-black text-balance sm:text-[30px]">
+            {early ? t("titleEarly") : t("title")}
+          </h2>
+          <p className="text-[16px] font-medium">{early ? t("hintEarly") : t("hint")}</p>
+          <div className="pt-3">{actions}</div>
+        </div>
+        <Faces mood="happy" className="w-36 shrink-0" />
+      </div>
       {dialog}
-    </StateCard>
+    </FloodCard>
+  );
+}
+
+/** It is out: said large, with the link that goes to members right there. */
+function Published({ eventId }: { eventId: number }) {
+  const t = useTranslations("pipeline.publish");
+  const { can } = useAccess();
+  const url = `${config.memberAppUrl}/events/${eventId}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("linkCopied"));
+    } catch {
+      toast.error(t("failed"));
+    }
+  };
+  return (
+    <FloodCard tone="green" aria-labelledby="published-title" className="@container">
+      <div className="flex items-center gap-6 p-6 @max-[560px]:flex-col-reverse @max-[560px]:items-start sm:p-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h2 id="published-title" className="text-[25px] leading-tight font-black sm:text-[30px]">
+            {t("liveTitle")}
+          </h2>
+          <p className="text-[16px] font-medium">{t("liveHint")}</p>
+          <div className="flex flex-wrap gap-2 pt-3">
+            <Button size="xl" onClick={copy}>
+              <Copy />
+              {t("copyLink")}
+            </Button>
+            {can("events.view") ? (
+              <Button asChild size="xl" variant="ghost">
+                <Link href={`/events/${eventId}`}>{t("open")}</Link>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <Faces mood="happy" className="w-36 shrink-0" />
+      </div>
+    </FloodCard>
   );
 }

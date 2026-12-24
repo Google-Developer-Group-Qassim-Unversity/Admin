@@ -65,14 +65,13 @@ pnpm test # Pure email-parser cases using Node's strip-types runner.
 
 Review checks cover certificate sample HTTP/network failures, a delayed sample
 response after changing sends, and resetting recipient/preview state. Shared
-motion checks exercise Members, Semesters, and event dialogs, including a
-calendar popover inside a dialog, hover/keyboard tooltip states, and filled forms
-that retain their values and titles throughout the exit. These only
+motion checks exercise Members, Semesters, and event content dialogs, including a
+calendar popover inside a dialog, and filled forms that retain their values and titles throughout the exit. These only
 read fixture data and open/close controls; they do not submit forms.
 
 ```bash
 node tests/ui-preview/shoot.mjs --routes /manage-emails --viewports phone-small,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/mail-review.mjs --out .preview-shots/mail-v2-review/edge
-node tests/ui-preview/shoot.mjs --routes /manage-members,/settings/semesters,/events/209/manage,/events/209/responses,/events/209/attendance,/events/209/content --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/motion-review.mjs --out .preview-shots/mail-v2-review/shared
+node tests/ui-preview/shoot.mjs --routes /manage-members,/settings/semesters,/events/209/content --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/motion-review.mjs --out .preview-shots/mail-v2-review/shared
 ```
 
 The event deletion check opens the super-admin modal, inspects submissions,
@@ -91,15 +90,15 @@ that both bookings are kept:
 node tests/ui-preview/shoot.mjs --routes '/pipeline?book=1' --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
 ```
 
-The Manage points check verifies both role defaults, bonus/discount previews, whole-event totals, repeated saves, invalid amounts, failed saves, reloads, and clearing an adjustment. With `--as design` it verifies read-only access.
+The event points check verifies the steps, typing (Arabic digits too), one save for both numbers, a failed
+save, a reload, and going back to the usual. With `--as design` it verifies read-only access.
 
 ```bash
 node tests/ui-preview/shoot.mjs --routes /events/209/points --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/attendance-points-flow.mjs --out .preview-shots/manage-points-flow
 ```
 
-The acceptance-email reset check covers mixed selections, retry after a blocked
-send, successful clearing, preserved acceptance, refreshed data, and disabled
-reset actions after clearing:
+The acceptance-email check sends the acceptance again to whoever had it: a blocked
+send, the retry, preserved acceptance, and the action going away afterwards:
 
 ```bash
 node tests/ui-preview/shoot.mjs --routes /events/209/responses --viewports phone-small,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/reset-email-flow.mjs --out .preview-shots/reset-email

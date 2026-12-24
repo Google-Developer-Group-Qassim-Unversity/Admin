@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
-import { RibbonBand } from "@/components/ribbon";
+import { FloodCard } from "@/components/flood-card";
 import { cn } from "@/lib/utils";
 
 /**
@@ -85,10 +85,9 @@ export function StateDot({ tone, className }: { tone: Tone; className?: string }
 }
 
 /**
- * The one feature card a screen may have. For something waiting on the reader
- * (`yellow`, `red`) it's the dark card with the ribbon across its top;
- * everything inside it uses the dark palette, in both themes. A state that asks
- * for nothing (`green`, `blue`, `gray`) is an ordinary card.
+ * A card in its state's colour. Something waiting on the reader (`yellow`,
+ * `red`) or happening now (`green`) is flooded with it; a state that asks for
+ * nothing (`blue`, `gray`) is an ordinary card.
  */
 export function StateCard({
   tone = "yellow",
@@ -97,20 +96,17 @@ export function StateCard({
   children,
   ...props
 }: React.ComponentProps<"section"> & { tone?: StateTone; innerClassName?: string }) {
-  if (tone !== "yellow" && tone !== "red") {
+  if (tone === "blue" || tone === "gray") {
     return (
-      <section className={cn("bg-card border-line overflow-hidden rounded-xl border", className)} {...props}>
+      <section className={cn("bg-card [background-image:var(--card-light)] border-line overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props}>
         <div className={cn("flex flex-col gap-3 p-4 sm:p-5", innerClassName)}>{children}</div>
       </section>
     );
   }
   return (
-    <section className={cn("overflow-hidden rounded-4xl bg-[var(--feature)]", className)} {...props}>
-      <div className="dark text-foreground">
-        <RibbonBand />
-        <div className={cn("flex flex-col gap-3 px-5 pt-2 pb-5 sm:px-6 sm:pb-6", innerClassName)}>{children}</div>
-      </div>
-    </section>
+    <FloodCard tone={tone} className={className} {...props}>
+      <div className={cn("flex flex-col gap-3 p-5 sm:p-6", innerClassName)}>{children}</div>
+    </FloodCard>
   );
 }
 
@@ -206,7 +202,7 @@ export function Count({
     <span
       className={cn(
         "tabular inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] leading-none font-bold",
-        tone === "yellow" ? "text-pill-ink [background:var(--pill)]" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
+        tone === "yellow" ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
         className,
       )}
     >
@@ -237,7 +233,7 @@ export function SectionHead({
 }) {
   return (
     <div className={cn("flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-2", className)}>
-      <Tag id={id} className="inline-flex items-center gap-2.5 text-[17px] leading-snug font-extrabold">
+      <Tag id={id} className="inline-flex items-center gap-2.5 text-[19px] leading-snug font-extrabold">
         {title}
         {count != null ? <Count tone={countTone}>{count}</Count> : null}
       </Tag>
@@ -248,7 +244,7 @@ export function SectionHead({
 
 /** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
 export function CellGrid({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border", className)} {...props} />;
+  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
 }
 
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */

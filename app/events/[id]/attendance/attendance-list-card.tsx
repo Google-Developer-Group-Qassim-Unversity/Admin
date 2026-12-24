@@ -1,14 +1,14 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Search, Users, RefreshCw, UserPlus } from 'lucide-react';
+import { Search, RefreshCw } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
+import { Faces } from '@/components/flood-card';
 import { SectionHead } from '@/components/gdg';
-import { MemberDetailsTrigger } from '@/components/member-details';
+import { MemberDetailsTrigger, memberInitials } from '@/components/member-details';
 import {
   Select,
   SelectContent,
@@ -23,6 +23,8 @@ import { useTranslations } from 'next-intl';
 import { useFormatters } from '@/lib/format';
 import { parseLocalDateTime } from '@/lib/utils';
 
+import { useDayLabels } from './day-labels';
+
 const emptyAttendance: AttendanceRecord[] = [];
 
 interface AttendanceListCardProps {
@@ -32,8 +34,6 @@ interface AttendanceListCardProps {
   isLoading: boolean;
   isFetching: boolean;
   onRefresh: () => void;
-  onManageClick: () => void;
-  manageDisabled?: boolean;
   selectedDay: string;
   onSelectedDayChange: (day: string) => void;
   searchQuery: string;
@@ -47,8 +47,6 @@ export function AttendanceListCard({
   isLoading,
   isFetching,
   onRefresh,
-  onManageClick,
-  manageDisabled = false,
   selectedDay,
   onSelectedDayChange,
   searchQuery,
@@ -57,17 +55,18 @@ export function AttendanceListCard({
   const t = useTranslations('attendance.listCard');
   const format = useFormatters();
   const isMultiDay = days.length > 1;
+  const labels = useDayLabels(days);
   const dayOptions = useMemo(() => {
     const options: { value: string; label: string }[] = [];
     if (isMultiDay) {
-      days.forEach((day, index) => options.push({ value: day.id, label: t('day', { number: index + 1 }) }));
+      days.forEach((day) => options.push({ value: day.id, label: labels.get(day.id)! }));
     }
     options.push({ value: 'all', label: t('allDays') });
     if (isMultiDay) {
       options.push({ value: 'exclusive_all', label: t('attendedAllDays') });
     }
     return options;
-  }, [days, isMultiDay, t]);
+  }, [days, isMultiDay, labels, t]);
 
   const filteredAttendance = useFuzzySearch(
     attendanceData ?? emptyAttendance,
@@ -75,16 +74,15 @@ export function AttendanceListCard({
     ['Member.name', 'Member.uni_id', 'Member.email'],
   );
 
-  const showDaySelect = isMultiDay || dayOptions.length > 1;
+  const showDaySelect = isMultiDay;
 
   return (
     <section aria-labelledby="attendance-list" className="panel flex min-w-0 flex-col gap-4">
       <SectionHead
         id="attendance-list"
         title={t('title')}
-        action={<span className="tabular text-ink-2 font-bold">{t('attendeesCount', { count: attendanceCount })}</span>}
+        count={attendanceCount || undefined}
       />
-      <p className="text-ink-2 -mt-1 text-[13.5px]">{t('description')}</p>
       <div>
         {/* Phone: search + refresh, then day filter + manage. sm+: one row
             (the wrappers dissolve with `contents`). */}
@@ -117,26 +115,20 @@ export function AttendanceListCard({
             </Button>
           </div>
 
-          <div className={`grid gap-2 ${showDaySelect ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {showDaySelect && (
-              <Select value={selectedDay} onValueChange={onSelectedDayChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={t('selectDay')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dayOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            <Button variant="outline" onClick={onManageClick} disabled={manageDisabled} className="w-full">
-              <UserPlus />
-              {t('manage')}
-            </Button>
-          </div>
+          {showDaySelect && (
+            <Select value={selectedDay} onValueChange={onSelectedDayChange}>
+              <SelectTrigger className="w-full" aria-label={t('selectDay')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {dayOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
 
         {isLoading ? (
@@ -152,14 +144,10 @@ export function AttendanceListCard({
             ))}
           </ul>
         ) : filteredAttendance.length === 0 ? (
-          <Empty className="py-10">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Users />
-              </EmptyMedia>
-              <EmptyDescription>{searchQuery.trim() ? t('noMatchSearch') : t('noneYet')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            {searchQuery.trim() ? null : <Faces mood="sleep" className="w-40" />}
+            <p className="text-[16px] font-bold">{searchQuery.trim() ? t('noMatchSearch') : t('noneYet')}</p>
+          </div>
         ) : (
           <>
             {searchQuery.trim() && (
@@ -179,8 +167,11 @@ export function AttendanceListCard({
 
                 return (
                   <li key={member.id} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">
+                    <span aria-hidden="true" className="bg-green-soft text-green-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+                      {memberInitials(member.name)}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-bold"><bdi><MemberDetailsTrigger member={member} /></bdi></p>
+                      <p className="truncate text-[16px] font-bold"><bdi><MemberDetailsTrigger member={member} /></bdi></p>
                       <p className="truncate text-[13px] text-ink-2">
                         <span className="tabular" dir="ltr">
                           {member.uni_id ?? member.email}
@@ -201,7 +192,7 @@ export function AttendanceListCard({
                           {dayNumbers.map((dayNum) => (
                             <span
                               key={dayNum}
-                              title={t('day', { number: dayNum })}
+                              title={labels.get(days[dayNum - 1].id)}
                               className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-green-soft px-1.5 text-xs font-bold text-green-ink"
                             >
                               {dayNum}

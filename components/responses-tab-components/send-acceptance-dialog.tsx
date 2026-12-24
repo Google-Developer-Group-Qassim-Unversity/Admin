@@ -29,6 +29,7 @@ import {
   toEventSnapshot,
   type AcceptanceEventSnapshot,
 } from "@/lib/acceptance-draft-storage";
+import { inARow } from "@/lib/utils";
 import { editorDocument, emailDocument, splitTemplate } from "@/lib/event-email-template";
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -54,6 +55,7 @@ interface EventData {
   name: string;
   start_datetime: string;
   end_datetime: string;
+  days?: { starts_at: string; ends_at: string }[];
   location: string;
   meeting_url?: string | null;
 }
@@ -137,15 +139,32 @@ function formatArabicTime(start: Date, end: Date): string {
   return `${formatTime(start)} حتى ${formatTime(end)}`;
 }
 
-function replacePlaceholders(html: string, event: EventData): string {
+/** The event's date, weekday and hours. Days that don't follow each other are listed one by one, never as a range. */
+function whenRows(event: EventData): { date: string; days: string; time: string } {
   const start = parseDatetime(event.start_datetime);
   const end = parseDatetime(event.end_datetime);
-  
+  const days = (event.days ?? []).map((d) => ({ start: parseDatetime(d.starts_at), end: parseDatetime(d.ends_at) }));
+  const times = days.map((d) => formatArabicTime(d.start, d.end));
+  const sameTime = new Set(times).size === 1;
+  const time = !days.length
+    ? formatArabicTime(start, end)
+    : sameTime
+      ? times[0]
+      : days.map((d, i) => `${ARABIC_DAYS[d.start.getDay()]} ${d.start.getDate()} ${ARABIC_MONTHS[d.start.getMonth()]}: ${times[i]}`).join("<br />");
+  if (days.length < 2 || inARow(event.days!.map((d) => d.starts_at.slice(0, 10)))) {
+    return { date: formatArabicDate(start, end), days: getArabicDayNames(start, end), time };
+  }
+  return {
+    date: days.map((d) => formatArabicDate(d.start, d.start)).join("<br />"),
+    days: days.map((d) => ARABIC_DAYS[d.start.getDay()]).join("، "),
+    time,
+  };
+}
+
+function replacePlaceholders(html: string, event: EventData): string {
   const replacements: Record<string, string> = {
     eventName: event.name,
-    days: getArabicDayNames(start, end),
-    date: formatArabicDate(start, end),
-    time: formatArabicTime(start, end),
+    ...whenRows(event),
     location: event.location,
     meetingRow: buildAcceptanceMeetingRow(event.meeting_url),
   };
@@ -578,7 +597,7 @@ return (
                 />
               )}
               {bodyRefreshedNotice && (
-                <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
+                <p role="status" className="text-xs text-yellow-ink">
                   {t("bodyRefreshedNotice")}
                 </p>
               )}

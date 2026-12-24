@@ -264,6 +264,14 @@ export function useCompleteTask(id: string) {
   return useRequestMutation(id, (team: PipelineTeam) => api.pipelineRequests.complete(id, team));
 }
 
+/** Take a team's task (with the day it should be done by), or put it back with `leave`. */
+export function useTakeTask(id: string) {
+  const api = useApi();
+  return useRequestMutation(id, ({ team, expectedOn, leave }: { team: PipelineTeam; expectedOn?: string | null; leave?: boolean }) =>
+    leave ? api.pipelineRequests.leave(id, team) : api.pipelineRequests.take(id, team, expectedOn ?? null),
+  );
+}
+
 export function usePublishRequest(id: string) {
   const api = useApi();
   return useRequestMutation(id, ({ openRegistration = true }: { openRegistration?: boolean } = {}) =>

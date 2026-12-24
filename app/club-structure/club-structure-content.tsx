@@ -14,6 +14,7 @@ import { ConfirmChange } from "@/components/club-structure/confirm-change";
 import { PageHeader } from "@/components/page-header";
 import { IconTile } from "@/components/gdg";
 import { DepartmentCard } from "@/components/club-structure/department-card";
+import { OwnDepartment } from "@/components/club-structure/own-department";
 import { DepartmentDrawer } from "@/components/club-structure/department-drawer";
 import {
   ClubLoading,
@@ -37,10 +38,6 @@ export function ClubStructureContent() {
       <ClubStructureOverview />
     </Suspense>
   );
-}
-
-function semesterLabel(semester: Pick<Semester, "name" | "hijri_code" | "gregorian_code">) {
-  return `${semester.name} (${semester.hijri_code} · ${semester.gregorian_code})`;
 }
 
 /** Start an empty semester from another semester's departments and roster. */
@@ -90,7 +87,7 @@ function CopyStructure({ overview, semesters }: { overview: ClubOverview; semest
           <SelectContent>
             {sources.map((semester) => (
               <SelectItem key={semester.id} value={semester.id}>
-                {semesterLabel(semester)}
+                {semester.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -177,7 +174,7 @@ function ClubStructureOverview() {
   const t = useTranslations("clubStructure");
   const denied = useTranslations("accessDenied");
   const format = useFormatter();
-  const { can, isLoading } = useAccess();
+  const { access, can, isLoading } = useAccess();
   const canEdit = can("club_structure.manage");
   const router = useRouter();
   const pathname = usePathname();
@@ -186,6 +183,7 @@ function ClubStructureOverview() {
   const requestedSemester = searchParams.get("semester") ?? undefined;
   const requestedId = Number(searchParams.get("department"));
   const [search, setSearch] = useState("");
+  const [adding, setAdding] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(
     Number.isSafeInteger(requestedId) && requestedId > 0 ? requestedId : null,
   );
@@ -207,6 +205,11 @@ function ClubStructureOverview() {
     return <AccessDenied title={denied("fallbackTitle")} description={denied("fallbackDescription")} />;
 
   const semester = overview.data?.semester;
+  // Leaders manage their own department's people; `club_structure.manage` covers every department.
+  const canEditRoster = (id: number) => canEdit || can("club_structure.manage_roster", id);
+  // One card on top: the department they manage, else the first they belong to.
+  const mine = departments.filter((department) => access?.departments.some((d) => d.id === department.id));
+  const own = mine.find((department) => can("club_structure.manage_roster", department.id)) ?? mine[0];
   const visible = departments.filter((department) =>
     normalizeArabic(
       `${department.name} ${department.ar_name} ${department.semester_name ?? ""} ${department.semester_ar_name ?? ""}`,
@@ -219,18 +222,18 @@ function ClubStructureOverview() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader title={t("title")}>
         {/* Phones: the semester picker takes its own full-width row above the
             two actions; from sm everything sits on the header's trailing side. */}
-        <div className="flex w-full flex-wrap items-center gap-2 *:flex-1 sm:w-auto sm:*:flex-none">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Select value={semester?.id} onValueChange={selectSemester} disabled={!semesters.data}>
-            <SelectTrigger className="w-full min-w-0 max-sm:basis-full! sm:w-72" aria-label={t("semester")}>
+            <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label={t("semester")}>
               <SelectValue placeholder={t("semester")} />
             </SelectTrigger>
             <SelectContent>
               {(semesters.data ?? []).map((item) => (
                 <SelectItem key={item.id} value={item.id}>
-                  {semesterLabel(item)}
+                  {item.name}
                   {item.is_current ? ` · ${t("current")}` : ""}
                 </SelectItem>
               ))}
@@ -247,13 +250,28 @@ function ClubStructureOverview() {
           )}
         </div>
       </PageHeader>
-      {!canEdit && <p className="text-ink-2 text-sm">{t("readOnlyHint")}</p>}
       {overview.error && (
         <QueryError error={overview.error} stale={!!overview.data} retry={() => void overview.refetch()} />
       )}
       {!overview.data && !overview.error && <ClubLoading overview />}
       {overview.data && semester && (
         <>
+          {own ? (
+            <OwnDepartment
+              department={own}
+              semester={semester}
+              roleName={roleName}
+              canAdd={canEditRoster(own.id)}
+              onOpen={() => {
+                setAdding(false);
+                setSelectedId(own.id);
+              }}
+              onAdd={() => {
+                setAdding(true);
+                setSelectedId(own.id);
+              }}
+            />
+          ) : null}
           {/* One quiet strip of numbers, not a row of tiles; on a phone, one line of text. */}
           <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[13px] sm:bg-card sm:ring-line sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
             {[
@@ -302,8 +320,11 @@ function ClubStructureOverview() {
                     key={department.id}
                     department={department}
                     roleName={roleName}
-                    canEdit={canEdit}
-                    onOpen={() => setSelectedId(department.id)}
+                    canEdit={canEditRoster(department.id)}
+                    onOpen={() => {
+                      setAdding(false);
+                      setSelectedId(department.id);
+                    }}
                   />
                 ))}
               </div>
@@ -323,12 +344,14 @@ function ClubStructureOverview() {
           </section>
           {selectedId !== null && (
             <DepartmentDrawer
-              key={`${semester.id}-${selectedId}`}
+              key={`${semester.id}-${selectedId}-${adding}`}
               id={selectedId}
               semester={semester}
               card={departments.find((department) => department.id === selectedId)}
               roles={overview.data.roles}
               canEdit={canEdit}
+              canEditRoster={canEditRoster(selectedId)}
+              adding={adding}
               onClose={() => setSelectedId(null)}
             />
           )}
