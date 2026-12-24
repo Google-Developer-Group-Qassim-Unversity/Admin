@@ -6,7 +6,7 @@ import { Search, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Faces } from '@/components/flood-card';
+import { ShapeRow } from '@/components/shapes';
 import { SectionHead } from '@/components/gdg';
 import { MemberDetailsTrigger, memberInitials } from '@/components/member-details';
 import {
@@ -145,7 +145,7 @@ export function AttendanceListCard({
           </ul>
         ) : filteredAttendance.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
-            {searchQuery.trim() ? null : <Faces mood="sleep" className="w-40" />}
+            {searchQuery.trim() ? null : <ShapeRow className="w-40" />}
             <p className="text-[16px] font-bold">{searchQuery.trim() ? t('noMatchSearch') : t('noneYet')}</p>
           </div>
         ) : (

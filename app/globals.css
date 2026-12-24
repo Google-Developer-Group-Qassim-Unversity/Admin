@@ -13,50 +13,63 @@
  *   blue   = with a team / open / informational
  */
 
-/* Tajawal draws the Arabic, Google Sans the Latin and the digits. Google Sans
-   ships Arabic letters of its own, so its unicode-range has to stay Latin only,
-   or every Arabic word silently changes face. Both are OFL (public/fonts). */
+/* IBM Plex Sans Arabic draws both scripts: it is the face of the club's own
+   posters. OFL (public/fonts). Its heaviest weight is 700. */
 @font-face {
-  font-family: "Google Sans";
-  font-weight: 400 700;
-  font-display: swap;
-  src: url(/fonts/GoogleSans-400-700.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Tajawal";
+  font-family: "IBM Plex Sans Arabic";
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/Tajawal-400.woff2) format("woff2");
+  src: url(/fonts/PlexArabic-arabic-400.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "Tajawal";
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/PlexArabic-latin-400.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/Tajawal-500.woff2) format("woff2");
+  src: url(/fonts/PlexArabic-arabic-500.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "Tajawal";
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/PlexArabic-latin-500.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/PlexArabic-arabic-600.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/PlexArabic-latin-600.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/Tajawal-700.woff2) format("woff2");
+  src: url(/fonts/PlexArabic-arabic-700.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "Tajawal";
-  font-weight: 800;
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 700;
   font-display: swap;
-  src: url(/fonts/Tajawal-800.woff2) format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
-}
-@font-face {
-  font-family: "Tajawal";
-  font-weight: 900;
-  font-display: swap;
-  src: url(/fonts/Tajawal-900.woff2) format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+  src: url(/fonts/PlexArabic-latin-700.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @theme inline {
@@ -129,241 +142,183 @@
 }
 
 :root {
-  --bg: #f1f5fd;
+  /* What the line of stages sits on. A card or a block sets it to its own ground. */
+  --under: var(--bg);
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f0f4fd;
-  --surface-3: #e2eafa;
-  --ink: #101114;
-  --ink-2: #414a5e;
-  --ink-3: #586379;
-  --line: #e2e9f6;
-  --line-strong: #c3cfe6;
-  --inverse: #101114;
+  --surface-2: #f4f5f7;
+  --surface-3: #e8eaef;
+  --side: #f4f5f7;
+  --ink: #17181c;
+  --ink-2: #474a53;
+  --ink-3: #636670;
+  --line: #e3e5ea;
+  --line-strong: #c3c7d0;
+  --inverse: #17181c;
   --on-inverse: #ffffff;
   --blue: #1a66e0;
-  --blue-brand: #4285f4;
-  --blue-soft: #dde9ff;
+  --blue-soft: #dce8fe;
   --blue-ink: #1350b4;
   --red: #cf2a20;
-  --red-brand: #ea4335;
-  --red-soft: #ffe0dc;
-  --red-ink: #ad1710;
-  --yellow: #ffb700;
+  --red-soft: #fde0dd;
+  --red-ink: #a81c15;
+  --yellow: #fbbc04;
   /* Yellow text is always ink: a yellow dark enough to read on white is brown. */
-  --yellow-soft: #ffe794;
-  --yellow-ink: #101114;
+  --yellow-soft: #ffeeb8;
+  --yellow-ink: #17181c;
   --green: #128541;
-  --green-brand: #34a853;
-  --green-soft: #d3f5de;
-  --green-ink: #0a6631;
-  --pill: linear-gradient(180deg, #ffdd66 0%, #ffbe1f 100%);
-  --pill-glow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 6px 16px -6px rgba(255, 176, 0, .75);
-  --pill-ink: #101114;
-  --gold: #ffb700;
-  --silver: #c9d3e4;
-  --bronze: #ff9d76;
-  --scrim: rgba(18, 28, 58, .5);
-  /* Shadows are the canvas's own blue, darker. Grey ones look like dust on it. */
-  --e1: 0 1px 2px rgba(38, 66, 134, .06), 0 4px 14px -4px rgba(38, 66, 134, .1);
-  --e2: 0 1px 2px rgba(38, 66, 134, .06), 0 14px 34px -10px rgba(38, 66, 134, .18);
-  --e3: 0 2px 8px rgba(38, 66, 134, .08), 0 26px 56px -12px rgba(38, 66, 134, .32);
-  --r1: #4285f4;
-  --r2: #8ab4f8;
-  --r3: #ea4335;
-  --r4: #ff8a7d;
-  --r5: #ffb700;
-  --r6: #ffe07a;
-  /* The event ribbon: flat Google colours, one per finished stretch. */
+  --green-soft: #d6f0de;
+  --green-ink: #0b6330;
+  --pill-ink: #17181c;
+  --scrim: rgba(23, 24, 28, .5);
+  /* The only shadow: for what floats over the page (menus, dialogs, the phone's tab bar). */
+  --shadow-float: 0 2px 6px rgba(23, 24, 28, .08), 0 18px 44px -12px rgba(23, 24, 28, .28);
+  /* Google's four, flat: the line of stages, the drawings, a missing poster. */
   --st-blue: #4285f4;
   --st-red: #ea4335;
-  --st-yellow: #fbb400;
+  --st-yellow: #fbbc04;
   --st-green: #34a853;
-  --track: #bccdf0;
-  /* Under the drawing that stands in for a poster. At night it stays navy: a colour mixed into it goes brown. */
-  --ghost-a: #ffffff;
-  --ghost-mix: 16%;
-  --card-light: linear-gradient(180deg, #ffffff, #fbfcff);
-  --btn: linear-gradient(180deg, #343947 0%, #101114 70%);
-  --btn-glow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 18px -8px rgba(16, 17, 20, .55);
-  /* The canvas's own light: sky from the start, sun from the end. */
-  --glow-a: rgba(120, 170, 255, .38);
-  --glow-b: rgba(150, 214, 255, .3);
-  --hdr: linear-gradient(180deg, #dce8ff 0%, #eef4ff 58%, #ffffff 100%);
+  --track: #dcdfe5;
+  /* The four blocks. */
+  --block-blue: #cfe0fd;
+  --block-red: #fbd2ce;
+  --block-yellow: #fee9a6;
+  --block-green: #c5e8cf;
   /* Web only: a control needs a 3:1 edge on a white card (WCAG 1.4.11). The app draws fields as filled wells. */
-  --field-line: #8390ad;
+  --field-line: #878b96;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* Night, not grey: the same blue as the day's canvas with the light turned down. */
+/* Night is navy, not grey. */
 .dark {
-  --bg: #0b1126;
-  --surface: #1a2446;
-  --surface-2: #243159;
-  --surface-3: #31406f;
-  --ink: #f4f7ff;
-  --ink-2: #c0cae0;
-  --ink-3: #a3b1d2;
-  --line: #2f3e6c;
-  --line-strong: #4a5c92;
-  --inverse: #f4f7ff;
-  --on-inverse: #101114;
-  --blue: #8ab8ff;
-  --blue-brand: #6ea6ff;
-  --blue-soft: #1f4185;
-  --blue-ink: #b3d1ff;
+  --bg: #101f3f;
+  --surface: #192d57;
+  --surface-2: #223968;
+  --surface-3: #2d4779;
+  --side: #0b1731;
+  --ink: #f3f8ff;
+  --ink-2: #c6d5ee;
+  --ink-3: #a6badb;
+  --line: #2b4576;
+  --line-strong: #48659c;
+  --inverse: #f3f8ff;
+  --on-inverse: #101f3f;
+  --blue: #8ab4f8;
+  --blue-soft: #27509a;
+  --blue-ink: #bcd5ff;
   --red: #ff8b80;
-  --red-brand: #ff6f61;
-  --red-soft: #6a2348;
-  --red-ink: #ffb8b2;
-  --yellow: #ffd24d;
-  /* Yellow on the night is gold on blue, never a dimmed yellow: that is brown. */
-  --yellow-soft: #33426f;
-  --yellow-ink: #ffdc70;
+  --red-soft: #7d2a52;
+  --red-ink: #ffbdb7;
+  --yellow: #fdd04a;
+  /* A dimmed yellow is brown, so at night yellow's ground is a lighter navy and the yellow stays in the mark. */
+  --yellow-soft: #3a4f83;
+  --yellow-ink: #fddc73;
   --green: #6fdc98;
-  --green-brand: #4fc97c;
-  --green-soft: #11554b;
-  --green-ink: #97efb6;
-  --gold: #ffd24d;
-  --silver: #b9c5dc;
-  --bronze: #ffb08e;
-  --scrim: rgba(3, 6, 16, .68);
-  --e1: inset 0 1px 0 rgba(255, 255, 255, .05), 0 2px 8px rgba(0, 0, 0, .3);
-  --e2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 16px 36px -10px rgba(0, 0, 0, .6);
-  --e3: inset 0 1px 0 rgba(255, 255, 255, .08), 0 28px 60px -12px rgba(0, 0, 0, .8);
-  --r1: #6ea6ff;
-  --r2: #a8caff;
-  --r3: #ff6f61;
-  --r4: #ffa79e;
-  --r5: #ffd24d;
-  --r6: #ffecae;
-  --st-blue: #5c9bff;
-  --st-red: #ff6455;
-  --st-yellow: #ffca38;
-  --st-green: #45c873;
-  --track: #42568f;
-  --ghost-a: #263c78;
-  --ghost-mix: 0%;
-  --card-light: linear-gradient(180deg, #202d55 0%, #182242 100%);
-  --btn: linear-gradient(180deg, #ffffff 0%, #dfe7fa 100%);
-  --btn-glow: inset 0 1px 0 #ffffff, 0 8px 20px -8px rgba(150, 185, 255, .45);
-  --glow-a: rgba(56, 112, 240, .42);
-  --glow-b: rgba(120, 86, 255, .2);
-  --hdr: linear-gradient(180deg, #24407f 0%, #1d2d5a 58%, #1a2446 100%);
-  --field-line: #7585b4;
+  --green-soft: #145a50;
+  --green-ink: #9cefba;
+  --scrim: rgba(4, 9, 22, .7);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, .3), 0 20px 48px -12px rgba(0, 0, 0, .7);
+  --st-blue: #6ea6ff;
+  --st-red: #ff7b6e;
+  --st-yellow: #fdd04a;
+  --st-green: #5bd089;
+  --track: #38527f;
+  --block-blue: #234a8f;
+  --block-red: #742048;
+  --block-yellow: #30457a;
+  --block-green: #134f49;
+  --field-line: #7d95c2;
 }
 
 /*
- * A flooded card: the one thing on the page that asks for something, painted in
- * its state's colour. Everything inside reads the same tokens as anywhere else,
- * so a button or a chip needs nothing special to sit on one. Yellow carries
- * ink, the other three carry white, and both hold in either theme.
+ * A block: a flat ground in the colour of a state, for the one thing on the
+ * page that asks for something. Everything inside reads the same tokens as
+ * anywhere else, so a button or a chip needs nothing special to sit on one.
  */
 .flood {
-  --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, .9);
-  --ink-3: rgba(255, 255, 255, .82);
-  --surface: rgba(255, 255, 255, .16);
-  --surface-2: rgba(255, 255, 255, .15);
-  --surface-3: rgba(255, 255, 255, .24);
-  --line: rgba(255, 255, 255, .22);
-  --line-strong: rgba(255, 255, 255, .5);
-  --field-line: rgba(255, 255, 255, .7);
-  --inverse: #ffffff;
-  --on-inverse: #101114;
-  --btn: linear-gradient(180deg, #ffffff, #eaf0ff);
-  --btn-glow: 0 10px 22px -10px rgba(0, 0, 0, .5);
-  --track: rgba(255, 255, 255, .28);
-  --blue-ink: #ffffff;
-  --green-ink: #ffffff;
-  --red-ink: #ffffff;
-  --yellow-ink: #ffffff;
-  --blue-soft: rgba(255, 255, 255, .2);
-  --green-soft: rgba(255, 255, 255, .2);
-  --red-soft: rgba(255, 255, 255, .2);
-  --yellow-soft: rgba(255, 255, 255, .2);
-  --blue: #ffffff;
-  --card-light: none;
-  color: var(--ink);
-  background: var(--flood);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(255, 255, 255, .1), var(--flood-glow);
-}
-.flood[data-tone="blue"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #78abff 0%, transparent 60%), linear-gradient(200deg, #3576f0 0%, #1c56d2 55%, #1746b4 100%);
-  --flood-glow: 0 20px 40px -18px rgba(28, 86, 210, .7);
-}
-.flood[data-tone="green"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #4fc97c 0%, transparent 58%), linear-gradient(200deg, #198a48 0%, #0d7038 55%, #075a37 100%);
-  --flood-glow: 0 20px 40px -18px rgba(13, 112, 56, .65);
-}
-.flood[data-tone="red"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #f0524a 0%, transparent 58%), linear-gradient(200deg, #e03a33 0%, #cc2436 55%, #b5174a 100%);
-  --flood-glow: 0 20px 40px -18px rgba(195, 42, 44, .65);
-}
-.flood[data-tone="yellow"] {
-  --flood: radial-gradient(80% 120% at 85% -15%, #fff3b0 0%, transparent 62%), linear-gradient(200deg, #ffdc5c 0%, #ffc629 52%, #ffb20f 100%);
-  --flood-glow: 0 16px 30px -16px rgba(255, 176, 0, .8);
-  --ink: #101114;
-  --ink-2: #2c2a22;
-  --ink-3: #35322a;
-  --surface: rgba(255, 255, 255, .62);
-  --surface-2: rgba(255, 255, 255, .48);
-  --surface-3: rgba(255, 255, 255, .7);
-  --line: rgba(16, 17, 20, .13);
-  --line-strong: rgba(16, 17, 20, .55);
-  --field-line: rgba(16, 17, 20, .6);
-  --inverse: #101114;
-  --on-inverse: #ffffff;
-  --btn: linear-gradient(180deg, #343947 0%, #101114 70%);
-  --btn-glow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 20px -10px rgba(110, 60, 0, .6);
-  --track: rgba(16, 17, 20, .16);
-  --blue: #101114;
+  --flood: var(--block-yellow);
+  --under: var(--flood);
+  /* White, not a darker tint: darkened yellow is tan. */
+  --track: rgba(255, 255, 255, .72);
+  --surface: #ffffff;
+  --surface-2: rgba(255, 255, 255, .6);
+  --surface-3: rgba(255, 255, 255, .85);
+  --ink-2: #3a3d45;
+  --ink-3: #474a53;
+  --line: rgba(23, 24, 28, .14);
+  --line-strong: rgba(23, 24, 28, .42);
+  --field-line: rgba(23, 24, 28, .55);
+  --blue: #0d3f94;
   --blue-ink: #0d3f94;
   --green-ink: #07522a;
   --red-ink: #8c0f0a;
-  --yellow-ink: #101114;
-  --blue-soft: rgba(255, 255, 255, .55);
-  --green-soft: rgba(255, 255, 255, .55);
-  --red-soft: rgba(255, 255, 255, .55);
-  --yellow-soft: rgba(255, 255, 255, .55);
+  --blue-soft: rgba(255, 255, 255, .7);
+  --green-soft: rgba(255, 255, 255, .7);
+  --red-soft: rgba(255, 255, 255, .7);
+  --yellow-soft: rgba(255, 255, 255, .7);
+  color: var(--ink);
+  background: var(--flood);
+}
+.dark .flood {
+  --track: rgba(255, 255, 255, .2);
+  --surface: rgba(255, 255, 255, .1);
+  --surface-2: rgba(255, 255, 255, .1);
+  --surface-3: rgba(255, 255, 255, .18);
+  --ink-2: #d5e0f3;
+  --ink-3: #c3d1ea;
+  --line: rgba(255, 255, 255, .17);
+  --line-strong: rgba(255, 255, 255, .42);
+  --field-line: rgba(255, 255, 255, .55);
+  --blue: #ffffff;
+  --blue-ink: #d3e3ff;
+  --green-ink: #b4f5cb;
+  --red-ink: #ffcfca;
+  --blue-soft: rgba(255, 255, 255, .14);
+  --green-soft: rgba(255, 255, 255, .14);
+  --red-soft: rgba(255, 255, 255, .14);
+  --yellow-soft: rgba(255, 255, 255, .14);
+}
+/* Yellow on yellow disappears, so by day the line is ink there. At night the block is navy and the yellow is in what you press. */
+.flood[data-tone="yellow"] {
+  --st-yellow: var(--ink);
 }
 .dark .flood[data-tone="yellow"] {
-  --flood-glow: 0 0 0 1px rgba(255, 220, 112, .25), 0 18px 40px -20px rgba(0, 0, 0, .8);
+  --st-yellow: var(--yellow);
+  --inverse: var(--yellow);
+  --on-inverse: var(--pill-ink);
+}
+.flood[data-tone="blue"] {
+  --flood: var(--block-blue);
+}
+.flood[data-tone="green"] {
+  --flood: var(--block-green);
+}
+.flood[data-tone="red"] {
+  --flood: var(--block-red);
+}
+.bg-card {
+  --under: var(--surface);
 }
 
-/* An event's header is lit from the stop the event is at (--at, set where the ribbon is drawn). */
+/* TEMP until event-flow lands: names its files still use. */
+:root {
+  --e1: 0 0 #0000;
+  --e2: 0 0 #0000;
+  --e3: var(--shadow-float);
+  --card-light: none;
+  --pill: var(--yellow);
+  --green-brand: var(--st-green);
+}
 .event-sky {
-  background:
-    radial-gradient(420px 260px at var(--at, 80%) 78%, color-mix(in srgb, var(--sky, var(--st-blue)) 34%, transparent) 0%, transparent 100%),
-    var(--hdr);
-}
-.event-sky[data-tone="yellow"] {
-  /* Yellow over blue is beige: its light stays close and clean, and the blue ends before it. */
-  background:
-    radial-gradient(250px 150px at var(--at, 80%) 74%, #ffe27a 0%, rgba(255, 236, 170, .55) 45%, transparent 100%),
-    linear-gradient(180deg, #dce8ff 0%, #ffffff 46%);
-}
-.event-sky[data-tone="red"] {
-  --sky: var(--st-red);
-}
-.event-sky[data-tone="green"] {
-  --sky: var(--st-green);
-}
-/* Yellow light on navy goes brown, and red goes maroon, so at night both are lit blue and only the loop carries the colour. */
-.dark .event-sky:is([data-tone="yellow"], [data-tone="red"]) {
-  --sky: var(--st-blue);
-}
-.dark .event-sky {
-  background:
-    radial-gradient(420px 260px at var(--at, 80%) 78%, color-mix(in srgb, var(--sky, var(--st-blue)) 26%, transparent) 0%, transparent 100%),
-    var(--hdr);
+  background: var(--surface);
 }
 
 /* shadcn's variables, on top of the palette. */
 :root,
 .dark,
 .flood {
-  --font-ui: "Google Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-ui);
   --radius: 12px;
 
@@ -390,17 +345,24 @@
   --chart-3: var(--yellow);
   --chart-4: var(--red);
   --chart-5: var(--ink-3);
-  --sidebar: var(--surface);
+  --sidebar: var(--side);
   --sidebar-foreground: var(--ink-2);
   --sidebar-primary: var(--inverse);
   --sidebar-primary-foreground: var(--on-inverse);
-  --sidebar-accent: var(--surface-2);
+  --sidebar-accent: var(--surface);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--blue);
+}
 
-  --shadow-lift: var(--e2);
-  --shadow-float: var(--e3);
+/* The dots under a final ي hang low: a cut line has to leave room for them, or the ي reads as ى.
+   A clamped block can't take padding (the next line would show in it), so it gets taller lines. */
+.truncate {
+  padding-bottom: .3em;
+  margin-bottom: -.3em;
+}
+[class*="line-clamp-"] {
+  line-height: 1.6;
 }
 
 /* "Opens elsewhere" points away from the text, so it turns with the direction. */
@@ -437,20 +399,8 @@
   summary {
     touch-action: manipulation;
   }
-  /* The canvas is lit, softly, from its corners. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(900px 520px at 100% -8%, var(--glow-a), transparent 70%),
-      radial-gradient(760px 420px at 0% -10%, var(--glow-b), transparent 70%),
-      radial-gradient(900px 480px at 100% 112%, var(--glow-b), transparent 70%);
-  }
   ::selection {
-    background-color: var(--yellow-soft);
+    background-color: var(--blue-soft);
     color: var(--foreground);
   }
   :focus-visible {
@@ -465,7 +415,7 @@
     scrollbar-color: var(--line-strong) transparent;
   }
   h1 {
-    font-weight: 900;
+    font-weight: 700;
   }
   /* Counts, IDs and times sit in columns that have to line up. */
   .tabular {
@@ -539,25 +489,12 @@
 
 /* Raised regions share spacing so forms, settings and lists read consistently. */
 @utility panel {
-  @apply bg-card [background-image:var(--card-light)] ring-line rounded-xl p-4 shadow-[var(--e1)] ring-1;
+  @apply bg-card ring-line rounded-xl p-4 ring-1;
   @media (width >= 40rem) {
     padding: 1.5rem;
   }
 }
 
-/* The ribbon draws itself once when a page opens, up to where the event is. */
-@keyframes ribbon-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@utility animate-ribbon {
-  stroke-dasharray: 1;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ribbon-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
-    animation-delay: var(--delay, 0ms);
-  }
-}
 /* The coin answers a tap on the points stepper. */
 @keyframes coin-bump {
   40% {
@@ -567,20 +504,6 @@
 @utility animate-coin {
   @media (prefers-reduced-motion: no-preference) {
     animation: coin-bump 280ms var(--spring);
-  }
-}
-
-/* The top bar has no edge: what scrolls under it blurs and fades out. */
-@utility top-fade {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
-    backdrop-filter: blur(18px);
-    mask-image: linear-gradient(#000 60%, transparent);
   }
 }
 

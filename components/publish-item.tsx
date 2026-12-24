@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Ban,
   Calendar,
-  Check,
   ClipboardCheck,
   Ellipsis,
   ExternalLink,
@@ -39,8 +38,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
-import { StateCard, IconTile, type StateTone } from "@/components/gdg";
+import { EventAction } from "@/components/event-action";
+import type { StateTone } from "@/components/gdg";
 import {
   useCancelEvent,
   usePublishEvent,
@@ -382,24 +381,10 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     );
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      {heldBy ? (
-        <InPipelineNotice requestId={heldBy} />
-      ) : (
-        // One card: status + one primary next move + overflow
-        <StateCard tone={stateTone} aria-labelledby="manage-publication">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex flex-col gap-0.5">
-              <h2 id="manage-publication" className={cn("leading-snug font-extrabold", phase === "live" ? "text-[25px] font-black sm:text-[30px]" : "text-xl")}>
-                {cardTitle}
-              </h2>
-              <p className="text-[15px] font-medium">{cardSubtitle}</p>
-            </div>
-            {cardStamp ? <span className="tabular text-xs font-medium">{cardStamp}</span> : null}
-          </div>
-  
-          <div className="flex flex-col gap-3">
+  // Waiting on someone or happening now goes in the event's header; the rest is a quiet card.
+  const asks = stateTone === "yellow" || stateTone === "green" ? stateTone : null;
+  const pastDate = (
+    <>
             {isDraftPastDate && canEdit ? (
               <div className="bg-red-soft text-red-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
@@ -411,8 +396,10 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                 </Button>
               </div>
             ) : null}
-  
-            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+    </>
+  );
+  const actions = (
+    <>
               {showPrimary ? renderPrimaryAction() : null}
   
               {showOverflowMenu ? (
@@ -463,9 +450,34 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-4 empty:hidden">
+      {heldBy ? (
+        <InPipelineNotice requestId={heldBy} />
+      ) : (
+        asks ? (
+          <EventAction id="manage-publication" tone={asks} title={cardTitle} hint={cardSubtitle} actions={actions}>
+            {pastDate}
+          </EventAction>
+        ) : (
+          <section aria-labelledby="manage-publication" className="panel flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="min-w-0 flex-1 basis-60">
+                <h2 id="manage-publication" className="text-[19px] leading-snug font-bold">
+                  {cardTitle}
+                </h2>
+                <p className="text-ink-2 text-[15px]">
+                  {cardSubtitle} {cardStamp ? <span className="tabular">{cardStamp}</span> : null}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 empty:hidden max-sm:w-full">{actions}</div>
             </div>
-          </div>
-        </StateCard>
+            {pastDate}
+          </section>
+        )
       )}
 
       {/* Confirm unpublish (move back to draft) */}

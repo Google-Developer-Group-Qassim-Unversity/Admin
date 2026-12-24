@@ -7,7 +7,8 @@ import { ArrowLeft, CalendarX2, Check, ChevronDown, Hand, Hourglass, Undo2 } fro
 import { toast } from "sonner";
 
 import { Poster } from "@/components/event-bits";
-import { Faces, FloodCard } from "@/components/flood-card";
+import { FloodCard } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
 import { useJourneyWords } from "@/components/journey";
 import { ListCard, RowChevron } from "@/components/list-card";
@@ -83,7 +84,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
             <h2 className="text-[27px] leading-tight font-black">{t(who === "all" ? "clear.title" : "clear.mine")}</h2>
             <p className="text-ink-2 mt-2 text-[16px]">{t("clear.body")}</p>
           </div>
-          <Faces className="w-36 shrink-0 sm:w-44" />
+          <ShapeRow className="w-36 shrink-0 sm:w-44" />
         </section>
       )}
 

@@ -36,8 +36,13 @@ const TABS: readonly PointsTab[] = [
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perms: ["kpi.targets"] },
 ];
 
-function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  el?.scrollIntoView({ block: "nearest", inline: "center" });
+/** Keeps the open tab in view: the row grows after it first shows, when the web font and the waiting count arrive. */
+function keepInView(el: HTMLAnchorElement | null) {
+  const row = el?.parentElement;
+  if (!el || !row) return;
+  const watch = new ResizeObserver(() => el.scrollIntoView({ block: "nearest", inline: "center" }));
+  for (const tab of row.children) watch.observe(tab);
+  return () => watch.disconnect();
 }
 
 export default function PointsLayout({
@@ -61,11 +66,11 @@ export default function PointsLayout({
   // to the list views.
   const isListView = TABS.some((tab) => tab.match.includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full lg:mx-0 max-w-[1100px]">{children}</div>;
+    return <div className="mx-auto w-full lg:mx-0 max-w-[1280px]">{children}</div>;
   }
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1280px] flex-col gap-5">
       <PageHeader title={t("title")}>
         {onRequests && canRequest ? (
           <Button asChild>
@@ -95,7 +100,7 @@ export default function PointsLayout({
       {/* Ink-underlined section tabs. On a phone they scroll sideways instead of squashing. */}
       <nav
         aria-label={t("sectionsLabel")}
-        className="border-line -mx-4 -mt-2 border-b px-2 sm:mx-0 sm:px-0"
+        className="border-line -mx-4 border-b max-lg:-mt-2 px-2 sm:mx-0 sm:px-0"
       >
         <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
           {tabs.map((tab) => {
@@ -105,7 +110,7 @@ export default function PointsLayout({
                 key={tab.key}
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
-                ref={isActive ? scrollIntoViewOnMount : undefined}
+                ref={isActive ? keepInView : undefined}
                 className={`relative flex min-h-12 shrink-0 items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors ${
                   isActive ? "text-foreground font-bold" : "text-ink-2 hover:text-foreground font-medium"
                 }`}

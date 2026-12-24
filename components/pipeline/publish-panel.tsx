@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { Copy, Ellipsis, Eye, Globe, Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { Faces, FloodCard } from "@/components/flood-card";
+import { FloodCard } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import {
@@ -193,7 +194,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
           <p className="text-[16px] font-medium">{early ? t("hintEarly") : t("hint")}</p>
           <div className="pt-3">{actions}</div>
         </div>
-        <Faces mood="happy" className="w-36 shrink-0" />
+        <ShapeRow className="w-36 shrink-0" />
       </div>
       {dialog}
     </FloodCard>
@@ -233,7 +234,7 @@ function Published({ eventId }: { eventId: number }) {
             ) : null}
           </div>
         </div>
-        <Faces mood="happy" className="w-36 shrink-0" />
+        <ShapeRow className="w-36 shrink-0" />
       </div>
     </FloodCard>
   );

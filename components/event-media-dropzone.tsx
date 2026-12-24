@@ -338,7 +338,7 @@ export function EventMediaDropzone({ eventId }: EventMediaDropzoneProps) {
           onDrop={handleModalDrop}
         >
           {isModalDragging && (
-            <div className="bg-background/95 border-primary text-primary pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed backdrop-blur-xs">
+            <div className="bg-background border-primary text-primary pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed">
               <div className="bg-primary/10 flex size-12 items-center justify-center rounded-full">
                 <Upload className="size-6 animate-bounce" />
               </div>

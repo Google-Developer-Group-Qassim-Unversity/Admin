@@ -6,7 +6,7 @@ import { SignOutButton, useUser } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 
 import { MessageShell } from "@/components/entry-shell";
-import { Faces } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { Button } from "@/components/ui/button";
 import { isolate } from "@/lib/format";
 
@@ -81,7 +81,7 @@ export default function AccessDeniedPage() {
 function Message({ title, description, actions, children }: { title: string; description: string; actions: React.ReactNode; children?: React.ReactNode }) {
   return (
     <MessageShell>
-      <Faces mood="lost" className="h-28 w-auto" />
+      <ShapeRow className="w-52" />
       <h1 className="mt-7 text-[34px] leading-tight font-black text-balance">{title}</h1>
       <p className="text-ink-2 mt-2 text-[17px] leading-relaxed text-pretty [overflow-wrap:anywhere]">{description}</p>
       {children}

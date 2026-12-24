@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { ApplicantSheet } from "@/components/applicants/applicant-sheet";
 import { RegistrationStrip } from "@/components/applicants/registration-strip";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
-import { Faces, FloodCard } from "@/components/flood-card";
+import { EventAction } from "@/components/event-action";
+import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
 import { ListCard } from "@/components/list-card";
 import { memberInitials } from "@/components/member-details";
@@ -195,17 +196,15 @@ export default function ApplicantsPage() {
   return (
     <>
       {unsent.length && canSend && !isEventEnded(event) ? (
-        <FloodCard tone="yellow" aria-labelledby="unsent" className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5 sm:px-6">
-          <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-full">
-            <Mail className="size-6" strokeWidth={2.2} />
-          </span>
-          <h2 id="unsent" className="min-w-0 flex-1 basis-56 text-[20px] leading-snug font-black text-balance">
-            {t("unsent", { count: unsent.length })}
-          </h2>
-          <Button size="xl" className="max-sm:w-full" onClick={() => setDialog("send")}>
-            {t("send")}
-          </Button>
-        </FloodCard>
+        <EventAction
+          id="unsent"
+          title={t("unsent", { count: unsent.length })}
+          actions={
+            <Button size="xl" onClick={() => setDialog("send")}>
+              {t("send")}
+            </Button>
+          }
+        />
       ) : null}
 
       {loading ? (
@@ -290,7 +289,7 @@ export default function ApplicantsPage() {
 
           {rows.length === 0 ? (
             <ListCard className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <Faces mood="sleep" className="w-44" />
+              <ShapeRow className="w-44" />
               <p className="text-[18px] font-extrabold">{t("empty.title")}</p>
               <p className="text-ink-2 max-w-[42ch] text-[15px] text-pretty">{t("empty.body")}</p>
             </ListCard>

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useFormDirty } from "@/lib/use-form-dirty";
 
 const TYPE_OPTION =
-  "text-ink-2 h-10 flex-1 gap-2 rounded-lg border-0 bg-transparent px-4 font-bold shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground data-[state=on]:shadow-[var(--e1)] sm:flex-none";
+  "text-ink-2 h-10 flex-1 gap-2 rounded-lg border-0 bg-transparent px-4 font-bold shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground sm:flex-none";
 
 const EMPTY_SETTINGS: DepartmentSettings = {
   name: "",

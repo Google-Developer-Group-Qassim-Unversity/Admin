@@ -86,7 +86,7 @@ export function StateDot({ tone, className }: { tone: Tone; className?: string }
 
 /**
  * A card in its state's colour. Something waiting on the reader (`yellow`,
- * `red`) or happening now (`green`) is flooded with it; a state that asks for
+ * `red`) or happening now (`green`) is a block of it; a state that asks for
  * nothing (`blue`, `gray`) is an ordinary card.
  */
 export function StateCard({
@@ -98,7 +98,7 @@ export function StateCard({
 }: React.ComponentProps<"section"> & { tone?: StateTone; innerClassName?: string }) {
   if (tone === "blue" || tone === "gray") {
     return (
-      <section className={cn("bg-card [background-image:var(--card-light)] border-line overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props}>
+      <section className={cn("bg-card border-line overflow-hidden rounded-xl border", className)} {...props}>
         <div className={cn("flex flex-col gap-3 p-4 sm:p-5", innerClassName)}>{children}</div>
       </section>
     );
@@ -155,7 +155,7 @@ export function StepDots({
           className={cn(
             "animate-step-dot h-2 rounded-full",
             done || i < current
-              ? "w-2 bg-[var(--green-brand)]"
+              ? "w-2 bg-[var(--st-green)]"
               : i === current
                 ? cn("w-6", FILL[returned ? "red" : tone])
                 : "bg-line-strong w-2",
@@ -180,7 +180,7 @@ export function PartsBar({ done, total, className, label }: { done: number; tota
           key={i}
           className={cn(
             "h-2 flex-1 rounded-full",
-            i < done ? "bg-[var(--green-brand)]" : "bg-surface-3",
+            i < done ? "bg-[var(--st-green)]" : "bg-surface-3",
           )}
         />
       ))}
@@ -188,7 +188,7 @@ export function PartsBar({ done, total, className, label }: { done: number; tota
   );
 }
 
-/** A counter: grey by default, the yellow pill when it is waiting on the reader. */
+/** A counter: grey by default, solid yellow when it is waiting on the reader. */
 export function Count({
   children,
   tone,
@@ -202,7 +202,7 @@ export function Count({
     <span
       className={cn(
         "tabular inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] leading-none font-bold",
-        tone === "yellow" ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
+        tone === "yellow" ? "bg-yellow text-pill-ink" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
         className,
       )}
     >
@@ -244,7 +244,7 @@ export function SectionHead({
 
 /** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
 export function CellGrid({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
+  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border", className)} {...props} />;
 }
 
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */

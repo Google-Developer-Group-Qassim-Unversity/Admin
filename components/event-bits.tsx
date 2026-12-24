@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 
+import { ShapeTile, tileColour } from "@/components/shapes";
 import type { Event } from "@/lib/api-types";
 import { parseLocalDateTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -62,74 +63,53 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
   return event.image_url?.startsWith("http") ? event.image_url : null;
 }
 
-/** Flat shapes from the club's posters, one per department, as a pale ghost where a poster will be. */
-const GHOSTS: { color: string; art: React.ReactNode }[] = [
-  { color: "blue", art: <path d="M74 92 34 134l40 42M126 92l40 42-40 42" stroke="currentColor" strokeWidth="22" fill="none" strokeLinecap="round" strokeLinejoin="round" /> },
-  {
-    color: "green",
-    art: (
-      <g fill="currentColor">
-        <rect x="26" y="150" width="30" height="74" rx="15" />
-        <rect x="66" y="112" width="30" height="112" rx="15" />
-        <rect x="106" y="134" width="30" height="90" rx="15" />
-        <rect x="146" y="70" width="30" height="154" rx="15" />
-        <circle cx="161" cy="42" r="13" />
-      </g>
-    ),
-  },
-  { color: "yellow", art: <path d="M-10 170C40 190 60 80 92 96s10 88-20 76 20-96 56-80 14 84-14 74 30-70 96-60" stroke="currentColor" strokeWidth="19" fill="none" /> },
-  { color: "red", art: <path d="M100 52q9 66 78 78-69 12-78 78-9-66-78-78 69-12 78-78z" fill="currentColor" /> },
-];
-
 /**
  * An event's picture, always in the 4:5 frame posters are made for. Another
- * shape is shown whole over a blurred copy of itself. With no picture, a pale
- * drawing in a dashed frame takes its place, so nobody reads it as a poster.
+ * shape is shown whole on the department's colour. With no picture, the department's
+ * tile takes its place.
  */
 export function Poster({
   src,
   seed,
   sizes,
   label,
+  large = false,
   className,
 }: {
   src: string | null;
-  /** Picks the drawing for a missing poster; the department, so it stays the same. */
+  /** Picks the tile for a missing poster; the department, so it stays the same. */
   seed?: number | null;
   sizes: string;
-  /** Written on the drawing at full size: who the poster is waiting for. */
+  /** Written on the tile at full size: who the poster is waiting for. */
   label?: React.ReactNode;
+  /** Big enough for the department's shape to fill what a square or wide picture leaves. */
+  large?: boolean;
   className?: string;
 }) {
+  if (src && large) {
+    return (
+      <span style={{ background: tileColour(seed) }} className={cn("relative flex aspect-[4/5] shrink-0 flex-col overflow-hidden", className)}>
+        <ShapeTile seed={seed} className="min-h-0 flex-1" />
+        <Image src={src} alt="" width={400} height={500} sizes={sizes} className="h-auto max-h-full w-full shrink-0 object-contain" />
+      </span>
+    );
+  }
   if (src) {
     return (
-      <span className={cn("bg-surface-2 relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
-        <Image src={src} alt="" fill sizes="64px" className="scale-125 object-cover blur-lg" />
+      <span style={{ background: tileColour(seed) }} className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
         <Image src={src} alt="" fill sizes={sizes} className="object-contain" />
       </span>
     );
   }
-  const ghost = GHOSTS[(seed ?? 0) % GHOSTS.length];
-  const color = `var(--st-${ghost.color})`;
   return (
-    <span
-      className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}
-      style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${color} var(--ghost-mix), var(--ghost-a)), color-mix(in srgb, ${color} calc(var(--ghost-mix) * 1.6), var(--ghost-a)))` }}
-    >
-      <svg viewBox="0 0 200 250" aria-hidden="true" className={cn("absolute inset-0 size-full", label ? "opacity-45" : "opacity-85")} style={{ color }}>
-        <g transform={label ? "translate(22 -6) scale(.78)" : undefined}>{ghost.art}</g>
-      </svg>
-      {label ? (
-        <>
-          <span className="absolute inset-0 rounded-[inherit] border-2 border-dashed" style={{ borderColor: color }} />
-          <span className="bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]">{label}</span>
-        </>
-      ) : null}
+    <span className={cn("relative block aspect-[4/5] shrink-0 overflow-hidden", className)}>
+      <ShapeTile seed={seed} lifted={Boolean(label)} className="absolute inset-0" />
+      {label ? <span className="absolute inset-x-0 bottom-0 bg-white px-1.5 py-1.5 text-center text-[12px] leading-4 font-semibold text-balance text-[#17181c]">{label}</span> : null}
     </span>
   );
 }
 
-/** `Poster` for an event row. */
+/** `Poster` at full size, for the grid of events. */
 export function EventPoster({
   event,
   sizes,
@@ -141,5 +121,5 @@ export function EventPoster({
   label?: React.ReactNode;
   className?: string;
 }) {
-  return <Poster src={posterUrl(event)} seed={event.department_id} sizes={sizes} label={label} className={className} />;
+  return <Poster src={posterUrl(event)} seed={event.department_id} sizes={sizes} label={label} large className={className} />;
 }

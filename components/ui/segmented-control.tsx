@@ -67,7 +67,7 @@ export function SegmentedControl({
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
               "focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-[background-color,color] outline-none focus-visible:outline-2 focus-visible:outline-offset-2",
-              selected ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground",
+              selected ? "bg-card dark:bg-surface-3 text-foreground" : "text-ink-2 hover:text-foreground",
             )}
           >
             {Icon ? <Icon className="size-4 shrink-0" /> : null}

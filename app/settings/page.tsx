@@ -285,7 +285,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
       <PageHeader title={t("title")} />
       <SemesterCard />
 

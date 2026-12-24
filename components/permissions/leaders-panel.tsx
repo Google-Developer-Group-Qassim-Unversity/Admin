@@ -104,7 +104,7 @@ function TargetChip({
       onClick={onClick}
       className={cn(
         "flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        active ? "bg-card dark:bg-surface-3 text-foreground shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground",
+        active ? "bg-card dark:bg-surface-3 text-foreground" : "text-ink-2 hover:text-foreground",
       )}
     >
       {children}

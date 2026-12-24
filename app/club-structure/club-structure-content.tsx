@@ -222,33 +222,35 @@ function ClubStructureOverview() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
-      <PageHeader title={t("title")}>
-        {/* Phones: the semester picker takes its own full-width row above the
-            two actions; from sm everything sits on the header's trailing side. */}
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <Select value={semester?.id} onValueChange={selectSemester} disabled={!semesters.data}>
-            <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label={t("semester")}>
-              <SelectValue placeholder={t("semester")} />
-            </SelectTrigger>
-            <SelectContent>
-              {(semesters.data ?? []).map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                  {item.is_current ? ` · ${t("current")}` : ""}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <ClubRefresh />
-          {canEdit && semester && (
-            <Button asChild>
-              <Link href={`/club-structure/create?semester=${semester.id}`} className="flex items-center gap-2">
-                <DepartmentPlusIcon />
-                {t("newDepartment")}
-              </Link>
-            </Button>
-          )}
-        </div>
+      <PageHeader
+        title={t("title")}
+        description={
+          <div className="flex items-center gap-2">
+            <Select value={semester?.id} onValueChange={selectSemester} disabled={!semesters.data}>
+              <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label={t("semester")}>
+                <SelectValue placeholder={t("semester")} />
+              </SelectTrigger>
+              <SelectContent>
+                {(semesters.data ?? []).map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.name}
+                    {item.is_current ? ` · ${t("current")}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <ClubRefresh />
+          </div>
+        }
+      >
+        {canEdit && semester && (
+          <Button asChild>
+            <Link href={`/club-structure/create?semester=${semester.id}`} className="flex items-center gap-2">
+              <DepartmentPlusIcon />
+              {t("newDepartment")}
+            </Link>
+          </Button>
+        )}
       </PageHeader>
       {overview.error && (
         <QueryError error={overview.error} stale={!!overview.data} retry={() => void overview.refetch()} />

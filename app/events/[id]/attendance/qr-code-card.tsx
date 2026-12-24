@@ -225,7 +225,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
                   type="button"
                   onClick={handleOpenFullscreen}
                   aria-label={t('openBig')}
-                  className="ring-line focus-visible:outline-ring w-full max-w-[18rem] rounded-3xl bg-white p-3 shadow-[var(--e2)] ring-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="ring-line focus-visible:outline-ring w-full max-w-[18rem] rounded-3xl bg-white p-3 ring-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <QRCodeSVG
                     value={tokenData.attendanceUrl}

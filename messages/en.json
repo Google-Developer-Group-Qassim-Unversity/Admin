@@ -239,6 +239,7 @@
     }
   },
   "nav": {
+    "goHome": "GDG Qassim, go to home",
     "bookShort": "Book",
     "searchShort": "Search",
     "clubStructure": "Club Structure",
@@ -3757,7 +3758,7 @@
   },
   "guide": {
     "title": "How the club runs",
-    "intro": "Every event takes six steps, from booking to certificates. The ribbon on an event's page shows where it is and whose turn it is.",
+    "intro": "Every event takes six steps, from booking to certificates. The line of stages on an event's page shows where it is and whose turn it is.",
     "book": "Book an event",
     "steps": {
       "book": {
