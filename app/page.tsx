@@ -8,7 +8,8 @@ import { useTranslations } from "next-intl";
 import { CalendarClock, CalendarPlus, MailWarning, Trophy, type LucideIcon } from "lucide-react";
 
 import { EventPoster, useEventDates } from "@/components/event-bits";
-import { FloodCard, Faces, type FloodTone } from "@/components/flood-card";
+import { FloodCard, type FloodTone } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
 import { JourneyChip, JourneyHead, JourneyHero, JourneyRow } from "@/components/journey";
 import { ListCard, ListEmpty, RowChevron, SectionLink } from "@/components/list-card";
@@ -155,7 +156,7 @@ function AllClear({ canBook }: { canBook: boolean }) {
           </Button>
         ) : null}
       </div>
-      <Faces mood="happy" className="w-32 shrink-0 sm:w-48" />
+      <ShapeRow className="w-32 shrink-0 sm:w-48" />
     </FloodCard>
   );
 }

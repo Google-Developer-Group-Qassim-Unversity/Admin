@@ -441,7 +441,7 @@ function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef
         </Link>
 
         {/* Filled by the page's `PageTitle`. Until then, the section's name. */}
-        <div ref={titleRef} className="peer min-w-0 flex-1 empty:hidden max-lg:not-has-[a:only-child]:hidden" />
+        <div ref={titleRef} className="peer flex min-w-0 flex-1 items-center gap-4 empty:hidden max-lg:not-has-[a:only-child]:hidden" />
         <span className="min-w-0 flex-1 truncate text-[25px] font-extrabold peer-[:not(:empty)]:hidden max-lg:hidden">
           {current ? t(current.key) : t("brand")}
         </span>

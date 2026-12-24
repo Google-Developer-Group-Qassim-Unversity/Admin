@@ -20,11 +20,13 @@ export const STOP_ICON: Record<Stop, LucideIcon> = {
  * One finished or coming stage: a round bar like the logo's. Finished ones lean
  * and lap over each other in the colour of whose turn it is; the rest lie flat.
  */
-function Bar({ done, i, tone, className }: { done: boolean; i: number; tone: JourneyTone; className?: string }) {
+function Bar({ i, at, tone, className }: { i: number; at: number; tone: JourneyTone; className?: string }) {
+  const done = i < at;
   return (
     <span
       aria-hidden="true"
-      className={cn("block rounded-full", done ? "-mx-1.5" : "mx-0.5", className)}
+      // Finished bars lap over each other, never over the pill or the edge.
+      className={cn("block rounded-full", done && i > 0 ? "-ms-1.5" : "ms-0.5", i < at - 1 ? "-me-1.5" : "me-0.5", className)}
       style={
         done
           ? { background: `var(--st-${tone})`, rotate: i % 2 ? "6deg" : "-6deg", outline: "3px solid var(--under)" }
@@ -72,12 +74,12 @@ export function EventRibbon({
             <>
               <span className="grid h-11 items-center sm:h-13">
                 {now ? (
-                  <span className="bg-primary text-primary-foreground relative z-10 flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap sm:h-12 sm:px-5 sm:text-[17px]">
+                  <span className="bg-primary text-primary-foreground mx-0.5 flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-[13px] font-bold whitespace-nowrap sm:h-12 sm:px-5 sm:text-[17px]">
                     <Icon className="size-[18px] shrink-0 sm:size-5" strokeWidth={2.2} aria-hidden="true" />
                     {t(`stops.${stop.key}`)}
                   </span>
                 ) : (
-                  <Bar done={i < at} i={i} tone={tone} className="h-3.5 sm:h-[18px]" />
+                  <Bar i={i} at={at} tone={tone} className="h-3.5 sm:h-[18px]" />
                 )}
               </span>
               {now ? null : (
@@ -127,19 +129,27 @@ function useProgressWords(at: number) {
   return at >= FINISHED ? t("finished") : t("progress", { stop: t(`stops.${STOPS[at]}`), n: at + 1 });
 }
 
-/** The same line inside a row, with no names: the column heads carry them, or the row's own words do. */
+/** The same line inside a row. Where the row is wide the column heads carry the names; on a phone the pill says its own. */
 export function RowRibbon({ at, tone, className }: { at: number; tone: JourneyTone; className?: string }) {
+  const t = useTranslations("journey.stops");
   const words = useProgressWords(at);
+  const columns = STOPS.map((_, i) => (i === at ? "max-content" : "minmax(0, 1fr)")).join(" ");
   return (
-    <div role="img" aria-label={words} className={cn("grid h-9 grid-cols-5 items-center", className)}>
+    <div
+      role="img"
+      aria-label={words}
+      style={{ "--columns": columns } as React.CSSProperties}
+      className={cn("grid h-9 grid-cols-(--columns) items-center @min-[860px]:grid-cols-5", className)}
+    >
       {STOPS.map((stop, i) => {
         const Icon = STOP_ICON[stop];
         return i === at ? (
-          <span key={stop} className="bg-primary text-primary-foreground relative z-10 mx-auto grid h-8 w-full max-w-14 place-items-center rounded-full">
-            <Icon className="size-4" strokeWidth={2.4} />
+          <span key={stop} className="bg-primary text-primary-foreground mx-0.5 flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-bold">
+            <Icon className="size-4 shrink-0" strokeWidth={2.4} />
+            <span className="@min-[860px]:hidden">{t(stop)}</span>
           </span>
         ) : (
-          <Bar key={stop} done={i < at} i={i} tone={tone} className="h-2.5" />
+          <Bar key={stop} i={i} at={at} tone={tone} className="h-2.5" />
         );
       })}
     </div>

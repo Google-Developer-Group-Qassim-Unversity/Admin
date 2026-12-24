@@ -57,7 +57,7 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
 - **Flat means flat.** No gradients, glows, shines, blurs, coloured shadows or washes, on anything. If a page
   feels bland, give it a better picture, a bigger title or a clearer order, not an effect.
 - **Never brown, never mud.** Yellow text is ink in light and gold on navy in dark, never a darkened or
-  dimmed yellow. At night a yellow block is a lighter navy, and only its line and marks are yellow.
+  dimmed yellow. At night a yellow block is a lighter navy, and the yellow is in its line and its button.
 - **Inside a `FloodCard` every token already adapts** (`text-ink-2`, a `Button`, `bg-surface-2`), in both
   themes. Nothing inside it sets a colour of its own.
 - `--under` is the ground something sits on. Use it for the gap around overlapping parts.
@@ -75,6 +75,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
   title 15 to 18px. Body 15 to 16px. Caption 13px. Nothing under 12px, except English stage names on a phone
   and the counter on a tab bar icon.
 - Signed numbers (`+20`) sit in `dir="ltr"`.
+- A cut line (`truncate`, `line-clamp`) needs room under it for the dots of a final ي; `globals.css` gives it.
+  Don't set a tighter line height on one.
 - Rank by size and order. No all-caps and no label above a heading.
 - **Number columns** use `.tabular` and line up on the right in both languages, so units sit under units.
 - **Dates and numbers** go through `lib/format.ts` (`useFormatters()`, `useTimeAgo()`,
@@ -94,9 +96,9 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
   `prefers-reduced-motion`.
 - Icons are Lucide, 16 to 20px, 2px stroke. Icons that point somewhere flip in Arabic
   (`rtl:-scale-x-100`). No emoji.
-- **Art never sits behind text, and never decorates a corner.** A shape is a tile with its own frame. The four
-  faces (`Faces`) are for rare moments: nothing left to do, nothing found, a page that isn't there, the
-  attendance screen.
+- **Art never sits behind text, and never decorates a corner.** A shape is a tile with its own frame. `ShapeRow`
+  (all four) is for rare moments: nothing left to do, nothing found, a page that isn't there, the attendance
+  screen. No faces and no mascots: the club has real ones, drawn by hand.
 
 ## 4. Building a page
 
@@ -111,8 +113,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
 - **One main button per area.** The rest are `outline` or `ghost`. A button that opens a picker inside a
   form is `variant="field"`, so it looks like the fields around it. Deleting asks first, with
   `AlertDialog`.
-- **Posters** always sit in a 4:5 frame. An upload with another shape is shown whole on a plain
-  ground, never cropped. With no upload, the department's `ShapeTile` stands in.
+- **Posters** always sit in a 4:5 frame. An upload with another shape is shown whole on the
+  department's colour, never cropped. With no upload, the department's `ShapeTile` stands in.
 - **An event's pages** put what the event waits for in its header, with `EventAction`, so the state and the
   button that changes it are one thing.
 - Toasts confirm what just happened in one line.

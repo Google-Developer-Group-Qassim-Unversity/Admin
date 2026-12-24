@@ -84,10 +84,10 @@ export function SayDot({ tone }: { tone: Journey["tone"] }) {
 }
 
 /** The names of the five stops over a list of rows. Wide screens only. */
-export function JourneyHead({ children }: { children?: React.ReactNode }) {
+export function JourneyHead({ className, children }: { className?: string; children?: React.ReactNode }) {
   const t = useTranslations("journey.stops");
   return (
-    <div aria-hidden="true" className={cn(ROW_GRID, "text-ink-3 hidden px-5 pt-3.5 text-[13px] font-bold @min-[860px]:grid")}>
+    <div aria-hidden="true" className={cn(ROW_GRID, "text-ink-3 hidden px-5 pt-3.5 text-[13px] font-bold @min-[860px]:grid", className)}>
       <span>{children}</span>
       <span className="grid grid-cols-5 text-center">
         {STOPS.map((stop) => (

@@ -163,7 +163,7 @@ export default function MagazinesPage() {
 
   return (
     // The height makes the empty space under a short list take a dropped file too.
-    <div className="mx-auto flex min-h-[70dvh] w-full max-w-[1100px] flex-col gap-5" {...dropHandlers}>
+    <div className="mx-auto flex min-h-[70dvh] w-full max-w-[1280px] lg:mx-0 flex-col gap-5" {...dropHandlers}>
       {dragging ? <MagazineDropOverlay /> : null}
       <input
         ref={fileInputRef}

@@ -181,7 +181,7 @@ export default function EventContentPage() {
   );
 
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-6">
+    <div className="flex w-full max-w-[960px] flex-col gap-6">
       {event.status === 'published' && isEventEnded(event) && can('emails.event', event.department_id) ? <CertificatesCard eventId={event.id} /> : null}
 
       {/* Loading, error and empty look nothing alike: a failed call must

@@ -37,7 +37,10 @@ const TABS: readonly PointsTab[] = [
 ];
 
 function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  el?.scrollIntoView({ block: "nearest", inline: "center" });
+  const show = () => el?.scrollIntoView({ block: "nearest", inline: "center" });
+  show();
+  // The tabs change width when the web font arrives.
+  void document.fonts?.ready.then(show);
 }
 
 export default function PointsLayout({
@@ -61,11 +64,11 @@ export default function PointsLayout({
   // to the list views.
   const isListView = TABS.some((tab) => tab.match.includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full lg:mx-0 max-w-[1100px]">{children}</div>;
+    return <div className="mx-auto w-full lg:mx-0 max-w-[1280px]">{children}</div>;
   }
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
+    <div className="mx-auto flex w-full lg:mx-0 max-w-[1280px] flex-col gap-5">
       <PageHeader title={t("title")}>
         {onRequests && canRequest ? (
           <Button asChild>
@@ -95,7 +98,7 @@ export default function PointsLayout({
       {/* Ink-underlined section tabs. On a phone they scroll sideways instead of squashing. */}
       <nav
         aria-label={t("sectionsLabel")}
-        className="border-line -mx-4 -mt-2 border-b px-2 sm:mx-0 sm:px-0"
+        className="border-line -mx-4 border-b max-lg:-mt-2 px-2 sm:mx-0 sm:px-0"
       >
         <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
           {tabs.map((tab) => {

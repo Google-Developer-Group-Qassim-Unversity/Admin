@@ -9,7 +9,7 @@ import { ApplicantSheet } from "@/components/applicants/applicant-sheet";
 import { RegistrationStrip } from "@/components/applicants/registration-strip";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
 import { EventAction } from "@/components/event-action";
-import { Faces } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
 import { ListCard } from "@/components/list-card";
 import { memberInitials } from "@/components/member-details";
@@ -289,7 +289,7 @@ export default function ApplicantsPage() {
 
           {rows.length === 0 ? (
             <ListCard className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <Faces mood="sleep" className="w-44" />
+              <ShapeRow className="w-44" />
               <p className="text-[18px] font-extrabold">{t("empty.title")}</p>
               <p className="text-ink-2 max-w-[42ch] text-[15px] text-pretty">{t("empty.body")}</p>
             </ListCard>

@@ -208,7 +208,7 @@
   --blue-soft: #27509a;
   --blue-ink: #bcd5ff;
   --red: #ff8b80;
-  --red-soft: #6a2a56;
+  --red-soft: #7d2a52;
   --red-ink: #ffbdb7;
   --yellow: #fdd04a;
   /* A dimmed yellow is brown, so at night yellow's ground is a lighter navy and the yellow stays in the mark. */
@@ -225,7 +225,7 @@
   --st-green: #5bd089;
   --track: #38527f;
   --block-blue: #234a8f;
-  --block-red: #5b2750;
+  --block-red: #742048;
   --block-yellow: #30457a;
   --block-green: #134f49;
   --field-line: #7d95c2;
@@ -276,6 +276,15 @@
   --green-soft: rgba(255, 255, 255, .14);
   --red-soft: rgba(255, 255, 255, .14);
   --yellow-soft: rgba(255, 255, 255, .14);
+}
+/* Yellow on yellow disappears, so by day the line is ink there. At night the block is navy and the yellow is in what you press. */
+.flood[data-tone="yellow"] {
+  --st-yellow: var(--ink);
+}
+.dark .flood[data-tone="yellow"] {
+  --st-yellow: var(--yellow);
+  --inverse: var(--yellow);
+  --on-inverse: var(--pill-ink);
 }
 .flood[data-tone="blue"] {
   --flood: var(--block-blue);
@@ -342,6 +351,16 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--blue);
+}
+
+/* The dots under a final ي hang low: a cut line has to leave room for them, or the ي reads as ى.
+   A clamped block can't take padding (the next line would show in it), so it gets taller lines. */
+.truncate {
+  padding-bottom: .3em;
+  margin-bottom: -.3em;
+}
+[class*="line-clamp-"] {
+  line-height: 1.6;
 }
 
 /* "Opens elsewhere" points away from the text, so it turns with the direction. */

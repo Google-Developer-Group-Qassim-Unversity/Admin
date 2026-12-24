@@ -7,7 +7,7 @@ import { CalendarPlus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EventPoster } from "@/components/event-bits";
-import { Faces } from "@/components/flood-card";
+import { ShapeRow } from "@/components/shapes";
 import { Count } from "@/components/gdg";
 import { JourneyHead, JourneyRow, useJourneyWords } from "@/components/journey";
 import { ListCard } from "@/components/list-card";
@@ -169,6 +169,7 @@ function Current({ journeys, showDepartment, canBook }: { journeys: Journey[]; s
       {yours.length ? (
         <section aria-labelledby="events-yours" className="@container">
           {head("yours", yours.length)}
+          <JourneyHead className="pt-0! pb-2" />
           <ul className="flex flex-col gap-2.5">{yours.map(row)}</ul>
         </section>
       ) : null}
@@ -258,7 +259,7 @@ function Over({ state, filter }: { state: Exclude<State, "current">; filter: (ev
 function Nothing({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="bg-card border-line flex flex-col items-center gap-5 rounded-xl border px-6 py-14 text-center">
-      <Faces mood="sleep" className="w-52" />
+      <ShapeRow className="w-52" />
       <h2 className="text-[21px] font-extrabold">{title}</h2>
       {children}
     </div>

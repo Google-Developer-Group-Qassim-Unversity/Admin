@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 
-import { ShapeTile } from "@/components/shapes";
+import { ShapeTile, tileColour } from "@/components/shapes";
 import type { Event } from "@/lib/api-types";
 import { parseLocalDateTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export function posterUrl(event: Pick<Event, "image_url">): string | null {
 
 /**
  * An event's picture, always in the 4:5 frame posters are made for. Another
- * shape is shown whole on a plain ground. With no picture, the department's
+ * shape is shown whole on the department's colour. With no picture, the department's
  * tile takes its place.
  */
 export function Poster({
@@ -85,7 +85,7 @@ export function Poster({
 }) {
   if (src) {
     return (
-      <span className={cn("bg-surface-3 relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
+      <span style={{ background: tileColour(seed) }} className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}>
         <Image src={src} alt="" fill sizes={sizes} className="object-contain" />
       </span>
     );

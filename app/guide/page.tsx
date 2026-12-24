@@ -1,26 +1,23 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Award, CalendarPlus, ChevronDown, Megaphone, Palette, ScanLine, Users, type LucideIcon } from "lucide-react";
 
-import { FloodCard, type FloodTone } from "@/components/flood-card";
+import { FloodCard } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
-import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import type { PipelineRules } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
 
-const STEPS: { key: string; icon: LucideIcon; color: FloodTone }[] = [
-  { key: "book", icon: CalendarPlus, color: "blue" },
-  { key: "prepare", icon: Palette, color: "red" },
-  { key: "publish", icon: Megaphone, color: "yellow" },
-  { key: "accept", icon: Users, color: "green" },
-  { key: "attend", icon: ScanLine, color: "blue" },
-  { key: "wrap", icon: Award, color: "red" },
+const STEPS: { key: string; icon: LucideIcon }[] = [
+  { key: "book", icon: CalendarPlus },
+  { key: "prepare", icon: Palette },
+  { key: "publish", icon: Megaphone },
+  { key: "accept", icon: Users },
+  { key: "attend", icon: ScanLine },
+  { key: "wrap", icon: Award },
 ];
 
 const QUESTIONS = ["tomorrow", "late", "hold", "closed", "returned", "change", "access", "points", "direct"] as const;
@@ -36,29 +33,19 @@ const USUAL: Pick<PipelineRules, "lockout_days" | "max_booking_days" | "hold_hou
 export default function GuidePage() {
   const t = useTranslations("guide");
   const { me } = useReader();
-  const { can } = useAccess();
   const { lockout_days: lockout, max_booking_days: max, hold_hours: hold, fix_hours: fix } = me.data?.rules ?? USUAL;
   const numbers = { lockout, max, hold, fix };
 
   return (
-    <div className="flex w-full max-w-[860px] flex-col gap-8">
-      <PageHeader title={t("title")}>
-        {can("pipeline.request") ? (
-          <Button asChild className="max-lg:hidden">
-            <Link href="/pipeline?book=1">
-              <CalendarPlus />
-              {t("book")}
-            </Link>
-          </Button>
-        ) : null}
-      </PageHeader>
-      <p className="text-ink-2 -mt-4 max-w-[62ch] text-[17px] leading-relaxed text-pretty">{t("intro")}</p>
+    <div className="flex w-full max-w-[960px] flex-col gap-8">
+      <PageHeader title={t("title")} />
+      <p className="text-ink-2 max-lg:-mt-4 max-w-[62ch] text-[17px] leading-relaxed text-pretty">{t("intro")}</p>
 
       <ol className="flex flex-col">
-        {STEPS.map(({ key, icon: Icon, color }, i) => (
+        {STEPS.map(({ key, icon: Icon }, i) => (
           <li key={key} className="relative flex gap-5 pb-9 last:pb-0">
             {i < STEPS.length - 1 ? <span aria-hidden="true" className="bg-track absolute start-[25px] top-[64px] bottom-2 w-1.5 rounded-full" /> : null}
-            <FloodCard as="div" tone={color} aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl">
+            <FloodCard as="div" tone="blue" aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl">
               <Icon className="size-6" strokeWidth={2.1} />
             </FloodCard>
             <div className="min-w-0 flex-1 pt-1">
