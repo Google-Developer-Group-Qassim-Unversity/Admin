@@ -23,7 +23,7 @@ import { useEvents } from "@/hooks/use-event";
 import { useJourneys } from "@/hooks/use-journeys";
 import { useSemesters } from "@/hooks/use-semesters";
 import type { Event } from "@/lib/api-types";
-import { FINISHED, byDate, byUrgency, type Journey } from "@/lib/journey";
+import { byDate, byUrgency, type Journey } from "@/lib/journey";
 import { parseLocalDateTime } from "@/lib/utils";
 
 /** `current` is everything not closed yet, booked or out; the rest are the event's three ways of being over. */
@@ -50,7 +50,7 @@ export function EventsContent() {
 
   const state = STATES.find((s) => s === params.get("view")) ?? "current";
   // Opens on the reader's departments, or on the whole club when they run nothing now (the teams rarely do).
-  const runsSome = isPending || journeys.some((j) => j.at < FINISHED && j.departmentId != null && own.has(j.departmentId));
+  const runsSome = isPending || journeys.some((j) => !j.over && j.departmentId != null && own.has(j.departmentId));
   const of = params.get("of") ?? (runsSome ? "mine" : "club");
   const club = !own.size || of === "club";
   const go = (next: { of?: "mine" | "club"; view?: State }) => {
@@ -128,7 +128,7 @@ export function EventsContent() {
         <Skeleton className="h-[420px] w-full rounded-xl" />
       ) : state === "current" ? (
         <Current
-          journeys={journeys.filter((j) => j.at < FINISHED && mine(j.departmentId) && matches(needle, j.title, j.departmentName, j.departmentArName))}
+          journeys={journeys.filter((j) => !j.over && mine(j.departmentId) && matches(needle, j.title, j.departmentName, j.departmentArName))}
           showDepartment={club || own.size > 1}
           canBook={pipeline && !needle}
         />

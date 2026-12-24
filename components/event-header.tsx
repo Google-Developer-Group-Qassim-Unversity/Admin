@@ -7,12 +7,12 @@ import { useTranslations } from "next-intl";
 
 import { Poster } from "@/components/event-bits";
 import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
-import { EventRibbon, type RibbonStop } from "@/components/event-ribbon";
+import { EventLine, type LineStep } from "@/components/event-line";
 import { useJourneyWords } from "@/components/journey";
 import { PageBack } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { config } from "@/lib/config";
-import type { Journey, Stop } from "@/lib/journey";
+import type { Journey, Step } from "@/lib/journey";
 
 function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
@@ -25,15 +25,16 @@ function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.
 
 /**
  * The top of an event, the same from the day it is booked to the day it is
- * closed: its poster, its name, when and where, its link, and the line of
- * stages that leads to each of its pages, and what it waits for. All of it is
- * one block in the colour of whose turn it is.
+ * closed: its poster, its name, when and where, its link, the line that says
+ * which steps are behind it and whose turn it is, and what it waits for. All
+ * of it is one block in the colour of whose turn it is.
  */
 export function EventHeader({
   journey: j,
   back,
   looking,
-  stops,
+  steps,
+  lineRef,
   place,
   online = false,
   link,
@@ -43,8 +44,9 @@ export function EventHeader({
 }: {
   journey: Journey;
   back: { href: string; label: string };
-  looking?: Stop;
-  stops: RibbonStop[];
+  looking?: Step;
+  steps: Partial<Record<Step, LineStep>>;
+  lineRef?: React.Ref<HTMLElement>;
   place?: string | null;
   online?: boolean;
   /** The event's page on the website; `open` once members can see it. */
@@ -119,7 +121,7 @@ export function EventHeader({
           {actions}
         </div>
       ) : null}
-      <EventRibbon at={j.at} tone={j.tone} looking={looking} stops={stops} className="mt-1" />
+      <EventLine ref={lineRef} line={j.line} looking={looking} steps={steps} className="p-2.5 pt-5 sm:p-4 sm:pt-6" />
       <div ref={actionRef} />
     </header>
   );

@@ -29,7 +29,7 @@ import { isEventLive, isEventUpcoming } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { recipientsMissed } from "@/lib/failed-sends";
-import { FINISHED, byDate, byUrgency, byWait, isAbandoned, type Journey } from "@/lib/journey";
+import { byDate, byUrgency, byWait, isAbandoned, type Journey } from "@/lib/journey";
 
 /**
  * Home, by what the person opening it needs: what waits on them, then their
@@ -46,11 +46,11 @@ export default function HomePage() {
 
   const waiting = React.useMemo(() => journeys.filter((j) => j.action).sort(byUrgency), [journeys]);
   const mine = React.useMemo(
-    () => journeys.filter((j) => j.departmentId != null && own.has(j.departmentId) && j.at < FINISHED).sort(byDate),
+    () => journeys.filter((j) => j.departmentId != null && own.has(j.departmentId) && !j.over).sort(byDate),
     [journeys, own],
   );
   const stuck = React.useMemo(
-    () => journeys.filter((j) => !j.action && j.at === 0 && !(j.departmentId != null && own.has(j.departmentId))).sort(byWait),
+    () => journeys.filter((j) => !j.action && !j.over && (j.request || j.event?.status === "draft") && !(j.departmentId != null && own.has(j.departmentId))).sort(byWait),
     [journeys, own],
   );
   const soon = React.useMemo(

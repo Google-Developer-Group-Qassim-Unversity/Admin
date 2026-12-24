@@ -12,11 +12,73 @@ import type { EventRequestSummary, PersonRef, PipelineTeam, TaskState } from "./
  * about itself everywhere.
  */
 
-/** The five stops every event passes, in order. */
-export const STOPS = ["prep", "applicants", "attendance", "points", "wrap"] as const;
-export type Stop = (typeof STOPS)[number];
-/** `at` for an event that has passed all of them. */
-export const FINISHED = STOPS.length;
+/**
+ * The real steps of an event, in order. The department writes three forms and
+ * sends them; Design then Media, and Logistics beside them, do their work; the
+ * department publishes; then comes the event itself.
+ */
+export const STEPS = [
+  "event",
+  "design_brief",
+  "logistics_brief",
+  "send",
+  "design",
+  "logistics",
+  "media",
+  "publish",
+  "applicants",
+  "attendance",
+  "points",
+  "wrap",
+] as const;
+export type Step = (typeof STEPS)[number];
+
+/** The steps done on the request, before the event has pages of its own. */
+export const REQUEST_STEPS = STEPS.slice(0, 8);
+export type FormStep = "event" | "design_brief" | "logistics_brief";
+/** Each form the department writes, and what `forms_left` and its fields call it. */
+export const FORMS: { step: FormStep; form: "event" | "design" | "logistics" }[] = [
+  { step: "event", form: "event" },
+  { step: "design_brief", form: "design" },
+  { step: "logistics_brief", form: "logistics" },
+];
+export const TEAM_STEPS = ["design", "logistics", "media"] as const satisfies readonly PipelineTeam[];
+export const isTeamStep = (step: Step): step is PipelineTeam => (TEAM_STEPS as readonly Step[]).includes(step);
+export const isFormStep = (step: Step): step is FormStep => FORMS.some((f) => f.step === step);
+
+/**
+ * done and later are behind and ahead. The others are happening now: on the
+ * reader (`mine`), on someone else or waiting for its day (`theirs`), sent back
+ * by Design (`back`), or the event itself (`live`). Teams work side by side, so
+ * several steps can be now at once.
+ */
+export type StepState = "done" | "mine" | "theirs" | "back" | "live" | "later";
+/** A step the event never has is left out: one made without the teams has no briefs. */
+export type Line = Partial<Record<Step, StepState>>;
+
+export const isNow = (state: StepState | undefined) => !!state && state !== "done" && state !== "later";
+export const stepsNow = (line: Line) => STEPS.filter((step) => isNow(line[step]));
+/** The one step to show when only one fits: the reader's own first. */
+export const stepNow = (line: Line): Step | undefined => {
+  const now = stepsNow(line);
+  return now.find((step) => line[step] !== "theirs") ?? now[0];
+};
+/** Where it stopped, with nothing happening: for an event that was cancelled. */
+export const stopped = (line: Line): Line =>
+  Object.fromEntries(Object.entries(line).map(([step, state]) => [step, isNow(state) ? "later" : state]));
+
+export type Chapter = "request" | "teams" | "prep" | "event";
+const EVENT_STEPS: Step[] = ["applicants", "attendance", "points", "wrap"];
+/** The steps in the groups a line shows them in. An event made without the teams prepares in one short group. */
+export function chaptersOf(line: Line): { key: Chapter; steps: Step[] }[] {
+  const event = { key: "event" as const, steps: EVENT_STEPS };
+  if (!line.send) return [{ key: "prep", steps: ["event", "publish"] }, event];
+  return [
+    { key: "request", steps: ["event", "design_brief", "logistics_brief", "send"] },
+    { key: "teams", steps: ["design", "logistics", "media", "publish"] },
+    event,
+  ];
+}
 
 /**
  * yellow: your turn. red: your turn and it is late, returned or on a clock.
@@ -44,8 +106,10 @@ export interface Journey {
   dates: string[];
   /** "HH:MM" of the first day. */
   time: string | null;
-  /** 0 to 4 for the stop it is at; `FINISHED` once all are behind it. */
-  at: number;
+  /** Where each of its steps stands. */
+  line: Line;
+  /** Closed, or a draft whose day passed: nothing about it is waiting on anyone. */
+  over: boolean;
   tone: JourneyTone;
   say: Say;
   /** What the reader does next, when it is their turn. Key under `journey.do`. */
@@ -93,6 +157,45 @@ const holder = (s: TaskState) => ({
   since: s.opened_at,
 });
 
+const lineOf = (done: readonly Step[], now: Partial<Record<Step, StepState>>, steps: readonly Step[] = STEPS): Line =>
+  Object.fromEntries(steps.map((step) => [step, now[step] ?? (done.includes(step) ? "done" : "later")]));
+
+/** The days are gone: never picked again, or their 24 hours ran out. */
+export const lostDays = (r: Pick<EventRequestSummary, "stage" | "start_date" | "undated_reason" | "hold_expires_at">, now: number) =>
+  r.stage === "draft" && (!r.start_date || Boolean(r.undated_reason) || (!!r.hold_expires_at && Date.parse(r.hold_expires_at) <= now));
+
+/** What the teams have in hand, before the request is ready. An older API gives no task states: read them off the stage. */
+function openTasks(r: EventRequestSummary): TaskState[] {
+  const states = (r.task_states ?? []).filter((s) => s.status === "open");
+  if (states.length) return states;
+  const teams: PipelineTeam[] = r.stage === "media" ? ["media"] : r.stage === "in_review" ? ["design", "logistics"] : [];
+  return teams.map((team) => ({ team, status: "open", opened_at: null, done_at: null }));
+}
+
+/** Where each step of a request stands. After it is out, only what a team was asked to redo is still open. */
+export function lineOfRequest(r: EventRequestSummary, reader: Reader, now: number): Line {
+  const department: StepState = reader.ownsDepartment(r.department.id) ? "mine" : "theirs";
+  const written: Step[] = ["event", "design_brief", "logistics_brief"];
+  const teams: Partial<Record<Step, StepState>> = {};
+  for (const s of r.task_states ?? []) if (s.status === "done") teams[s.team] = "done";
+  if (r.stage === "draft" || r.stage === "returned") {
+    const left = new Set(r.forms_left);
+    if (lostDays(r, now)) left.add("event");
+    const done = FORMS.filter((f) => !left.has(f.form)).map((f) => f.step);
+    if (r.stage === "returned") {
+      for (const s of openTasks(r)) teams[s.team] = reader.ownsTeam(s.team) ? "mine" : "theirs";
+      return lineOf(done, { ...teams, design_brief: "back" });
+    }
+    return lineOf(done, { [FORMS.find((f) => left.has(f.form))?.step ?? "send"]: department });
+  }
+  if (r.stage === "cancelled") return lineOf(r.submitted_at ? [...written, "send"] : [], teams);
+  for (const s of openTasks(r)) teams[s.team] = reader.ownsTeam(s.team) ? "mine" : "theirs";
+  const sent: Step[] = [...written, "send"];
+  if (r.stage === "ready") return lineOf(sent, { ...teams, publish: department });
+  if (r.stage === "published") return lineOf(REQUEST_STEPS, teams);
+  return lineOf(sent, teams);
+}
+
 /** A request that is still being prepared. Null once it is published (its event speaks for it) or cancelled. */
 export function journeyOfRequest(r: EventRequestSummary, reader: Reader, now: number): Journey | null {
   if (r.stage === "published" || r.stage === "cancelled") return null;
@@ -108,7 +211,8 @@ export function journeyOfRequest(r: EventRequestSummary, reader: Reader, now: nu
     departmentArName: r.department.ar_name,
     dates: datesBetween(r.start_date, r.end_date),
     time: r.daily_start_time?.slice(0, 5) ?? null,
-    at: 0,
+    line: lineOfRequest(r, reader, now),
+    over: false,
     due: null,
     holders: [],
     since: r.submitted_at ?? r.requested_at,
@@ -125,24 +229,18 @@ export function journeyOfRequest(r: EventRequestSummary, reader: Reader, now: nu
   const theirs = (say: Say, holders: Journey["holders"] = []): Journey => ({ ...base, tone: "blue", say, action: null, holders });
 
   if (r.stage === "draft") {
-    const lost = !r.start_date || Boolean(r.undated_reason) || (!!r.hold_expires_at && Date.parse(r.hold_expires_at) <= now);
+    const lost = lostDays(r, now);
+    const filled = !lost && r.forms_left?.length === 0;
     if (!mine) return theirs({ key: lost ? "lostTheirs" : "draftTheirs" });
-    return lost ? yours("red", { key: "lost" }, "redate") : yours("red", { key: "held" }, "complete", r.hold_expires_at);
+    if (lost) return yours("red", { key: "lost" }, "redate");
+    return yours("red", { key: filled ? "filled" : "held" }, filled ? "send" : "complete", r.hold_expires_at);
   }
   if (r.stage === "returned") {
     return mine ? yours("red", { key: "returned" }, "fix", r.return_due_at ?? null) : theirs({ key: "returnedTheirs" });
   }
   if (r.stage === "ready") return mine ? yours("yellow", { key: "ready" }, "publish") : theirs({ key: "readyTheirs" });
 
-  const states = (r.task_states ?? []).filter((s) => s.status === "open");
-  const open: TaskState[] = states.length
-    ? states
-    : (r.stage === "media" ? (["media"] as const) : (["design", "logistics"] as const)).map((team) => ({
-        team,
-        status: "open" as const,
-        opened_at: null,
-        done_at: null,
-      }));
+  const open = openTasks(r);
   const ours = open.find((s) => reader.ownsTeam(s.team));
   if (ours) return { ...yours("yellow", { key: `task.${ours.team}` }, ours.team), since: ours.opened_at };
   const teams = open.map((s) => s.team);
@@ -182,42 +280,55 @@ export function journeyOfEvent(
     request: null,
     event: e,
   } satisfies Partial<Journey>;
-  const step = (at: number, tone: JourneyTone, key: string, action?: [string, string], values?: Say["values"]): Journey => ({
-    ...base,
-    // It opens where it stands: a live event on its attendance.
-    href: action && mine ? `${root}${action[1]}` : root,
-    at,
-    tone: tone === "yellow" && !mine ? "blue" : tone,
-    say: { key, values },
-    action: action && mine ? { key: action[0], href: `${root}${action[1]}` } : null,
-  });
+  const steps: readonly Step[] = e.pipeline_request_id ? STEPS : ["event", "publish", ...EVENT_STEPS];
+  /** The event at `at`, with every step before it behind; `null` once nothing is left. */
+  const step = (at: Step | null, tone: JourneyTone, key: string, action?: [string, string], values?: Say["values"]): Journey => {
+    const yours = !!action && mine;
+    const state: StepState = tone === "green" ? "live" : yours ? "mine" : "theirs";
+    return {
+      ...base,
+      // It opens where it stands: a live event on its attendance.
+      href: yours ? `${root}${action[1]}` : root,
+      line: lineOf(at ? STEPS.slice(0, STEPS.indexOf(at)) : STEPS, at ? { [at]: state } : {}, steps),
+      over: !at,
+      tone: tone === "yellow" && !mine ? "blue" : tone,
+      say: { key, values },
+      action: yours ? { key: action[0], href: `${root}${action[1]}` } : null,
+    };
+  };
 
   const state = resolveLifecycleState(e, now);
   if (state === "draft") {
-    // A draft whose day has passed is history: nobody is waiting on it.
-    if (end < now) return step(FINISHED, "blue", "oldDraft");
-    return step(0, start - now <= SOON_MS ? "red" : "yellow", "directDraft", ["finishDraft", ""]);
+    // A draft whose day has passed is history: nobody is waiting on it, and it never went out.
+    if (end < now) return { ...step(null, "blue", "oldDraft"), line: lineOf(["event"], {}, steps) };
+    return step("publish", start - now <= SOON_MS ? "red" : "yellow", "directDraft", ["finishDraft", ""]);
   }
-  if (state === "live") return step(2, "green", "live", ["attend", "/attendance"]);
+  if (state === "live") return step("attendance", "green", "live", ["attend", "/attendance"]);
   if (state === "ended") {
-    if (certificates > 0 && now - end < CERTIFICATE_CHASE_MS) return step(4, "yellow", "certificates", ["wrap", "/content"], { count: certificates });
-    if (e.attendance_count === 0 && now - end < ATTENDANCE_CHASE_MS) return step(2, "yellow", "noAttendance", ["attend", "/attendance"]);
-    return step(FINISHED, "green", "finished");
+    if (certificates > 0 && now - end < CERTIFICATE_CHASE_MS) return step("wrap", "yellow", "certificates", ["wrap", "/content"], { count: certificates });
+    if (e.attendance_count === 0) {
+      if (now - end < ATTENDANCE_CHASE_MS) return step("attendance", "yellow", "noAttendance", ["attend", "/attendance"]);
+      // Closed without anyone's attendance: those steps never happened, so they are not ticked.
+      const finished = step(null, "green", "finished");
+      return { ...finished, line: { ...finished.line, attendance: "later", points: "later", wrap: "later" } };
+    }
+    return step(null, "green", "finished");
   }
   const registration = resolveEffectiveRegistration(e, now);
-  if (registration === "not_open") return step(1, "yellow", "registrationNotOpen", ["openRegistration", "/responses"]);
+  if (registration === "not_open") return step("applicants", "yellow", "registrationNotOpen", ["openRegistration", "/responses"]);
   if (registration === "open") {
     const soon = start - now <= SOON_MS;
-    return step(1, soon ? "yellow" : "blue", soon && mine ? "registrationSoon" : "registrationOpen", soon ? ["review", "/responses"] : undefined);
+    return step("applicants", soon ? "yellow" : "blue", soon && mine ? "registrationSoon" : "registrationOpen", soon ? ["review", "/responses"] : undefined);
   }
-  return step(1, "blue", registration === "none" ? "openDoor" : "registrationClosed");
+  // Nobody left to accept: what comes next is the day itself.
+  return step("attendance", "blue", registration === "none" ? "openDoor" : "registrationClosed");
 }
 
 const firstDate = (j: Journey) => j.dates[0] ?? "9";
 
 /** Most urgent first: what is happening now, what runs out, what is late, then by date. */
 export function byUrgency(a: Journey, b: Journey): number {
-  const rank = (j: Journey) => (!j.action ? 9 : j.at === 2 && j.tone === "green" ? 0 : j.due ? 1 : j.tone === "red" ? 2 : 3);
+  const rank = (j: Journey) => (!j.action ? 9 : j.tone === "green" ? 0 : j.due ? 1 : j.tone === "red" ? 2 : 3);
   return rank(a) - rank(b) || (a.due ?? "9").localeCompare(b.due ?? "9") || firstDate(a).localeCompare(firstDate(b));
 }
 
@@ -225,6 +336,3 @@ export const byDate = (a: Journey, b: Journey) => firstDate(a).localeCompare(fir
 
 /** Longest wait first. */
 export const byWait = (a: Journey, b: Journey) => (a.since ?? "9").localeCompare(b.since ?? "9");
-
-/** The part of `at` a phone's progress bar fills. */
-export const progressOf = (at: number) => (at >= FINISHED ? 1 : (at + 0.5) / STOPS.length);

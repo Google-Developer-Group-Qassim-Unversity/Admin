@@ -1,0 +1,282 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import {
+  Award,
+  CalendarDays,
+  Check,
+  ClipboardList,
+  CornerUpLeft,
+  Megaphone,
+  Palette,
+  PencilRuler,
+  Rocket,
+  ScanLine,
+  Send,
+  Trophy,
+  Truck,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+import { STEPS, chaptersOf, isNow, isTeamStep, stepNow, stepsNow, type Chapter, type Line, type Step, type StepState } from "@/lib/journey";
+import { useListFormat } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export const STEP_ICON: Record<Step, LucideIcon> = {
+  event: CalendarDays,
+  design_brief: PencilRuler,
+  logistics_brief: ClipboardList,
+  send: Send,
+  design: Palette,
+  logistics: Truck,
+  media: Megaphone,
+  publish: Rocket,
+  applicants: Users,
+  attendance: ScanLine,
+  points: Trophy,
+  wrap: Award,
+};
+
+export interface LineStep {
+  /** Where the step's page is; none while there is nothing behind it yet. */
+  href?: string | null;
+  /** Shows the step on this page instead of following its link. */
+  onSelect?: () => void;
+  /** Said under its name in place of the usual word: "2 left", "86 came". */
+  note?: string | null;
+}
+
+/** Each state's circle. Soft green behind, a solid colour now, an empty ring ahead. */
+const CIRCLE: Record<StepState, string> = {
+  done: "bg-green-soft text-green-ink",
+  mine: "bg-yellow text-pill-ink",
+  theirs: "bg-blue text-white",
+  back: "bg-red text-white",
+  live: "bg-green text-white",
+  later: "bg-card text-ink-3 shadow-[inset_0_0_0_2px_var(--line-strong)]",
+};
+const WORD: Record<StepState, string> = {
+  done: "text-ink-3 font-medium",
+  mine: "text-yellow-ink font-bold",
+  theirs: "text-blue-ink font-bold",
+  back: "text-red-ink font-bold",
+  live: "text-green-ink font-bold",
+  later: "text-ink-3 font-medium",
+};
+/** A small mark on a row or a closed chapter. */
+const MARK: Record<StepState, string> = {
+  done: "bg-green",
+  mine: "bg-yellow",
+  theirs: "bg-blue",
+  back: "bg-red",
+  live: "bg-green",
+  later: "bg-line-strong",
+};
+
+/** What is said under a step's name: whose turn it is now, and which team a team's step belongs to. */
+function useStepWord() {
+  const t = useTranslations("journey.word");
+  const teams = useTranslations("pipeline.teams");
+  return (step: Step, state: StepState) => {
+    if (state === "mine") return t("mine");
+    if (state === "back") return t("back");
+    if (state === "live") return t("live");
+    if (isTeamStep(step)) return state === "theirs" ? t("with", { who: teams(step) }) : teams(step);
+    if (state !== "theirs") return null;
+    return step === "applicants" ? t("now") : step === "attendance" ? t("itsDay") : t("with", { who: t("department") });
+  };
+}
+
+/**
+ * The event's line: a circle for every real step, in the groups they happen
+ * in, with the group that matters open and the others down to a dot a step.
+ * What is happening now is painted in the colour of whose turn it is. Design
+ * then Media, and Logistics beside them, run on two tracks that meet at
+ * publishing, because that is how they work. The step being looked at is
+ * outlined; tapping a closed group opens it.
+ */
+export function EventLine({
+  line,
+  looking,
+  steps,
+  className,
+  ref,
+}: {
+  line: Line;
+  looking?: Step;
+  steps: Partial<Record<Step, LineStep>>;
+  className?: string;
+  ref?: React.Ref<HTMLElement>;
+}) {
+  const t = useTranslations("journey");
+  const chapters = chaptersOf(line);
+  const focus = looking ?? stepNow(line) ?? "wrap";
+  const usual = chapters.find((c) => c.steps.includes(focus))!.key;
+  // A group opened by hand stays open until the event or the reader moves on.
+  const at = `${focus}|${stepsNow(line).join()}`;
+  const [picked, setPicked] = React.useState<{ at: string; key: Chapter } | null>(null);
+  const open = picked?.at === at ? picked.key : usual;
+
+  return (
+    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-col gap-2 md:flex-row", className)}>
+      {chapters.map((chapter) => {
+        const done = chapter.steps.every((step) => line[step] === "done");
+        if (chapter.key !== open) {
+          return (
+            <button
+              key={chapter.key}
+              type="button"
+              aria-expanded={false}
+              onClick={() => setPicked({ at, key: chapter.key })}
+              className="border-line bg-card hover:border-line-strong focus-visible:outline-ring flex min-h-12 min-w-0 items-center justify-between gap-x-3 gap-y-3 rounded-xl border px-4 py-3 text-start transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 md:flex-1 md:flex-col md:items-start md:justify-start md:py-4"
+            >
+              <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold", done && "text-green-ink")}>
+                {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
+                {t(`chapters.${chapter.key}`)}
+              </span>
+              <Marks line={line} steps={chapter.steps} />
+            </button>
+          );
+        }
+        return (
+          <section key={chapter.key} aria-label={t(`chapters.${chapter.key}`)} className="border-line bg-card min-w-0 rounded-xl border px-2 pt-3.5 pb-3 sm:px-4 md:flex-[3.4] md:pt-4">
+            <h2 className="mb-3.5 px-2 text-[15px] leading-tight font-bold sm:px-0">{t(`chapters.${chapter.key}`)}</h2>
+            {chapter.key === "teams" ? (
+              <Tracks line={line} looking={looking} steps={steps} />
+            ) : (
+              <ol className="grid auto-cols-fr grid-flow-col">
+                {chapter.steps.map((step, i) => (
+                  <li key={step} className="relative min-w-0">
+                    {i ? <Join done={line[chapter.steps[i - 1]] === "done"} /> : null}
+                    <StepCircle step={step} state={line[step] ?? "later"} selected={looking === step} {...steps[step]} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The line from the middle of the step before to the middle of this one. */
+function Join({ done }: { done: boolean }) {
+  return <span aria-hidden="true" className={cn("absolute end-1/2 top-[19px] h-[3px] w-full", done ? "bg-green" : "bg-line-strong")} />;
+}
+
+/** Two tracks at once: Design then Media, over Logistics. Both lead into publishing. */
+function Tracks({ line, looking, steps }: { line: Line; looking?: Step; steps: Partial<Record<Step, LineStep>> }) {
+  const circle = (step: Step) => <StepCircle step={step} state={line[step] ?? "later"} selected={looking === step} {...steps[step]} />;
+  const paint = (step: Step) => (line[step] === "done" ? "border-green" : "border-line-strong");
+  return (
+    <ol className="grid grid-cols-3 grid-rows-[repeat(2,var(--track-row))] [--track-row:100px]">
+      <li className="relative min-w-0">{circle("design")}</li>
+      <li className="relative min-w-0">
+        <Join done={line.design === "done"} />
+        {circle("media")}
+      </li>
+      <li className="relative col-start-3 row-span-2 row-start-1 min-w-0 pt-[calc(var(--track-row)/2)]">
+        {/* Each track turns into the middle at the edge of this column. */}
+        <span aria-hidden="true" className={cn("absolute start-[-50%] top-[19px] h-[calc(var(--track-row)/2+1.5px)] w-1/2 border-t-[3px] border-e-[3px]", paint("media"))} style={{ borderStartEndRadius: 14 }} />
+        <span aria-hidden="true" className={cn("absolute start-[-150%] top-[calc(var(--track-row)/2+19px)] h-[calc(var(--track-row)/2+3px)] w-[150%] border-e-[3px] border-b-[3px]", paint("logistics"))} style={{ borderEndEndRadius: 14 }} />
+        <span aria-hidden="true" className={cn("absolute start-0 top-[calc(var(--track-row)/2+19px)] h-[3px] w-1/2", line.media === "done" && line.logistics === "done" ? "bg-green" : "bg-line-strong")} />
+        {circle("publish")}
+      </li>
+      <li className="relative col-start-1 row-start-2 min-w-0">{circle("logistics")}</li>
+    </ol>
+  );
+}
+
+function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & { step: Step; state: StepState; selected: boolean }) {
+  const t = useTranslations("journey");
+  const word = useStepWord();
+  const Icon = state === "done" ? Check : state === "back" ? CornerUpLeft : STEP_ICON[step];
+  const said = note ?? word(step, state);
+  const body = (
+    <>
+      <span className={cn("animate-step-dot grid size-10 place-items-center rounded-full", CIRCLE[state])} key={state}>
+        <Icon className="size-[19px]" strokeWidth={state === "done" ? 3 : 2.2} aria-hidden="true" />
+      </span>
+      <span className={cn("mt-1.5 text-[13px] leading-[1.25] text-balance sm:text-[14.5px]", isNow(state) || selected ? "font-bold" : "font-medium", state === "later" && !selected && "text-ink-2")}>
+        {t(`steps.${step}`)}
+      </span>
+      {said ? <span className={cn("mt-0.5 text-[12.5px] leading-tight", WORD[state])}>{said}</span> : null}
+      {state === "done" || state === "later" ? <span className="sr-only">{t(`word.${state}`)}</span> : null}
+    </>
+  );
+  const shape = "relative mx-auto flex w-full max-w-[132px] min-w-0 flex-col items-center rounded-xl px-0.5 pb-1.5 text-center";
+  if (!href) {
+    return (
+      <span className={shape} title={t("notYet")}>
+        {body}
+        <span className="sr-only">{t("notYet")}</span>
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={href}
+      prefetch={!onSelect}
+      scroll={!onSelect}
+      aria-current={selected ? "step" : undefined}
+      onClick={
+        onSelect
+          ? (e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              onSelect();
+            }
+          : undefined
+      }
+      className={cn(
+        shape,
+        "group outline-none focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-4",
+        // The outline says where the reader is, never whose turn it is.
+        selected ? "after:border-foreground after:absolute after:-inset-x-0 after:-top-1.5 after:bottom-[-2px] after:rounded-xl after:border-2" : "hover:[&>span:nth-child(2)]:underline underline-offset-4",
+      )}
+    >
+      {body}
+    </Link>
+  );
+}
+
+function Marks({ line, steps }: { line: Line; steps: readonly Step[] }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+      {steps.map((step) => (
+        <i key={step} className={cn("block h-2.5 rounded-full", isNow(line[step]) ? "w-6" : "w-2.5", MARK[line[step] ?? "later"])} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The same line in a list: a mark a step in its three groups, longer where it
+ * is now. The words beside it say the rest, so it carries none.
+ */
+export function RowLine({ line, className }: { line: Line; className?: string }) {
+  const t = useTranslations("journey");
+  const list = useListFormat();
+  const now = stepsNow(line);
+  const words = now.length ? t("nowAt", { steps: list(now.map((step) => t(`steps.${step}`))) }) : t(line.wrap === "done" ? "finished" : "notMoving");
+  return (
+    <span role="img" aria-label={words} className={cn("flex items-center gap-2.5 @min-[860px]:grid @min-[860px]:grid-cols-3 @min-[860px]:gap-4", className)}>
+      {[STEPS.slice(0, 4), STEPS.slice(4, 8), STEPS.slice(8)].map((steps, i) => (
+        <span key={i} className="flex items-center gap-1">
+          {steps.map((step) =>
+            line[step] ? (
+              <i
+                key={step}
+                className={cn("block h-2 rounded-full @min-[860px]:h-2.5", isNow(line[step]) ? "w-3.5 @min-[860px]:w-auto @min-[860px]:grow-[2.4]" : "w-1.5 @min-[860px]:w-auto @min-[860px]:grow", "@min-[860px]:basis-0", MARK[line[step]!])}
+              />
+            ) : null,
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
