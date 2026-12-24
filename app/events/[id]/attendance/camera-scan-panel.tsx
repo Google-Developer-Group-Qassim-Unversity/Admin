@@ -231,14 +231,14 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
           className={cn(
             "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 rounded-3xl",
             // Until the camera is on there is nothing to aim, so a phone keeps the button on the first screen.
-            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft max-sm:aspect-[5/2]"
+            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft max-sm:aspect-[4/1]"
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
 
           {!isCameraOn && !isStarting && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-blue-ink pointer-events-none">
-              <Camera className="mb-3 size-14" strokeWidth={1.25} />
+              <Camera className="mb-3 size-14 max-sm:mb-1 max-sm:size-7" strokeWidth={1.25} />
               <p className="text-sm text-center px-4">{t("hint")}</p>
             </div>
           )}
@@ -288,7 +288,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
           disabled={isStarting}
           variant={isCameraOn ? "outline" : "default"}
           size="xl"
-          className="w-full"
+          className="w-full max-sm:order-first"
         >
           {isStarting ? (
             <Loader2 className="h-4 w-4 animate-spin" />

@@ -175,7 +175,7 @@ export function MemberSelectionTab({
                       size="icon-sm"
                       onClick={() => onRemove(member.id)}
                       aria-label={`${tc("remove")} ${member.name}`}
-                      className="pointer-coarse:size-10"
+                      className="pointer-coarse:size-11"
                     >
                       <X className="h-4 w-4" />
                     </Button>

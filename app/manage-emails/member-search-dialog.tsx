@@ -153,7 +153,7 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                         size="sm"
                         variant="outline"
                         onClick={() => handleStage(member)}
-                        className="shrink-0 pointer-coarse:h-10"
+                        className="shrink-0 pointer-coarse:h-11"
                       >
                         <UserPlus className="h-3.5 w-3.5 me-1" />
                         {t("add")}
@@ -172,7 +172,7 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    className="pointer-coarse:size-10"
+                    className="pointer-coarse:size-11"
                     aria-label={tPager("previous")}
                     disabled={page <= 1 || query.isFetching}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -182,7 +182,7 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    className="pointer-coarse:size-10"
+                    className="pointer-coarse:size-11"
                     aria-label={tPager("next")}
                     disabled={page >= totalPages || query.isFetching}
                     onClick={() => setPage((p) => p + 1)}
@@ -215,7 +215,7 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        className="pointer-coarse:size-10"
+                        className="pointer-coarse:size-11"
                         aria-label={tc("remove")}
                         onClick={() => handleUnstage(member.id)}
                       >

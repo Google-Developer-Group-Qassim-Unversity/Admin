@@ -97,7 +97,7 @@ export function CreatableCombobox({
           <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent onCloseAutoFocus={() => { if (!open) setSearchValue(""); }} className="w-[--radix-popover-trigger-width] p-0">
+      <PopoverContent onCloseAutoFocus={() => { if (!open) setSearchValue(""); }} className="w-[--radix-popover-trigger-width] max-sm:w-(--radix-popover-trigger-width) p-0">
         <Command shouldFilter={false}>
           <CommandInput
             placeholder={searchPlaceholder}

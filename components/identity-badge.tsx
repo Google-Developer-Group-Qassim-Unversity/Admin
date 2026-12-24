@@ -187,7 +187,7 @@ function AccessCard({
           <Link
             href={access?.member_id ? `/permissions?tab=member&member=${access.member_id}` : "/permissions"}
             onClick={onNavigate}
-            className="text-blue-ink inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-bold underline-offset-3 hover:underline"
+            className="tap-area text-blue-ink inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-bold underline-offset-3 hover:underline"
           >
             <KeyRound className="size-4" aria-hidden="true" />
             {t("access.manage")}

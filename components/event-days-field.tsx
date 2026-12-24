@@ -130,7 +130,7 @@ function DayCalendar({ day, others, onPick }: { day: Date; others: Date[]; onPic
         onMonthChange={setMonth}
         disabled={[...others, (date: Date) => closed.has(key(date))]}
         onSelect={onPick}
-        className="p-3 max-sm:[--cell-size:--spacing(10)]"
+        className="p-3 max-sm:[--cell-size:--spacing(11)]"
       />
       {closed.size ? <p className="text-ink-2 border-line border-t px-4 py-2.5 text-[13px]">{t("closed", { count: closed.size })}</p> : null}
     </>

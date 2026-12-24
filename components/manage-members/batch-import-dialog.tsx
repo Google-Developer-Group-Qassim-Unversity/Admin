@@ -188,7 +188,7 @@ export function BatchImportDialog({
               href={config.sheetProcessorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+              className="tap-area inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
             >
               {tb("getExportToken")}
               <ExternalLink className="h-3.5 w-3.5" />
