@@ -708,19 +708,21 @@ function HoldLine({ request }: { request: EventRequestDetail }) {
   return (
     <p
       className={cn(
-        "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3.5 py-2.5 text-[14px] font-medium",
+        "flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-[14px] font-medium",
         behalf ? "bg-surface-2 text-ink-2" : "bg-yellow-soft text-yellow-ink",
       )}
     >
       <Hourglass className="size-4 shrink-0" aria-hidden="true" />
-      <span>{behalf ? t("holdLineFor", { department: isolate(departmentName(request.department)) }) : t("holdLine")}</span>
-      <Countdown
-        until={request.hold_expires_at}
-        serverNow={request.now}
-        format="clock"
-        plain
-        className={cn("text-[16px] font-bold", behalf ? "text-foreground" : undefined)}
-      />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{behalf ? t("holdLineFor", { department: isolate(departmentName(request.department)) }) : t("holdLine")}</span>
+        <Countdown
+          until={request.hold_expires_at}
+          serverNow={request.now}
+          format="clock"
+          plain
+          className={cn("text-[16px] font-bold", behalf ? "text-foreground" : undefined)}
+        />
+      </span>
     </p>
   );
 }
