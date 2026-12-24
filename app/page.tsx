@@ -28,7 +28,7 @@ import { isEventLive, isEventUpcoming } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { recipientsMissed } from "@/lib/failed-sends";
-import { FINISHED, byDate, byUrgency, byWait, type Journey } from "@/lib/journey";
+import { FINISHED, byDate, byUrgency, byWait, isAbandoned, type Journey } from "@/lib/journey";
 
 /**
  * Home, by what the person opening it needs: what waits on them, then their
@@ -38,8 +38,10 @@ import { FINISHED, byDate, byUrgency, byWait, type Journey } from "@/lib/journey
 export default function HomePage() {
   const t = useTranslations("home");
   const { user } = useUser();
-  const { isSuperAdmin } = useAccess();
-  const { journeys, own, pipeline, now, isPending } = useJourneys();
+  const { isSuperAdmin, can } = useAccess();
+  const canBook = can("pipeline.request");
+  const { journeys: all, own, pipeline, now, isPending } = useJourneys();
+  const journeys = React.useMemo(() => all.filter((j) => !j.request || !isAbandoned(j.request, now)), [all, now]);
 
   const waiting = React.useMemo(() => journeys.filter((j) => j.action).sort(byUrgency), [journeys]);
   const mine = React.useMemo(
@@ -64,7 +66,7 @@ export default function HomePage() {
   return (
     <div className="@container mx-auto flex w-full max-w-[1280px] flex-col gap-9 lg:mx-0">
       <div className="flex flex-col gap-4">
-        <PageTitle title={user?.firstName ? t("hi", { name: user.firstName }) : t("next")} />
+        <PageTitle title={user?.firstName ? t("hi", { name: user.firstName }) : t("hello")} />
         {isPending ? (
           <Skeleton className="h-[290px] w-full rounded-4xl" />
         ) : hero ? (
@@ -88,7 +90,7 @@ export default function HomePage() {
             ) : null}
           </div>
         ) : (
-          <AllClear canBook={pipeline} />
+          <AllClear canBook={canBook} />
         )}
       </div>
 
@@ -97,7 +99,7 @@ export default function HomePage() {
       {own.size ? (
         <section aria-labelledby="my-events">
           <SectionHead id="my-events" title={t("mine")} action={<SectionLink href="/events">{t("all")}</SectionLink>} />
-          <JourneyList journeys={mine.slice(0, 6)} empty={t("mineEmpty")} isPending={isPending} showDepartment={own.size > 1} />
+          <JourneyList journeys={mine.slice(0, 6)} empty={t(canBook ? "mineEmpty" : "mineEmptyRest")} isPending={isPending} showDepartment={own.size > 1} />
         </section>
       ) : null}
 
@@ -146,7 +148,7 @@ function AllClear({ canBook }: { canBook: boolean }) {
     <section className="event-sky border-line flex items-center gap-8 rounded-4xl border px-6 py-7 shadow-[var(--e1)] max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <h2 className="text-[27px] leading-tight font-black text-balance sm:text-[32px]">{t("clear.title")}</h2>
-        <p className="text-ink-2 mt-2 text-[16px] text-pretty">{t("clear.body")}</p>
+        <p className="text-ink-2 mt-2 text-[16px] text-pretty">{t(canBook ? "clear.body" : "clear.bodyRest")}</p>
         {canBook ? (
           <Button asChild size="xl" className="mt-5">
             <Link href="/pipeline?book=1">

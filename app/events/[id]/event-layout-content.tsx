@@ -72,7 +72,9 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   const cancelled = event.status === "cancelled";
   // A cancelled event keeps its place on the ribbon; the line under its name says it was cancelled.
-  const journey = journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
+  const found = journeyOfEvent({ ...event, status: cancelled ? "draft" : event.status, in_pipeline_request_id: null }, reader, now, owed)!;
+  // A draft whose day passed is over, but it never left preparation.
+  const journey = found.say.key === "oldDraft" ? { ...found, at: 0 } : found;
   // A draft the pipeline holds is prepared on its request.
   const held = event.status === "draft" ? (event.in_pipeline_request_id ?? null) : null;
   const root = `/events/${eventId}`;

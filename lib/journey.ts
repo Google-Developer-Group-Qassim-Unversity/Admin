@@ -68,6 +68,13 @@ export interface Reader {
 const SOON_MS = 3 * 86_400_000;
 /** After this long, an event nobody took attendance for is history, not work. */
 const ATTENDANCE_CHASE_MS = 14 * 86_400_000;
+/** After this long, certificates nobody sent stop being anyone's turn. The event's last stop still sends them. */
+const CERTIFICATE_CHASE_MS = 30 * 86_400_000;
+const ABANDONED_MS = 14 * 86_400_000;
+
+/** A draft that lost its days weeks ago and was never booked again. Lists keep it; nothing asks about it. */
+export const isAbandoned = (r: Pick<EventRequestSummary, "stage" | "undated_reason" | "requested_at">, now: number) =>
+  r.stage === "draft" && Boolean(r.undated_reason) && now - Date.parse(r.requested_at) > ABANDONED_MS;
 
 function datesBetween(start: string | null, end: string | null): string[] {
   if (!start) return [];
@@ -193,7 +200,7 @@ export function journeyOfEvent(
   }
   if (state === "live") return step(2, "green", "live", ["attend", "/attendance"]);
   if (state === "ended") {
-    if (certificates > 0) return step(4, "yellow", "certificates", ["wrap", "/content"], { count: certificates });
+    if (certificates > 0 && now - end < CERTIFICATE_CHASE_MS) return step(4, "yellow", "certificates", ["wrap", "/content"], { count: certificates });
     if (e.attendance_count === 0 && now - end < ATTENDANCE_CHASE_MS) return step(2, "yellow", "noAttendance", ["attend", "/attendance"]);
     return step(FINISHED, "green", "finished");
   }
