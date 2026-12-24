@@ -204,7 +204,10 @@ export function JourneyChip({ journey: j }: { journey: Journey }) {
             <bdi>{words.title(j)}</bdi>
           </Link>
         </h3>
-        <span className="text-ink-2 line-clamp-2 text-[14px] leading-snug font-medium">{words.say(j)}</span>
+        <span className="text-ink-2 flex items-center gap-2 text-[14px] leading-snug font-medium">
+          <SayDot tone={j.tone} />
+          <span className="line-clamp-2">{words.say(j)}</span>
+        </span>
       </div>
       <FloodCard as="div" tone={j.tone} aria-hidden="true" className="dark:data-[tone=yellow]:bg-primary! dark:data-[tone=yellow]:text-primary-foreground! grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover:-translate-x-1 ltr:group-hover:translate-x-1">
         <ArrowLeft className="size-5 ltr:-scale-x-100" strokeWidth={2.4} />
