@@ -28,6 +28,14 @@ export class ApiRequestError extends Error {
     this.isNotFound = error.isNotFound ?? false;
   }
 
+  /**
+   * The person lacks the permission. The backend also answers 403 with a bare "Forbidden" when it
+   * couldn't verify the sign-in token; a retry sends a fresh token, so that one isn't final.
+   */
+  get isNotAllowed(): boolean {
+    return this.status === 403 && this.message !== "Forbidden";
+  }
+
   /** Whether the user should be told to contact support rather than retry. */
   get shouldContactSupport(): boolean {
     return this.isValidationError || this.isServerError;

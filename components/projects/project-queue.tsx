@@ -145,7 +145,7 @@ function ProjectRow({ project, filter }: { project: AdminProjectRow; filter: Fil
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="line-clamp-2 text-[16px] leading-snug font-bold"><bdi>{project.name}</bdi></span>
+        <span className="cut-name line-clamp-2 text-[16px] leading-snug font-bold"><bdi>{project.name}</bdi></span>
         <span className="text-ink-2 truncate text-[14px]">
           <bdi>{project.owner.name}</bdi>
           {t("comma")}

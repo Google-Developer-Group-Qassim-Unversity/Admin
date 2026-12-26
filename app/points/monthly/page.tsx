@@ -60,7 +60,7 @@ function RankListRow({
         {rank}
       </span>
       <div className="min-w-0 flex-1 text-start">
-        <p className="truncate text-[15px] font-bold">
+        <p className="cut-name truncate text-[15px] font-bold">
           <bdi>{primary}</bdi>
         </p>
         {secondaryParts && secondaryParts.length > 0 ? (

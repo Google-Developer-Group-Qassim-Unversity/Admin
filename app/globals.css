@@ -352,6 +352,25 @@
   line-height: 1.6;
 }
 
+/* A cut line that holds one name. The name reads in its own direction and lines up with the page, so an
+   English name on an Arabic page loses its end to the dots, not its beginning. */
+@utility cut-name {
+  unicode-bidi: plaintext;
+  text-align: left;
+  [dir="rtl"] & {
+    text-align: right;
+  }
+  & bdi,
+  & [dir="auto"] {
+    unicode-bidi: normal;
+  }
+  /* A clamp's dots hang past the line's end: leave them room, or they get cut off. */
+  &[class*="line-clamp-"] {
+    margin-inline: -1em;
+    padding-inline: 1em;
+  }
+}
+
 /* "Opens elsewhere" points away from the text, so it turns with the direction. */
 [dir="rtl"] .lucide-external-link {
   scale: -1 1;

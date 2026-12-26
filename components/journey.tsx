@@ -108,7 +108,7 @@ export function JourneyRow({ journey: j, showDepartment = false, plain = false }
       <div className="flex min-w-0 items-center gap-3.5">
         <Poster src={j.image} seed={j.departmentId} sizes="64px" className={cn("rounded-[10px]", block ? "w-14 @min-[860px]:w-16" : "w-12 @min-[860px]:w-[52px]")} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className={cn("line-clamp-2 leading-snug font-bold", block ? "text-[18px]" : "text-[16px]")}>
+          <h3 className={cn("cut-name line-clamp-2 leading-snug font-bold", block ? "text-[18px]" : "text-[16px]")}>
             <Link href={j.href} className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2">
               <bdi>{words.title(j)}</bdi>
             </Link>
@@ -158,7 +158,7 @@ export function JourneyHero({ journey: j }: { journey: Journey }) {
           </span>
           {t("next")}
         </h2>
-        <p className="mt-3 line-clamp-2 text-[27px] leading-[1.25] font-bold text-balance @min-[640px]:text-[36px]">
+        <p className="cut-name mt-3 line-clamp-2 text-[27px] leading-[1.25] font-bold text-balance @min-[640px]:text-[36px]">
           <bdi>{words.title(j)}</bdi>
         </p>
         <p className="mt-1.5 text-[17px] font-bold">{words.say(j)}</p>
@@ -197,7 +197,7 @@ export function JourneyChip({ journey: j }: { journey: Journey }) {
     <li className="group bg-card border-line has-[a:hover]:border-line-strong relative flex min-h-[86px] flex-1 items-center gap-3.5 rounded-2xl border p-3.5 transition-colors">
       <Poster src={j.image} seed={j.departmentId} sizes="56px" className="w-12 rounded-[12px]" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h3 className="line-clamp-1 text-[17px] leading-snug font-extrabold">
+        <h3 className="cut-name line-clamp-1 text-[17px] leading-snug font-extrabold">
           <Link href={j.action?.href ?? j.href} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2">
             <bdi>{words.title(j)}</bdi>
           </Link>

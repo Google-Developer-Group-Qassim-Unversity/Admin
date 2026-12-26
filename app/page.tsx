@@ -210,7 +210,7 @@ function SoonStrip({ events, now }: { events: Event[]; now: number }) {
         {events.map((e) => (
           <li key={e.id} className="group relative w-[148px] shrink-0 snap-start sm:w-[168px]">
             <EventPoster event={e} sizes="168px" className="w-full rounded-[18px]" />
-            <h3 className="mt-2.5 line-clamp-2 text-[15px] leading-snug font-extrabold">
+            <h3 className="cut-name mt-2.5 line-clamp-2 text-[15px] leading-snug font-extrabold">
               <Link href={`/events/${e.id}`} className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2">
                 <bdi>{e.name}</bdi>
               </Link>

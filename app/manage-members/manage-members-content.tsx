@@ -504,8 +504,8 @@ function MemberRow({ member }: { member: Member }) {
         {memberInitials(member.name)}
       </span>
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="truncate text-[15px] leading-snug font-bold">
-          <MemberDetailsTrigger member={member} />
+        <div className="flex text-[15px] leading-snug font-bold">
+          <MemberDetailsTrigger member={member} className="cut-name min-w-0 truncate" />
         </div>
         <div className="text-ink-2 flex min-w-0 items-center gap-1.5 text-[13px]">
           {member.uni_id ? (

@@ -251,7 +251,7 @@ function TaskRow({ request: r, team, mine, returned = false }: { request: EventR
     <li className="group border-line has-[a:hover]:bg-surface-2 relative flex items-center gap-3.5 border-b px-4 py-3 transition-colors last:border-b-0 sm:px-5">
       <DateTile date={state?.expected_on ?? r.start_date} icon={returned ? Undo2 : undefined} tone={by && !returned ? "yellow" : undefined} />
       <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 text-[17px] leading-snug font-extrabold">
+        <h3 className="cut-name line-clamp-2 text-[17px] leading-snug font-extrabold">
           <Link href={`/pipeline/requests/${r.id}`} className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2">
             <bdi>{r.title || tj("noTitle")}</bdi>
           </Link>
@@ -297,7 +297,7 @@ function Done({ team }: { team: PipelineTeam }) {
           <li key={r.id} className="border-line border-b last:border-b-0">
             <Link href={`/pipeline/requests/${r.id}`} className="group hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 items-center gap-3 px-4 py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-5">
               <span className="min-w-0 flex-1">
-                <bdi className="block truncate text-[16px] font-bold">{r.title || tj("noTitle")}</bdi>
+                <bdi className="cut-name block truncate text-[16px] font-bold">{r.title || tj("noTitle")}</bdi>
                 <span className="text-ink-2 text-[14px]">
                   <bdi>{departmentName(r.department)}</bdi>
                   {stateOf(r, team)?.done_at ? `، ${words.day(stateOf(r, team)!.done_at!)}` : null}

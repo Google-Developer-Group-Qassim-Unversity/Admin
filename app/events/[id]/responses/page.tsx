@@ -354,7 +354,7 @@ export default function ApplicantsPage() {
                               type="button"
                               aria-haspopup="dialog"
                               onClick={() => setOpenId(row.submission_id)}
-                              className="focus-visible:after:outline-ring min-w-0 truncate text-start text-[16px] font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+                              className="focus-visible:after:outline-ring cut-name min-w-0 truncate text-[16px] font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
                             >
                               <bdi>{row.name}</bdi>
                             </button>

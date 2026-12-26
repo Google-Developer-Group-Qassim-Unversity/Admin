@@ -147,7 +147,7 @@ function SendRow({ send, showKind, onOpen }: { send: Send; showKind: boolean; on
         <button
           type="button"
           onClick={() => onOpen(send.id)}
-          className="focus-visible:after:outline-ring truncate text-start text-[15px] font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+          className="focus-visible:after:outline-ring cut-name truncate text-[15px] font-bold outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
         >
           <bdi>{title}</bdi>
         </button>
