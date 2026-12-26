@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Plus, Pencil, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical } from "lucide-react";
+import { Plus, Pencil, GripVertical, Eye, EyeOff, Trash2, EllipsisVertical } from "lucide-react";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -29,7 +29,7 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableSort,
 } from "@/components/ui/table";
 import {
   Dialog,
@@ -543,15 +543,6 @@ export default function ManagePointsPage() {
     }
   };
 
-  const getSortIcon = (column: SortBy) => {
-    if (sortBy !== column) {
-      return <ArrowUpDown className="h-4 w-4" />;
-    }
-    return sortOrder === "asc"
-      ? <ArrowUp className="h-4 w-4" />
-      : <ArrowDown className="h-4 w-4" />;
-  };
-
   const typeFilterSelect = (
     <Select value={filterType} onValueChange={(value) => setFilterType(value as ActionType | "all")}>
       <SelectTrigger className="w-full md:w-[170px]" aria-label={t("filter")}>
@@ -643,23 +634,11 @@ export default function ManagePointsPage() {
                       <TableHead className="w-[100px]">{t("columnId")}</TableHead>
                       <TableHead>{t("columnName")}</TableHead>
                       <TableHead className="w-[100px]">
-                        <button
-                          onClick={() => toggleSort("points")}
-                          className="hover:text-foreground flex items-center gap-1 transition-colors"
-                        >
-                          {t("columnPoints")}
-                          {getSortIcon("points")}
-                        </button>
+                        <TableSort sorted={sortBy === "points" && sortOrder} onClick={() => toggleSort("points")}>{t("columnPoints")}</TableSort>
                       </TableHead>
                       <TableHead className="w-[120px]">{t("columnType")}</TableHead>
                       <TableHead className="w-[80px]">
-                        <button
-                          onClick={() => toggleSort("used")}
-                          className="hover:text-foreground flex items-center gap-1 transition-colors"
-                        >
-                          {t("columnUsed")}
-                          {getSortIcon("used")}
-                        </button>
+                        <TableSort sorted={sortBy === "used" && sortOrder} onClick={() => toggleSort("used")}>{t("columnUsed")}</TableSort>
                       </TableHead>
                       <TableHead className="w-[140px] text-end">{t("columnActions")}</TableHead>
                     </TableRow>

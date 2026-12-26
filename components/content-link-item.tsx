@@ -49,7 +49,6 @@ interface ContentLinkItemProps {
  */
 export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLinkItemProps) {
   const t = useTranslations('eventContent');
-  const common = useTranslations('common');
   const updateLink = useUpdateContentLink(eventId);
   const deleteLink = useDeleteContentLink(eventId);
   const [confirmDelete, setConfirmDelete] = useState(false);

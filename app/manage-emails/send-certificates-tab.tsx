@@ -82,9 +82,6 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
   const [memberDialogOpen, setMemberDialogOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const selectedEvent = eventForm.event_id
-    ? events.find((e) => e.id === eventForm.event_id)
-    : null;
 
   const validRecipientCount = recipients.filter((r) => r.name.trim() && r.email.trim()).length;
   const isEventValid = eventForm.name.trim() && eventForm.date.trim();

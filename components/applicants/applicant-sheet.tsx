@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronLeft, ChevronRight, MailCheck, RotateCcw, Star, Undo2 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
@@ -37,9 +37,7 @@ export function ApplicantSheet({
 }) {
   const t = useTranslations("applicants.sheet");
   const tf = useTranslations("responsesTable");
-  const tc = useTranslations("common.actions");
   const ago = useTimeAgo();
-  const locale = useLocale();
 
   if (!row) return null;
   const answers = questions.map((q) => [q, row[q]] as const).filter(([, a]) => a != null && a !== "");

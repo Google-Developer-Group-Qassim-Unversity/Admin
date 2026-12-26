@@ -89,7 +89,7 @@ function GoogleFormsCallbackInner() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
-      <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
+      <PageHeader title={t("googleFormsCallbackTitle")} />
 
       <Card as="div" className="flex flex-col gap-5 px-5 py-6">
         {errorMessage ? (
@@ -127,7 +127,7 @@ export default function GoogleFormsOAuthCallbackPage() {
     <Suspense
       fallback={
         <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
-          <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
+          <PageHeader title={t("googleFormsCallbackTitle")} />
           <Card as="div" className="flex items-center gap-3 px-5 py-6">
             <Spinner className="size-5" />
             <p className="text-[14px] font-medium">{t("googleFormsCallbackWorking")}</p>

@@ -25,7 +25,6 @@ const SCREEN: Record<Screen, { width: number; height: number }> = {
  */
 export function EmailPreview({ html, title }: { html: string; title: string }) {
   const t = useTranslations("manageEmails.details");
-  const tc = useTranslations("common.actions");
   const [screen, setScreen] = React.useState<Screen>("phone");
   const [full, setFull] = React.useState(false);
 

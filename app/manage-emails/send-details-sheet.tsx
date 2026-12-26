@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, Copy, ExternalLink, Paperclip, RotateCw, Shuffle, SquarePen } from "lucide-react";
 import { toast } from "sonner";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { Fact, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
@@ -55,8 +55,6 @@ export function SendDetailsSheet({
   onReuse: (send: SendDetail) => void;
 }) {
   const t = useTranslations("manageEmails.details");
-  const tc = useTranslations("common.actions");
-  const locale = useLocale();
   const query = useSend(sendId, open);
   const send = query.data;
   const title = useSendTitle();

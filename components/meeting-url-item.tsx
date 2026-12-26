@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CopyLink } from "@/components/copy-link";
 import { IconButton } from "@/components/ui/icon-button";
 import { Toggle } from "@/components/ui/toggle";
 import { FieldHelp } from "@/components/field-help";
@@ -132,28 +133,16 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
-          <span dir="ltr" className="text-ink-2 truncate text-[13.5px] font-medium">
-            {savedUrl}
-          </span>
           {event.status === "published" && phase === "ended" ? (
             <StatePill tone="neutral">{t("keptForRecordings")}</StatePill>
           ) : null}
-          <IconButton
-            label={t("copyLink")} size="sm"
-            variant="outline"
-            onClick={copyLink}
-          >
-            <Copy />
-          </IconButton>
-          <IconButton label={t("openLink")} size="sm" variant="outline" asChild>
-            <a
-              href={savedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink />
-            </a>
-          </IconButton>
+          <CopyLink url={savedUrl} label={t("title")} copyLabel={t("copyLink")}>
+            <IconButton label={t("openLink")} size="sm" asChild>
+              <a href={savedUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink />
+              </a>
+            </IconButton>
+          </CopyLink>
         </div>
       </div>
     );

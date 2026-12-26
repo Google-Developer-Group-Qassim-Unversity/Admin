@@ -43,7 +43,7 @@ export default function HomePage() {
   const { user } = useUser();
   const { isSuperAdmin, can } = useAccess();
   const canBook = can("pipeline.request");
-  const { journeys: all, own, pipeline, now, isPending } = useJourneys();
+  const { journeys: all, own, now, isPending } = useJourneys();
   const journeys = React.useMemo(() => all.filter((j) => !j.request || !isAbandoned(j.request, now)), [all, now]);
 
   const waiting = React.useMemo(() => journeys.filter((j) => j.action).sort(byUrgency), [journeys]);

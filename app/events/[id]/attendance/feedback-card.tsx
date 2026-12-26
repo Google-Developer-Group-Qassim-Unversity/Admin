@@ -58,7 +58,7 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
               onClick={() => void feedbackQuery.refetch()}
               disabled={feedbackQuery.isFetching}
             >
-              {tc("retry")}
+              {tc("actions.retry")}
             </Button>
           </AlertDescription>
         </Alert>

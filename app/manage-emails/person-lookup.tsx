@@ -1,18 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { AtSign, Search, User, X } from "lucide-react";
+import { AtSign, User, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { IconButton } from "@/components/ui/icon-button";
 import { Card } from "@/components/ui/card";
+import { SearchField } from "@/components/ui/search-field";
+import { FLOAT, FLOAT_ITEM } from "@/components/ui/styles";
 import { useAccess } from "@/hooks/use-access";
 import { useMembersPaginated } from "@/hooks/use-members";
 import { isolate } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/search-utils";
+import { cn } from "@/lib/utils";
 
 import { EMAIL } from "./email-composer-utils";
 
@@ -72,49 +74,43 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="relative">
-        <Search className="text-ink-2 pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2" aria-hidden="true" />
-        <Input
-          type="search"
-          inputMode="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
-          aria-label={canFindMembers ? t("label") : fields("email")}
-          placeholder={canFindMembers ? t("placeholder") : fields("email")}
-          value={text}
-          onChange={(e) => { setText(e.target.value); setActive(-1); setDismissed(false); }}
-          onFocus={() => setDismissed(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") { setDismissed(true); return; }
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              if (options.length) setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
-              return;
-            }
-            if (e.key !== "Enter") return;
+    <div data-lookup className="relative">
+      <SearchField
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-label={canFindMembers ? t("label") : fields("email")}
+        aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
+        placeholder={canFindMembers ? t("placeholder") : fields("email")}
+        loading={canFindMembers && open && members.isFetching}
+        value={text}
+        onValueChange={(value) => { setText(value); setActive(-1); setDismissed(false); }}
+        onFocus={() => setDismissed(false)}
+        onBlur={(e) => { if (!e.currentTarget.closest("[data-lookup]")?.contains(e.relatedTarget)) setDismissed(true); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
-            const chosen = active >= 0 ? options[active] : typedEmail
-              ? options.find((p) => p.email.toLowerCase() === typedEmail.toLowerCase())
-              : options[0];
-            if (chosen) pick(chosen);
-          }}
-          className="h-12 ps-11 text-base md:text-base"
-        />
-      </div>
+            if (options.length) setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+            return;
+          }
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const chosen = active >= 0 ? options[active] : typedEmail
+            ? options.find((p) => p.email.toLowerCase() === typedEmail.toLowerCase())
+            : options[0];
+          if (chosen) pick(chosen);
+        }}
+      />
       {open && (
-        <Card as="ul" id={listId} role="listbox" aria-label={t("label")} className="flex flex-col p-1!">
+        // Safari doesn't focus a pressed button, so the press must not blur the field and close this.
+        <ul onMouseDown={(e) => e.preventDefault()} id={listId} role="listbox" aria-label={t("label")} data-state="open" className={cn(FLOAT, "absolute inset-x-0 top-full mt-1.5 flex flex-col p-1.5")}>
           {results.map((m, index) => (
-            <li key={m.id} id={`${listId}-${index}`} role="option" aria-selected={active === index} className={active === index ? "bg-surface-2" : undefined}>
+            <li key={m.id} id={`${listId}-${index}`} role="option" aria-selected={active === index}>
               <button
                 type="button"
                 onClick={() => pick({ member_id: m.id, name: m.name, email: m.email })}
-                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2"
+                className={cn(FLOAT_ITEM, "hover:bg-surface-2 focus-visible:bg-surface-2 w-full text-start", active === index && "bg-surface-2")}
               >
                 <User className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -127,11 +123,11 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
             </li>
           ))}
           {showRawEmail && (
-            <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length} className={active === results.length ? "bg-surface-2" : undefined}>
+            <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length}>
               <button
                 type="button"
                 onClick={() => pick({ name: typedEmail, email: typedEmail })}
-                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2"
+                className={cn(FLOAT_ITEM, "hover:bg-surface-2 focus-visible:bg-surface-2 w-full text-start", active === results.length && "bg-surface-2")}
               >
                 <AtSign className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 truncate">{t("useEmail", { email: isolate(typedEmail) })}</span>
@@ -147,7 +143,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
           {!members.isError && !showRawEmail && results.length === 0 && (
             <li className="text-ink-2 px-3 py-3 text-sm">{canFindMembers && (members.isFetching || search !== text.trim()) ? t("searching") : canFindMembers ? t("noMatch") : fields("email")}</li>
           )}
-        </Card>
+        </ul>
       )}
     </div>
   );

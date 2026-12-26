@@ -66,7 +66,6 @@ interface PublishItemProps {
  */
 export function PublishItem({ event, formData, onEventChange }: PublishItemProps) {
   const t = useTranslations("publishItem");
-  const tm = useTranslations("eventManage");
   const tr = useTranslations("eventManage.registration");
   const tc = useTranslations("common.actions");
   const fmt = useFormatters();

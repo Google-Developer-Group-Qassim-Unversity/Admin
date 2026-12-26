@@ -347,7 +347,6 @@ export function DepartmentDrawer({
   onClose: () => void;
 }) {
   const t = useTranslations("clubStructure");
-  const common = useTranslations("common");
   const [tab, setTab] = useState(card ? "roster" : "settings");
   const locale = useLocale();
   const name = useDepartmentName();
