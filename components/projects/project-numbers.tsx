@@ -107,7 +107,7 @@ function Events({ events }: { events: ProjectStats["events"] }) {
               return (
                 <li key={event.event_id} className="flex flex-col gap-2 px-4 py-3.5">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="min-w-0 truncate text-[16px] font-bold"><bdi>{event.event_name}</bdi></span>
+                    <span className="cut-name min-w-0 truncate text-[16px] font-bold"><bdi>{event.event_name}</bdi></span>
                     <span className="tabular shrink-0 text-[16px] font-bold">{fmt.percent(rate)}</span>
                   </div>
                   <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
@@ -171,7 +171,7 @@ function TopPages({ visits }: { visits: ProjectStats["visits"] }) {
             {visits.top.map((project) => (
               <li key={project.project_id}>
                 <Link href={`/projects/${project.project_id}`} className={cn(LIST_ROW, "min-h-13")}>
-                  <span className="min-w-0 flex-1 truncate text-[16px] font-bold"><bdi>{project.name}</bdi></span>
+                  <span className="cut-name min-w-0 flex-1 truncate text-[16px] font-bold"><bdi>{project.name}</bdi></span>
                   <span className="text-ink-2 tabular text-[14px]">{t("top.visits", { count: project.visits })}</span>
                   <RowChevron />
                 </Link>

@@ -40,7 +40,12 @@ const TABS: readonly PointsTab[] = [
 function keepInView(el: HTMLAnchorElement | null) {
   const row = el?.parentElement;
   if (!el || !row) return;
-  const watch = new ResizeObserver(() => el.scrollIntoView({ block: "nearest", inline: "center" }));
+  // Moves the row only. `scrollIntoView` also scrolls the page, which hid the tabs under the bar at the top.
+  const watch = new ResizeObserver(() => {
+    const tab = el.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    row.scrollBy({ left: tab.left + tab.width / 2 - (box.left + box.width / 2) });
+  });
   for (const tab of row.children) watch.observe(tab);
   return () => watch.disconnect();
 }

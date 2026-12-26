@@ -231,7 +231,7 @@ function Over({ state, filter }: { state: Exclude<State, "current">; filter: (ev
                 sizes="(max-width: 640px) 45vw, 230px"
                 className="w-full rounded-[20px]"
               />
-              <h2 className="mt-3 line-clamp-2 text-[16px] leading-snug font-extrabold">
+              <h2 className="cut-name mt-3 line-clamp-2 text-[16px] leading-snug font-extrabold">
                 <Link
                   href={`/events/${e.id}`}
                   className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2"

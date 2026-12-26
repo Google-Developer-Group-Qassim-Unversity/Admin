@@ -47,7 +47,7 @@ export function ProjectEvents() {
               return (
                 <li key={event.id} className="flex min-h-16 items-center gap-4 px-4 py-3">
                   <label htmlFor={id} className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[16px] leading-snug font-bold"><bdi>{event.name}</bdi></span>
+                    <span className="cut-name line-clamp-2 text-[16px] leading-snug font-bold"><bdi>{event.name}</bdi></span>
                     <span className="text-ink-2 mt-0.5 block text-[14px]">
                       {department ? (
                         <>

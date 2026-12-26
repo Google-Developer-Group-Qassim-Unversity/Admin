@@ -143,7 +143,7 @@ export default function DepartmentPointsPage() {
                   <>
                     <IconTile tone={loss ? "red" : line.kind === "event" ? "blue" : "green"} icon={loss ? TrendingDown : line.kind === "event" ? CalendarDays : Sparkles} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-bold"><bdi>{line.title}</bdi></span>
+                      <span className="cut-name block truncate text-[16px] font-bold"><bdi>{line.title}</bdi></span>
                       <span className="text-ink-2 block text-[14px]">{fmt.custom(line.occurred_at, { day: "numeric", month: "long" })}</span>
                     </span>
                     <span dir="ltr" className={cn("tabular text-[18px] font-black", loss && "text-destructive")}>
