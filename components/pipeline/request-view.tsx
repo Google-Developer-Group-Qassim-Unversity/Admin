@@ -124,7 +124,7 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
     );
   }
   if (error || !request) {
-    const notTheirs = error instanceof ApiRequestError && error.status === 403;
+    const notTheirs = error instanceof ApiRequestError && error.isNotAllowed;
     return (
       <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
         <EmptyHeader>

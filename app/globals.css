@@ -360,8 +360,14 @@
   [dir="rtl"] & {
     text-align: right;
   }
-  & bdi {
+  & bdi,
+  & [dir="auto"] {
     unicode-bidi: normal;
+  }
+  /* A clamp's dots hang past the line's end: leave them room, or they get cut off. */
+  &[class*="line-clamp-"] {
+    margin-inline: -1em;
+    padding-inline: 1em;
   }
 }
 

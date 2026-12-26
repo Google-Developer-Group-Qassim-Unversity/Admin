@@ -9,7 +9,7 @@ export function makeQueryClient() {
         refetchOnWindowFocus: false,
         retry: (failureCount, error) => {
           // Asking again changes neither answer: it isn't there, or it isn't theirs.
-          if (error instanceof ApiRequestError && (error.isNotFound || error.status === 403)) {
+          if (error instanceof ApiRequestError && (error.isNotFound || error.isNotAllowed)) {
             return false;
           }
           return failureCount < 3;
