@@ -3,11 +3,14 @@
  * how something hovers or takes the keyboard here, not in the part.
  */
 
-/** Keyboard focus on anything you press. Never shown for a click. */
-export const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+/**
+ * Keyboard focus on anything you press. Never shown for a click. Don't add
+ * `outline-none` beside it: that switches the ring off too.
+ */
+export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** The same, for a row that fills its card: drawn inside, so the card's edge doesn't cut it. */
-export const FOCUS_INSIDE = "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+export const FOCUS_INSIDE = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 /** Anything you fill in: a text field, a select, a combobox. A quiet edge that darkens on hover and turns blue in use. */
 export const FIELD =

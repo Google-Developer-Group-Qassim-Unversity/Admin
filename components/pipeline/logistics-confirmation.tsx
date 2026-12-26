@@ -306,7 +306,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
                       type="button"
                       onClick={onGenerateMeet}
                       disabled={!canGenerate}
-                      className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] outline-none transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
+                      className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {generateMeet.isPending ? <Spinner className="size-[18px] text-black/55" /> : <MeetMark />}
                       {form.meet_event_id ? t("regenerateMeet") : t("generateMeet")}

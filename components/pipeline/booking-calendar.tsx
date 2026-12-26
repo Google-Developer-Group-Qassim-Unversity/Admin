@@ -186,7 +186,7 @@ export function BookingCalendar({
                 title={words}
                 onClick={() => onDayClick?.(day, byDate)}
                 className={cn(
-                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[84px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
+                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[15px] transition-[background-color,filter,transform] duration-150 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[84px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
                   LOOK[look].cell,
                   clickable ? "cursor-pointer active:scale-[.97]" : "cursor-default",
                   clickable && day.status === "open" && !isSelected && "hover:bg-surface-2",

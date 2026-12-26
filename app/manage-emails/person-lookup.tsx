@@ -114,7 +114,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
               <button
                 type="button"
                 onClick={() => pick({ member_id: m.id, name: m.name, email: m.email })}
-                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
+                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2"
               >
                 <User className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -131,7 +131,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
               <button
                 type="button"
                 onClick={() => pick({ name: typedEmail, email: typedEmail })}
-                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start outline-none focus-visible:outline-2"
+                className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2"
               >
                 <AtSign className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 truncate">{t("useEmail", { email: isolate(typedEmail) })}</span>

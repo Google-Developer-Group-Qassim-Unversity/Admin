@@ -135,7 +135,7 @@ export function EventLine({
               type="button"
               aria-expanded={false}
               onClick={() => setPicked({ at, key: chapter.key })}
-              className="group/chapter focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1.5 rounded-lg px-2 py-1.5 text-start outline-none focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
+              className="group/chapter focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1.5 rounded-lg px-2 py-1.5 text-start focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
             >
               <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold md:mb-3.5", done && "text-green-ink")}>
                 {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
@@ -239,7 +239,7 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
       }
       className={cn(
         shape,
-        "group focus-visible:outline-ring outline-none focus-visible:outline-2 focus-visible:outline-offset-4",
+        "group focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-4",
       )}
     >
       {body}

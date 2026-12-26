@@ -198,7 +198,7 @@ function RolePoints({ role, points, value, onChange, disabled }: {
             onChange(digits === "" ? null : Math.min(MAX, Number(digits)));
           }}
           data-testid={`${role}-total`}
-          className="tabular focus-visible:outline-ring h-16 min-w-0 flex-1 rounded-2xl bg-transparent text-center text-[52px] leading-none font-black outline-none focus-visible:outline-2"
+          className="tabular focus-visible:outline-ring h-16 min-w-0 flex-1 rounded-2xl bg-transparent text-center text-[52px] leading-none font-black focus-visible:outline-2"
         />
         {[1, 5].map((by) => (
           <IconButton label={t("plus", { by })} key={by} variant="outline" className="tabular size-12 text-[17px] font-extrabold" onClick={() => step(by)} disabled={disabled}>

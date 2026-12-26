@@ -15,7 +15,7 @@ const buttonVariants = cva(
   [
     FOCUS,
     "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-bold whitespace-nowrap select-none",
-    "transition-[background,color,box-shadow,scale] duration-150 active:scale-[.98] motion-reduce:active:scale-100",
+    "transition-[background,color,box-shadow,filter,scale] duration-150 active:brightness-93 active:scale-[.98] motion-reduce:active:scale-100",
     "disabled:pointer-events-none disabled:shadow-none disabled:[background:var(--surface-3)] disabled:text-ink-3",
     // A link can't be disabled, so it says so.
     "aria-disabled:pointer-events-none aria-disabled:opacity-55",

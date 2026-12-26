@@ -87,7 +87,7 @@ export function TabsTrigger({ className, icon, count, mine, children, ...props }
 }
 
 export function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("min-w-0 flex-1 rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring", className)} {...props} />;
+  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring", className)} {...props} />;
 }
 
 /** The same tabs where each view is a page. */

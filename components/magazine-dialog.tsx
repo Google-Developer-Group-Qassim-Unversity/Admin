@@ -130,7 +130,7 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
               type="button"
               onClick={onPickFile}
               disabled={save.isPending}
-              className="text-blue-ink focus-visible:outline-ring min-h-11 rounded-sm font-bold underline-offset-4 outline-none hover:underline focus-visible:outline-2 sm:min-h-0"
+              className="text-blue-ink focus-visible:outline-ring min-h-11 rounded-sm font-bold underline-offset-4 hover:underline focus-visible:outline-2 sm:min-h-0"
             >
               {uploadName || file ? t("changePdf") : t("replaceWithPdf")}
             </button>

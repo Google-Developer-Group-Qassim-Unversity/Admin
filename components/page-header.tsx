@@ -27,7 +27,7 @@ export function PageHeader({
         // One action sits beside the title; several take a row of their own on a phone.
         <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:has-[>:nth-child(2)]:w-full max-sm:has-[>:nth-child(2)]:*:flex-1">{children}</div>
       ) : null}
-      {description ? <div className={cn("text-ink-2 w-full min-w-0 text-[15px] leading-relaxed text-pretty", typeof description === "string" && "-mt-2 max-w-[75ch]")}>{description}</div> : null}
+      {description ? <div className={cn("text-ink-2 w-full min-w-0 text-[15px] leading-relaxed text-pretty", typeof description === "string" && "-mt-2")}>{typeof description === "string" ? <p className="max-w-[75ch]">{description}</p> : description}</div> : null}
     </header>
   );
 }

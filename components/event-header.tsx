@@ -75,7 +75,7 @@ export function EventHeader({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("openPoster")}
-              className="focus-visible:outline-ring shrink-0 rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="focus-visible:outline-ring shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {poster}
             </a>

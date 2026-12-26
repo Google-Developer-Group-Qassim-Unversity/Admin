@@ -176,7 +176,7 @@ function NavLinks() {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-lg px-1.5 text-[16px] transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-lg px-1.5 text-[16px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2",
                   active ? "bg-sidebar-accent text-foreground font-bold shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground hover:bg-surface-3 font-medium",
                 )}
               >
@@ -222,7 +222,7 @@ function useWaiting(): Record<string, number> {
 const BOOK_HREF = "/pipeline?book=1";
 
 const BRAND_LINK =
-  "hover:bg-surface-3 focus-visible:outline-ring rounded-lg transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2";
+  "hover:bg-surface-3 focus-visible:outline-ring rounded-lg transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2";
 
 /** The logo and the club's name: one link home. */
 function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigate?: () => void }) {
@@ -306,7 +306,7 @@ function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; l
 }
 
 const TAB_CLASS =
-  "flex h-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-2xl outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring active:opacity-70";
+  "flex h-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-2xl select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring active:opacity-70";
 
 function BottomNav() {
   const t = useTranslations("nav");

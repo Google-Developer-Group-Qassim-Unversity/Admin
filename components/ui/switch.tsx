@@ -18,7 +18,7 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "data-[state=checked]:bg-green data-[state=unchecked]:bg-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 shrink-0 rounded-full border border-transparent aria-invalid:ring-[3px] data-[size=default]:h-[26px] data-[size=default]:w-[44px] data-[size=sm]:h-[18px] data-[size=sm]:w-[30px] peer group/switch relative inline-flex items-center cursor-pointer transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 rtl:-scale-x-100",
+        "data-[state=checked]:bg-green data-[state=unchecked]:bg-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 shrink-0 rounded-full border border-transparent aria-invalid:ring-[3px] data-[size=default]:h-[26px] data-[size=default]:w-[44px] data-[size=sm]:h-[18px] data-[size=sm]:w-[30px] peer group/switch relative inline-flex items-center cursor-pointer transition-colors after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 rtl:-scale-x-100",
         className
       )}
       {...props}

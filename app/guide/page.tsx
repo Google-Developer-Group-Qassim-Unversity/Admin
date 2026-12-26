@@ -75,7 +75,7 @@ export default function GuidePage() {
         <Card as="div" flush>
           {QUESTIONS.map((key) => (
             <details key={key} className="group border-line border-b last:border-b-0">
-              <summary className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 cursor-pointer outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 list-none items-center gap-3 px-4 py-3 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
+              <summary className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 list-none items-center gap-3 px-4 py-3 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
                 <span className="flex-1">{t(`questions.${key}.q`)}</span>
                 <ChevronDown className={cn("text-ink-3 size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none")} aria-hidden="true" />
               </summary>

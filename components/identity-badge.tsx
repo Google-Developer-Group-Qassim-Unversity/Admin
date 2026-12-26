@@ -62,7 +62,7 @@ export function IdentityBadge() {
           type="button"
           aria-label={t("badge.open", { who: label })}
           className={cn(
-            "group focus-visible:outline-ring flex h-10 min-w-0 shrink items-center gap-2 rounded-lg ps-1.5 pe-2 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
+            "group focus-visible:outline-ring flex h-10 min-w-0 shrink items-center gap-2 rounded-lg ps-1.5 pe-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
             "hover:bg-surface-2 aria-expanded:bg-surface-2",
           )}
         >

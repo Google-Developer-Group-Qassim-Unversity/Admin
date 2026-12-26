@@ -229,7 +229,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           }
         >
           <Collapsible>
-            <CollapsibleTrigger className="group focus-visible:outline-ring flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-bold outline-none focus-visible:outline-2">
+            <CollapsibleTrigger className="group focus-visible:outline-ring flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-bold focus-visible:outline-2">
               {t("whoOwed")}
               <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
             </CollapsibleTrigger>

@@ -234,7 +234,7 @@ export function Chips<T extends string | number>({
             disabled={disabled}
             onClick={() => onChange(on ? current.filter((x) => x !== o) : [...current, o])}
             className={cn(
-              "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default pointer-coarse:min-h-11",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default pointer-coarse:min-h-11",
               on
                 ? "bg-foreground text-background"
                 : "bg-card text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] enabled:hover:text-foreground enabled:hover:shadow-[inset_0_0_0_1px_var(--line-strong)]",

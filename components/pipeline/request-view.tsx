@@ -312,7 +312,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
           type="button"
           onClick={() => onJump(field)}
           className={cn(
-            "tap-area focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
+            "tap-area focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
             shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
           )}
         >
