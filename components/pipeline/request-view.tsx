@@ -93,6 +93,7 @@ import {
   type Step,
   type StepState,
 } from "@/lib/journey";
+import { ApiRequestError } from "@/lib/api/errors";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
@@ -123,14 +124,15 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
     );
   }
   if (error || !request) {
+    const notTheirs = error instanceof ApiRequestError && error.status === 403;
     return (
       <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FileQuestion />
           </EmptyMedia>
-          <EmptyTitle>{t("notFound")}</EmptyTitle>
-          {error ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
+          <EmptyTitle>{t(notTheirs ? "notYours" : "notFound")}</EmptyTitle>
+          {error && !notTheirs ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
         </EmptyHeader>
         <Button asChild variant="outline">
           <Link href="/events">

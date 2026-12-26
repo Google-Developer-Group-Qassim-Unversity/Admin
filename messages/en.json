@@ -2030,6 +2030,7 @@
     },
     "request": {
       "notFound": "Request not found",
+      "notYours": "This event isn't with your team",
       "back": "Events",
       "untitled": "Untitled event",
       "noDates": "No dates",
