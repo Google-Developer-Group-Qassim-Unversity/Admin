@@ -5,7 +5,8 @@ import { chaptersOf, isNow, type Chapter } from "./journey.ts";
 /**
  * Where an event's ribbon runs. Everything is measured from the side reading starts on, so Arabic only
  * mirrors the drawing. One ribbon goes through every step; between the request and publishing it splits in
- * two, as the work does: Design then Media above, Logistics below.
+ * two, as the work does: Design then Media above, Logistics below. It is level, and bends only where something
+ * happens: the split, the join, and the step happening now.
  */
 
 export interface Spot {
@@ -13,6 +14,8 @@ export interface Spot {
   y: number;
   /** The loop's radius here. */
   r: number;
+  /** In a small group: the height the ribbon keeps, and which side of it a loop stands on. */
+  pass?: { y: number; side: -1 | 1 };
 }
 export interface Layout {
   width: number;
@@ -30,7 +33,7 @@ export interface Layout {
 }
 export type Point = [x: number, y: number];
 
-const TEAMS_SMALL = { design: 0.16, logistics: 0.36, media: 0.56, publish: 0.9 } as const;
+const TEAMS_SMALL = { design: 0.28, logistics: 0.405, media: 0.53 } as const;
 const even = (i: number, of: number) => (i + 0.5) / of;
 
 /** The line in a list row: every group the same width, small. */
@@ -40,29 +43,31 @@ export function rowLayout(line: Line, width: number, height: number): Layout {
   // The heads above the rows are three columns; "prep" stands in for the first two.
   const each = (width - gap * 2) / 3;
   const mid = height / 2;
-  const layout: Layout = { width, height, spots: {}, spans: {}, start: [2, mid], end: [width - 2, mid] };
+  const layout: Layout = { width, height, spots: {}, spans: {}, start: [3, mid], end: [width - 3, mid] };
   let x = 0;
   for (const chapter of chapters) {
     const room = chapter.key === "prep" ? each * 2 + gap : each;
-    small(layout, chapter, x, room, mid, 11, 11);
+    small(layout, line, chapter, x, room, mid, 11, 9, gap);
     x += room + gap;
   }
   return layout;
 }
 
-function small(layout: Layout, { key, steps }: { key: Chapter; steps: Step[] }, x: number, width: number, mid: number, r: number, spread: number) {
+function small(layout: Layout, line: Line, { key, steps }: { key: Chapter; steps: Step[] }, x: number, width: number, mid: number, r: number, spread: number, gap = 0) {
   layout.spans[key] = { x, width };
-  if (key !== "teams") {
-    steps.forEach((step, i) => (layout.spots[step] = { x: x + width * even(i, steps.length), y: mid, r }));
-    return;
-  }
-  for (const step of ["design", "logistics", "media", "publish"] as const) {
-    const y = step === "publish" ? mid : step === "logistics" ? mid + spread : mid - spread;
-    layout.spots[step] = { x: x + width * TEAMS_SMALL[step], y, r };
-  }
-  layout.split = [x - width * 0.06, mid];
-  layout.low = [x + width * 0.56, mid + spread];
-  layout.meet = [x + width * 0.78, mid];
+  const put = (step: Step, at: number, y: number, side: -1 | 1) => {
+    // There is no room to bend here, so a loop stands on the ribbon, which runs on level under it.
+    layout.spots[step] = { x: x + width * at, y: isNow(line[step]) ? y + side * r : y, r, pass: { y, side } };
+  };
+  if (key !== "teams") return steps.forEach((step, i) => put(step, even(i, steps.length), mid, -1));
+  put("design", TEAMS_SMALL.design, mid - spread, -1);
+  put("media", TEAMS_SMALL.media, mid - spread, -1);
+  put("logistics", TEAMS_SMALL.logistics, mid + spread, 1);
+  // As far from the event's first step as those are from each other.
+  put("publish", 0.875 + gap / width, mid, -1);
+  layout.split = [x + width * 0.04, mid];
+  layout.low = [x + width * TEAMS_SMALL.media, mid + spread];
+  layout.meet = [x + width * 0.77, mid];
 }
 
 /** Under this the open group takes the whole width, and the ribbon runs off both edges to the others. */
@@ -80,11 +85,11 @@ export function openLayout(line: Line, open: Chapter, width: number): Layout {
   const teams = open === "teams";
   const top = (narrow ? 0 : TITLES) + 42;
   const mid = teams ? top + 56 : top;
-  const layout: Layout = { width, height: teams ? top + 194 : top + 92, spots: {}, spans: {}, start: [-20, mid + 7], end: [width + 20, mid - 5] };
+  const layout: Layout = { width, height: teams ? top + 194 : top + 92, spots: {}, spans: {}, start: [-20, mid], end: [width + 20, mid] };
   let x = narrow ? -closed * at : pad;
   chapters.forEach((chapter, i) => {
     const room = i === at ? wide : closed;
-    if (i !== at) small(layout, chapter, x, room, mid, 17, 20);
+    if (i !== at) small(layout, line, chapter, x, room, mid, 16, 16);
     else {
       layout.spans[chapter.key] = { x, width: room };
       if (teams) {
@@ -94,7 +99,7 @@ export function openLayout(line: Line, open: Chapter, width: number): Layout {
         put("media", 1, top);
         put("logistics", 0, top + 112);
         put("publish", 2, mid);
-        layout.split = [x - (narrow ? 10 : 4), mid];
+        layout.split = [x + (narrow ? -10 : 0), mid];
         layout.low = [x + column * 1.5, top + 112];
         layout.meet = [x + column * 2.07, mid];
       } else {
@@ -119,7 +124,7 @@ export function between(a: Layout, b: Layout, k: number): Layout {
   const spots: Layout["spots"] = {};
   for (const [step, to] of Object.entries(b.spots) as [Step, Spot][]) {
     const from = a.spots[step] ?? to;
-    spots[step] = { x: n(from.x, to.x), y: n(from.y, to.y), r: n(from.r, to.r) };
+    spots[step] = { ...to, x: n(from.x, to.x), y: n(from.y, to.y), r: n(from.r, to.r) };
   }
   const spans: Layout["spans"] = {};
   for (const [key, to] of Object.entries(b.spans) as [Chapter, { x: number; width: number }][]) {
@@ -132,17 +137,15 @@ export function between(a: Layout, b: Layout, k: number): Layout {
   };
 }
 
-const COLOURS = ["blue", "red", "yellow", "green"] as const;
 export interface Strand {
-  key: string;
-  /** Painted, up to where the event is. */
+  key: "request" | "make" | "place" | "event";
+  /** Painted, up to where the event is. One colour a strand, so it only changes where the work does. */
   done: string;
-  /** The painted part's colours, one a stretch, changing under each step. */
-  from: number;
-  to: number;
-  bands: { offset: number; colour: (typeof COLOURS)[number] }[];
+  colour: "blue" | "red" | "yellow" | "green";
   /** The empty track after it. */
   rest: string;
+  /** A track shows only on its own side of the middle, so neither covers the other where they part and meet. */
+  side?: "above" | "below";
 }
 export interface Loop {
   step: Step;
@@ -150,72 +153,113 @@ export interface Loop {
   d: string;
 }
 
-const f = (v: number) => Math.round(v * 10) / 10;
-const curve = (a: Point, b: Point) => {
-  const middle = f((a[0] + b[0]) / 2);
-  return `C${middle} ${f(a[1])} ${middle} ${f(b[1])} ${f(b[0])} ${f(b[1])}`;
-};
+const f = (v: number) => Math.round(v * 100) / 100;
+const xy = ([x, y]: Point) => `${f(x)} ${f(y)}`;
+const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+/** The steps the paint has reached: done, with everything before them on their track done too. */
+export function painted(line: Line): Set<Step> {
+  const steps = chaptersOf(line).flatMap((c) => c.steps);
+  const before = (step: Step) =>
+    steps.slice(0, steps.indexOf(step)).filter((s) => !(step === "logistics" && s === "design") && !(step === "media" && s === "logistics"));
+  return new Set(steps.filter((step) => [...before(step), step].every((s) => line[s] === "done")));
+}
+
+/** How far along one of the ribbon's bends (0 to 1) it has risen by `share` of its height. */
+function apart(share: number): number {
+  let t = 0;
+  while (t < 0.5 && t * t * (3 - 2 * t) < share) t += 0.01;
+  return 1.5 * t * (1 - t) + t ** 3;
+}
 
 /** The ribbon itself: its strands, and a loop around every step that is happening now. */
-export function drawRibbon(line: Line, layout: Layout, stroke: number, sway: number): { strands: Strand[]; loops: Loop[] } {
+export function drawRibbon(line: Line, layout: Layout, stroke: number): { strands: Strand[]; loops: Loop[] } {
   const { spots } = layout;
-  const strands: Strand[] = [];
   const loops: Loop[] = [];
-  let colour = 0;
+  const reached = painted(line);
 
-  /** One strand through `steps`. `reached`: the event got as far as its start. Says whether it got to its end. */
-  const run = (key: string, start: Point, steps: Step[], end: Point, reached: boolean, via?: Point): boolean => {
-    let [p, painting, done, rest] = [start, reached, "", ""];
-    const cuts = [start[0]];
+  /** Goes through `path`, painting while `on`. */
+  const run = (strand: Omit<Strand, "done" | "rest">, start: Point, path: (Step | Point | "wait")[], on: boolean): Strand => {
+    let [p, done, rest] = [start, "", ""];
+    let tail = false;
     const move = (q: Point) => {
-      if (painting) {
-        done = (done || `M${f(p[0])} ${f(p[1])}`) + curve(p, q);
-        cuts.push(q[0]);
-      } else rest = (rest || `M${f(p[0])} ${f(p[1])}`) + curve(p, q);
+      const half = (p[0] + q[0]) / 2;
+      const [a, b]: Point[] = [[half, p[1]], [half, q[1]]];
+      const curve = (from: Point, c1: Point, c2: Point, to: Point) => ` M${xy(from)}C${xy(c1)} ${xy(c2)} ${xy(to)}`;
+      const add = (all: string, piece: string) => (all ? all + piece.slice(piece.indexOf("C")) : piece.trim());
+      if (on) done = add(done, curve(p, a, b, q));
+      else if (tail) {
+        // Paint that stops short of the next step ends a little past the last one, not on it.
+        const t = Math.min(0.5, (stroke * 1.3) / Math.max(1, q[0] - p[0]));
+        const [ab, bc, cd] = [mix(p, a, t), mix(a, b, t), mix(b, q, t)];
+        const [abc, bcd] = [mix(ab, bc, t), mix(bc, cd, t)];
+        const cut = mix(abc, bcd, t);
+        done = add(done, curve(p, ab, abc, cut));
+        rest = curve(p, a, b, q).trim();
+      } else rest = add(rest, curve(p, a, b, q));
+      tail = false;
       p = q;
     };
-    steps.forEach((step, i) => {
-      const { x, y, r } = spots[step]!;
-      const state = line[step] ?? "later";
-      if (!isNow(state)) {
-        if (state !== "done") painting = false;
-        return move([x, y + (i % 2 ? sway : -sway)]);
+    // Whether the last stretch only ran level, with no step at its end for the paint to go past.
+    let flat = false;
+    for (const stop of path) {
+      // A finished track ends before the join while the other is still going.
+      if (stop === "wait") {
+        if (on) [on, tail] = [false, !flat];
+        continue;
       }
-      // In under the step, around it, and out below: the way the club draws its ribbon.
-      const k = r * 0.56;
-      const under = y + r + stroke * 0.5;
-      move([x + 2, y + r]);
-      const [l, t, o] = [f(x - r), f(y), f(x + r)];
-      loops.push({
-        step, state,
-        d: `M${f(x + 2)} ${f(y + r)}C${f(x + k)} ${f(y + r)} ${o} ${f(y + k)} ${o} ${t}C${o} ${f(y - k)} ${f(x + k)} ${f(y - r)} ${f(x)} ${f(y - r)}C${f(x - k)} ${f(y - r)} ${l} ${f(y - k)} ${l} ${t}`,
-      });
-      painting = false;
-      p = [x + r * 0.55, under];
-      rest += `M${l} ${t}C${l} ${f(y + k * 1.1)} ${f(x - k * 0.6)} ${f(under)} ${f(p[0])} ${f(under)}`;
-    });
-    if (via) move([Math.max(via[0], p[0] + 1), via[1]]);
-    move(end);
-    const [from, to] = [cuts[0], cuts[cuts.length - 1]];
-    const bands = cuts.slice(1).flatMap((cut, i) => {
-      const paint = COLOURS[(colour + i) % 4];
-      const offset = (v: number) => (v - from) / (to - from || 1);
-      return [{ offset: offset(cuts[i]), colour: paint }, { offset: offset(cut), colour: paint }];
-    });
-    strands.push({ key, done, from, to, bands, rest });
-    return painting;
+      if (typeof stop !== "string") {
+        if (stop[0] > p[0]) move(stop);
+        flat = true;
+        continue;
+      }
+      flat = false;
+      const { x, y, r, pass } = spots[stop]!;
+      const state = line[stop] ?? "later";
+      if (!isNow(state)) {
+        if (on && !reached.has(stop)) [on, tail] = [false, !!done];
+        move([x, pass?.y ?? y]);
+        continue;
+      }
+      if (pass) {
+        move([x, pass.y]);
+        const arc = `A${r} ${r} 0 1 ${pass.side === 1 ? 1 : 0}`;
+        const foot: Point = [x, pass.y];
+        loops.push({ step: stop, state, d: `M${xy(foot)}${arc} ${xy([x, pass.y + pass.side * 2 * r])}${arc} ${xy(foot)}` });
+      } else {
+        // In under the step and around it; the empty track closes the circle and leaves from below.
+        move([x, y + r]);
+        loops.push({ step: stop, state, d: `M${xy(p)}A${r} ${r} 0 1 0 ${xy([x - r, y])}` });
+        rest += ` M${xy([x - r, y])}A${r} ${r} 0 0 0 ${xy(p)}`;
+      }
+      on = false;
+    }
+    return { ...strand, done, rest };
   };
 
   const chapters = chaptersOf(line);
-  if (!layout.split) {
-    run("all", layout.start, chapters.flatMap((c) => c.steps), layout.end, true);
-    return { strands, loops };
+  const { split, meet, low, start, end } = layout;
+  if (!split || !meet || !low) {
+    const publish = spots.publish!;
+    const now = isNow(line.publish);
+    const from: Point = [publish.x, publish.pass?.y ?? publish.y + (now ? publish.r : 0)];
+    const past: Point[] = now ? [] : [[from[0] + stroke * 0.8, from[1]]];
+    const request = run({ key: "request", colour: "blue" }, start, ["event", "publish", ...past], true);
+    return { strands: [run({ key: "event", colour: "green" }, from, [...chapters[1].steps, end], reached.has("publish")), request], loops };
   }
-  const sent = run("request", layout.start, chapters[0].steps, layout.split, true);
-  const made = run("make", layout.split, ["design", "media"], layout.meet!, sent);
-  colour = 2;
-  const placed = run("place", layout.split, ["logistics"], layout.meet!, sent, layout.low);
-  colour = 3;
-  run("event", layout.meet!, ["publish", ...chapters[2].steps], layout.end, made && placed);
-  return { strands, loops };
+
+  const sent = reached.has("send");
+  const both = reached.has("media") && reached.has("logistics");
+  const design = spots.design!;
+  const lowTrack: (Step | Point)[] = [[design.x, low[1]], "logistics", low];
+  const make = run({ key: "make", colour: "red", side: "above" }, split, ["design", "media", ...(both ? [] : ["wait" as const]), meet], sent);
+  const place = run({ key: "place", colour: "yellow", side: "below" }, split, [...lowTrack, ...(both ? [] : ["wait" as const]), meet], sent);
+  // The trunk runs on over both tracks to where they are clear of each other, so the split and the join are
+  // each one clean round end. Unpainted, the tracks simply open and close.
+  const clear = apart(stroke / 2 / (low[1] - split[1]));
+  const fork: Point = [split[0] + (design.x - split[0]) * clear, split[1]];
+  const join: Point = [meet[0] - (meet[0] - low[0]) * clear, meet[1]];
+  const request = run({ key: "request", colour: "blue" }, start, [...chapters[0].steps, split, ...(sent ? [fork] : [])], true);
+  const event = run({ key: "event", colour: "green" }, both ? join : meet, [meet, "publish", ...chapters[2].steps, end], both);
+  return { strands: [make, place, request, event], loops };
 }

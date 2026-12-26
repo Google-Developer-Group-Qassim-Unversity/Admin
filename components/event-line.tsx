@@ -24,7 +24,7 @@ import {
 import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect";
 import { STEPS, chaptersOf, isNow, isTeamStep, stepNow, stepsNow, type Chapter, type Line, type Step, type StepState } from "@/lib/journey";
 import { useListFormat } from "@/lib/format";
-import { NARROW, between, drawRibbon, openLayout, rowLayout, type Layout, type Spot } from "@/lib/ribbon";
+import { NARROW, between, drawRibbon, openLayout, painted, rowLayout, type Layout, type Spot } from "@/lib/ribbon";
 import { cn } from "@/lib/utils";
 
 export const STEP_ICON: Record<Step, LucideIcon> = {
@@ -137,9 +137,9 @@ const DRAW_MS = 850;
  * The ribbon, painted up to where the event is. It draws itself when the page opens, and when a step is done
  * only the new stretch is drawn, then the loop closes around where the event is now.
  */
-function Ribbon({ line, layout, rtl, stroke, sway }: { line: Line; layout: Layout; rtl: boolean; stroke: number; sway: number }) {
+function Ribbon({ line, layout, rtl, stroke }: { line: Line; layout: Layout; rtl: boolean; stroke: number }) {
   const id = React.useId();
-  const { strands, loops } = drawRibbon(line, layout, stroke, sway);
+  const { strands, loops } = drawRibbon(line, layout, stroke);
   const svg = React.useRef<SVGSVGElement>(null);
   const drawn = React.useRef(new Map<string, number>());
   const state = JSON.stringify(line);
@@ -151,7 +151,8 @@ function Ribbon({ line, layout, rtl, stroke, sway }: { line: Line; layout: Layou
     let wait = 0;
     let begun = -1;
     const seen = new Set<string>();
-    const paths = [...svg.current.querySelectorAll<SVGPathElement>("[data-draw]")];
+    const order = (key: string) => (key.startsWith("loop") ? 3 : key === "request" ? 0 : key === "event" ? 2 : 1);
+    const paths = [...svg.current.querySelectorAll<SVGPathElement>("[data-draw]")].sort((a, b) => order(a.dataset.draw!) - order(b.dataset.draw!));
     const total = paths.reduce((sum, path) => sum + (path.dataset.draw!.startsWith("loop") ? 0 : path.getTotalLength()), 0) || 1;
     for (const path of paths) {
       const key = path.dataset.draw!;
@@ -162,7 +163,7 @@ function Ribbon({ line, layout, rtl, stroke, sway }: { line: Line; layout: Layou
       if (quiet || length - before < 2) continue;
       const loop = key.startsWith("loop");
       // Loops close together, and so do the two tracks: they are one moment.
-      const group = loop ? 3 : key === "request" || key === "all" ? 0 : key === "event" ? 2 : 1;
+      const group = order(key);
       if (group !== begun) {
         begun = group;
         wait = Math.max(0, ...animations.map((a) => Number(a.effect!.getComputedTiming().endTime)));
@@ -191,19 +192,21 @@ function Ribbon({ line, layout, rtl, stroke, sway }: { line: Line; layout: Layou
   return (
     <svg ref={svg} aria-hidden="true" width={layout.width} height={layout.height} className="pointer-events-none absolute inset-0 overflow-visible">
       <defs>
-        {strands.map((s) =>
-          s.done ? (
-            <linearGradient key={s.key} id={`${id}${s.key}`} gradientUnits="userSpaceOnUse" x1={s.from} x2={s.to} y1="0" y2="0">
-              {s.bands.map((band, i) => (
-                <stop key={i} offset={band.offset} stopColor={`var(--st-${band.colour})`} />
-              ))}
-            </linearGradient>
-          ) : null,
-        )}
+        {/* The empty track is see-through on a coloured page; cut out as one shape, its strands don't show where they cross. */}
+        <mask id={`${id}track`} maskUnits="userSpaceOnUse" x={-40} y={-20} width={layout.width + 80} height={layout.height + 40}>
+          {strands.map((s) => (s.rest ? <path key={s.key} d={s.rest} stroke="white" {...shape} /> : null))}
+        </mask>
+        {layout.meet
+          ? (["above", "below"] as const).map((side) => (
+              <clipPath key={side} id={`${id}${side}`}>
+                <rect x={-40} y={side === "above" ? -200 : layout.meet![1]} width={layout.width + 80} height={200 + (side === "above" ? layout.meet![1] : 0)} />
+              </clipPath>
+            ))
+          : null}
       </defs>
       <g transform={rtl ? `translate(${layout.width} 0) scale(-1 1)` : undefined}>
-        {strands.map((s) => (s.rest ? <path key={s.key} d={s.rest} stroke="var(--track)" {...shape} /> : null))}
-        {strands.map((s) => (s.done ? <path key={s.key} data-draw={s.key} d={s.done} stroke={`url(#${id}${s.key})`} {...shape} /> : null))}
+        <rect x={-40} y={-20} width={layout.width + 80} height={layout.height + 40} fill="var(--track)" mask={`url(#${id}track)`} />
+        {strands.map((s) => (s.done ? <path key={s.key} data-draw={s.key} d={s.done} stroke={`var(--st-${s.colour})`} clipPath={s.side && `url(#${id}${s.side})`} {...shape} /> : null))}
         {loops.map((l) => (
           <path key={l.step} data-draw={`loop-${l.step}`} d={l.d} stroke={`var(--st-${TONE[l.state]})`} {...shape} />
         ))}
@@ -244,6 +247,8 @@ export function EventLine({
   const narrow = !!room && room.width < NARROW;
   const layout = useStretch(room ? openLayout(line, open, room.width) : null, open);
 
+  const reached = painted(line);
+
   const titles = chapters.map((chapter) => {
     const done = chapter.steps.every((step) => line[step] === "done");
     const span = layout?.spans[chapter.key];
@@ -272,7 +277,7 @@ export function EventLine({
       <div ref={box} className="relative" style={{ height: layout?.height ?? 180 }}>
         {room && layout ? (
           <>
-            <Ribbon line={line} layout={layout} rtl={room.rtl} stroke={12} sway={4} />
+            <Ribbon line={line} layout={layout} rtl={room.rtl} stroke={12} />
             {narrow ? null : titles}
             {chapters.map((chapter) => {
               const span = layout.spans[chapter.key]!;
@@ -285,6 +290,7 @@ export function EventLine({
                       step={step}
                       state={line[step] ?? "later"}
                       selected={looking === step}
+                      reached={reached.has(step)}
                       spot={layout.spots[step]!}
                       width={span.width / (chapter.key === "teams" ? 3 : chapter.steps.length)}
                       open={isOpen}
@@ -321,13 +327,14 @@ function StepSpot({
   step,
   state,
   selected,
+  reached,
   spot,
   width,
   open,
   href,
   onSelect,
   note,
-}: LineStep & { step: Step; state: StepState; selected: boolean; spot: Spot; width: number; open: boolean }) {
+}: LineStep & { step: Step; state: StepState; selected: boolean; reached: boolean; spot: Spot; width: number; open: boolean }) {
   const t = useTranslations("journey");
   const word = useStepWord();
   const now = isNow(state);
@@ -335,7 +342,7 @@ function StepSpot({
   if (!open) {
     return (
       <li className="absolute -translate-1/2 rtl:translate-x-1/2" style={place(spot.x, spot.y)}>
-        <span className={cn("grid place-items-center rounded-full", now ? "text-foreground size-5" : "bg-card dark:bg-background size-2.5")}>
+        <span className={cn("grid place-items-center rounded-full", now ? "text-foreground size-5" : reached ? "size-[5px] bg-white" : "bg-ink-3/60 size-[5px]")}>
           {now ? <Icon className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : null}
         </span>
       </li>
@@ -410,22 +417,23 @@ export function RowLine({ line, className }: { line: Line; className?: string })
   const now = stepsNow(line);
   const words = now.length ? t("nowAt", { steps: list(now.map((step) => t(`steps.${step}`))) }) : t(line.wrap === "done" ? "finished" : "notMoving");
   const { ref, room } = useRoom<HTMLDivElement>();
-  const layout = room ? rowLayout(line, room.width, 56) : null;
+  const reached = painted(line);
+  const layout = room ? rowLayout(line, room.width, 64) : null;
   return (
-    <div ref={ref} role="img" aria-label={words} className={cn("relative h-14 min-w-0", className)}>
+    <div ref={ref} role="img" aria-label={words} className={cn("relative h-16 min-w-0", className)}>
       {room && layout ? (
         <>
-          <Ribbon line={line} layout={layout} rtl={room.rtl} stroke={5} sway={1.5} />
+          <Ribbon line={line} layout={layout} rtl={room.rtl} stroke={6} />
           {STEPS.map((step) => {
             const spot = layout.spots[step];
             const Icon = STEP_ICON[step];
             return spot ? (
               <span
                 key={step}
-                className={cn("absolute grid -translate-1/2 place-items-center rounded-full rtl:translate-x-1/2", isNow(line[step]) ? "size-4" : "bg-card dark:bg-background size-[7px]", line[step] === "later" && "shadow-[0_0_0_2px_var(--track)]")}
+                className={cn("absolute grid -translate-1/2 place-items-center rounded-full rtl:translate-x-1/2", isNow(line[step]) ? "size-4" : reached.has(step) ? "size-[3px] bg-white" : "bg-ink-3/60 size-[3px]")}
                 style={place(spot.x, spot.y)}
               >
-                {isNow(line[step]) ? <Icon className="size-3" strokeWidth={2.6} /> : null}
+                {isNow(line[step]) ? <Icon className="size-2.5" strokeWidth={2.6} /> : null}
               </span>
             ) : null;
           })}
