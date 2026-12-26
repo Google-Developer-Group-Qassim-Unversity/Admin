@@ -26,8 +26,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#101f3f" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f6fd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d142b" },
   ],
 };
 
@@ -42,7 +42,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
-        {["PlexArabic-arabic-400", "PlexArabic-arabic-700", "PlexArabic-latin-400", "PlexArabic-latin-700"].map((font) => (
+        {["GoogleSans-400-700", "Tajawal-500", "Tajawal-700", "Tajawal-800"].map((font) => (
           <link key={font} rel="preload" as="font" type="font/woff2" href={`/fonts/${font}.woff2`} crossOrigin="anonymous" />
         ))}
       </head>
@@ -50,7 +50,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
+            defaultTheme="light"
             enableSystem
             disableTransitionOnChange
           >

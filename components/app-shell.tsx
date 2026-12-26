@@ -32,12 +32,13 @@ import { AuthButton } from "@/components/auth-button";
 import { GdgLogo } from "@/components/brand-mark";
 import { IdentityBadge } from "@/components/identity-badge";
 import { Count } from "@/components/gdg";
-import { TitleSlotContext } from "@/components/page-title";
 import { CommandPalette } from "@/components/command-palette";
 import { LanguageSegmented, LanguageToggle } from "@/components/language-toggle";
 import { NotificationBell } from "@/components/pipeline/notification-bell";
 import { ThemeSegmented, ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { FOCUS } from "@/components/ui/styles";
 import {
   Sheet,
   SheetContent,
@@ -176,10 +177,10 @@ function NavLinks() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-lg px-1.5 text-[16px] transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                  active ? "bg-sidebar-accent text-foreground font-bold" : "text-ink-2 hover:text-foreground hover:bg-surface-3/60 font-medium",
+                  active ? "bg-sidebar-accent text-foreground font-bold shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground hover:bg-surface-3 font-medium",
                 )}
               >
-                <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center", active ? "text-blue" : "text-ink-3")}>
+                <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center rounded-full", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
                   <Icon className="size-[19px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{t(item.key)}</span>
@@ -221,7 +222,7 @@ function useWaiting(): Record<string, number> {
 const BOOK_HREF = "/pipeline?book=1";
 
 const BRAND_LINK =
-  "hover:bg-surface-3/60 focus-visible:outline-ring rounded-lg transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2";
+  "hover:bg-surface-3 focus-visible:outline-ring rounded-lg transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2";
 
 /** The logo and the club's name: one link home. */
 function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigate?: () => void }) {
@@ -242,7 +243,7 @@ function Sidebar() {
   const { can } = useAccess();
 
   return (
-    <aside className="bg-sidebar z-[41] w-[256px] shrink-0 max-lg:hidden">
+    <aside className="bg-sidebar border-sidebar-border z-[41] w-[256px] shrink-0 border-e max-lg:hidden">
       <div className="sticky top-0 flex h-svh flex-col gap-5 px-4 pt-6 pb-4">
       <BrandBlock size="lg" />
       {can("pipeline.request") ? (
@@ -291,7 +292,7 @@ function useMobileNav(slots: number) {
 function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; label: string; active: boolean; count?: number }) {
   return (
     <>
-      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "bg-blue-soft text-blue-ink" : "text-ink-3")}>
+      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
         <Icon className="size-5" strokeWidth={2.1} />
         {count > 0 ? (
           <Count tone="yellow" className="ring-card absolute -top-1 -end-0.5 h-[18px] min-w-[18px] px-1 ring-2">
@@ -380,7 +381,6 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
   return (
     <SheetContent
       side="bottom"
-      closeLabel={tc("actions.close")}
       className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-4xl border-t-0 p-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
       <SheetHeader className="px-3 pt-3 pb-4">
@@ -403,10 +403,10 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "active:bg-surface-2 flex min-h-13 items-center gap-2 rounded-2xl px-1.5 text-[15px] transition-colors",
-                    active ? "bg-surface-2 text-foreground font-extrabold" : "text-ink-2 font-bold",
+                    active ? "bg-surface-2 text-foreground font-bold" : "text-ink-2 font-bold",
                   )}
                 >
-                  <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center", active ? "text-blue" : "text-ink-3")}>
+                  <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center rounded-full", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
                     <Icon className="size-[19px]" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">{t(item.key)}</span>
@@ -432,44 +432,33 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
   );
 }
 
-function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef: React.Ref<HTMLDivElement> }) {
+/** Only what is the same on every page. A page's title and its actions are on the page. */
+function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
   const t = useTranslations("nav");
-  const pathname = usePathname();
-
-  const current = activeNavItem(pathname);
 
   return (
     <header className="bg-background sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-20 lg:ps-7 lg:pe-7">
+      <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-18 lg:px-7">
         <Link href="/" className={cn(BRAND_LINK, "grid h-11 min-w-11 shrink-0 place-items-center lg:hidden")} aria-label={t("goHome")}>
           <GdgLogo height={24} priority />
         </Link>
 
-        {/* Filled by the page's `PageTitle`. Until then, the section's name. */}
-        <div ref={titleRef} className="peer flex min-w-0 flex-1 items-center gap-4 empty:hidden max-lg:not-has-[a:only-child]:hidden" />
-        <span className="min-w-0 flex-1 truncate text-[25px] font-extrabold peer-[:not(:empty)]:hidden max-lg:hidden">
-          {current ? t(current.key) : t("brand")}
-        </span>
-        <span className="flex-1 lg:hidden" aria-hidden="true" />
-
         <button
           type="button"
           onClick={onOpenSearch}
-          className="bg-surface-2 text-ink-3 hover:bg-surface-3 focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 xl:flex"
+          className={cn(FOCUS, "bg-card border-line text-ink-3 hover:border-line-strong hover:text-ink-2 hidden h-11 w-full max-w-[360px] cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-start text-[15px] font-medium transition-colors md:flex")}
         >
-          <Search className="size-[17px] shrink-0" />
-          <span className="flex-1 truncate">{t("searchShort")}</span>
-          <kbd dir="ltr" className="font-sans text-xs font-medium">
+          <Search className="size-[18px] shrink-0" aria-hidden="true" />
+          <span className="flex-1 truncate">{t("searchPlaceholder")}</span>
+          <kbd dir="ltr" aria-hidden="true" className="bg-surface-2 text-ink-2 rounded-sm px-1.5 py-0.5 font-sans text-xs leading-4 font-medium">
             ⌘K
           </kbd>
-          <span className="sr-only">{t("searchPlaceholder")}</span>
         </button>
+        <span className="flex-1" aria-hidden="true" />
 
-        {/* Until the bar is wide enough, search is a button so the title keeps its room. */}
-        <Button variant="ghost" size="icon" className="xl:hidden" onClick={onOpenSearch}>
+        <IconButton label={t("searchPlaceholder")} className="md:hidden" onClick={onOpenSearch}>
           <Search className="size-5" />
-          <span className="sr-only">{t("searchPlaceholder")}</span>
-        </Button>
+        </IconButton>
         <div className="hidden items-center gap-1 md:flex">
           <LanguageToggle />
           <ThemeToggle />
@@ -502,7 +491,6 @@ function PageAccess({ pathname, children }: { pathname: string; children: React.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = React.useState(false);
-  const [titleSlot, setTitleSlot] = React.useState<HTMLDivElement | null>(null);
 
   const minimal = MINIMAL_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
@@ -529,11 +517,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar onOpenSearch={() => setSearchOpen(true)} titleRef={setTitleSlot} />
-          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-1 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pb-12">
-            <TitleSlotContext value={titleSlot}>
-              <PageAccess pathname={pathname}>{children}</PageAccess>
-            </TitleSlotContext>
+          <Topbar onOpenSearch={() => setSearchOpen(true)} />
+          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pb-12">
+            <PageAccess pathname={pathname}>{children}</PageAccess>
           </main>
         </div>
       </div>

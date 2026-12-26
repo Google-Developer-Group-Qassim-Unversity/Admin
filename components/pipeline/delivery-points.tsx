@@ -10,6 +10,7 @@ import { FormSection } from "@/components/pipeline/form-kit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useSetTemplate, useTickExtra } from "@/hooks/use-pipeline";
 import { isolate, useFormatters } from "@/lib/format";
@@ -73,9 +74,9 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
   const percent = points.max ? Math.round((points.earned / points.max) * 100) : 0;
 
   return (
-    <section
+    <Card
       aria-labelledby={`kpi-${team}`}
-      className="bg-card ring-line flex min-w-0 flex-col gap-3 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5"
+      className="flex min-w-0 flex-col gap-3 px-4 pt-3 pb-4 sm:px-5"
     >
       <div className="border-line flex items-start justify-between gap-2.5 border-b pb-2">
         <h3 id={`kpi-${team}`} className="text-base font-bold">
@@ -112,7 +113,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
             ? t("note.counted", { team: isolate(tt(team)), date: locks ?? "" })
             : t("note.later", { team: isolate(tt(team)), date: locks ?? "" })}
       </p>
-    </section>
+    </Card>
   );
 }
 
@@ -220,7 +221,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
   };
 
   return (
-    <div className="bg-card ring-line flex flex-col gap-4 rounded-xl p-4 ring-1 sm:p-6">
+    <Card as="div" className="flex flex-col gap-4 p-4 sm:p-6">
       <FormSection
         title={t(`${team}.title`)}
         description={canTick ? t(`${team}.hint`) : locked ? t("locked") : t(`${team}.read`)}
@@ -273,7 +274,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
           })}
         </ul>
       </FormSection>
-    </div>
+    </Card>
   );
 }
 
@@ -377,8 +378,8 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
             aria-label={t("linkLabel")}
             className="min-w-0 flex-[1_1_240px]"
           />
-          <Button type="submit" disabled={set.isPending}>
-            {set.isPending ? <Loader2 className="animate-spin" /> : null}
+          <Button loading={set.isPending} type="submit" disabled={set.isPending}>
+
             {t("addLink")}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setLinking(false)}>
@@ -402,8 +403,8 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
               e.target.value = "";
             }}
           />
-          <Button variant="outline" disabled={set.isPending} onClick={() => input.current?.click()}>
-            {set.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+          <Button loading={set.isPending} variant="outline" disabled={set.isPending} onClick={() => input.current?.click()}>
+            <Upload />
             {t("upload")}
           </Button>
           <Button variant="outline" disabled={set.isPending} onClick={() => setLinking(true)}>

@@ -530,18 +530,14 @@ export function SendCustomEmailDialog({
                 compact
               />
               <Button
+                loading={testMutation.isPending}
                 type="button"
                 variant="secondary"
                 onClick={handleTestSubmit}
                 disabled={isTestDisabled}
                 className="w-full"
               >
-                {testMutation.isPending ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {t("sendingTest")}
-                  </>
-                ) : (
+                {testMutation.isPending ? t("sendingTest") : (
                   <>
                     <Mail />
                     {t("sendTest", { count: validTestRecipients.length })}
@@ -555,13 +551,8 @@ export function SendCustomEmailDialog({
             <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isBusy}>
               {tc("cancel")}
             </Button>
-            <Button onClick={handleSubmit} disabled={isSubmitDisabled}>
-              {sendMutation.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("sending")}
-                </>
-              ) : (
+            <Button loading={sendMutation.isPending} onClick={handleSubmit} disabled={isSubmitDisabled}>
+              {sendMutation.isPending ? t("sending") : (
                 <>
                   <Send />
                   {t("send", { count: validRecipients.length })}

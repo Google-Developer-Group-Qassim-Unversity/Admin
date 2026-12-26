@@ -12,7 +12,6 @@ import {
   ExternalLink,
   Eye,
   Globe,
-  Loader2,
   Lock,
   RotateCcw,
   Route,
@@ -38,6 +37,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { EventAction } from "@/components/event-action";
 import type { StateTone } from "@/components/gdg";
 import {
@@ -50,7 +51,6 @@ import { useAccess } from "@/hooks/use-access";
 import { resolveEffectiveRegistration, resolveEventPhase } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { config } from "@/lib/config";
-import { cn } from "@/lib/utils";
 import type { Event, GoogleFormData, RegistrationStatus } from "@/lib/api-types";
 
 interface PublishItemProps {
@@ -243,17 +243,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       return (
         <>
           <Button
+            loading={pendingAction === "restorePublish"}
             variant="default"
             className="flex-1 sm:flex-none"
             disabled={isBusy}
             onClick={() => handlePublish()}
           >
-            {pendingAction === "restorePublish" ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("restoring")}
-              </>
-            ) : (
+            {pendingAction === "restorePublish" ? t("restoring") : (
               <>
                 <RotateCcw />
                 {t("restoreAndPublish")}
@@ -261,17 +257,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
             )}
           </Button>
           <Button
+            loading={pendingAction === "restoreDraft"}
             variant="outline"
             className="bg-card flex-1 sm:flex-none"
             disabled={isBusy}
             onClick={handleUnpublish}
           >
-            {pendingAction === "restoreDraft" ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("restoring")}
-              </>
-            ) : (
+            {pendingAction === "restoreDraft" ? t("restoring") : (
               <>
                 <Undo2 />
                 {t("restoreAsDraft")}
@@ -285,17 +277,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     if (event.status === "draft") {
       return (
         <Button
+          loading={pendingAction === "publishOpen" || pendingAction === "publishOnly"}
           variant="default"
           className="flex-1 sm:flex-none"
           disabled={isBusy}
           onClick={() => handlePublish(requiresRegistration ? true : undefined)}
         >
-          {pendingAction === "publishOpen" || pendingAction === "publishOnly" ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {t("publishing")}
-            </>
-          ) : (
+          {pendingAction === "publishOpen" || pendingAction === "publishOnly" ? t("publishing") : (
             <>
               <Globe />
               {requiresRegistration ? t("publishAndOpen") : t("publishEvent")}
@@ -341,16 +329,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     if (effectiveReg === "open") {
       return (
         <Button
+          loading={pendingAction === "reg"}
           className="flex-1 sm:flex-none"
           disabled={isBusy}
           onClick={() => handleRegistrationStatus("closed")}
         >
-          {pendingAction === "reg" ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {tr("updating")}
-            </>
-          ) : (
+          {pendingAction === "reg" ? tr("updating") : (
             <>
               <Lock />
               {tr("closeNow")}
@@ -362,16 +346,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
     return (
       <Button
+        loading={pendingAction === "reg"}
         className="flex-1 sm:flex-none"
         disabled={isBusy}
         onClick={() => handleRegistrationStatus("open")}
       >
-        {pendingAction === "reg" ? (
-          <>
-            <Loader2 className="animate-spin" />
-            {tr("updating")}
-          </>
-        ) : (
+        {pendingAction === "reg" ? tr("updating") : (
           <>
             <Unlock />
             {effectiveReg === "not_open" ? tr("openRegistration") : tr("reopenRegistration")}
@@ -401,21 +381,18 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
   const actions = (
     <>
               {showPrimary ? renderPrimaryAction() : null}
-  
+
               {showOverflowMenu ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
+                    <IconButton
+                      label={t("moreActions")}
                       variant="outline"
-                      size="icon"
                       disabled={isBusy}
-                      aria-label={t("moreActions")}
-                      title={t("moreActions")}
-                      className="shrink-0"
+
                     >
                       <Ellipsis />
-                    </Button>
+                    </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     {event.status === "draft" && requiresRegistration ? (
@@ -424,7 +401,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                         {t("publishOnly")}
                       </DropdownMenuItem>
                     ) : null}
-  
+
                     {event.status === "published" && phase === "live" && requiresRegistration ? (
                       <DropdownMenuItem
                         onClick={() => handleRegistrationStatus(effectiveReg === "open" ? "closed" : "open")}
@@ -433,7 +410,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                         {effectiveReg === "open" ? tr("closeNow") : tr("openRegistration")}
                       </DropdownMenuItem>
                     ) : null}
-  
+
                     {event.status === "published" ? (
                       <>
                         <DropdownMenuItem onClick={() => setUnpublishDialogOpen(true)}>
@@ -463,7 +440,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
             {pastDate}
           </EventAction>
         ) : (
-          <section aria-labelledby="manage-publication" className="panel flex flex-col gap-3">
+          <Card aria-labelledby="manage-publication" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div className="min-w-0 flex-1 basis-60">
                 <h2 id="manage-publication" className="text-[19px] leading-snug font-bold">
@@ -476,7 +453,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
               <div className="flex flex-wrap items-center gap-2 empty:hidden max-sm:w-full">{actions}</div>
             </div>
             {pastDate}
-          </section>
+          </Card>
         )
       )}
 
@@ -494,13 +471,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={unpublishEvent.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button onClick={handleUnpublish} disabled={unpublishEvent.isPending}>
-              {unpublishEvent.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("unpublishing")}
-                </>
-              ) : (
+            <Button loading={unpublishEvent.isPending} onClick={handleUnpublish} disabled={unpublishEvent.isPending}>
+              {unpublishEvent.isPending ? t("unpublishing") : (
                 <>
                   <Undo2 />
                   {t("moveToDraft")}
@@ -534,13 +506,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelEvent.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button variant="danger" onClick={handleCancel} disabled={cancelEvent.isPending}>
-              {cancelEvent.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("cancelling")}
-                </>
-              ) : (
+            <Button loading={cancelEvent.isPending} variant="danger" onClick={handleCancel} disabled={cancelEvent.isPending}>
+              {cancelEvent.isPending ? t("cancelling") : (
                 <>
                   <Ban />
                   {t("cancelConfirmButton")}

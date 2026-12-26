@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, HardDrive } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import { Chip } from '@/components/ui/chip';
 import { useDriveStorageQuota } from '@/hooks/use-event';
 import { formatBytes } from '@/lib/utils';
 
@@ -40,8 +40,8 @@ export function DriveStorageBadge({ className }: DriveStorageBadgeProps) {
         : formattedUsage;
 
   return (
-    <Badge
-      variant={isWarning ? 'yellow' : 'secondary'}
+    <Chip
+      tone={isWarning ? "yellow" : "neutral"}
       title={tooltipTitle}
       className={`gap-1.5 text-xs tabular shrink-0 transition-colors ${
         isWarning
@@ -58,6 +58,6 @@ export function DriveStorageBadge({ className }: DriveStorageBadgeProps) {
       {isWarning && percentage != null && (
         <span className="text-[11px] max-sm:text-xs font-bold opacity-90">({Math.round(percentage)}%)</span>
       )}
-    </Badge>
+    </Chip>
   );
 }

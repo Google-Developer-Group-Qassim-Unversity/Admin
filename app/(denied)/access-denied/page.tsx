@@ -6,9 +6,10 @@ import { SignOutButton, useUser } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 
 import { MessageShell } from "@/components/entry-shell";
-import { ShapeRow } from "@/components/shapes";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { isolate } from "@/lib/format";
+import { Faces } from "@/components/flood-card";
 
 /**
  * Where the middleware sends anyone it will not let in.
@@ -42,10 +43,10 @@ export default function AccessDeniedPage() {
           </>
         }
       >
-        <div className="panel mt-6 w-full p-5! text-start">
+        <Card as="div" className="mt-6 w-full p-5! text-start">
           <h2 className="text-[17px] font-extrabold">{t("notStaff.askTitle")}</h2>
           <p className="text-ink-2 mt-1 text-[15px] leading-relaxed">{t("notStaff.ask")}</p>
-        </div>
+        </Card>
       </Message>
     );
   }
@@ -81,7 +82,7 @@ export default function AccessDeniedPage() {
 function Message({ title, description, actions, children }: { title: string; description: string; actions: React.ReactNode; children?: React.ReactNode }) {
   return (
     <MessageShell>
-      <ShapeRow className="w-52" />
+      <Faces mood="lost" className="h-28" />
       <h1 className="mt-7 text-[34px] leading-tight font-black text-balance">{title}</h1>
       <p className="text-ink-2 mt-2 text-[17px] leading-relaxed text-pretty [overflow-wrap:anywhere]">{description}</p>
       {children}

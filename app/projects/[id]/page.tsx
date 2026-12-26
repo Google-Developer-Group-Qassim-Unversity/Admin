@@ -11,7 +11,6 @@ import { FloodCard } from "@/components/flood-card";
 import { FormActions } from "@/components/form-actions";
 import { Fact, RowsSkeleton } from "@/components/gdg";
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
-import { ListCard } from "@/components/list-card";
 import { PageHeader } from "@/components/page-header";
 import { DecisionDialog, DeleteProjectDialog } from "@/components/projects/decision-dialogs";
 import { LoadError } from "@/components/projects/load-error";
@@ -20,6 +19,7 @@ import { PROJECT_TONE, StatePill } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Card } from "@/components/ui/card";
 import { useProject, useProjectChange, type ProjectChange } from "@/hooks/use-projects";
 import type { AdminProject } from "@/lib/api-types";
 import { ApiRequestError, errorMessage } from "@/lib/api/errors";
@@ -46,9 +46,9 @@ export default function ProjectPage() {
 
   if (query.isPending) {
     return (
-      <ListCard className="px-4" aria-busy="true">
+      <Card as="div" flush className="px-4" aria-busy="true">
         <RowsSkeleton rows={5} />
-      </ListCard>
+      </Card>
     );
   }
   if (!query.data) {
@@ -162,7 +162,7 @@ function State({ project, children }: { project: AdminProject; children: React.R
 function Body({ project }: { project: AdminProject }) {
   const t = useTranslations("projects");
   return (
-    <article className="bg-card border-line flex flex-col gap-6 rounded-xl border p-4 sm:p-6">
+    <Card as="article" className="flex flex-col gap-6 p-4 sm:p-6">
       {project.images.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {project.images.map((image, index) => (
@@ -205,7 +205,7 @@ function Body({ project }: { project: AdminProject }) {
           </ul>
         </section>
       ) : null}
-    </article>
+    </Card>
   );
 }
 
@@ -238,7 +238,7 @@ function Facts({ project }: { project: AdminProject }) {
       </a>
     );
   return (
-    <dl className="bg-card border-line grid grid-cols-[max-content_1fr] rounded-xl border px-4 py-2 [&>:nth-last-child(-n+2)]:border-b-0">
+    <Card as="dl" className="grid grid-cols-[max-content_1fr] px-4 py-2 [&>:nth-last-child(-n+2)]:border-b-0">
       <Fact term={t("facts.owner")}>{profile(project.owner.id, project.owner_full_name)}</Fact>
       {project.teammates.length ? (
         <Fact term={t("facts.teammates")}>
@@ -259,7 +259,7 @@ function Facts({ project }: { project: AdminProject }) {
           <span className="tabular">{fmt.dateTime(last.submitted_at)}</span>
         </Fact>
       ) : null}
-    </dl>
+    </Card>
   );
 }
 
@@ -284,7 +284,7 @@ function Controls({
   if (!can.hide && !can.feature && !can.delete) return null;
 
   return (
-    <section aria-label={t("controls")} className="bg-card border-line divide-line divide-y rounded-xl border px-4">
+    <Card aria-label={t("controls")} className="divide-line divide-y px-4">
       {can.hide ? (
         <div className="flex min-h-14 items-center justify-between gap-4">
           <Label htmlFor="visible" className="flex-1 py-4 text-[15px]">
@@ -324,7 +324,7 @@ function Controls({
           {t("saving")}
         </span>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

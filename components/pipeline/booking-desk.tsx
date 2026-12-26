@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Ban, CalendarCheck, CalendarX2, Hand, Loader2, Send } from "lucide-react";
+import { ArrowLeft, Ban, CalendarCheck, CalendarX2, Hand, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { FloodCard, type FloodTone } from "@/components/flood-card";
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAskException, useBookingExceptions } from "@/hooks/use-booking-exceptions";
 import { useNow } from "@/hooks/use-now";
@@ -35,7 +36,7 @@ function Desk({ calendar, panel, answered }: { calendar: React.ReactNode; panel:
   }, [answered]);
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="panel p-3! sm:p-5!">{calendar}</section>
+      <Card className="p-3! sm:p-5!">{calendar}</Card>
       <div ref={ref} aria-live="polite" className="scroll-mb-28 lg:sticky lg:top-24">
         {panel}
       </div>
@@ -50,7 +51,7 @@ function Panel({ tone, title, children }: { tone?: FloodTone; title: React.React
       {children}
     </div>
   );
-  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <section className="bg-card border-line rounded-4xl border">{body}</section>;
+  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <Card flush >{body}</Card>;
 }
 
 /** The picked days as they'd be torn off a wall calendar. */
@@ -192,8 +193,8 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
       <DayTiles days={days} />
       {pickDepartment}
       <p className="text-[16px] leading-relaxed font-medium text-pretty">{t.rich("book.means", { when: until, b: (c) => <b>{c}</b> })}</p>
-      <Button size="xl" onClick={onBook} disabled={!departmentId || book.isPending}>
-        {book.isPending ? <Loader2 className="animate-spin" /> : <CalendarCheck />}
+      <Button loading={book.isPending} size="xl" onClick={onBook} disabled={!departmentId || book.isPending}>
+        <CalendarCheck />
         {t("book.button")}
       </Button>
     </Panel>
@@ -295,8 +296,8 @@ function Refused({
       )}
       {!past && closed && can("pipeline.bans") ? (
         // Nobody books over a closed day, whoever they are: whoever may open it does that first.
-        <Button size="xl" onClick={reopen} disabled={ban.isPending}>
-          {ban.isPending ? <Loader2 className="animate-spin" /> : <CalendarCheck />}
+        <Button loading={ban.isPending} size="xl" onClick={reopen} disabled={ban.isPending}>
+          <CalendarCheck />
           {t("reopen")}
         </Button>
       ) : !past && canAsk ? (
@@ -363,8 +364,8 @@ function AskPanel({
           </div>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="xl" disabled={!reason.trim() || !!waiting || ask.isPending} className="flex-1">
-            {ask.isPending ? <Loader2 className="animate-spin" /> : <Send className="rtl:-scale-x-100" />}
+          <Button loading={ask.isPending} type="submit" size="xl" disabled={!reason.trim() || !!waiting || ask.isPending} className="flex-1">
+            <Send className="rtl:-scale-x-100" />
             {t("send")}
           </Button>
           <Button type="button" size="xl" variant="ghost" onClick={() => onDone(false)}>
@@ -440,8 +441,8 @@ export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
                 <Label htmlFor="close-reason">{t("close.why")}</Label>
                 <Input id="close-reason" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={t("close.placeholder")} className="bg-surface" />
               </div>
-              <Button type="submit" size="xl" disabled={!reason.trim() || ban.isPending}>
-                {ban.isPending ? <Loader2 className="animate-spin" /> : <Ban />}
+              <Button loading={ban.isPending} type="submit" size="xl" disabled={!reason.trim() || ban.isPending}>
+                <Ban />
                 {t("close.button")}
               </Button>
             </form>

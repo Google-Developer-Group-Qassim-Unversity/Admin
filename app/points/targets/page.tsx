@@ -3,13 +3,15 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
-import { ListCard } from "@/components/list-card";
-import { EmptyLine, RowsSkeleton } from "@/components/gdg";
+import { RowsSkeleton } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useApi } from "@/lib/api/client";
 import { isolate, useFormatters, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -54,27 +56,21 @@ export default function MonthlyTargetsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("previous")}
-            title={dirty ? t("unsaved") : undefined}
+          <IconButton
+            label={t("previous")}
             disabled={dirty}
             onClick={() => setMonth((m) => shiftMonth(m, -1))}
           >
             <ChevronLeft className="rtl:-scale-x-100" />
-          </Button>
+          </IconButton>
           <h2 className="min-w-[9ch] text-center text-[21px] leading-tight font-extrabold">{monthName}</h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("next")}
-            title={dirty ? t("unsaved") : undefined}
+          <IconButton
+            label={t("next")}
             disabled={isCurrent || dirty}
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
           >
             <ChevronRight className="rtl:-scale-x-100" />
-          </Button>
+          </IconButton>
         </div>
         {query.data ? <SetLine data={query.data} /> : null}
       </div>
@@ -82,7 +78,7 @@ export default function MonthlyTargetsPage() {
       {query.isPending ? (
         <RowsSkeleton rows={6} />
       ) : query.isError ? (
-        <EmptyLine>{query.error instanceof Error ? query.error.message : t("failed")}</EmptyLine>
+        <EmptyState>{query.error instanceof Error ? query.error.message : t("failed")}</EmptyState>
       ) : (
         <TargetsForm key={`${month}-${query.data.set_at ?? ""}`} data={query.data} monthName={monthName} onDirty={setDirty} />
       )}
@@ -139,8 +135,8 @@ function TargetsForm({
     onError: (error) => toast.error(error instanceof Error ? error.message : t("failed")),
   });
 
-  if (data.semester_hijri_code == null) return <EmptyLine>{t("noSemester")}</EmptyLine>;
-  if (!data.departments.length) return <EmptyLine>{t("empty")}</EmptyLine>;
+  if (data.semester_hijri_code == null) return <EmptyState>{t("noSemester")}</EmptyState>;
+  if (!data.departments.length) return <EmptyState>{t("empty")}</EmptyState>;
 
   const parsed = data.departments.map((d) => {
     const raw = (values[d.department_id] ?? "").trim();
@@ -160,7 +156,7 @@ function TargetsForm({
 
   return (
     <>
-      <ListCard className="max-w-[720px]">
+      <Card as="div" flush className="max-w-[720px]">
       <ul className="flex flex-col">
         {data.departments.map((d, i) => {
           const name = locale === "ar" ? d.ar_name : d.name;
@@ -205,10 +201,10 @@ function TargetsForm({
           );
         })}
       </ul>
-      </ListCard>
+      </Card>
       <div className="flex max-w-[720px] flex-wrap items-center gap-3">
-        <Button onClick={onSave} disabled={save.isPending}>
-          {save.isPending ? <Loader2 className="animate-spin" /> : null}
+        <Button loading={save.isPending} onClick={onSave} disabled={save.isPending}>
+
           {t("save", { month: monthName })}
         </Button>
         {dirty ? (

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useAuth } from "@clerk/nextjs";
-import { ExternalLink, Loader2, Upload, CheckCircle } from "lucide-react";
+import { ExternalLink, Upload, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -23,11 +23,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Chip } from "@/components/ui/chip";
 import { config } from "@/lib/config";
 
 import {
@@ -217,13 +217,8 @@ export function BatchImportDialog({
             </div>
 
             {!isVerified ? (
-              <Button onClick={handleVerify} disabled={isVerifying || !token.trim()} className="w-full sm:w-auto">
-                {isVerifying ? (
-                  <>
-                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                    {tb("verifying")}
-                  </>
-                ) : (
+              <Button loading={isVerifying} onClick={handleVerify} disabled={isVerifying || !token.trim()} className="w-full sm:w-auto">
+                {isVerifying ? tb("verifying") : (
                   <>
                     <CheckCircle className="me-2 h-4 w-4" />
                     {tb("verifyToken")}
@@ -232,11 +227,8 @@ export function BatchImportDialog({
               </Button>
             ) : (
               <>
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">{tb("tokenMetadata")}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0">
+                <Card className="space-y-3">
+                    <h3 className="text-[17px] font-bold">{tb("tokenMetadata")}</h3>
                     <div className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
                       <div className="flex justify-between items-center">
                         <span className="text-ink-2">{tb("rowCount")}</span>
@@ -244,9 +236,9 @@ export function BatchImportDialog({
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-ink-2">{tb("valid")}</span>
-                        <Badge variant={isValidData ? "green" : "destructive"}>
+                        <Chip tone={isValidData ? "green" : "red"}>
                           {isValidData ? tb("yes") : tb("no")}
-                        </Badge>
+                        </Chip>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-ink-2">{tb("validatedAt")}</span>
@@ -269,7 +261,6 @@ export function BatchImportDialog({
                         </div>
                       </div>
                     )}
-                  </CardContent>
                 </Card>
 
                 {!isValidData && (
@@ -288,7 +279,7 @@ export function BatchImportDialog({
                       <Label>
                         {tb("preview", { count: verifiedRows.length })}
                       </Label>
-                      <Card className="p-0 overflow-hidden">
+                      <Card flush>
                         <ScrollArea className="h-48">
                           {/* Phones: one stacked row per member instead of a
                               four-column table that would scroll sideways. */}
@@ -360,13 +351,8 @@ export function BatchImportDialog({
                 {tb("reset")}
               </Button>
               {isValidData && (
-                <Button onClick={handleSubmit} disabled={batchMutation.isPending} className="w-full sm:w-auto">
-                  {batchMutation.isPending ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {t("importing")}
-                    </>
-                  ) : (
+                <Button loading={batchMutation.isPending} onClick={handleSubmit} disabled={batchMutation.isPending} className="w-full sm:w-auto">
+                  {batchMutation.isPending ? t("importing") : (
                     <>
                       <Upload className="me-2 h-4 w-4" />
                       {t("importButton", { count: verifiedRows?.length ?? 0 })}
@@ -395,24 +381,20 @@ export function BatchImportDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
-            <Card size="sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">{tb("members")}</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
+            <Card className="flex flex-col gap-3 sm:p-4">
+              <h3 className="font-bold">{tb("members")}</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">{tb("created")}</span>
-                    <Badge variant="green" className="tabular">
+                    <Chip tone="green" className="tabular">
                       {summaryDialog?.created_count ?? 0}
-                    </Badge>
+                    </Chip>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">{t("existing")}</span>
                     <span className="font-medium">{summaryDialog?.existing_count ?? 0}</span>
                   </div>
                 </div>
-              </CardContent>
             </Card>
             {(summaryDialog?.failed_count ?? 0) > 0 && (
               <Alert variant="destructive">

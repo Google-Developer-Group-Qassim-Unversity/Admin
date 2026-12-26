@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -91,8 +90,8 @@ export function DecisionDialog({
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {tc("cancel")}
             </Button>
-            <Button type="submit" disabled={busy || tooShort}>
-              {busy ? <Loader2 className="animate-spin" /> : null}
+            <Button loading={busy} type="submit" disabled={busy || tooShort}>
+
               {t(shown)}
             </Button>
           </DialogFooter>
@@ -126,6 +125,7 @@ export function DeleteProjectDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remove.isPending}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
+            loading={remove.isPending}
             disabled={remove.isPending}
             onClick={(event) => {
               event.preventDefault();
@@ -138,7 +138,7 @@ export function DeleteProjectDialog({
               });
             }}
           >
-            {remove.isPending ? <Loader2 className="animate-spin" /> : null}
+
             {t("delete")}
           </AlertDialogAction>
         </AlertDialogFooter>

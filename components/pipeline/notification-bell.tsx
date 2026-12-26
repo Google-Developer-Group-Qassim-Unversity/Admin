@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
 import { usePipelineNotifications, useReadNotifications } from "@/hooks/use-pipeline";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
 import type { NotificationKind, NotificationScope } from "@/lib/pipeline-types";
 import { useTimeAgo } from "@/lib/format";
 
@@ -110,7 +110,7 @@ function NotificationPopover() {
         </div>
         {canViewClub ? (
           <div className="border-line flex flex-col gap-2 border-b px-3 py-2.5">
-            <SegmentedControl
+            <Toggle
               label={t("scope.label")}
               value={scope}
               onValueChange={(v) => setScope(v as NotificationScope)}

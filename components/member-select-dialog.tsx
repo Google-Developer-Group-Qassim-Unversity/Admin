@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import type { Member } from "@/lib/api-types";
@@ -136,7 +137,6 @@ export function MemberSelectDialog({
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          closeLabel={tc("close")}
           className="flex h-[88dvh] flex-col gap-4 overflow-hidden px-4 sm:h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:p-6 md:h-[min(40rem,85dvh)]"
         >
           <DialogHeader className="shrink-0 pe-6">
@@ -263,15 +263,13 @@ export function MemberSelectDialog({
                               <bdi>{member.uni_id ?? member.email}</bdi>
                             </p>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="size-10 shrink-0 sm:size-8"
-                            aria-label={`${tc("remove")} ${member.label}`}
+                          <IconButton
+                            label={`${tc("remove")} ${member.label}`} size="sm"
+                            className="size-10 sm:size-8"
                             onClick={() => handleRemoveMember(member.id)}
                           >
                             <X className="h-4 w-4" />
-                          </Button>
+                          </IconButton>
                         </div>
                       ))}
                     </div>

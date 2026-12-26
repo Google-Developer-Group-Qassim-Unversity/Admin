@@ -18,7 +18,8 @@ import { posterUrl, useEventDates } from "@/components/event-bits";
 import { FieldHelp } from "@/components/field-help";
 import { IconTile, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useUpdateRequestEvent } from "@/hooks/use-pipeline";
 import {
   EVENT_LEVELS,
@@ -122,7 +123,7 @@ export function EventSettings({
           <span className="text-sm font-bold">{tl(level)}</span>
         ) : (
           <div className="w-full sm:w-auto sm:min-w-80">
-            <SegmentedControl
+            <Toggle
               label={t("level")}
               value={level}
               disabled={save.isPending}
@@ -160,7 +161,7 @@ export function EventSettings({
             </span>
           ) : (
             <div className="w-full sm:w-auto sm:min-w-80">
-              <SegmentedControl
+              <Toggle
                 label={tm("visibilityLabel")}
                 value={visibility}
                 disabled={save.isPending}
@@ -223,7 +224,7 @@ export function EventPreview({
         </StatePill>
       </div>
 
-      <article className="bg-card ring-line overflow-hidden rounded-xl ring-1">
+      <Card as="article" flush >
         <div className="bg-surface-2 relative aspect-[16/9] max-lg:aspect-[16/7]">
           {url ? (
             <Image
@@ -272,7 +273,7 @@ export function EventPreview({
             ) : null}
           </dl>
         </div>
-      </article>
+      </Card>
 
       {event.status === "draft" ? (
         <p className="text-ink-3 text-[12.5px] text-pretty">{t("draftNote")}</p>

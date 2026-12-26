@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, Copy, ExternalLink, Loader2, Paperclip, RotateCw, Search, Shuffle, SquarePen } from "lucide-react";
+import { AlertCircle, Copy, ExternalLink, Paperclip, RotateCw, Search, Shuffle, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -68,9 +68,7 @@ export function SendDetailsSheet({
     <Sheet open={open} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         onCloseAutoFocus={onCloseAutoFocus}
-        side={locale === "ar" ? "left" : "right"}
         className="w-full! gap-0 sm:max-w-[560px]!"
-        closeLabel={tc("close")}
       >
         <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-14">
           <div className="flex items-start gap-3">
@@ -201,8 +199,8 @@ function Failures({ send }: { send: SendDetail }) {
         countTone="red"
         action={
           canRetry ? (
-            <Button size="sm" onClick={() => setConfirming(true)} disabled={retry.isPending}>
-              {retry.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <RotateCw />}
+            <Button loading={retry.isPending} size="sm" onClick={() => setConfirming(true)} disabled={retry.isPending}>
+              <RotateCw />
               {t("retry")}
             </Button>
           ) : send.failures.length > 0 ? (
@@ -422,8 +420,8 @@ function CertificateSample({ send }: { send: SendDetail }) {
 
   const data = sample.data;
   const another = (
-    <Button variant="outline" size="sm" onClick={() => void sample.refetch({ cancelRefetch: false })} disabled={sample.isFetching}>
-      {sample.isFetching ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Shuffle />}
+    <Button loading={sample.isFetching} variant="outline" size="sm" onClick={() => void sample.refetch({ cancelRefetch: false })} disabled={sample.isFetching}>
+      <Shuffle />
       {t("anotherName")}
     </Button>
   );

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import QrScanner from "qr-scanner";
-import { Camera, CameraOff, CheckCircle2, Loader2, Volume2, VolumeX, XCircle } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, Volume2, VolumeX, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -288,15 +288,14 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
         )}
 
         <Button
+          loading={isStarting}
           onClick={toggleCamera}
           disabled={isStarting}
           variant={isCameraOn ? "outline" : "default"}
           size="xl"
           className="w-full max-sm:order-first"
         >
-          {isStarting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : isCameraOn ? (
+          {isCameraOn ? (
             <CameraOff className="h-4 w-4" />
           ) : (
             <Camera className="h-4 w-4" />

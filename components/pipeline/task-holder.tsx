@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CalendarClock, Hand, Loader2 } from "lucide-react";
+import { CalendarClock, Hand } from "lucide-react";
 import { toast } from "sonner";
 
 import { useJourneyWords } from "@/components/journey";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Card } from "@/components/ui/card";
 import { useTakeTask } from "@/hooks/use-pipeline";
 import { isolate } from "@/lib/format";
 import type { EventRequestDetail, PipelineTeam } from "@/lib/pipeline-types";
@@ -45,7 +46,7 @@ export function TaskHolder({ request, team, mine }: { request: EventRequestDetai
   };
 
   return (
-    <div className="bg-card border-line flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-4 py-3">
+    <Card as="div" className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
       <span className="bg-blue-soft text-blue-ink grid size-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
         {by ? <span className="text-[15px] font-black">{by.name.trim().charAt(0)}</span> : <Hand className="size-5" />}
       </span>
@@ -75,8 +76,8 @@ export function TaskHolder({ request, team, mine }: { request: EventRequestDetai
               <Input id="expected-on" type="date" min={inDays(0)} defaultValue={task.expected_on ?? ""} onChange={(e) => e.target.value >= inDays(0) && save({ expectedOn: e.target.value })} />
             </div>
             {by ? (
-              <Button variant="ghost" disabled={take.isPending} onClick={() => save({ leave: true })}>
-                {take.isPending ? <Loader2 className="animate-spin" /> : null}
+              <Button loading={take.isPending} variant="ghost" disabled={take.isPending} onClick={() => save({ leave: true })}>
+
                 {t("leave")}
               </Button>
             ) : (
@@ -87,6 +88,6 @@ export function TaskHolder({ request, team, mine }: { request: EventRequestDetai
           </PopoverContent>
         </Popover>
       ) : null}
-    </div>
+    </Card>
   );
 }

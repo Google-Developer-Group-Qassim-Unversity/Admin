@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { IconButton } from '@/components/ui/icon-button';
 import { IconTile } from '@/components/gdg';
 import { CONTENT_LINK_TONE, StatePill } from '@/components/status-badge';
 import { useDeleteContentLink, useUpdateContentLink } from '@/hooks/use-event';
@@ -195,8 +196,8 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
             </span>
           )}
           {!readOnly && canSave && (
-            <Button size="sm" onClick={save} disabled={pending}>
-              {updateLink.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+            <Button loading={updateLink.isPending} size="sm" onClick={save} disabled={pending}>
+              <Save />
               {t('save')}
             </Button>
           )}
@@ -211,24 +212,20 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                 <Switch id={switchId} checked={link.published} onCheckedChange={togglePublished} disabled={pending} />
               </label>
             )}
-            <Button variant="ghost" size="icon" onClick={copyUrl} title={t('copyLink')} aria-label={t('copyLink')}>
+            <IconButton label={t('copyLink')} onClick={copyUrl}>
               <Copy />
-            </Button>
+            </IconButton>
             {!readOnly && (
               <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <IconButton
+                  label={t('deleteLink')} loading={deleteLink.isPending}
                   className="text-red-ink hover:text-red-ink"
                   onClick={() => setConfirmDelete(true)}
                   disabled={pending}
-                  title={t('deleteLink')}
-                  aria-label={t('deleteLink')}
                 >
-                  {deleteLink.isPending ? <Loader2 className="animate-spin" /> : <Trash2 />}
-                </Button>
+                  <Trash2 />
+                </IconButton>
                 <AlertDialogContent
-                  closeLabel={common('actions.close')}
                   closeDisabled={deleteLink.isPending}
                 >
                   <AlertDialogHeader>
@@ -238,6 +235,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                   <AlertDialogFooter>
                     <AlertDialogCancel disabled={deleteLink.isPending}>{t('deleteCancel')}</AlertDialogCancel>
                     <AlertDialogAction
+                      loading={deleteLink.isPending}
                       variant="danger"
                       onClick={(e) => {
                         e.preventDefault();
@@ -245,7 +243,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                       }}
                       disabled={deleteLink.isPending}
                     >
-                      {deleteLink.isPending ? <Loader2 className="animate-spin" /> : t('deleteLink')}
+                      {t('deleteLink')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>

@@ -3,10 +3,8 @@
 import { useMemo } from 'react';
 import { Search, RefreshCw } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ShapeRow } from '@/components/shapes';
 import { SectionHead } from '@/components/gdg';
 import { MemberDetailsTrigger, memberInitials } from '@/components/member-details';
 import {
@@ -16,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 import type { AttendanceRecord, EventDay } from '@/lib/api-types';
 import { useFuzzySearch } from '@/lib/search-utils';
@@ -24,6 +24,7 @@ import { useFormatters } from '@/lib/format';
 import { parseLocalDateTime } from '@/lib/utils';
 
 import { useDayLabels } from './day-labels';
+import { EmptyState } from '@/components/ui/empty-state';
 
 const emptyAttendance: AttendanceRecord[] = [];
 
@@ -77,7 +78,7 @@ export function AttendanceListCard({
   const showDaySelect = isMultiDay;
 
   return (
-    <section aria-labelledby="attendance-list" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="attendance-list" className="flex min-w-0 flex-col gap-4">
       <SectionHead
         id="attendance-list"
         title={t('title')}
@@ -102,17 +103,15 @@ export function AttendanceListCard({
                 className="ps-9"
               />
             </div>
-            <Button
+            <IconButton
+              label={t('refresh')}
               variant="outline"
-              size="icon"
               onClick={onRefresh}
               disabled={isFetching}
-              title={t('refresh')}
-              aria-label={t('refresh')}
-              className="shrink-0"
+
             >
               <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            </Button>
+            </IconButton>
           </div>
 
           {showDaySelect && (
@@ -144,10 +143,7 @@ export function AttendanceListCard({
             ))}
           </ul>
         ) : filteredAttendance.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-8 text-center">
-            {searchQuery.trim() ? null : <ShapeRow className="w-40" />}
-            <p className="text-[16px] font-bold">{searchQuery.trim() ? t('noMatchSearch') : t('noneYet')}</p>
-          </div>
+          searchQuery.trim() ? <EmptyState size="line">{t('noMatchSearch')}</EmptyState> : <EmptyState size="page" title={t('noneYet')} />
         ) : (
           <>
             {searchQuery.trim() && (
@@ -208,6 +204,6 @@ export function AttendanceListCard({
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

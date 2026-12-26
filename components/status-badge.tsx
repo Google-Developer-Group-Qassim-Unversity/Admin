@@ -3,7 +3,8 @@
 import { TriangleAlert, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { FILL, SOFT, type StateTone, type Tone } from "@/components/gdg";
+import { FILL, type StateTone, type Tone } from "@/components/gdg";
+import { Chip } from "@/components/ui/chip";
 import type {
   EffectiveRegistrationStatus,
   EmailJobStatus,
@@ -73,9 +74,6 @@ export const PROJECT_TONE: Record<ProjectStatus, StateTone> = {
   rejected: "red",
 };
 
-const PILL = "inline-flex w-fit items-center gap-1.5 h-[26px] rounded-full px-2.5 text-[13px] leading-none font-bold whitespace-nowrap";
-/** A draft is not a state anyone has to notice, so it is only an outline. */
-const DRAFT = "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--line-strong)]";
 const DOT = "inline-block size-[7px] shrink-0 rounded-full";
 
 type StatusBadgeEvent = Pick<Event, "status" | "start_datetime" | "end_datetime"> & {
@@ -110,10 +108,11 @@ export function StatusBadge(props: StatusDotProps) {
   const state = resolveBadgeState(props);
 
   return (
-    <span className={`${PILL} ${state === "draft" ? DRAFT : state === "ended" ? "bg-surface-2 text-ink-2" : SOFT[EVENT_LIFECYCLE_TONE[state]]} ${props.className ?? ""}`}>
+    // A draft is not a state anyone has to notice, so it is only an outline.
+    <Chip tone={state === "draft" ? "outline" : EVENT_LIFECYCLE_TONE[state]} className={props.className}>
       <StatusDot state={state} />
       {t(state)}
-    </span>
+    </Chip>
   );
 }
 
@@ -149,10 +148,9 @@ export function RegistrationBadge({
 
   if (variant === "pill") {
     return (
-      <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
+      <Chip tone={tone} dot className={className}>
         {label}
-      </span>
+      </Chip>
     );
   }
 
@@ -235,14 +233,10 @@ export function StageBadge({
 }) {
   const t = useTranslations("pipeline.stage");
   return (
-    <span className={`${PILL} ${stage === "cancelled" ? "bg-surface-2 text-ink-2" : SOFT[tone]} ${className ?? ""}`}>
-      {stage === "returned" ? (
-        <Undo2 className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-      ) : (
-        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
-      )}
+    <Chip tone={tone} dot={stage !== "returned"} className={className}>
+      {stage === "returned" ? <Undo2 strokeWidth={2.4} aria-hidden="true" /> : null}
       {t(stage)}
-    </span>
+    </Chip>
   );
 }
 
@@ -254,13 +248,9 @@ export function StageBadge({
  */
 export function StatePill({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
-    <span className={`${PILL} ${SOFT[tone]} ${className ?? ""}`}>
-      {tone === "red" ? (
-        <TriangleAlert className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-      ) : (
-        <span className={`${DOT} ${FILL[tone]}`} aria-hidden="true" />
-      )}
+    <Chip tone={tone} dot={tone !== "red"} className={className}>
+      {tone === "red" ? <TriangleAlert strokeWidth={2.4} aria-hidden="true" /> : null}
       {children}
-    </span>
+    </Chip>
   );
 }

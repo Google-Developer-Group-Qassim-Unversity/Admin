@@ -2,8 +2,8 @@
 
 import { ChevronRight, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import {
   DepartmentIcon,
   DepartmentTypeBadge,
@@ -46,12 +46,12 @@ export function DepartmentCard({
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           <DepartmentTypeBadge type={department.type} />
-          {!department.active && <Badge variant="secondary">{t("archived")}</Badge>}
+          {!department.active && <Chip>{t("archived")}</Chip>}
           {!department.show_in_leaderboard && (
-            <Badge variant="outline" title={t("hiddenFromLeaderboardHint")}>
+            <Chip tone="outline" title={t("hiddenFromLeaderboardHint")}>
               <EyeOff aria-hidden="true" />
               {t("hiddenFromLeaderboard")}
-            </Badge>
+            </Chip>
           )}
           <span className="text-ink-2 text-[13px] tabular">{t("memberCount", { count: department.member_count })}</span>
         </div>

@@ -3,11 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Copy, Ellipsis, Eye, Globe, Loader2, TriangleAlert } from "lucide-react";
+import { Copy, Ellipsis, Eye, Globe, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
-import { ShapeRow } from "@/components/shapes";
+import { FloodCard, Faces } from "@/components/flood-card";
 import { BehalfFrame, useBehalfOf } from "@/components/pipeline/roles";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import {
@@ -28,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
+import { IconButton } from "@/components/ui/icon-button";
 import { usePublishRequest } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
@@ -63,7 +63,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
     // The department, before the teams finish: nothing to press yet.
     if (!behalf && can("pipeline.request", request.department.id) && early) {
       return (
-        <div className="bg-surface-2 ring-line rounded-xl px-4 py-3.5 ring-1 sm:px-5">
+        <div className="bg-surface-2 rounded-xl px-4 py-3.5 sm:px-5">
           <p className="text-[15px] font-bold">{t("waitingTitle")}</p>
         </div>
       );
@@ -95,29 +95,27 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
       <Button
+        loading={publish.isPending}
         variant="default"
         size="xl"
         className="max-sm:flex-1"
         onClick={() => setAsking({ openRegistration: true })}
         disabled={publish.isPending}
       >
-        {publish.isPending ? <Loader2 className="animate-spin" /> : <Globe />}
+        <Globe />
         {behalf ? t("buttonFor") : takesRegistrations ? t("buttonOpen") : t("button")}
       </Button>
       {takesRegistrations ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
+            <IconButton
+              label={t("more")}
               variant="outline"
-              size="icon-lg"
               disabled={publish.isPending}
-              aria-label={t("more")}
-              title={t("more")}
-              className="bg-card text-foreground shrink-0"
+              className="size-13 rounded-xl"
             >
               <Ellipsis />
-            </Button>
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => setAsking({ openRegistration: false })}>
@@ -157,8 +155,8 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("confirmCancel")}</AlertDialogCancel>
-          <Button variant="default" onClick={onPublish} disabled={!checked || publish.isPending}>
-            {publish.isPending ? <Loader2 className="animate-spin" /> : <Globe />}
+          <Button loading={publish.isPending} variant="default" onClick={onPublish} disabled={!checked || publish.isPending}>
+            <Globe />
             {asking?.openRegistration && takesRegistrations ? t("confirmButtonOpen") : t("confirmButton")}
           </Button>
         </AlertDialogFooter>
@@ -194,7 +192,7 @@ export function PublishPanel({ request }: { request: EventRequestDetail }) {
           <p className="text-[16px] font-medium">{early ? t("hintEarly") : t("hint")}</p>
           <div className="pt-3">{actions}</div>
         </div>
-        <ShapeRow className="w-36 shrink-0" />
+        <Faces mood="happy" className="w-32 shrink-0" />
       </div>
       {dialog}
     </FloodCard>
@@ -234,7 +232,7 @@ function Published({ eventId }: { eventId: number }) {
             ) : null}
           </div>
         </div>
-        <ShapeRow className="w-36 shrink-0" />
+        <Faces mood="happy" className="w-32 shrink-0" />
       </div>
     </FloodCard>
   );

@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { IconButton } from "@/components/ui/icon-button";
 
 import type { MemberSelectionTabProps } from "./types";
 import { DISPLAY_LIMIT } from "./types";
@@ -170,15 +171,13 @@ export function MemberSelectionTab({
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
+                    <IconButton
+                      label={`${tc("remove")} ${member.name}`} size="sm"
                       onClick={() => onRemove(member.id)}
-                      aria-label={`${tc("remove")} ${member.name}`}
-                      className="pointer-coarse:size-11"
+
                     >
                       <X className="h-4 w-4" />
-                    </Button>
+                    </IconButton>
                   </div>
                 ))}
               </div>

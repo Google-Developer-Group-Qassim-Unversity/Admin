@@ -7,12 +7,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Inbox, Plus, Sparkles, TrendingDown } from "lucide-react";
 
-import { FloodCard } from "@/components/flood-card";
-import { ShapeTile } from "@/components/shapes";
-import { EmptyLine, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { FloodCard, LoopArt, LoopArtWide } from "@/components/flood-card";
+import { IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowChevron } from "@/components/list-card";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { FOCUS, FOCUS_INSIDE } from "@/components/ui/styles";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { usePointRequests } from "@/hooks/use-point-requests";
 import { useApi } from "@/lib/api/client";
@@ -70,17 +73,18 @@ export default function DepartmentPointsPage() {
   return (
     <div className="flex flex-col gap-5">
       {mine.length > 1 ? (
-        <SegmentedControl
+        <Toggle
           label={t("pick")}
           value={String(id)}
           onValueChange={(value) => setPicked(Number(value))}
           options={mine.map((d) => ({ value: String(d.id), label: locale === "ar" ? d.ar_name : d.name }))}
-          className="w-fit max-w-full overflow-x-auto [&_button]:whitespace-nowrap"
+          fit
         />
       ) : null}
 
       {failed ? (
-        <EmptyLine
+        <EmptyState
+          size="line"
           action={
             <Button variant="outline" size="sm" onClick={() => void Promise.all([totals.refetch(), history.refetch()])}>
               {t("retry")}
@@ -88,14 +92,16 @@ export default function DepartmentPointsPage() {
           }
         >
           {t("failed")}
-        </EmptyLine>
+        </EmptyState>
       ) : null}
 
       {totals.isPending ? (
         <Skeleton className="h-56 w-full rounded-4xl" />
       ) : own ? (
-        <FloodCard tone="blue" aria-labelledby="own-points" className="flex sm:min-h-56">
-          <div className="flex flex-1 flex-col min-w-0 justify-center p-5 sm:p-8">
+        <FloodCard tone="yellow" aria-labelledby="own-points" className="flex flex-col sm:min-h-56">
+          <LoopArt className="absolute inset-y-0 end-0 -z-10 h-full w-[260px] max-sm:hidden" />
+          <LoopArtWide className="-mb-3 h-[84px] w-full sm:hidden" />
+          <div className="flex flex-1 flex-col justify-center p-5 sm:max-w-[calc(100%-230px)] sm:p-8">
             <h2 id="own-points" className="text-[20px] font-black text-balance sm:text-[24px]">
               {t(place <= 10 ? `place.${place as 1}` : "place.later", { place, department: name(own) })}
             </h2>
@@ -116,22 +122,24 @@ export default function DepartmentPointsPage() {
               </Button>
             ) : null}
           </div>
-          <ShapeTile seed={id} className="w-[84px] shrink-0 self-stretch sm:w-[220px]" />
         </FloodCard>
       ) : !failed ? (
-        <EmptyLine>{t("unranked")}</EmptyLine>
+        <EmptyState>{t("unranked")}</EmptyState>
       ) : null}
 
       {waiting ? (
-        <Link href="/points/requests" className="panel flex items-center gap-3 p-4! font-bold outline-none focus-visible:outline-2">
+        <Card as="div" link className="group flex items-center gap-3 p-4 font-bold sm:p-4">
           <IconTile tone="yellow" icon={Inbox} />
-          <span className="flex-1">{t("waiting", { count: waiting })}</span>
-          <span className="text-blue-ink text-[15px]">{t("review")}</span>
-        </Link>
+          <Link href="/points/requests" className={cn(FOCUS, "flex flex-1 items-center gap-3 after:absolute after:inset-0 after:rounded-xl")}>
+            <span className="flex-1">{t("waiting", { count: waiting })}</span>
+            <span className="text-blue-ink text-[15px]">{t("review")}</span>
+          </Link>
+          <RowChevron />
+        </Card>
       ) : null}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
-        <section aria-labelledby="points-from" className="panel min-w-0">
+        <Card aria-labelledby="points-from" className="min-w-0">
           <SectionHead id="points-from" title={t("from")} />
           {history.isPending ? (
             <RowsSkeleton rows={5} />
@@ -155,7 +163,7 @@ export default function DepartmentPointsPage() {
                 return (
                   <li key={line.id}>
                     {line.event_id ? (
-                      <Link href={`/events/${line.event_id}/points?from=points`} className={cn(shape, "rounded-xl outline-none hover:opacity-80 focus-visible:outline-2")}>{row}</Link>
+                      <Link href={`/events/${line.event_id}/points?from=points`} className={cn(shape, FOCUS_INSIDE, "hover:bg-surface-2 -mx-2.5 rounded-lg px-2.5 transition-colors")}>{row}</Link>
                     ) : (
                       <div className={shape}>{row}</div>
                     )}
@@ -164,15 +172,15 @@ export default function DepartmentPointsPage() {
               })}
             </ul>
           ) : !failed ? (
-            <EmptyLine>{t("noneYet")}</EmptyLine>
+            <EmptyState>{t("noneYet")}</EmptyState>
           ) : null}
           {!all && lines.length > FIRST ? (
             <Button variant="ghost" className="mt-2 w-full" onClick={() => setAll(true)}>{t("showAll", { count: lines.length })}</Button>
           ) : null}
-        </section>
+        </Card>
 
         {rows.length > 1 ? (
-          <section aria-labelledby="others" className="panel min-w-0">
+          <Card aria-labelledby="others" className="min-w-0">
             <SectionHead id="others" title={t(own?.department_type === "administrative" ? "administrative" : "practical")} />
             <ol className="flex flex-col gap-3.5">
               {rows.map((row) => {
@@ -186,7 +194,7 @@ export default function DepartmentPointsPage() {
                     </span>
                     <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
                       <span
-                        className={cn("block h-full rounded-full", isOwn ? "bg-[var(--st-blue)]" : "bg-line-strong")}
+                        className={cn("block h-full rounded-full", "animate-bar", isOwn ? "bg-[var(--pill)]" : "bg-[var(--st-blue)]/45")}
                         style={{ width: `${(Math.max(row.total_points, 0) / top) * 100}%` }}
                       />
                     </span>
@@ -194,7 +202,7 @@ export default function DepartmentPointsPage() {
                 );
               })}
             </ol>
-          </section>
+          </Card>
         ) : null}
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, FileText, HardDrive, KeyRound, Link2, Loader2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
+import { ExternalLink, FileText, HardDrive, KeyRound, Link2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useResetLeaderboardCache } from "@/hooks/use-cache";
 import { useNow } from "@/hooks/use-now";
@@ -75,8 +77,8 @@ function TemplateFormRow() {
           </a>
         </Button>
       ) : (
-        <Button variant="outline" disabled>
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("openTemplateForm")}
+        <Button loading={isLoading} variant="outline" disabled>
+          {t("openTemplateForm")}
         </Button>
       )}
     </SettingRow>
@@ -209,33 +211,27 @@ function GoogleFormsConnectionRow() {
       }
     >
       <>
-        <Button
-          type="button"
+        <IconButton
+          label={t("googleFormsAuthRecheck")}
           variant="outline"
-          size="icon"
           onClick={() => recheck.mutate()}
           disabled={isLoading || isFetching || recheck.isPending || startAuth.isPending}
-          aria-label={t("googleFormsAuthRecheck")}
-          className="shrink-0 max-sm:flex-none!"
+          className="max-sm:flex-none!"
         >
           <RefreshCw className={`h-4 w-4 ${recheck.isPending || isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} />
-        </Button>
+        </IconButton>
         <Button
+          loading={startAuth.isPending}
           type="button"
           variant={data?.valid ? "outline" : "default"}
           onClick={() => startAuth.mutate()}
           disabled={isLoading || !data?.can_reconnect || startAuth.isPending}
         >
-          {startAuth.isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-              {t("googleFormsAuthConnecting")}
-            </>
-          ) : data?.valid ? (
+          {startAuth.isPending ? t("googleFormsAuthConnecting") : (data?.valid ? (
             t("googleFormsAuthReconnectButton")
           ) : (
             t("googleFormsAuthConnectButton")
-          )}
+          ))}
         </Button>
       </>
     </SettingRow>
@@ -364,22 +360,22 @@ export default function SettingsPage() {
       <PageHeader title={t("title")} />
       <SemesterCard />
 
-      <ul className="panel divide-line flex flex-col divide-y py-1!">
+      <Card as="ul" className="divide-line flex flex-col divide-y py-1!">
         {can("forms.admin") ? <GoogleFormsConnectionRow /> : null}
         <DriveStorageRow />
         {can("settings.template_form") ? <TemplateFormRow /> : null}
         {can("settings.expiry_reminder") ? <ExpiryReminderRow /> : null}
         {can("cache.reset") ? (
           <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={t("cacheHint")}>
-            <Button onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">
-              {resetCache.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
+            <Button loading={resetCache.isPending} onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">
+
               {t("resetCacheButton")}
             </Button>
           </SettingRow>
         ) : null}
-      </ul>
+      </Card>
 
-      <ul className="panel divide-line flex flex-col divide-y py-1!">
+      <Card as="ul" className="divide-line flex flex-col divide-y py-1!">
         {[
           { key: "theme", label: tTheme("label"), control: <ThemeSegmented /> },
           { key: "language", label: tCommon("language"), control: <LanguageSegmented /> },
@@ -389,7 +385,7 @@ export default function SettingsPage() {
             <div className="w-full sm:w-[400px]">{row.control}</div>
           </li>
         ))}
-      </ul>
+      </Card>
     </div>
   );
 }

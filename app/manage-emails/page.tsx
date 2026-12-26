@@ -3,14 +3,13 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Award, MailWarning, SquarePen } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { FloodCard } from "@/components/flood-card";
-import { EmptyLine } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useAccess } from "@/hooks/use-access";
 import { sendKeys } from "@/hooks/use-email-sends";
 import { useFailedEmails } from "@/hooks/use-failed-emails";
@@ -24,8 +23,10 @@ import { KIND_FILTERS, useSendTitle } from "./send-bits";
 import { SendCertificatesTab } from "./send-certificates-tab";
 import { SendDetailsSheet } from "./send-details-sheet";
 import { SendsFeed } from "./sends-feed";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-/** Message keys under `manageEmails.filters` for each chip. */
+/** Message keys under `manageEmails.filters` for each tab. */
 const FILTER_KEY: Record<SendKindFilter, string> = {
   campaign: "campaign",
   certificate: "certificate",
@@ -118,12 +119,14 @@ export default function ManageEmailsPage() {
 
           <PersonLookup person={person} onPersonChange={setPerson} />
 
-          <KindChips value={kind} onChange={setKind} />
+          <KindTabs value={kind} onChange={setKind} />
 
           <SendsFeed filters={filters} emptyText={emptyText} onOpen={openSend} />
         </>
       ) : (
-        <EmptyLine>{t("noLogAccess")}</EmptyLine>
+        <Card>
+          <EmptyState mood="lost">{t("noLogAccess")}</EmptyState>
+        </Card>
       )}
 
       {canSeeLog && openSendId !== null && (
@@ -171,40 +174,26 @@ function FailedCard({ sends, onOpen }: { sends: Send[]; onOpen: (id: number) => 
   );
 }
 
-/** One line of chips that scrolls sideways on a phone. "All" leaves team notifications out. */
-function KindChips({ value, onChange }: { value: SendKindFilter | undefined; onChange: (k: SendKindFilter | undefined) => void }) {
+/** The outbox seen by kind of mail. "All" leaves team notifications out. */
+function KindTabs({ value, onChange }: { value: SendKindFilter | undefined; onChange: (k: SendKindFilter | undefined) => void }) {
   const t = useTranslations("manageEmails.filters");
-  const locale = useLocale();
-  const chip =
-    "h-9 shrink-0 rounded-full px-4 text-sm font-bold pointer-coarse:h-11 bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground";
   return (
-    <ToggleGroup
-      type="single"
-      spacing={2}
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      aria-label={t("label")}
-      value={value ?? "all"}
-      // Picking the chip that is already on would clear it; keep one always on.
-      onValueChange={(v) => v && onChange(v === "all" ? undefined : (v as SendKindFilter))}
-      className="no-scrollbar -mx-4 w-auto max-w-none justify-start overflow-x-auto overscroll-x-contain px-4 py-0.5 sm:mx-0 sm:px-0.5"
-    >
-      <ToggleGroupItem value="all" className={chip}>
-        {t("all")}
-      </ToggleGroupItem>
-      {KIND_FILTERS.map((k) => (
-        <ToggleGroupItem key={k} value={k} className={chip}>
-          {t(FILTER_KEY[k])}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <Tabs value={value ?? "all"} onValueChange={(v) => onChange(v === "all" ? undefined : (v as SendKindFilter))}>
+      <TabsList aria-label={t("label")}>
+        <TabsTrigger value="all">{t("all")}</TabsTrigger>
+        {KIND_FILTERS.map((k) => (
+          <TabsTrigger key={k} value={k}>
+            {t(FILTER_KEY[k])}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }
 
 /** The manual-certificate form (individual or a CSV batch), in a sheet over the outbox. */
 function CertificateSheet({ open, onClose, onCloseAutoFocus }: { open: boolean; onClose: () => void; onCloseAutoFocus: React.ComponentProps<typeof SheetContent>["onCloseAutoFocus"] }) {
   const t = useTranslations("manageEmails");
-  const tc = useTranslations("common.actions");
-  const locale = useLocale();
   const queryClient = useQueryClient();
   const onSent = ({ close }: { close: boolean }) => {
     void queryClient.invalidateQueries({ queryKey: sendKeys.all });
@@ -214,9 +203,7 @@ function CertificateSheet({ open, onClose, onCloseAutoFocus }: { open: boolean; 
     <Sheet open={open} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         onCloseAutoFocus={onCloseAutoFocus}
-        side={locale === "ar" ? "left" : "right"}
         className="w-full! gap-0 sm:max-w-[min(960px,100vw)]!"
-        closeLabel={tc("close")}
       >
         <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
           <SheetTitle className="text-xl">{t("issueCertificate")}</SheetTitle>

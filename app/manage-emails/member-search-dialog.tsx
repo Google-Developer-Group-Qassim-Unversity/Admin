@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useMembersPaginated } from "@/hooks/use-members";
 import type { Member } from "@/lib/api-types";
@@ -169,26 +170,24 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                   {t("pageOf", { page, total: totalPages })}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Button
+                  <IconButton
+                    label={tPager("previous")} size="sm"
                     variant="outline"
-                    size="icon-sm"
-                    className="pointer-coarse:size-11"
-                    aria-label={tPager("previous")}
+
                     disabled={page <= 1 || query.isFetching}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
                     <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />
-                  </Button>
-                  <Button
+                  </IconButton>
+                  <IconButton
+                    label={tPager("next")} size="sm"
                     variant="outline"
-                    size="icon-sm"
-                    className="pointer-coarse:size-11"
-                    aria-label={tPager("next")}
+
                     disabled={page >= totalPages || query.isFetching}
                     onClick={() => setPage((p) => p + 1)}
                   >
                     <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
-                  </Button>
+                  </IconButton>
                 </div>
               </div>
             )}
@@ -212,15 +211,12 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
                         <p dir="auto" className="text-sm font-medium truncate">{member.name}</p>
                         <p className="tabular text-xs text-muted-foreground">{member.uni_id}</p>
                       </div>
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        className="pointer-coarse:size-11"
-                        aria-label={tc("remove")}
+                      <IconButton label={tc("remove")} size="sm"
+
                         onClick={() => handleUnstage(member.id)}
                       >
                         <X className="h-4 w-4" />
-                      </Button>
+                      </IconButton>
                     </div>
                   ))}
                 </div>

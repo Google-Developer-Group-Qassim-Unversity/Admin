@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
 import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { BumpOutcome, PipelineMe, PipelineOverlaps } from "@/lib/pipeline-types";
@@ -138,7 +138,7 @@ function Bumped({
         </div>
       </div>
 
-      <SegmentedControl
+      <Toggle
         label={t("choose")}
         value={choice ?? ""}
         onValueChange={(v) => onChoose(v as BumpOutcome)}

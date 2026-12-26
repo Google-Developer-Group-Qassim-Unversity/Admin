@@ -4,20 +4,16 @@ import * as React from "react";
 import {
   Users,
   FileSpreadsheet,
-  Calendar,
   Send,
-  Loader2,
   Plus,
   X,
   UserPlus,
-  Check,
-  ChevronsUpDown,
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -29,19 +25,8 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { normalizeArabic } from "@/lib/search-utils";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -53,6 +38,8 @@ import { CsvBatchPanel } from "./csv-batch-panel";
 import { FormActions } from "@/components/form-actions";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/lib/format";
+import { SectionHead } from "@/components/gdg";
+import { Combobox } from "@/components/ui/combobox";
 
 /** "9 Oct 2026", or a range written the way the reader's language writes ranges. */
 function formatEventDate(event: Event, fmt: ReturnType<typeof useFormatters>): string {
@@ -81,7 +68,6 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const [comboboxOpen, setComboboxOpen] = React.useState(false);
   const [eventForm, setEventForm] = React.useState<EventFormData>({
     name: "",
     date: "",
@@ -125,7 +111,6 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
       date: toDateString(event.start_datetime),
       official: Boolean(event.is_official),
     });
-    setComboboxOpen(false);
   };
 
   const handleEventFieldChange = (field: keyof EventFormData, value: string | boolean) => {
@@ -219,13 +204,14 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
 
   const sendButton = (
     <Button
+      loading={isSubmitting}
       type="button"
       onClick={handleSend}
       disabled={isSubmitting || validRecipientCount === 0 || !isEventValid}
       variant="default"
       size="lg"
     >
-      {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}
+      <Send className="h-4 w-4" />
       {t("sendCertificatesButton", { count: validRecipientCount })}
     </Button>
   );
@@ -252,83 +238,32 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
   return (
     <div className="grid gap-6">
       <Tabs defaultValue="individual" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:max-w-[400px]">
-          <TabsTrigger value="individual" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
+        <TabsList>
+          <TabsTrigger value="individual" icon={Users}>
             {t("individual")}
           </TabsTrigger>
-          <TabsTrigger value="batch" className="flex items-center gap-2">
-            <FileSpreadsheet className="h-4 w-4" />
+          <TabsTrigger value="batch" icon={FileSpreadsheet}>
             {t("batchCsv")}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="individual" className="mt-4 space-y-4">
+        <TabsContent value="individual" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-12">
             <Card className="md:col-span-4">
-              <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-ink-2" />
-                  {t("event")}
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {t("eventHint")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-0 space-y-3">
-                <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="field"
-                      role="combobox"
-                      className="w-full justify-between px-3.5"
-                    >
-                      {selectedEvent ? (
-                        <span dir="auto" className="truncate">{selectedEvent.name}</span>
-                      ) : (
-                        <span className="text-muted-foreground">{t("searchAndSelect")}</span>
-                      )}
-                      <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[min(300px,calc(100vw-2rem))] p-0" align="start">
-                    <Command filter={(value, search) => {
-                      const normValue = normalizeArabic(value);
-                      const normSearch = normalizeArabic(search);
-                      if (!normSearch) return 1;
-                      return normValue.includes(normSearch) ? 1 : 0;
-                    }}>
-                      <CommandInput placeholder={t("searchEvents")} className="h-9" />
-                      <CommandList>
-                        <CommandEmpty>{t("noEventsFound")}</CommandEmpty>
-                        <CommandGroup>
-                          {events.map((event) => (
-                            <CommandItem
-                              key={event.id}
-                              value={event.name}
-                              onSelect={() => handleSelectEvent(event)}
-                              className="text-sm px-3 py-2"
-                            >
-                              <Check
-                                className={cn(
-                                  "me-2 h-4 w-4 text-primary",
-                                  eventForm.event_id === event.id ? "opacity-100" : "opacity-0",
-                                )}
-                              />
-                              <div className="flex flex-col">
-                                <span dir="auto">{event.name}</span>
-                                <span className="text-xs text-muted-foreground">
-                                  {formatEventDate(event, fmt)}
-                                </span>
-                              </div>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
+              <SectionHead as="h3" title={t("event")} />
+              <div className="space-y-3">
+                <Combobox
+                  label={t("event")}
+                  options={events.map((event) => ({ value: String(event.id), label: event.name, hint: formatEventDate(event, fmt) }))}
+                  value={eventForm.event_id ? String(eventForm.event_id) : ""}
+                  onChange={(id) => {
+                    const event = events.find((e) => String(e.id) === id);
+                    if (event) handleSelectEvent(event);
+                  }}
+                  placeholder={t("searchAndSelect")}
+                  searchPlaceholder={t("searchEvents")}
+                  emptyMessage={t("noEventsFound")}
+                />
 
                 <div className="space-y-2">
                   <div>
@@ -340,7 +275,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                       dir="auto"
                       onChange={(e) => handleEventFieldChange("name", e.target.value)}
                       placeholder={t("eventNamePlaceholder")}
-                      className="sm:h-8 md:text-xs"
+                     
                     />
                   </div>
                   <div>
@@ -351,7 +286,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                       type="date"
                       value={eventForm.date}
                       onChange={(e) => handleEventFieldChange("date", e.target.value)}
-                      className="sm:h-8 md:text-xs"
+                     
                     />
                   </div>
                   <div>
@@ -362,7 +297,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                       value={eventForm.official ? "official" : "unofficial"}
                       onValueChange={(v) => handleEventFieldChange("official", v === "official")}
                     >
-                      <SelectTrigger className="w-full sm:h-8 md:text-xs">
+                      <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -379,7 +314,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                       value={language}
                       onValueChange={(v) => setLanguage(v as CertificateLanguage)}
                     >
-                      <SelectTrigger className="w-full sm:h-8 md:text-xs">
+                      <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -389,30 +324,22 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                     </Select>
                   </div>
                 </div>
-              </CardContent>
+              </div>
             </Card>
 
-            <Card className="md:col-span-8 flex flex-col">
-              <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Users className="h-4 w-4 text-ink-2" />
-                  {t("recipients")}
-                  {validRecipientCount > 0 && (
-                    <Badge variant="secondary" className="tabular">
-                      {validRecipientCount}
-                    </Badge>
-                  )}
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {t("recipientsHint")}
-                </CardDescription>
-                <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:items-center">
+            <Card className="flex flex-col md:col-span-8">
+              <SectionHead
+                as="h3"
+                title={t("recipients")}
+                count={validRecipientCount || undefined}
+                action={
+                <>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setMemberDialogOpen(true)}
-                    className="gap-1.5 sm:h-7 sm:text-xs"
+                    className="gap-1.5"
                   >
                     <UserPlus className="h-3.5 w-3.5" /> {tDirect("pickMembers")}
                   </Button>
@@ -421,13 +348,14 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                     variant="outline"
                     size="sm"
                     onClick={addRecipient}
-                    className="gap-1.5 sm:h-7 sm:text-xs"
+                    className="gap-1.5"
                   >
                     <Plus className="h-3.5 w-3.5" /> {t("addRow")}
                   </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-4 pt-0 flex-1">
+                </>
+                }
+              />
+              <div className="flex-1">
                 <div className="space-y-3 pt-2 md:max-h-[400px] md:overflow-y-auto md:pe-2">
                   {recipients.map((recipient, index) => (
                     <div
@@ -435,16 +363,14 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                       className="relative grid grid-cols-1 md:grid-cols-12 gap-3 p-3 rounded-lg bg-surface-2 ring-1 ring-line"
                     >
                       {recipients.length > 1 && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
+                        <IconButton
+                          label={tc("remove")}
                           onClick={() => removeRecipient(index)}
-                          aria-label={tc("remove")}
-                          className="absolute -end-2 -top-2 size-8 rounded-full bg-card ring-1 ring-line hover:text-red-ink md:size-6"
+                          size="xs"
+                          className="bg-card ring-line hover:text-red-ink absolute -end-2 -top-2 rounded-full ring-1"
                         >
                           <X className="h-3 w-3" />
-                        </Button>
+                        </IconButton>
                       )}
                       <div className="md:col-span-5">
                         <Label className="text-ink-2 text-xs font-bold mb-1 block">
@@ -456,7 +382,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                           autoComplete="off"
                           onChange={(e) => handleRecipientChange(index, "name", e.target.value)}
                           placeholder={t("fullNamePlaceholder")}
-                          className="sm:h-8 md:text-xs bg-background"
+                          className="bg-background"
                         />
                       </div>
                       <div className="md:col-span-4">
@@ -470,7 +396,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                           value={recipient.email}
                           onChange={(e) => handleRecipientChange(index, "email", e.target.value)}
                           placeholder={tDirect("emailPlaceholder")}
-                          className="sm:h-8 md:text-xs bg-background"
+                          className="bg-background"
                         />
                       </div>
                       <div className="md:col-span-3">
@@ -483,7 +409,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                             handleRecipientChange(index, "gender", v as "Male" | "Female")
                           }
                         >
-                          <SelectTrigger className="sm:h-8 md:text-xs bg-background">
+                          <SelectTrigger className="bg-background">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -495,8 +421,8 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                     </div>
                   ))}
                 </div>
-              </CardContent>
-              <CardFooter className="hidden p-4 border-t md:flex justify-end">{sendButton}</CardFooter>
+              </div>
+              <div className="hidden justify-end pt-5 md:flex">{sendButton}</div>
             </Card>
           </div>
 

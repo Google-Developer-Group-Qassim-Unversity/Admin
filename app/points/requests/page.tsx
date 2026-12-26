@@ -9,7 +9,6 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Loader2,
   Plus,
   Trash2,
   User,
@@ -20,8 +19,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { IconTile, RowsSkeleton, SOFT, type StateTone } from "@/components/gdg";
-import { ListCard, ListEmpty } from "@/components/list-card";
-import { Pills, type Pill } from "@/components/pills";
 import { RequestPointsDialog } from "@/components/points/request-points-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -45,6 +42,9 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle, type ToggleOption } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useAccess } from "@/hooks/use-access";
 import {
   useApprovePointRequest,
@@ -162,7 +162,7 @@ function PointRequestsContent() {
     [allRequests, statusFilter],
   );
 
-  const filterPills = React.useMemo<Pill<PointRequestFilter>[]>(
+  const filterPills = React.useMemo<ToggleOption<PointRequestFilter>[]>(
     () => [
       { value: "pending", label: t("status.pending"), count: counts.pending, mine: canReview && counts.pending > 0 },
       { value: "approved", label: t("status.approved"), count: counts.approved },
@@ -225,10 +225,11 @@ function PointRequestsContent() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Pills
-          items={filterPills}
+        <Toggle
+          fit
+          options={filterPills}
           value={statusFilter}
-          onChange={setStatusFilter}
+          onValueChange={setStatusFilter}
           label={t("filterLabel")}
         />
         {canReview && canRequest ? (
@@ -245,9 +246,9 @@ function PointRequestsContent() {
       </div>
 
       {requestsQuery.isPending ? (
-        <ListCard className="px-4" aria-busy="true">
+        <Card as="div" flush className="px-4" aria-busy="true">
           <RowsSkeleton rows={4} />
-        </ListCard>
+        </Card>
       ) : requestsQuery.isLoadingError ? (
         <Alert variant="destructive">
           <AlertCircle />
@@ -266,21 +267,22 @@ function PointRequestsContent() {
           </AlertDescription>
         </Alert>
       ) : visibleRequests.length === 0 ? (
-        <ListCard>
-          <ListEmpty>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span>{t(`empty.${statusFilter}`)}</span>
-              {canRequest && statusFilter === "pending" ? (
-                <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+        <Card as="div" flush>
+          <EmptyState
+            action={
+              canRequest && statusFilter === "pending" ? (
+                <Button type="button" onClick={() => setCreateOpen(true)}>
                   <Plus />
                   {t("newRequest")}
                 </Button>
-              ) : null}
-            </div>
-          </ListEmpty>
-        </ListCard>
+              ) : null
+            }
+          >
+            {t(`empty.${statusFilter}`)}
+          </EmptyState>
+        </Card>
       ) : (
-        <ListCard>
+        <Card as="div" flush>
           <ul className="divide-line divide-y">
             {visibleRequests.map((req) => {
               const tone = STATUS_TONE[req.status];
@@ -422,7 +424,7 @@ function PointRequestsContent() {
               );
             })}
           </ul>
-        </ListCard>
+        </Card>
       )}
 
       {canRequest ? (
@@ -490,20 +492,16 @@ function PointRequestsContent() {
                 {t("cancel")}
               </Button>
               <Button
+                loading={isReviewing}
                 type="submit"
                 variant={reviewTarget?.decision === "reject" ? "destructive" : "default"}
                 disabled={isReviewing}
               >
-                {isReviewing ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {t("reviewDialog.saving")}
-                  </>
-                ) : reviewTarget?.decision === "approve" ? (
+                {isReviewing ? t("reviewDialog.saving") : (reviewTarget?.decision === "approve" ? (
                   t("approve")
                 ) : (
                   t("reject")
-                )}
+                ))}
               </Button>
             </DialogFooter>
           </form>
@@ -527,15 +525,8 @@ function PointRequestsContent() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={withdrawMutation.isPending}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmWithdraw} disabled={withdrawMutation.isPending}>
-              {withdrawMutation.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("withdrawDialog.withdrawing")}
-                </>
-              ) : (
-                t("withdraw")
-              )}
+            <AlertDialogAction loading={withdrawMutation.isPending} onClick={handleConfirmWithdraw} disabled={withdrawMutation.isPending}>
+              {withdrawMutation.isPending ? t("withdrawDialog.withdrawing") : t("withdraw")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

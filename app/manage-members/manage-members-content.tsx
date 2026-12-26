@@ -47,10 +47,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
-import { ListCard } from "@/components/list-card";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
 import { BatchImportDialog } from "@/components/manage-members/batch-import-dialog";
@@ -189,17 +190,16 @@ function buildColumns(
       cell: ({ row }) => (
         // Icon-only so the seven columns fit a laptop without the table
         // scrolling sideways; the name is still announced and shown on hover.
-        <Button variant="outline" size="icon-sm" asChild>
+        <IconButton label={t("viewMemberPage")} size="sm" variant="outline" asChild>
           <a
             href={`${config.memberAppUrl}/members/${row.original.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            title={t("viewMemberPage")}
           >
             <ExternalLink className="h-4 w-4" />
             <span className="sr-only">{t("viewMemberPage")}</span>
           </a>
-        </Button>
+        </IconButton>
       ),
     },
   ];
@@ -311,7 +311,7 @@ export function ManageMembersContent() {
         ) : null}
       </PageHeader>
 
-      <ListCard>
+      <Card as="div" flush>
         <FilterBar
           inCard
           search={searchQuery}
@@ -462,7 +462,7 @@ export function ManageMembersContent() {
             </div>
           </>
         )}
-      </ListCard>
+      </Card>
 
       {isError ? null : (
         <ListPager
@@ -533,10 +533,9 @@ function MemberRow({ member }: { member: Member }) {
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="text-ink-2 shrink-0">
+          <IconButton label={t("rowActions", { name: member.name })} className="text-ink-2">
             <EllipsisVertical />
-            <span className="sr-only">{t("rowActions", { name: member.name })}</span>
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-52">
           <DropdownMenuItem asChild>

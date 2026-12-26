@@ -156,6 +156,8 @@
   "common": {
     "language": "Language",
     "switchLanguage": "Switch language",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Try again.",
     "actions": {
       "cancel": "Cancel",
       "save": "Save",
@@ -168,6 +170,7 @@
       "search": "Search",
       "preview": "Preview",
       "back": "Back",
+      "clear": "Clear",
       "clearAll": "Clear all",
       "manage": "Manage",
       "confirm": "Confirm",
@@ -577,6 +580,7 @@
       "locationType": "On-site or online?",
       "location": "Place",
       "locationPlaceholder": "Pick or type a place",
+      "locationCreate": "Use \"{name}\"",
       "locationEmpty": "No place by that name",
       "dateTime": "Days and times",
       "official": "Official event",

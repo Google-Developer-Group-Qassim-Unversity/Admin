@@ -50,18 +50,15 @@ export interface LineStep {
 }
 
 /**
- * Each state's circle: solid once it is behind or now, an empty one ahead. The
- * line lives on a painted block, where the softer tokens change meaning, so
- * these are the plain state colours.
+ * Each state's circle: solid once it is behind or now, an empty one ahead.
  */
 const CIRCLE: Record<StepState, string> = {
   done: "bg-[var(--st-green)] text-white dark:text-pill-ink",
-  // By day `--st-yellow` is ink on a yellow block, so what sits on it turns white.
-  mine: "bg-[var(--st-yellow)] text-pill-ink [:root:not(.dark)_.flood[data-tone=yellow]_&]:text-white",
+  mine: "bg-[var(--st-yellow)] text-pill-ink",
   theirs: "bg-[var(--st-blue)] text-white dark:text-pill-ink",
   back: "bg-[var(--st-red)] text-white dark:text-pill-ink",
   live: "bg-[var(--st-green)] text-white dark:text-pill-ink",
-  later: "bg-card dark:bg-[var(--flood,var(--surface))] text-ink-3 shadow-[inset_0_0_0_3px_var(--track)]",
+  later: "bg-card text-ink-3 shadow-[inset_0_0_0_3px_var(--track)]",
 };
 const WORD: Record<StepState, string> = {
   done: "text-ink-3 font-medium",
@@ -103,7 +100,7 @@ function useStepWord() {
  * What is happening now is painted in the colour of whose turn it is. Design
  * then Media, and Logistics beside them, run on two tracks that meet at
  * publishing, because that is how they work. The step being looked at is
- * outlined; tapping a closed group opens it.
+ * underlined; tapping a closed group opens it.
  */
 export function EventLine({
   line,
@@ -138,11 +135,11 @@ export function EventLine({
               type="button"
               aria-expanded={false}
               onClick={() => setPicked({ at, key: chapter.key })}
-              className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-xl px-2 py-1.5 text-start transition-colors outline-none focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
+              className="group/chapter focus-visible:outline-ring flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1.5 rounded-lg px-2 py-1.5 text-start outline-none focus-visible:outline-2 md:items-stretch md:justify-start md:gap-0 md:py-3"
             >
               <span className={cn("flex items-center gap-1.5 text-[15px] leading-tight font-bold md:mb-3.5", done && "text-green-ink")}>
                 {done ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : null}
-                {t(`chapters.${chapter.key}`)}
+                <span className="underline-offset-4 group-hover/chapter:underline">{t(`chapters.${chapter.key}`)}</span>
               </span>
               <Marks line={line} steps={chapter.steps} />
             </button>
@@ -209,7 +206,7 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
         <Icon className="size-[19px]" strokeWidth={state === "done" ? 3 : 2.2} aria-hidden="true" />
       </span>
       <span className={cn("mt-1.5 text-[12.5px] leading-[1.25] text-balance sm:text-[14.5px]", isNow(state) || selected ? "font-bold" : "font-medium", state === "later" && !selected && "text-ink-2")}>
-        {t(`steps.${step}`)}
+        <span className={cn("rounded-[2px] underline-offset-4", selected ? "underline decoration-[var(--st-blue)] decoration-3 underline-offset-[5px]" : "group-hover:underline")}>{t(`steps.${step}`)}</span>
       </span>
       {said ? <span className={cn("mt-0.5 text-[12.5px] leading-tight", WORD[state])}>{said}</span> : null}
       {state === "done" || state === "later" ? <span className="sr-only">{t(`word.${state}`)}</span> : null}
@@ -242,9 +239,7 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
       }
       className={cn(
         shape,
-        "group outline-none focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-4",
-        // The outline says where the reader is, never whose turn it is.
-        selected ? "after:border-foreground after:absolute after:-inset-x-0 after:-top-1.5 after:bottom-[-2px] after:rounded-xl after:border-2" : "hover:[&>span:nth-child(2)]:underline underline-offset-4",
+        "group focus-visible:outline-ring outline-none focus-visible:outline-2 focus-visible:outline-offset-4",
       )}
     >
       {body}

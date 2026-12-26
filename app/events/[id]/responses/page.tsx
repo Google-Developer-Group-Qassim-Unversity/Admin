@@ -9,9 +9,7 @@ import { ApplicantSheet } from "@/components/applicants/applicant-sheet";
 import { RegistrationStrip } from "@/components/applicants/registration-strip";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
 import { EventAction } from "@/components/event-action";
-import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
 import { memberInitials } from "@/components/member-details";
 import { AcceptAllDialog, BulkAcceptDialog, RecommendMemberDialog, SendAcceptanceDialog } from "@/components/responses-tab-components";
 import { AdminApplicantBadge, RecommendationBadge } from "@/components/responses-tab-components/applicant-badges";
@@ -26,8 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
+import { Toggle } from "@/components/ui/toggle";
 import { useEventContext } from "@/contexts/event-context";
 import { useSendAcceptance, useSendAcceptanceTest } from "@/hooks/use-acceptance";
 import { useAccess } from "@/hooks/use-access";
@@ -50,6 +50,7 @@ import {
 } from "@/lib/responses-utils";
 import { normalizeArabic } from "@/lib/search-utils";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
 const SHOW = ["all", "waiting", "accepted"] as const;
 type Show = (typeof SHOW)[number];
@@ -237,9 +238,9 @@ export default function ApplicantsPage() {
               rows.length ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label={t("menu.label")}>
+                    <IconButton label={t("menu.label")} variant="outline">
                       <Ellipsis />
-                    </Button>
+                    </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-60">
                     <DropdownMenuItem onClick={() => setDialog("all")} disabled={!toAccept.length}>
@@ -288,15 +289,15 @@ export default function ApplicantsPage() {
           />
 
           {rows.length === 0 ? (
-            <ListCard className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <ShapeRow className="w-44" />
-              <p className="text-[18px] font-extrabold">{t("empty.title")}</p>
-              <p className="text-ink-2 max-w-[42ch] text-[15px] text-pretty">{t("empty.body")}</p>
-            </ListCard>
+            <Card as="div" flush>
+              <EmptyState size="page" title={t("empty.title")}>
+                {t("empty.body")}
+              </EmptyState>
+            </Card>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2.5 pb-3">
-                <SegmentedControl
+                <Toggle
                   label={t("show.label")}
                   value={show}
                   onValueChange={(value) => {
@@ -335,7 +336,7 @@ export default function ApplicantsPage() {
                   </Button>
                 ) : null}
               </div>
-              <ListCard>
+              <Card as="div" flush>
                 {shown.length === 0 ? (
                   <p className="text-ink-2 px-4 py-8 text-center text-[15px]">{t(show === "waiting" && !needle && !filtered ? "allAnswered" : "noneFound")}</p>
                 ) : (
@@ -389,7 +390,7 @@ export default function ApplicantsPage() {
                     ))}
                   </ul>
                 )}
-              </ListCard>
+              </Card>
               {shown.length > limit ? (
                 <Button variant="outline" className="mx-auto mt-4 flex" onClick={() => setLimit((was) => was + PAGE)}>
                   {t("more", { count: shown.length - limit })}

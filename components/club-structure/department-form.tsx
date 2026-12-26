@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Building2, Code2, Loader2 } from "lucide-react";
+import { Building2, Code2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +9,11 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { DEPARTMENT_COLORS } from "@/components/club-structure/shared";
 import { DEPARTMENT_ICONS, DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Card } from "@/components/ui/card";
 import type { DepartmentSettings } from "@/lib/club-structure-types";
 import { cn } from "@/lib/utils";
 import { useFormDirty } from "@/lib/use-form-dirty";
-
-const TYPE_OPTION =
-  "text-ink-2 h-10 flex-1 gap-2 rounded-lg border-0 bg-transparent px-4 font-bold shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground sm:flex-none";
+import { Toggle } from "@/components/ui/toggle";
 
 const EMPTY_SETTINGS: DepartmentSettings = {
   name: "",
@@ -114,31 +112,20 @@ export function DepartmentForm({
           </div>
         </div>
         <div className="space-y-2">
-          <Label id={`${id}-type-label`}>{t("type")}</Label>
-          <ToggleGroup
-            type="single"
-            role="radiogroup"
-            aria-labelledby={`${id}-type-label`}
+          <span className="block text-sm font-bold">{t("type")}</span>
+          <Toggle
+            label={t("type")}
             value={values.type}
+            onValueChange={(type) => setValues({ ...values, type })}
+            options={[
+              { value: "administrative", label: t("types.administrative"), icon: Building2 },
+              { value: "practical", label: t("types.practical"), icon: Code2 },
+            ]}
             disabled={pending || readOnly || disabled}
-            spacing={1}
-            className="bg-surface-3 dark:bg-surface-2 w-full justify-start gap-0.5 rounded-2xl p-1 sm:w-fit"
-            onValueChange={(type) => {
-              // Like the event location toggle, keep one option selected.
-              if (type === "administrative" || type === "practical") setValues({ ...values, type });
-            }}
-          >
-            <ToggleGroupItem value="administrative" className={TYPE_OPTION}>
-              <Building2 className="h-4 w-4" aria-hidden="true" />
-              {t("types.administrative")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="practical" className={TYPE_OPTION}>
-              <Code2 className="h-4 w-4" aria-hidden="true" />
-              {t("types.practical")}
-            </ToggleGroupItem>
-          </ToggleGroup>
+            className="sm:w-fit"
+          />
         </div>
-        <div className="bg-card ring-line flex items-center justify-between gap-4 rounded-xl p-3.5 ring-1">
+        <Card as="div" className="flex items-center justify-between gap-4 p-3.5">
           <div className="space-y-0.5">
             <Label htmlFor={`${id}-leaderboard`}>{t("showInLeaderboard")}</Label>
             <p className="text-ink-2 text-[13px]">{t("showInLeaderboardHint")}</p>
@@ -149,7 +136,7 @@ export function DepartmentForm({
             disabled={pending || readOnly || disabled}
             onCheckedChange={(checked) => setValues({ ...values, show_in_leaderboard: checked })}
           />
-        </div>
+        </Card>
         <fieldset>
           <legend className="mb-3 text-sm font-bold">{t("color")}</legend>
           <div className="flex flex-wrap gap-2">
@@ -161,7 +148,7 @@ export function DepartmentForm({
                 aria-pressed={values.color.toLowerCase() === color}
                 onClick={() => setValues({ ...values, color })}
                 className={cn(
-                  "size-10 pointer-coarse:size-11 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "size-10 pointer-coarse:size-11 cursor-pointer rounded-md transition-transform duration-150 hover:scale-105 motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   values.color.toLowerCase() === color && "ring-foreground ring-offset-background ring-2 ring-offset-2",
                 )}
                 style={{ backgroundColor: color }}
@@ -202,9 +189,9 @@ export function DepartmentForm({
                   title={label}
                   aria-pressed={values.icon === icon}
                   className={cn(
-                    "bg-card hover:bg-surface-2 flex aspect-square min-h-11 items-center justify-center rounded-lg p-2 shadow-[inset_0_0_0_1px_var(--line)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+                    "bg-card hover:bg-surface-2 inset-ring-line hover:inset-ring-line-strong flex aspect-square min-h-11 cursor-pointer items-center justify-center rounded-lg p-2 inset-ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
                     mode === "create" && "size-11 shrink-0",
-                    values.icon === icon && "bg-surface-2 shadow-[inset_0_0_0_2px_var(--foreground)]",
+                    values.icon === icon && "bg-blue-soft inset-ring-blue hover:inset-ring-blue inset-ring-2",
                   )}
                   onClick={() => setValues({ ...values, icon })}
                 >
@@ -217,15 +204,8 @@ export function DepartmentForm({
       </fieldset>
       {!readOnly && (
         <div className="space-y-2">
-          <Button type="submit" size="lg" className="w-full" disabled={!valid || pending || disabled || sourceChanged || !dirty}>
-            {pending ? (
-              <>
-                <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                {common("states.saving")}
-              </>
-            ) : (
-              submitLabel
-            )}
+          <Button loading={pending} type="submit" size="lg" className="w-full" disabled={!valid || pending || disabled || sourceChanged || !dirty}>
+            {pending ? common("states.saving") : submitLabel}
           </Button>
           {dirty && mode === "edit" && (
             <Button type="button" variant="ghost" className="w-full" disabled={pending} onClick={() => setDraft(null)}>

@@ -22,7 +22,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Toggle } from '@/components/ui/toggle';
+import { Card } from '@/components/ui/card';
 import { useEventContext } from '@/contexts/event-context';
 import type { EventDay } from '@/lib/api-types';
 import { bringUp, cn } from '@/lib/utils';
@@ -204,9 +205,9 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const live = tokenData && !isExpired;
 
   return (
-    <section ref={sectionRef} aria-labelledby="attendance-take" className="panel scroll-mt-20 flex min-w-0 flex-col gap-5">
+    <Card ref={sectionRef} aria-labelledby="attendance-take" className="scroll-mt-20 flex min-w-0 flex-col gap-5">
       <h2 id="attendance-take" className="sr-only">{t('title')}</h2>
-      <SegmentedControl
+      <Toggle
         label={t('modeLabel')}
         value={mode}
         onValueChange={(value) => setMode(value as 'qr' | 'camera')}
@@ -322,6 +323,6 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

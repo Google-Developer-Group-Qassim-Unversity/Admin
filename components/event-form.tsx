@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, Building2, Globe, UserCheck, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/gdg";
@@ -13,9 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { LocationToggle } from "@/components/ui/location-toggle";
-import { RegistrationToggle } from "@/components/ui/registration-toggle";
-import { CreatableCombobox } from "@/components/ui/creatable-combobox";
 import { EventDaysField, newEventDay, type EventDayDraft } from "@/components/event-days-field";
 import { EventImageUpload } from "@/components/event-image-upload";
 import {
@@ -29,14 +26,16 @@ import {
 } from "@/components/ui/select";
 import { useEventForm } from "@/hooks/use-create-event-form";
 import { useActions, useDepartments } from "@/hooks/use-event";
-import { EVENT_LEVELS, type Action, type Department, type LocationType } from "@/lib/api-types";
-import { EventLevelSelect } from "@/components/event-level-select";
+import { EVENT_LEVELS, type Action, type Department } from "@/lib/api-types";
 import { formatLocalDateTime } from "@/lib/utils";
 import { isolate } from "@/lib/format";
 import { isEventFormOfficialAllowed } from "@/lib/official-event";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 import { addDays } from "date-fns";
+import { Toggle } from "@/components/ui/toggle";
+import { Combobox } from "@/components/ui/combobox";
 
 // Messages come from a translator, so the schema is built per render rather
 // than at module scope where `useTranslations` is unavailable.
@@ -118,6 +117,8 @@ export function EventForm({
   const tv = useTranslations("eventForm.validation");
   const tc = useTranslations("common.fields");
   const te = useTranslations("events");
+  const tl = useTranslations("locationToggle");
+  const tr = useTranslations("registrationToggle");
   const schema = React.useMemo(() => buildEventFormSchema(tv), [tv]);
 
   const {
@@ -236,7 +237,7 @@ export function EventForm({
       className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-[18px]"
     >
       <div className="flex min-w-0 flex-col gap-4 xl:gap-[18px]">
-      <section aria-labelledby="event-form-details" className="panel space-y-5">
+      <Card aria-labelledby="event-form-details" className="space-y-5">
         <SectionHead id="event-form-details" title={t("sections.details")} />
         {/* Event Name */}
         <div className="space-y-2">
@@ -283,16 +284,20 @@ export function EventForm({
               name="location_type"
               control={control}
               render={({ field }) => (
-                <LocationToggle
+                <Toggle
+                  label={t("fields.locationType")}
                   value={field.value}
-                  onChange={(next) => {
+                  options={[
+                    { value: "on-site", label: tl("onsite"), icon: Building2 },
+                    { value: "online", label: tl("remote"), icon: Globe },
+                  ]}
+                  onValueChange={(next) => {
                     field.onChange(next);
                     if (!isEventFormOfficialAllowed(next)) {
                       setValue("is_official", false, { shouldDirty: true });
                       clearErrors("is_official");
                     }
                   }}
-                  className="w-full *:flex-1 *:pointer-coarse:h-11 md:w-fit md:*:flex-none"
                 />
               )}
             />
@@ -305,9 +310,12 @@ export function EventForm({
               name="location"
               control={control}
               render={({ field }) => (
-                <CreatableCombobox
+                <Combobox
                   id="location"
-                  options={locationOptions}
+                  label={t("fields.location")}
+                  options={locationOptions.map((place) => ({ value: place, label: place }))}
+                  createLabel={(typed) => t("fields.locationCreate", { name: typed })}
+                  invalid={!!errors.location}
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={t("fields.locationPlaceholder")}
@@ -341,8 +349,8 @@ export function EventForm({
           )}
         </div>
 
-      </section>
-      <section aria-labelledby="event-form-attendance" className="panel space-y-5">
+      </Card>
+      <Card aria-labelledby="event-form-attendance" className="space-y-5">
         <SectionHead id="event-form-attendance" title={t("sections.attendance")} />
         {/* Registration Requirement (create only - changeable later from Google Form & Publish) */}
         {mode === "create" && (
@@ -352,10 +360,15 @@ export function EventForm({
               name="requireRegistration"
               control={control}
               render={({ field }) => (
-                <RegistrationToggle
-                  value={field.value}
-                  onChange={field.onChange}
-                  className="w-full *:flex-1 *:pointer-coarse:h-11 sm:w-fit sm:*:flex-none"
+                <Toggle
+                  label={t("fields.attendanceAccess")}
+                  value={field.value ? "required" : "open"}
+                  onValueChange={(value) => field.onChange(value === "required")}
+                  options={[
+                    { value: "required", label: tr("required"), icon: UserCheck },
+                    { value: "open", label: tr("open"), icon: Users },
+                  ]}
+                  className="sm:w-fit"
                 />
               )}
             />
@@ -495,10 +508,10 @@ export function EventForm({
           </div>
         </div>
 
-      </section>
+      </Card>
       </div>
       {/* The poster beside the fields, where there is room for it. */}
-      <section aria-labelledby="event-form-poster" className="panel space-y-3 xl:sticky xl:top-24">
+      <Card aria-labelledby="event-form-poster" className="space-y-3 xl:sticky xl:top-24">
         <SectionHead id="event-form-poster" title={t("sections.poster")} />
         {/* Image Upload */}
         <Controller
@@ -513,23 +526,17 @@ export function EventForm({
           )}
         />
 
-      </section>
+      </Card>
 
       {/* Outside the panels, so it can stick to the bottom of the page. */}
       <FormActions className="sm:-mx-6 sm:px-6 xl:col-span-2">
         <Button
+          loading={isSubmitting}
           type="submit"
           className="md:min-w-40"
           disabled={isSubmitting}
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {submittingText ?? defaultSubmittingText}
-            </>
-          ) : (
-            submitButtonText ?? defaultSubmitText
-          )}
+          {isSubmitting ? submittingText ?? defaultSubmittingText : submitButtonText ?? defaultSubmitText}
         </Button>
       </FormActions>
     </form>

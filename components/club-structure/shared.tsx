@@ -4,12 +4,13 @@ import { Building2, Plus, RefreshCw } from "lucide-react";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ClubDepartment, ClubRole, ClubRoleKey } from "@/lib/club-structure-types";
 import { cn } from "@/lib/utils";
 import { memberInitials } from "@/components/member-details";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { clubStructureKeys, useRefreshClubStructure } from "@/hooks/use-club-structure";
@@ -107,12 +108,12 @@ export function DepartmentTypeBadge({ type }: Pick<ClubDepartment, "type">) {
   const t = useTranslations("clubStructure");
   // Type is information, not state: specialised is informational blue,
   // administrative stays neutral.
-  return <Badge variant={type === "administrative" ? "secondary" : "blue"}>{t(`types.${type}`)}</Badge>;
+  return <Chip tone={type === "administrative" ? "neutral" : "blue"}>{t(`types.${type}`)}</Chip>;
 }
 
 /** Officer seats are ranks, not states: ink for the leader, an outline for a VP. */
 export function RoleBadge({ role, label }: { role: ClubRoleKey; label: string }) {
-  return <Badge variant={role === "leader" ? "default" : role === "vp" ? "outline" : "secondary"}>{label}</Badge>;
+  return <Chip tone={role === "leader" ? "ink" : role === "vp" ? "outline" : "neutral"}>{label}</Chip>;
 }
 
 export function QueryError({ error, retry, stale = false }: { error: Error; retry: () => void; stale?: boolean }) {
@@ -160,15 +161,14 @@ export function ClubRefresh() {
   const saving = useIsMutating({ mutationKey: clubStructureKeys.all }) > 0;
   const refresh = useRefreshClubStructure();
   return (
-    <Button
+    <IconButton
+      label={t(fetching ? "refreshing" : "refresh")}
       variant="outline"
-      size="icon"
-      aria-label={t(fetching ? "refreshing" : "refresh")}
       disabled={fetching || saving}
       onClick={() => void refresh()}
     >
       <RefreshCw aria-hidden="true" className={cn("size-4", fetching && "animate-spin motion-reduce:animate-none")} />
       <span role="status" className="sr-only">{t(fetching ? "refreshing" : "refresh")}</span>
-    </Button>
+    </IconButton>
   );
 }

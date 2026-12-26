@@ -9,6 +9,7 @@ import { FloodCard } from "@/components/flood-card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { IconButton } from "@/components/ui/icon-button";
 import { useAccess } from "@/hooks/use-access";
 import { useMemberDetails } from "@/hooks/use-members";
 import { config } from "@/lib/config";
@@ -100,10 +101,9 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <FloodCard as="div" tone="blue" className="-mx-(--dialog-px) -mt-(--dialog-pt) rounded-b-none! px-(--dialog-px) pt-8 pb-6 sm:pt-7">
           <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="absolute end-3 top-3">
+            <IconButton label={common("actions.close")} className="absolute end-3 top-3">
               <X />
-              <span className="sr-only">{common("actions.close")}</span>
-            </Button>
+            </IconButton>
           </DialogClose>
           <DialogHeader>
             <div className="flex min-w-0 items-center gap-3.5 pe-8">
@@ -228,15 +228,13 @@ function Field({
         )}
       </dd>
       {copy && value && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-ink-2 shrink-0"
-          aria-label={t(copied ? "copied" : "copy", { field: label })}
+        <IconButton
+          label={t(copied ? "copied" : "copy", { field: label })}
+          className="text-ink-2"
           onClick={() => void copyValue()}
         >
           {copied ? <Check /> : <Copy />}
-        </Button>
+        </IconButton>
       )}
     </div>
   );

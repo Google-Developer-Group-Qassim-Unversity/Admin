@@ -5,10 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
+import { RowsSkeleton, SectionHead } from "@/components/gdg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -17,6 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { Member, MonthlyBestDepartment, MonthlyBestMember } from "@/lib/api-types";
@@ -189,9 +190,9 @@ export default function MonthlyBestPage() {
                     <span className="flex items-center gap-2">
                       <span>{sem.name}</span>
                       {sem.is_current && (
-                        <Badge variant="outline" className="text-ink-2 px-1.5 py-0 text-[11px] max-sm:text-xs max-sm:[[data-slot=select-trigger]_&]:hidden">
+                        <Chip tone="outline" className="text-ink-2 px-1.5 py-0 text-[11px] max-sm:text-xs max-sm:[[data-slot=select-trigger]_&]:hidden">
                           {t("current")}
-                        </Badge>
+                        </Chip>
                       )}
                     </span>
                   </SelectItem>
@@ -250,15 +251,15 @@ export default function MonthlyBestPage() {
           </AlertDescription>
         </Alert>
       ) : months.length === 0 || !entry ? (
-        <EmptyLine>{t("noMonths")}</EmptyLine>
+        <EmptyState>{t("noMonths")}</EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className="flex flex-col gap-3">
             <SectionHead title={t("topMembers")} count={rankedMembers.length} />
             {rankedMembers.length === 0 ? (
-              <EmptyLine>{t("noMemberPoints")}</EmptyLine>
+              <EmptyState>{t("noMemberPoints")}</EmptyState>
             ) : (
-              <ListCard>
+              <Card as="div" flush>
                 <ol>
                 {rankedMembers.map((row) => {
                   const fullMember = memberById.get(row.member_id);
@@ -281,7 +282,7 @@ export default function MonthlyBestPage() {
                   );
                 })}
               </ol>
-              </ListCard>
+              </Card>
             )}
           </section>
 
@@ -289,9 +290,9 @@ export default function MonthlyBestPage() {
             <section className="flex flex-col gap-3">
               <SectionHead title={t("practicalDepartments")} count={rankedPractical.length} />
               {rankedPractical.length === 0 ? (
-                <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
+                <EmptyState>{t("noDepartmentPoints")}</EmptyState>
               ) : (
-                <ListCard>
+                <Card as="div" flush>
                 <ol>
                   {rankedPractical.map((dept) => {
                     const primary =
@@ -317,7 +318,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
-              </ListCard>
+              </Card>
               )}
             </section>
 
@@ -327,9 +328,9 @@ export default function MonthlyBestPage() {
                 count={rankedAdministrative.length}
               />
               {rankedAdministrative.length === 0 ? (
-                <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
+                <EmptyState>{t("noDepartmentPoints")}</EmptyState>
               ) : (
-                <ListCard>
+                <Card as="div" flush>
                 <ol>
                   {rankedAdministrative.map((dept) => {
                     const primary =
@@ -355,7 +356,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
-              </ListCard>
+              </Card>
               )}
             </section>
           </div>

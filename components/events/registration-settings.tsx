@@ -10,7 +10,8 @@ import { FormsCopyItem } from "@/components/forms-copy-item";
 import { MeetingUrlItem } from "@/components/meeting-url-item";
 import { IconTile, SectionHead } from "@/components/gdg";
 import { RegistrationBadge } from "@/components/status-badge";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useFormData, useUpdateFormType } from "@/hooks/use-form-data";
 import { useEventContext } from "@/contexts/event-context";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
@@ -73,7 +74,7 @@ export function RegistrationSettings() {
 
   return (
     <>
-        <section aria-labelledby="manage-registration" className="panel flex flex-col">
+        <Card aria-labelledby="manage-registration" className="flex flex-col">
           <SectionHead
             id="manage-registration"
             title={t("sections.registration")}
@@ -106,7 +107,7 @@ export function RegistrationSettings() {
               </span>
             ) : (
               <div className="w-full sm:w-auto sm:min-w-88">
-                <SegmentedControl
+                <Toggle
                   label={t("modeLabel")}
                   value={requiresRegistration ? "required" : "open"}
                   onValueChange={handleRegistrationMode}
@@ -131,18 +132,18 @@ export function RegistrationSettings() {
           ) : hasSavedGoogleForm && !isRegistrationLocked ? (
             <p className="text-ink-3 px-1 pt-2.5 text-[13px]">{t("savedGoogleFormPreserved")}</p>
           ) : null}
-        </section>
+        </Card>
 
       {/* Nothing to show once it is over and no link was ever saved. */}
       {event.location_type === "online" && (!isRegistrationLocked || Boolean(event.meeting_url)) ? (
-        <section aria-labelledby="manage-meeting" className="panel flex flex-col">
+        <Card aria-labelledby="manage-meeting" className="flex flex-col">
           <SectionHead id="manage-meeting" title={t("sections.meeting")} as="h2" />
           <MeetingUrlItem
             event={event}
             requiresRegistration={requiresRegistration}
             onEventChange={handleFormChange}
           />
-        </section>
+        </Card>
       ) : null}
     </>
   );

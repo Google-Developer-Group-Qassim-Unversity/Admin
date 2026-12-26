@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, Download, ExternalLink, Loader2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 
@@ -279,23 +279,25 @@ function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
           {copied ? ts("copied") : ts("copy")}
         </Button>
         <Button
+          loading={downloading === "png"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("png")}
           disabled={downloading !== null}
         >
-          {downloading === "png" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadPng")}
         </Button>
         <Button
+          loading={downloading === "svg"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("svg")}
           disabled={downloading !== null}
         >
-          {downloading === "svg" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadSvg")}
         </Button>
       </div>

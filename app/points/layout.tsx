@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Inbox, ListOrdered, Plus, ScrollText, Target, Award, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Count } from "@/components/gdg";
+import { LinkTabs } from "@/components/ui/tabs";
 import { usePointRequests } from "@/hooks/use-point-requests";
 import { PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
@@ -35,20 +35,6 @@ const TABS: readonly PointsTab[] = [
   // Monthly targets (GDG-59): only for `kpi.targets`, super admins by default.
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perms: ["kpi.targets"] },
 ];
-
-/** Keeps the open tab in view: the row grows after it first shows, when the web font and the waiting count arrive. */
-function keepInView(el: HTMLAnchorElement | null) {
-  const row = el?.parentElement;
-  if (!el || !row) return;
-  // Moves the row only. `scrollIntoView` also scrolls the page, which hid the tabs under the bar at the top.
-  const watch = new ResizeObserver(() => {
-    const tab = el.getBoundingClientRect();
-    const box = row.getBoundingClientRect();
-    row.scrollBy({ left: tab.left + tab.width / 2 - (box.left + box.width / 2) });
-  });
-  for (const tab of row.children) watch.observe(tab);
-  return () => watch.disconnect();
-}
 
 export default function PointsLayout({
   children,
@@ -102,33 +88,18 @@ export default function PointsLayout({
         ) : null}
       </PageHeader>
 
-      {/* Ink-underlined section tabs. On a phone they scroll sideways instead of squashing. */}
-      <nav
-        aria-label={t("sectionsLabel")}
-        className="border-line -mx-4 border-b max-lg:-mt-2 px-2 sm:mx-0 sm:px-0"
-      >
-        <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
-          {tabs.map((tab) => {
-            const isActive = (tab.match as readonly string[]).includes(pathname);
-            return (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                ref={isActive ? keepInView : undefined}
-                className={`relative flex min-h-12 shrink-0 items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors ${
-                  isActive ? "text-foreground font-bold" : "text-ink-2 hover:text-foreground font-medium"
-                }`}
-              >
-                <tab.icon className="size-[18px] max-[400px]:hidden" strokeWidth={1.75} />
-                {t(`tabs.${tab.key}`)}
-                {tab.key === "requests" && waiting ? <Count tone="yellow">{waiting}</Count> : null}
-                {isActive && <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full" />}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <LinkTabs
+        label={t("sectionsLabel")}
+        className="max-lg:-mt-2"
+        tabs={tabs.map((tab) => ({
+          href: tab.href,
+          label: t(`tabs.${tab.key}`),
+          icon: tab.icon,
+          active: tab.match.includes(pathname),
+          count: tab.key === "requests" ? waiting : undefined,
+          mine: true,
+        }))}
+      />
 
       {children}
     </div>

@@ -6,7 +6,6 @@ import {
   Check,
   CornerUpLeft,
   DoorOpen,
-  Lock,
   Megaphone,
   Palette,
   PencilLine,
@@ -17,12 +16,13 @@ import {
 } from "lucide-react";
 
 import { STAGE_STEP, STAGE_TONE } from "@/components/status-badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineMe } from "@/hooks/use-pipeline";
 import { daysText } from "@/lib/days";
 import type { CalendarDay, EventRequestStage, PipelineDepartment, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** A department's name in the reader's language. */
 export function useDepartmentName() {
@@ -48,15 +48,11 @@ export function PipelineGate({ children }: { children: (me: PipelineMe) => React
   }
   if (error || !me?.has_access) {
     return (
-      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Lock />
-          </EmptyMedia>
-          <EmptyTitle>{t("noAccess.title")}</EmptyTitle>
-          <EmptyDescription>{error ? error.message : t("noAccess.description")}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <Card>
+        <EmptyState size="page" mood="lost" title={t("noAccess.title")}>
+          {error ? error.message : t("noAccess.description")}
+        </EmptyState>
+      </Card>
     );
   }
   return <>{children(me)}</>;

@@ -6,7 +6,6 @@ import { AlertCircle, Check, Clock, ExternalLink, Globe, Loader2, Lock, RefreshC
 import { toast } from 'sonner';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Chip } from '@/components/ui/chip';
 import { useCreateContentLink, useMakeRecordingPublic, useRecordingCandidates } from '@/hooks/use-event';
 import type { DriveRecordingCandidate } from '@/lib/api-types';
 
@@ -111,15 +111,15 @@ function CandidateRow({ eventId, candidate, onApproved }: CandidateRowProps) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isPublic ? (
-            <Badge variant="secondary" className="flex items-center gap-1 bg-green-soft text-green-ink">
+            <Chip className="flex items-center gap-1 bg-green-soft text-green-ink">
               <Globe className="h-3 w-3" />
               {t('recordingPublicBadge')}
-            </Badge>
+            </Chip>
           ) : (
-            <Badge variant="outline" className="flex items-center gap-1 bg-yellow-soft text-yellow-ink">
+            <Chip tone="outline" className="flex items-center gap-1 bg-yellow-soft text-yellow-ink">
               <Lock className="h-3 w-3" />
               {t('recordingPrivateBadge')}
-            </Badge>
+            </Chip>
           )}
           <a
             href={candidate.web_view_link}
@@ -139,20 +139,14 @@ function CandidateRow({ eventId, candidate, onApproved }: CandidateRowProps) {
             {t('privateRecordingHint')}
           </span>
           <Button
+            loading={makePublicMutation.isPending}
             size="sm"
             variant="outline"
             className="h-7 text-xs shrink-0"
             onClick={handleMakePublic}
             disabled={makePublicMutation.isPending}
           >
-            {makePublicMutation.isPending ? (
-              <>
-                <Loader2 className="h-3 w-3 animate-spin me-1.5" />
-                {t('makingPublic')}
-              </>
-            ) : (
-              t('makePublicNow')
-            )}
+            {makePublicMutation.isPending ? t('makingPublic') : t('makePublicNow')}
           </Button>
         </div>
       )}
@@ -169,17 +163,13 @@ function CandidateRow({ eventId, candidate, onApproved }: CandidateRowProps) {
           />
         </div>
         <Button
+          loading={createLinkMutation.isPending}
           size="sm"
           onClick={handleApprove}
           disabled={createLinkMutation.isPending || !label.trim()}
           className="h-8 shrink-0"
         >
-          {createLinkMutation.isPending ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin me-1.5" />
-              {t('approvingRecording')}
-            </>
-          ) : (
+          {createLinkMutation.isPending ? t('approvingRecording') : (
             <>
               <Check className="h-3.5 w-3.5 me-1.5" />
               {t('approveRecording')}

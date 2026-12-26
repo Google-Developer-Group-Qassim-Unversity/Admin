@@ -131,8 +131,8 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
                 {isReopened ? t("finishReopenedFor") : t("finishFor")}
               </Button>
               {posterUrl ? (
-                <Button variant="outline" size="lg" onClick={() => input.current?.click()} disabled={upload.isPending}>
-                  {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+                <Button loading={upload.isPending} variant="outline" size="lg" onClick={() => input.current?.click()} disabled={upload.isPending}>
+                  <Upload />
                   {t("replace")}
                 </Button>
               ) : (
@@ -172,12 +172,13 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
           </Button>
           {posterUrl ? (
             <Button
+              loading={upload.isPending}
               variant="outline"
               size="lg"
               onClick={() => input.current?.click()}
               disabled={upload.isPending}
             >
-              {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+              <Upload />
               {t("replace")}
             </Button>
           ) : (
@@ -214,8 +215,8 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         }
         action={
           canUpload && posterUrl ? (
-            <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
-              {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+            <Button loading={upload.isPending} variant="outline" size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
+              <Upload />
               {t("replace")}
             </Button>
           ) : null

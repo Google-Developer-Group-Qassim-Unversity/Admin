@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, Check } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -172,7 +172,7 @@ export function Choice<T extends string>({
   ariaLabel: string;
 }) {
   return (
-    <SegmentedControl
+    <Toggle
       label={ariaLabel}
       value={value ?? ""}
       onValueChange={(v) => onChange(v as T)}

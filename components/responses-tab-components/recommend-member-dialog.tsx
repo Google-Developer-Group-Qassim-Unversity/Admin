@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Star, Trash2, UserRound } from "lucide-react";
+import { Star, Trash2, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -168,17 +168,14 @@ export function RecommendMemberDialog({
               >
                 <span className="text-ink-2">{t("alreadyRecommended")}</span>
                 <Button
+                  loading={removeMutation.isPending}
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => void handleRemoveDuplicate()}
                   disabled={isBusy}
                 >
-                  {removeMutation.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Trash2 />
-                  )}
+                  <Trash2 />
                   {t("removeMyRecommendation")}
                 </Button>
               </div>
@@ -207,13 +204,8 @@ export function RecommendMemberDialog({
               >
                 {tc("cancel")}
               </Button>
-              <Button type="submit" disabled={!activeMember || isBusy}>
-                {recommendMutation.isPending ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {t("saving")}
-                  </>
-                ) : (
+              <Button loading={recommendMutation.isPending} type="submit" disabled={!activeMember || isBusy}>
+                {recommendMutation.isPending ? t("saving") : (
                   <>
                     <Star />
                     {t("submit")}

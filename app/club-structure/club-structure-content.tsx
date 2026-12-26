@@ -10,6 +10,7 @@ import { AccessDenied } from "@/components/ui/access-denied";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
 import { ConfirmChange } from "@/components/club-structure/confirm-change";
 import { PageHeader } from "@/components/page-header";
 import { IconTile } from "@/components/gdg";
@@ -295,7 +296,7 @@ function ClubStructureOverview() {
           {canEdit && overview.data.total_members === 0 && semesters.data && (
             <CopyStructure key={semester.id} overview={overview.data} semesters={semesters.data} />
           )}
-          <section aria-label={t("departments")} className="panel flex min-w-0 flex-col gap-4">
+          <Card aria-label={t("departments")} className="flex min-w-0 flex-col gap-4">
             <div className="border-line [&_[data-slot=input]]:bg-surface-2 [&_[data-slot=input]]:not-focus-visible:border-transparent [&_[data-slot=select-trigger]]:bg-surface-2 [&_[data-slot=select-trigger]]:not-focus-visible:border-transparent flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               {canEdit ? <AddDepartmentToSemester key={semester.id} overview={overview.data} /> : <span />}
               <div className="relative w-full sm:w-64">
@@ -343,7 +344,7 @@ function ClubStructureOverview() {
                 )}
               </div>
             )}
-          </section>
+          </Card>
           {selectedId !== null && (
             <DepartmentDrawer
               key={`${semester.id}-${selectedId}-${adding}`}

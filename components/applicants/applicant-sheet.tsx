@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { memberInitials } from "@/components/member-details";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { IconButton } from "@/components/ui/icon-button";
 import type { TableRowData } from "@/lib/responses-utils";
 import { useTimeAgo } from "@/lib/format";
 
@@ -52,7 +53,7 @@ export function ApplicantSheet({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side={locale === "ar" ? "left" : "right"} closeLabel={tc("close")} className="w-full! gap-0 sm:max-w-md!">
+      <SheetContent className="w-full! gap-0 sm:max-w-md!">
         <header className="flex items-center gap-3 px-5 pt-5 pb-4 pe-14">
           <span aria-hidden="true" className="bg-blue-soft text-blue-ink grid size-12 shrink-0 place-items-center rounded-full text-[15px] font-bold">
             {memberInitials(String(row.name))}
@@ -148,12 +149,12 @@ export function ApplicantSheet({
               {t("accept")}
             </Button>
           )}
-          <Button variant="outline" size="icon" onClick={() => onMove(-1)} disabled={position.index <= 0} aria-label={t("previous")}>
+          <IconButton label={t("previous")} variant="outline" onClick={() => onMove(-1)} disabled={position.index <= 0}>
             <ChevronLeft className="rtl:-scale-x-100" />
-          </Button>
-          <Button variant="outline" size="icon" onClick={() => onMove(1)} disabled={position.index >= position.total - 1} aria-label={t("next")}>
+          </IconButton>
+          <IconButton label={t("next")} variant="outline" onClick={() => onMove(1)} disabled={position.index >= position.total - 1}>
             <ChevronRight className="rtl:-scale-x-100" />
-          </Button>
+          </IconButton>
         </footer>
       </SheetContent>
     </Sheet>

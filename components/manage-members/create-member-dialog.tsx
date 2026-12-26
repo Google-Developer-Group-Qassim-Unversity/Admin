@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -238,15 +237,8 @@ export function CreateMemberDialog({
             >
               {tc("cancel")}
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending ? (
-                <>
-                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t("creating")}
-                </>
-              ) : (
-                t("createMember")
-              )}
+            <Button loading={createMutation.isPending} type="submit" disabled={createMutation.isPending}>
+              {createMutation.isPending ? t("creating") : t("createMember")}
             </Button>
           </DialogFooter>
         </form>

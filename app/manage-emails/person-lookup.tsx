@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useMembersPaginated } from "@/hooks/use-members";
 import { isolate } from "@/lib/format";
@@ -51,7 +53,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
 
   if (person) {
     return (
-      <div className="panel flex items-center gap-3">
+      <Card as="div" className="flex items-center gap-3">
         <IconTile tone="neutral" icon={User} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-ink-2 text-[13px]">{t("showingFor")}</span>
@@ -62,10 +64,10 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
             </span>
           )}
         </div>
-        <Button variant="ghost" size="icon" aria-label={t("clear")} onClick={() => onPersonChange(null)}>
+        <IconButton label={t("clear")} onClick={() => onPersonChange(null)}>
           <X />
-        </Button>
-      </div>
+        </IconButton>
+      </Card>
     );
   }
 
@@ -106,7 +108,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
         />
       </div>
       {open && (
-        <ul id={listId} role="listbox" aria-label={t("label")} className="panel flex flex-col p-1!">
+        <Card as="ul" id={listId} role="listbox" aria-label={t("label")} className="flex flex-col p-1!">
           {results.map((m, index) => (
             <li key={m.id} id={`${listId}-${index}`} role="option" aria-selected={active === index} className={active === index ? "bg-surface-2" : undefined}>
               <button
@@ -145,7 +147,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
           {!members.isError && !showRawEmail && results.length === 0 && (
             <li className="text-ink-2 px-3 py-3 text-sm">{canFindMembers && (members.isFetching || search !== text.trim()) ? t("searching") : canFindMembers ? t("noMatch") : fields("email")}</li>
           )}
-        </ul>
+        </Card>
       )}
     </div>
   );

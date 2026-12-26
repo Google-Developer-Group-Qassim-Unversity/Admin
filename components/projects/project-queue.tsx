@@ -6,14 +6,16 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import { FilterBar } from "@/components/filter-bar";
+import { Ghost } from "@/components/event-bits";
 import { RowsSkeleton } from "@/components/gdg";
-import { LIST_ROW, ListCard, ListEmpty, RowChevron } from "@/components/list-card";
+import { LIST_ROW, RowChevron } from "@/components/list-card";
 import { ListPager } from "@/components/list-pager";
-import { Pills } from "@/components/pills";
 import { LoadError } from "@/components/projects/load-error";
-import { ShapeTile } from "@/components/shapes";
 import { StatePill } from "@/components/status-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useProjectEvents, useProjects, useWaitingProjects, type ProjectListParams } from "@/hooks/use-projects";
 import type { AdminProjectRow } from "@/lib/api-types";
@@ -52,14 +54,15 @@ export function ProjectQueue() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Pills
+      <Toggle
+        fit
         label={t("filterLabel")}
         value={filter}
-        onChange={(value) => {
+        onValueChange={(value) => {
           setPicked(value);
           setPage(1);
         }}
-        items={filters.map((value) => ({
+        options={filters.map((value) => ({
           value,
           label: t(`filters.${value}`),
           count: value === "pending" ? waiting : undefined,
@@ -70,7 +73,7 @@ export function ProjectQueue() {
       {query.isLoadingError ? (
         <LoadError title={t("loadFailed")} retry={() => void query.refetch()} busy={query.isFetching} />
       ) : (
-        <ListCard>
+        <Card as="div" flush>
           <FilterBar
             inCard
             search={search}
@@ -108,7 +111,7 @@ export function ProjectQueue() {
               <RowsSkeleton rows={4} />
             </div>
           ) : items.length === 0 ? (
-            <ListEmpty>{narrowed ? t("noMatch") : t(`empty.${filter}`)}</ListEmpty>
+            <EmptyState size={narrowed ? "line" : "row"}>{narrowed ? t("noMatch") : t(`empty.${filter}`)}</EmptyState>
           ) : (
             <ul className={cn("[&>li:last-child>a]:border-b-0", query.isPlaceholderData && "opacity-60")}>
               {items.map((project) => (
@@ -118,7 +121,7 @@ export function ProjectQueue() {
               ))}
             </ul>
           )}
-        </ListCard>
+        </Card>
       )}
 
       {query.data && query.data.meta.total_pages > 1 ? (
@@ -141,7 +144,7 @@ function ProjectRow({ project, filter }: { project: AdminProjectRow; filter: Fil
         {project.cover ? (
           <Image src={project.cover.url} alt="" fill sizes="74px" className="object-cover" />
         ) : (
-          <ShapeTile seed={project.department?.id} className="absolute inset-0" />
+          <Ghost seed={project.department?.id} className="absolute inset-0" />
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

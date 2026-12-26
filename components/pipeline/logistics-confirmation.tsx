@@ -17,6 +17,7 @@ import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-chan
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { pipelineKeys, useCompleteTask, useGenerateMeet, useSaveDeliverable } from "@/hooks/use-pipeline";
 import {
@@ -182,7 +183,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
           </StateCard>
         )}
 
-        <div className="bg-card ring-line flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
+        <Card as="div" className="flex flex-col gap-6 p-4 sm:p-6">
           <FormSection title={t("sections.when")}>
             <Field label={t("summary.dates")} name="confirm.start_date">
               {/* Only the first or only the last day moving is said on its own. */}
@@ -378,7 +379,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
               {behalf ? t("buttonFor") : t("button")}
             </Button>
           </div>
-        </div>
+        </Card>
       </section>
     </MissingProvider>
   );

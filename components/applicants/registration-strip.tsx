@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useUpdateEventRegistration } from "@/hooks/use-event";
 import { errorMessage } from "@/lib/api/errors";
 import type { Event, GoogleFormData } from "@/lib/api-types";
@@ -87,7 +88,7 @@ export function RegistrationStrip({
 
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
-      <div className="panel flex flex-wrap items-center gap-x-4 gap-y-3">
+      <Card as="div" className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {/* On a phone the button says the rest, and the applicants start sooner. */}
         <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
           <StateDot tone={TONE[state]} className="mt-2 size-3" />
@@ -100,8 +101,8 @@ export function RegistrationStrip({
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:flex-1">
           {toggles ? (
-            <Button variant={state === "notOpen" ? "default" : "outline"} onClick={() => (opening ? change() : setConfirming(true))} disabled={update.isPending}>
-              {update.isPending ? <Loader2 className="animate-spin" /> : null}
+            <Button loading={update.isPending} variant={state === "notOpen" ? "default" : "outline"} onClick={() => (opening ? change() : setConfirming(true))} disabled={update.isPending}>
+
               {t(opening ? "open" : "close")}
             </Button>
           ) : null}
@@ -112,7 +113,7 @@ export function RegistrationStrip({
             </Button>
           ) : null}
         </div>
-      </div>
+      </Card>
       {canManage && settings ? (
         <div id={`${id}-settings`} className="flex flex-col gap-3">
           <RegistrationSettings />
@@ -127,8 +128,8 @@ export function RegistrationStrip({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={update.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button onClick={change} disabled={update.isPending}>
-              {update.isPending ? <Loader2 className="animate-spin" /> : null}
+            <Button loading={update.isPending} onClick={change} disabled={update.isPending}>
+
               {t("close")}
             </Button>
           </AlertDialogFooter>

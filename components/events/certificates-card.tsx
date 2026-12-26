@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { EventAction } from "@/components/event-action";
 import { SectionHead } from "@/components/gdg";
 import type { Gender } from "@/lib/api-types";
@@ -203,12 +204,12 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
         isLoading ? (
           <Skeleton className="h-28 w-full rounded-4xl" />
         ) : (
-          <section className="panel flex flex-wrap items-center justify-between gap-3">
+          <Card className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[15px]">{t("loadFailed")}</p>
             <Button variant="outline" onClick={() => void loadData()}>
               {t("retry")}
             </Button>
-          </section>
+          </Card>
         )
       ) : notSentCount && !activeJob ? (
         <EventAction
@@ -216,8 +217,8 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           title={t("owed", { count: notSentCount })}
           actions={
             <>
-              <Button size="xl" onClick={handleSend} disabled={isSending}>
-                {isSending ? <Loader2 className="animate-spin" /> : null}
+              <Button loading={isSending} size="xl" onClick={handleSend} disabled={isSending}>
+
                 {t(isSending ? "sending" : "send")}
               </Button>
               <Button variant="outline" size="xl" onClick={() => setIsCustomEmailOpen(true)}>
@@ -245,7 +246,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
       ) : null}
 
       {data && (sentCount || logs.length || !notSentCount) ? (
-        <section aria-labelledby="certificates-sent" className="panel">
+        <Card aria-labelledby="certificates-sent" >
           <SectionHead id="certificates-sent" title={t("title")} action={!notSentCount && sentCount ? custom : undefined} />
           {sentCount || logs.length ? (
             <Collapsible>
@@ -286,7 +287,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           ) : (
             <p className="text-ink-2 text-[15px]">{t("nobody")}</p>
           )}
-        </section>
+        </Card>
       ) : null}
 
       <SendCustomEmailDialog

@@ -19,9 +19,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Semester, SemesterInput, SemesterTerm } from "@/lib/api-types";
-import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { isolate, useFormatters } from "@/lib/format";
+import { PickerField } from "@/components/ui/picker-field";
 
 /** Semesters get added ahead of time and back-filled for past terms, so allow a wide range. */
 const CALENDAR_START = new Date(2020, 0);
@@ -63,16 +63,9 @@ function DateField({ id, label, value, onChange, minDate, invalid }: DateFieldPr
       <Label htmlFor={id}>{label}</Label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button
-            id={id}
-            type="button"
-            variant="field"
-            aria-invalid={invalid}
-            className={cn("w-full justify-start text-start font-normal", !selected && "text-muted-foreground")}
-          >
-            <CalendarIcon className="me-2 h-4 w-4" />
-            {selected ? fmt.custom(selected, { day: "numeric", month: "long", year: "numeric" }) : t("selectDate")}
-          </Button>
+          <PickerField id={id} icon={CalendarIcon} invalid={invalid} placeholder={t("selectDate")}>
+            {selected ? fmt.custom(selected, { day: "numeric", month: "long", year: "numeric" }) : null}
+          </PickerField>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar

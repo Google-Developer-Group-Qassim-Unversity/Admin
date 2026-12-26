@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
-import { Pills } from "@/components/pills";
 import { GrantsPanel } from "@/components/permissions/grants-panel";
 import { LeadersPanel } from "@/components/permissions/leaders-panel";
 import { MemberAccessPanel } from "@/components/permissions/member-access-panel";
 import { SuperAdminsPanel } from "@/components/permissions/super-admins-panel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
 import { useAccess } from "@/hooks/use-access";
 
 type Tab = "grants" | "leaders" | "member" | "super-admins";
@@ -64,11 +64,12 @@ function PermissionsTabs() {
 
   return (
     <>
-      <Pills
+      <Toggle
+        fit
         label={t("title")}
         value={tab}
-        onChange={(value) => navigate({ tab: value })}
-        items={tabs.map((value) => ({ value, label: t(`tabs.${TAB_LABEL[value]}`) }))}
+        onValueChange={(value) => navigate({ tab: value })}
+        options={tabs.map((value) => ({ value, label: t(`tabs.${TAB_LABEL[value]}`) }))}
       />
       {tab === "leaders" ? (
         <LeadersPanel />

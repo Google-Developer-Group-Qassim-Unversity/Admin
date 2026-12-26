@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Building2, CalendarDays, EyeOff, User, Users } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
+import { Toggle } from "@/components/ui/toggle";
+import { Chip } from "@/components/ui/chip";
 import { FilterBar } from "@/components/filter-bar";
-import { EmptyLine, IconTile } from "@/components/gdg";
-import { Pills } from "@/components/pills";
+import { IconTile } from "@/components/gdg";
 import type { ActionWithUsage, BonusSummary, Department, Event } from "@/lib/api-types";
 import { useFormatters, useListFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -109,31 +111,31 @@ export function PointsLog({
 
   if (bonuses.length === 0) {
     return (
-      <section className="panel">
-        <EmptyLine action={<Button onClick={onGive}>{t("emptyAction")}</Button>}>{t("emptyTitle")}</EmptyLine>
-      </section>
+      <Card >
+        <EmptyState action={<Button onClick={onGive}>{t("emptyAction")}</Button>}>{t("emptyTitle")}</EmptyState>
+      </Card>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <Pills label={t("filters")} value={kind} onChange={setKind} items={kinds.map((k) => ({ value: k, label: kindLabel[k] }))} />
+      <Toggle fit label={t("filters")} value={kind} onValueChange={setKind} options={kinds.map((k) => ({ value: k, label: kindLabel[k] }))} />
       <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
 
       {shown.length === 0 ? (
-        <section className="panel">
-          <EmptyLine>{t("noMatch")}</EmptyLine>
-        </section>
+        <Card >
+          <EmptyState>{t("noMatch")}</EmptyState>
+        </Card>
       ) : (
         months.map((month) => (
-          <section key={month.label} className="panel flex flex-col" aria-label={month.label}>
+          <Card key={month.label} className="flex flex-col" aria-label={month.label}>
             <h2 className="text-ink-2 border-line border-b pb-2 text-[13px] font-bold">{month.label}</h2>
             <ul className="flex flex-col">
               {month.rows.map((row) => (
                 <LogRow key={row.bonus.id} row={row} onOpen={onOpen} />
               ))}
             </ul>
-          </section>
+          </Card>
         ))
       )}
       <p className="text-ink-2 text-center text-[13px]">{t("attendanceNote")}</p>
@@ -180,23 +182,23 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
         <div className="text-ink-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           {who.length ? <bdi>{who.join(" · ")}</bdi> : null}
           {reasons.map((reason) => (
-            <Badge key={reason} variant="secondary" className="max-w-full">
+            <Chip key={reason} className="max-w-full">
               <bdi className="truncate">{reason}</bdi>
-            </Badge>
+            </Chip>
           ))}
           {event && bonus.event_id !== null && !hideEvent ? (
-            <Badge asChild variant="blue" className="max-w-full">
+            <Chip tone="blue" asChild className="max-w-full">
               <Link href={`/events/${bonus.event_id}/points`}>
                 <CalendarDays />
                 <bdi className="truncate">{event}</bdi>
               </Link>
-            </Badge>
+            </Chip>
           ) : null}
           {!bonus.is_public ? (
-            <Badge variant="outline">
+            <Chip tone="outline">
               <EyeOff />
               {t("hidden")}
-            </Badge>
+            </Chip>
           ) : null}
           <span>
             {t("dated", { date: fmt.custom(bonus.given_at, { day: "numeric", month: "long" }) })}

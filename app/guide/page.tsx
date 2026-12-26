@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { useReader } from "@/hooks/use-journeys";
 import type { PipelineRules } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 
 const STEPS: { key: string; icon: LucideIcon }[] = [
   { key: "book", icon: CalendarPlus },
@@ -58,7 +59,7 @@ export default function GuidePage() {
 
       <section aria-labelledby="guide-questions">
         <SectionHead id="guide-questions" title={t("questions.title")} />
-        <div className="bg-card border-line overflow-hidden rounded-xl border">
+        <Card as="div" flush >
           {QUESTIONS.map((key) => (
             <details key={key} className="group border-line border-b last:border-b-0">
               <summary className="hover:bg-surface-2 flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
@@ -68,7 +69,7 @@ export default function GuidePage() {
               <p className="text-ink-2 max-w-[68ch] px-4 pb-4 text-[16px] leading-relaxed text-pretty sm:px-5">{t(`questions.${key}.a`, numbers)}</p>
             </details>
           ))}
-        </div>
+        </Card>
       </section>
     </div>
   );

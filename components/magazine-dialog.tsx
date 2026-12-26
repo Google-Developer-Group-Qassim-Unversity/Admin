@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, FileUp, Loader2 } from "lucide-react";
+import { AlertCircle, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -17,10 +17,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import type { MagazineUpload } from "@/hooks/use-magazine-upload";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -115,7 +115,6 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !save.isPending && onClose()}>
       <DialogContent
-        closeLabel={tc("close")}
         className="sm:max-h-[92dvh] sm:max-w-2xl sm:overflow-y-auto"
         // Typing the title is the first thing left to do once the PDF is on its way.
         onOpenAutoFocus={(event) => {
@@ -240,8 +239,8 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
             <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
               {tc("cancel")}
             </Button>
-            <Button type="submit" disabled={save.isPending || !settled}>
-              {save.isPending ? <Loader2 className="animate-spin" /> : null}
+            <Button loading={save.isPending} type="submit" disabled={save.isPending || !settled}>
+
               {magazine ? tc("save") : form.is_hidden ? t("saveHidden") : t("publish")}
             </Button>
           </DialogFooter>
@@ -370,7 +369,7 @@ function DirectionPicker({
       </div>
       <div className="grid min-w-0 flex-1 gap-1.5">
         <p className="text-sm font-bold">{t("label")}</p>
-        <SegmentedControl
+        <Toggle
           label={t("label")}
           value={value}
           onValueChange={(next) => onChange(next as MagazineDirection)}

@@ -2,6 +2,7 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { FloodCard } from "@/components/flood-card";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /**
@@ -53,9 +54,9 @@ export const FILL: Record<Tone, string> = {
 };
 
 const TILE_SIZE = {
-  sm: "size-9 rounded-[12px] [&_svg]:size-4",
-  md: "size-10 rounded-[14px] [&_svg]:size-[18px]",
-  lg: "size-14 rounded-[16px] [&_svg]:size-6",
+  sm: "size-9 rounded-md [&_svg]:size-4",
+  md: "size-10 rounded-md [&_svg]:size-[18px]",
+  lg: "size-14 rounded-lg [&_svg]:size-6",
 } as const;
 
 /** An icon on a soft tile in its state's colour. Decorative: the row it sits in carries the words. */
@@ -98,9 +99,9 @@ export function StateCard({
 }: React.ComponentProps<"section"> & { tone?: StateTone; innerClassName?: string }) {
   if (tone === "blue" || tone === "gray") {
     return (
-      <section className={cn("bg-card border-line overflow-hidden rounded-xl border", className)} {...props}>
+      <Card flush className={className} {...props}>
         <div className={cn("flex flex-col gap-3 p-4 sm:p-5", innerClassName)}>{children}</div>
-      </section>
+      </Card>
     );
   }
   return (
@@ -202,7 +203,7 @@ export function Count({
     <span
       className={cn(
         "tabular inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] leading-none font-bold",
-        tone === "yellow" ? "bg-yellow text-pill-ink" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
+        tone === "yellow" ? "bg-(--pill) text-pill-ink" : tone ? SOFT[tone] : "bg-surface-3 text-ink-2",
         className,
       )}
     >
@@ -244,7 +245,7 @@ export function SectionHead({
 
 /** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
 export function CellGrid({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border", className)} {...props} />;
+  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
 }
 
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */
@@ -266,23 +267,13 @@ export function RowsSkeleton({ rows = 3, className }: { rows?: number; className
     <div aria-hidden="true" className={cn("flex flex-col", className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="border-line flex min-h-16 items-center gap-3 border-b px-1 py-3">
-          <span className="bg-surface-2 size-10 shrink-0 animate-pulse rounded-[14px] motion-reduce:animate-none" />
+          <span className="bg-surface-2 size-10 shrink-0 animate-pulse rounded-md motion-reduce:animate-none" />
           <span className="flex flex-1 flex-col gap-2">
             <span className="bg-surface-2 h-3.5 w-1/2 animate-pulse rounded-sm motion-reduce:animate-none" />
             <span className="bg-surface-2 h-3 w-2/3 animate-pulse rounded-sm motion-reduce:animate-none" />
           </span>
         </div>
       ))}
-    </div>
-  );
-}
-
-/** An empty list: one quiet line saying what would be here, and the action that fills it. */
-export function EmptyLine({ children, action, className }: { children: React.ReactNode; action?: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("border-line flex min-h-16 flex-wrap items-center justify-between gap-3 border-b px-1 py-4", className)}>
-      <p className="text-ink-2 text-sm">{children}</p>
-      {action}
     </div>
   );
 }

@@ -3,10 +3,9 @@
 import { ByPointer } from "@/components/by-pointer";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { FileText, Image as ImageIcon, Loader2, Plus, Upload, X } from "lucide-react";
+import { FileText, Image as ImageIcon, Plus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { Pills } from "@/components/pills";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Toggle } from "@/components/ui/toggle";
+import { IconButton } from "@/components/ui/icon-button";
 import { useUploadEventMedia } from "@/hooks/use-event";
 import {
   PHOTO_ACCEPT,
@@ -256,11 +257,12 @@ export function EventMediaDropzone({ eventId }: EventMediaDropzoneProps) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Pills<EventMediaKind>
+        <Toggle
+          fit
           value={kind}
-          onChange={handleKindChange}
+          onValueChange={handleKindChange}
           label={t("mediaKindSwitchAria")}
-          items={[
+          options={[
             { value: "report", label: t("kindReport") },
             { value: "photo", label: t("kindPhoto") },
           ]}
@@ -380,16 +382,13 @@ export function EventMediaDropzone({ eventId }: EventMediaDropzoneProps) {
                   </div>
 
                   {!isUploading && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="text-ink-2 hover:text-foreground size-7 shrink-0"
+                    <IconButton
+                      label={t("remove")}
+                      className="text-ink-2 hover:text-foreground size-7"
                       onClick={() => handleRemoveStaged(idx)}
-                      aria-label={t("remove")}
                     >
                       <X className="size-3.5" />
-                    </Button>
+                    </IconButton>
                   )}
                 </div>
 
@@ -455,16 +454,12 @@ export function EventMediaDropzone({ eventId }: EventMediaDropzoneProps) {
               {t("uploadCancel")}
             </Button>
             <Button
+              loading={isUploading}
               type="button"
               onClick={handleConfirmUpload}
               disabled={isUploading || stagedFiles.length === 0}
             >
-              {isUploading ? (
-                <>
-                  <Loader2 className="me-2 size-4 animate-spin" />
-                  {t("uploadingAction")}
-                </>
-              ) : (
+              {isUploading ? t("uploadingAction") : (
                 <>
                   <Upload className="me-2 size-4" />
                   {t("mediaUploadConfirmAction")}

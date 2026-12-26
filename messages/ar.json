@@ -156,6 +156,8 @@
   "common": {
     "language": "اللغة",
     "switchLanguage": "تغيير اللغة",
+    "copied": "انتسخ",
+    "copyFailed": "ما قدرنا ننسخ. حاول مرة ثانية.",
     "actions": {
       "cancel": "إلغاء",
       "save": "حفظ",
@@ -168,6 +170,7 @@
       "search": "بحث",
       "preview": "معاينة",
       "back": "رجوع",
+      "clear": "مسح",
       "clearAll": "مسح الكل",
       "manage": "إدارة",
       "confirm": "تأكيد",
@@ -577,6 +580,7 @@
       "locationType": "حضوري أو عن بعد؟",
       "location": "المكان",
       "locationPlaceholder": "اختر المكان أو اكتبه",
+      "locationCreate": "استخدم \"{name}\"",
       "locationEmpty": "ما فيه مكان بهذا الاسم",
       "dateTime": "الأيام والوقت",
       "official": "فعالية رسمية",

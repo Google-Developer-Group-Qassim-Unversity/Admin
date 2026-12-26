@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { RowsSkeleton } from "@/components/gdg";
 import { GivePointsSheet } from "@/components/points/give-points-sheet";
 import { PointsLog } from "@/components/points/points-log";
@@ -50,9 +51,9 @@ function PointsLogPage() {
 
   if (isAccessLoading || !canViewLog) {
     return (
-      <section className="panel" aria-busy="true">
+      <Card  aria-busy="true">
         <RowsSkeleton rows={6} />
-      </section>
+      </Card>
     );
   }
 
@@ -77,9 +78,9 @@ function PointsLogPage() {
           </Button>
         </Alert>
       ) : loading ? (
-        <section className="panel" aria-busy="true">
+        <Card  aria-busy="true">
           <RowsSkeleton rows={6} />
-        </section>
+        </Card>
       ) : (
         <PointsLog
           bonuses={bonuses.data ?? []}

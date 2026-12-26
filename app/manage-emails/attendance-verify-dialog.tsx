@@ -14,8 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { SOFT } from "@/components/gdg";
 
@@ -123,35 +124,29 @@ export function AttendanceVerifyDialog({
                     </div>
                   </TableCell>
                   <TableCell className="py-2">
-                    <Badge variant="outline" dir="auto" className={`text-[11px] max-sm:text-xs border-transparent ${SOFT.yellow}`}>
+                    <Chip tone="outline" dir="auto" className={`text-[11px] max-sm:text-xs border-transparent ${SOFT.yellow}`}>
                       {row.eventName}
-                    </Badge>
+                    </Chip>
                   </TableCell>
                   <TableCell className="py-2 px-4 text-end">
                     <div className="flex justify-end gap-1">
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
+                      <IconButton
+                        label={t("deny")} size="sm"
                         className="text-destructive hover:bg-destructive/10"
                         onClick={() => onDeny(i)}
-                        title={t("deny")}
-                        aria-label={t("deny")}
                       >
                         <X className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
+                      </IconButton>
+                      <IconButton
+                        label={t("allow")} size="sm"
                         className="text-green-ink hover:bg-green-soft"
                         onClick={() => {
                           onAllow(i);
                           toast.success(t("allowedToast", { name: isolate(unverifiedRows[i].name) }));
                         }}
-                        title={t("allow")}
-                        aria-label={t("allow")}
                       >
                         <Check className="h-4 w-4" />
-                      </Button>
+                      </IconButton>
                     </div>
                   </TableCell>
                 </TableRow>

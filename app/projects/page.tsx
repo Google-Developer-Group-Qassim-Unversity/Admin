@@ -8,8 +8,8 @@ import { PageHeader } from "@/components/page-header";
 import { ProjectEvents } from "@/components/projects/project-events";
 import { ProjectNumbers } from "@/components/projects/project-numbers";
 import { ProjectQueue } from "@/components/projects/project-queue";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
 
 const VIEWS = ["projects", "events", "numbers"] as const;
 
@@ -38,7 +38,7 @@ function ProjectsContent() {
       <PageHeader
         title={t("title")}
         description={
-          <SegmentedControl
+          <Toggle
             className="sm:max-w-[420px]"
             label={t("views.label")}
             value={view}

@@ -11,6 +11,7 @@ import { ConfirmChange } from "@/components/club-structure/confirm-change";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAddSuperAdmin, useRemoveSuperAdmin, useSuperAdmins } from "@/hooks/use-permissions";
 import type { SuperAdminEntry } from "@/lib/permissions-types";
@@ -51,7 +52,7 @@ export function SuperAdminsPanel() {
   };
 
   return (
-    <section className="panel flex flex-col gap-4">
+    <Card className="flex flex-col gap-4">
       <div className="border-line flex flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-bold">{t("title")}</h2>
@@ -102,6 +103,6 @@ export function SuperAdminsPanel() {
           onClose={() => setRemoving(null)}
         />
       ) : null}
-    </section>
+    </Card>
   );
 }

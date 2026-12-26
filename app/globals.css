@@ -183,6 +183,9 @@
   --btn-glow: 0 3px 8px -4px rgba(16, 17, 20, .5);
   /* One soft light on the canvas, from above. */
   --glow: rgba(120, 170, 255, .2);
+  /* Where a poster will be: a pale drawing on this, a little in its own colour. */
+  --ghost: #ffffff;
+  --ghost-mix: 16%;
   /* The ground of an event's header. */
   --hdr: linear-gradient(180deg, #e6eeff 0%, #ffffff 78%);
   /* Web only: a control needs a 3:1 edge on a white card (WCAG 1.4.11). The app draws fields as filled wells. */
@@ -235,6 +238,8 @@
   --btn-hover: #ffffff;
   --btn-glow: none;
   --glow: rgba(56, 112, 240, .22);
+  --ghost: #263c78;
+  --ghost-mix: 12%;
   --hdr: linear-gradient(180deg, #22376d 0%, #1a2446 78%);
   --field-line: #7585b4;
 }
@@ -523,14 +528,6 @@
   }
 }
 
-/* Raised regions share spacing so forms, settings and lists read consistently. */
-@utility panel {
-  @apply bg-card rounded-xl p-4 shadow-[var(--e1)];
-  @media (width >= 40rem) {
-    padding: 1.5rem;
-  }
-}
-
 /* A line draws itself once when it first shows: the loop on a painted card, the
    event's line, the bars that compare. Each path carries pathLength={1}. */
 @keyframes ribbon-draw {
@@ -543,6 +540,21 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: ribbon-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
     animation-delay: var(--delay, 0ms);
+  }
+}
+/* A bar that compares grows to its length once, from where the reading starts. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility animate-bar {
+  transform-origin: left;
+  &:where([dir="rtl"] *) {
+    transform-origin: right;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bar-grow 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
   }
 }
 /* The coin answers a tap on the points stepper. */

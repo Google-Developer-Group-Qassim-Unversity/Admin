@@ -7,17 +7,16 @@ import { CalendarPlus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EventPoster } from "@/components/event-bits";
-import { ShapeRow } from "@/components/shapes";
 import { Count } from "@/components/gdg";
 import { JourneyHead, JourneyRow, useJourneyWords } from "@/components/journey";
-import { ListCard } from "@/components/list-card";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useEvents } from "@/hooks/use-event";
 import { useJourneys } from "@/hooks/use-journeys";
@@ -25,6 +24,7 @@ import { useSemesters } from "@/hooks/use-semesters";
 import type { Event } from "@/lib/api-types";
 import { byDate, byUrgency, type Journey } from "@/lib/journey";
 import { parseLocalDateTime } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** `current` is everything not closed yet, booked or out; the rest are the event's three ways of being over. */
 const STATES = ["current", "finished", "cancelled", "old"] as const;
@@ -77,7 +77,7 @@ export function EventsContent() {
 
       <div className="flex flex-wrap items-center gap-2.5">
         {own.size ? (
-          <SegmentedControl
+          <Toggle
             label={t("of.label")}
             value={club ? "club" : "mine"}
             onValueChange={(of) => go({ of: of as "mine" | "club" })}
@@ -176,10 +176,10 @@ function Current({ journeys, showDepartment, canBook }: { journeys: Journey[]; s
       {others.length ? (
         <section aria-labelledby="events-others">
           {head("others", others.length)}
-          <ListCard>
+          <Card as="div" flush>
             <JourneyHead />
             <ul>{others.map(row)}</ul>
-          </ListCard>
+          </Card>
         </section>
       ) : null}
     </div>
@@ -258,10 +258,8 @@ function Over({ state, filter }: { state: Exclude<State, "current">; filter: (ev
 
 function Nothing({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="bg-card border-line flex flex-col items-center gap-5 rounded-xl border px-6 py-14 text-center">
-      <ShapeRow className="w-52" />
-      <h2 className="text-[21px] font-extrabold">{title}</h2>
-      {children}
-    </div>
+    <Card as="div" flush>
+      <EmptyState size="page" title={title} action={children} />
+    </Card>
   );
 }

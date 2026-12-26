@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Star, X } from "lucide-react";
+import { Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
 import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
 import { RecommendMemberDialog } from "@/components/responses-tab-components/recommend-member-dialog";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useEventRecommendations, useRemoveRecommendation } from "@/hooks/use-recommendations";
 import { errorMessage } from "@/lib/api/errors";
@@ -71,7 +72,7 @@ export function EventRecommendationsSection({ event, applied }: { event: Event; 
       ) : items.length === 0 ? (
         <p className="text-ink-2 max-w-[60ch] text-[14px] text-pretty">{t("crossDepartmentHint")}</p>
       ) : (
-        <ListCard>
+        <Card as="div" flush>
           <ul>
             {items.map((rec) => {
               const isMine = canRecommend && access?.member_id != null && rec.recommended_by_id === access.member_id;
@@ -93,23 +94,20 @@ export function EventRecommendationsSection({ event, applied }: { event: Event; 
                     <p className="text-ink-2 text-[13px]">{t("recommendedBy", { name: rec.recommended_by_name, when: ago(rec.created_at) })}</p>
                   </div>
                   {isMine ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
+                    <IconButton
+                      label={t("removeMyRecommendationAria", { name: rec.member_name })} loading={isRemoving}
                       disabled={isRemoving}
-                      aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
                       onClick={() => void handleRemove(rec)}
-                      className="text-ink-2 shrink-0"
+                      className="text-ink-2"
                     >
-                      {isRemoving ? <Loader2 className="animate-spin" /> : <X />}
-                    </Button>
+                      <X />
+                    </IconButton>
                   ) : null}
                 </li>
               );
             })}
           </ul>
-        </ListCard>
+        </Card>
       )}
 
       {canPickMember && (

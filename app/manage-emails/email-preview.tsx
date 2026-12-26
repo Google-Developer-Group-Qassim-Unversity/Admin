@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
 
 import { ScaledEmailFrame } from "./scaled-email-frame";
 
@@ -30,7 +30,7 @@ export function EmailPreview({ html, title }: { html: string; title: string }) {
   const [full, setFull] = React.useState(false);
 
   const toggle = (
-    <SegmentedControl
+    <Toggle
       label={t("previewOn")}
       value={screen}
       onValueChange={(v) => setScreen(v as Screen)}
@@ -59,7 +59,6 @@ export function EmailPreview({ html, title }: { html: string; title: string }) {
       />
       <Dialog open={full} onOpenChange={setFull}>
         <DialogContent
-          closeLabel={tc("close")}
           aria-describedby={undefined}
           className="flex h-[92dvh] flex-col sm:h-[calc(100dvh-2rem)] sm:max-w-[min(1104px,calc(100vw-2rem))]"
         >

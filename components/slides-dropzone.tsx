@@ -3,7 +3,7 @@
 import { ByPointer } from "@/components/by-pointer";
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { FileText, Loader2, Plus, Upload, X } from 'lucide-react';
+import { FileText, Plus, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { IconButton } from "@/components/ui/icon-button";
 import { useUploadDriveSlides } from '@/hooks/use-event';
 import { ApiRequestError } from '@/lib/api/errors';
 import { cn, formatBytes } from '@/lib/utils';
@@ -355,16 +356,13 @@ export function SlidesDropzone({ eventId, onDriveUnconfigured }: SlidesDropzoneP
                 </div>
 
                 {!isUploading && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                  <IconButton
+                    label={t('remove')}
+                    className="h-7 w-7 text-muted-foreground hover:text-foreground"
                     onClick={() => handleRemoveStaged(idx)}
-                    aria-label={t('remove')}
                   >
                     <X className="h-3.5 w-3.5" />
-                  </Button>
+                  </IconButton>
                 )}
               </div>
             ))}
@@ -403,16 +401,12 @@ export function SlidesDropzone({ eventId, onDriveUnconfigured }: SlidesDropzoneP
               {t('uploadCancel')}
             </Button>
             <Button
+              loading={isUploading}
               type="button"
               onClick={handleConfirmUpload}
               disabled={isUploading || stagedFiles.length === 0}
             >
-              {isUploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin me-2" />
-                  {t('uploadingAction')}
-                </>
-              ) : (
+              {isUploading ? t('uploadingAction') : (
                 <>
                   <Upload className="h-4 w-4 me-2" />
                   {t('uploadConfirmAction')}

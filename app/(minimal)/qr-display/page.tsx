@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { GdgLogo } from '@/components/brand-mark';
-import { ShapeRow } from '@/components/shapes';
+import { Faces } from '@/components/flood-card';
 
 /**
  * The projector screen: the attendance QR big enough to scan from the back of
@@ -44,7 +44,7 @@ function QRDisplayContent() {
         ) : null}
         <h1 className="mt-3 text-[clamp(30px,4.4vw,72px)] leading-tight font-extrabold text-balance">{t('title')}</h1>
         <p className="text-ink-2 mt-3 text-[clamp(17px,2vw,34px)] leading-normal text-balance">{t('hint')}</p>
-        <ShapeRow className="mt-[6vh] hidden w-[clamp(140px,18vw,300px)] landscape:grid" />
+        <Faces className="mt-[6vh] hidden w-[clamp(130px,14vw,240px)] landscape:block" />
       </section>
       <div className="w-[min(86vw,58vh)] overflow-hidden rounded-4xl bg-white p-1 landscape:w-[min(80vh,54vw)] landscape:rounded-[36px] landscape:p-2">
         <QRCodeSVG

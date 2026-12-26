@@ -11,7 +11,6 @@ import {
   Minus,
   Search,
   ShieldCheck,
-  UserRound,
   Users,
   Workflow,
   type LucideIcon,
@@ -22,15 +21,16 @@ import { MemberDetailsTrigger, memberInitials } from "@/components/member-detail
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Card } from "@/components/ui/card";
 import { useMemberAccess, usePermissionCatalogue, usePermissionLabel } from "@/hooks/use-permissions";
 import { PERM_GROUPS, type Perm, type PermGroup } from "@/lib/access";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import type { CataloguePermission, HeldPermission, MemberAccess, MemberDepartmentAccess, PermissionSource } from "@/lib/permissions-types";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** One reason a permission is held: a department and why, or `null` for the staff basics. */
 type Reason = { department: MemberDepartmentAccess; held: HeldPermission } | null;
@@ -89,24 +89,21 @@ export function MemberAccessPanel({
 
   if (memberId === null) {
     return (
-      <section className="border-line-strong overflow-hidden rounded-xl border border-dashed">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserRound />
-            </EmptyMedia>
-            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("emptyHint")}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
+      <Card>
+        <EmptyState
+          size="page"
+          title={t("emptyTitle")}
+          action={
             <Button onClick={() => setPicking(true)}>
               <Search />
               {t("pick")}
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        >
+          {t("emptyHint")}
+        </EmptyState>
         {picker}
-      </section>
+      </Card>
     );
   }
 
@@ -145,7 +142,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
   const held = data.is_super_admin ? total : data.permissions.length;
 
   return (
-    <section className="bg-card ring-line overflow-hidden rounded-xl ring-1">
+    <Card flush >
       <div className="flex flex-col gap-5 p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
           <span
@@ -203,7 +200,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
           </div>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }
 

@@ -13,6 +13,7 @@ import { usePartyName, type Party, type PipelineRole } from "@/components/pipeli
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { tabOf } from "@/components/pipeline/submit-bar";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useRequestSlice } from "@/hooks/use-pipeline";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { FORMS, REQUEST_STEPS, TEAM_STEPS, isTeamStep, type FormStep, type StepState } from "@/lib/journey";
@@ -371,10 +372,10 @@ export function StationColumns({
 /** A quiet note inside a step for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+    <Card as="div" className="flex items-start gap-3 px-4 py-3.5">
       {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
-    </div>
+    </Card>
   );
 }
 
