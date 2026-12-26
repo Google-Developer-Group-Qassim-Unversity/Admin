@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, AlertCircle, Building2, Globe, UserCheck, Users } from "lucide-react";
+import { AlertCircle, Building2, Globe, UserCheck, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/gdg";
@@ -36,6 +36,7 @@ import { useTranslations } from "next-intl";
 import { addDays } from "date-fns";
 import { Toggle } from "@/components/ui/toggle";
 import { Combobox } from "@/components/ui/combobox";
+import { Spinner } from "@/components/ui/spinner";
 
 // Messages come from a translator, so the schema is built per render rather
 // than at module scope where `useTranslations` is unavailable.
@@ -201,7 +202,7 @@ export function EventForm({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Loader2 className="h-8 w-8 animate-spin text-ink-2" />
+        <Spinner className="size-8" />
       </div>
     );
   }

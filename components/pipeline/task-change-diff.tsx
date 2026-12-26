@@ -8,6 +8,7 @@ import { useFormatDays } from "@/components/pipeline/shared";
 import { daysBetween } from "@/lib/days";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 import type { DayMode, EventType, FieldDiff, TaskChange } from "@/lib/pipeline-types";
 
 const DAY_MODE_KEYS: Record<DayMode, string> = {
@@ -164,7 +165,7 @@ export function TaskChangeDiff({
   );
 
   if (quiet) {
-    return <div className="bg-surface-2 ring-line rounded-xl p-4 ring-1">{content}</div>;
+    return <div className="bg-surface-2 rounded-lg p-4">{content}</div>;
   }
   return content;
 }
@@ -187,8 +188,8 @@ export function FieldChangedTag({
   if (!hit) return null;
 
   return (
-    <span className="bg-yellow-soft text-yellow-ink tabular inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold">
+    <Chip size="sm" tone="yellow" className="tabular">
       {t("changedFrom", { before: isolate(formatValue(hit.field, hit.from)) })}
-    </span>
+    </Chip>
   );
 }

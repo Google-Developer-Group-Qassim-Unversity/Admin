@@ -251,13 +251,13 @@ export default function MonthlyBestPage() {
           </AlertDescription>
         </Alert>
       ) : months.length === 0 || !entry ? (
-        <EmptyState>{t("noMonths")}</EmptyState>
+        <Card as="div" flush><EmptyState>{t("noMonths")}</EmptyState></Card>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className="flex flex-col gap-3">
             <SectionHead title={t("topMembers")} count={rankedMembers.length} />
             {rankedMembers.length === 0 ? (
-              <EmptyState>{t("noMemberPoints")}</EmptyState>
+              <Card as="div" flush><EmptyState>{t("noMemberPoints")}</EmptyState></Card>
             ) : (
               <Card as="div" flush>
                 <ol>
@@ -290,7 +290,7 @@ export default function MonthlyBestPage() {
             <section className="flex flex-col gap-3">
               <SectionHead title={t("practicalDepartments")} count={rankedPractical.length} />
               {rankedPractical.length === 0 ? (
-                <EmptyState>{t("noDepartmentPoints")}</EmptyState>
+                <Card as="div" flush><EmptyState size="line">{t("noDepartmentPoints")}</EmptyState></Card>
               ) : (
                 <Card as="div" flush>
                 <ol>
@@ -328,7 +328,7 @@ export default function MonthlyBestPage() {
                 count={rankedAdministrative.length}
               />
               {rankedAdministrative.length === 0 ? (
-                <EmptyState>{t("noDepartmentPoints")}</EmptyState>
+                <Card as="div" flush><EmptyState size="line">{t("noDepartmentPoints")}</EmptyState></Card>
               ) : (
                 <Card as="div" flush>
                 <ol>

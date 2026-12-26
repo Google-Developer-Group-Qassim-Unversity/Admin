@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { useApi } from "@/lib/api/client";
 import { isolate, useFormatters, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 import type { MonthlyTargets } from "@/lib/pipeline-types";
 
 const MAX = 50;
@@ -78,7 +79,7 @@ export default function MonthlyTargetsPage() {
       {query.isPending ? (
         <RowsSkeleton rows={6} />
       ) : query.isError ? (
-        <EmptyState>{query.error instanceof Error ? query.error.message : t("failed")}</EmptyState>
+        <EmptyState size="line">{query.error instanceof Error ? query.error.message : t("failed")}</EmptyState>
       ) : (
         <TargetsForm key={`${month}-${query.data.set_at ?? ""}`} data={query.data} monthName={monthName} onDirty={setDirty} />
       )}
@@ -91,9 +92,7 @@ function SetLine({ data }: { data: MonthlyTargets }) {
   const ago = useTimeAgo();
   if (!data.set_by || !data.set_at) {
     return (
-      <span className="bg-yellow-soft text-yellow-ink inline-flex h-6 items-center rounded-full px-2 text-xs font-bold">
-        {t("notSet")}
-      </span>
+      <Chip tone="yellow">{t("notSet")}</Chip>
     );
   }
   return (
@@ -135,8 +134,8 @@ function TargetsForm({
     onError: (error) => toast.error(error instanceof Error ? error.message : t("failed")),
   });
 
-  if (data.semester_hijri_code == null) return <EmptyState>{t("noSemester")}</EmptyState>;
-  if (!data.departments.length) return <EmptyState>{t("empty")}</EmptyState>;
+  if (data.semester_hijri_code == null) return <Card as="div" flush><EmptyState>{t("noSemester")}</EmptyState></Card>;
+  if (!data.departments.length) return <Card as="div" flush><EmptyState>{t("empty")}</EmptyState></Card>;
 
   const parsed = data.departments.map((d) => {
     const raw = (values[d.department_id] ?? "").trim();

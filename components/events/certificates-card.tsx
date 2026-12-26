@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle, ChevronDown, Loader2, MailPlus } from "lucide-react";
+import { CheckCircle, ChevronDown, MailPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { SendCustomEmailDialog } from "./send-custom-email-dialog";
 
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/lib/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface CertificateEmailLog {
   id: number;
@@ -263,7 +264,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
                     </Button>
                   </CollapsibleTrigger>
                 ) : isStreaming ? (
-                  <Loader2 className="text-ink-3 size-4 animate-spin" aria-hidden="true" />
+                  <Spinner />
                 ) : null}
               </div>
               <CollapsibleContent>

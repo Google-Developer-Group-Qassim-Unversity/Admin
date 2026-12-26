@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ClipboardList, Copy, ExternalLink, FileText, Image as ImageIcon, Loader2, Presentation, Save, Trash2, Video } from 'lucide-react';
+import { ClipboardList, Copy, ExternalLink, FileText, Image as ImageIcon, Presentation, Save, Trash2, Video } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -24,6 +24,8 @@ import { CONTENT_LINK_TONE, StatePill } from '@/components/status-badge';
 import { useDeleteContentLink, useUpdateContentLink } from '@/hooks/use-event';
 import { looksLikeUrl } from '@/lib/content-links';
 import { isMediaKind } from '@/lib/event-media';
+import { Chip } from '@/components/ui/chip';
+import { Spinner } from '@/components/ui/spinner';
 import type { ContentLinkKind, EventContentLink } from '@/lib/api-types';
 
 const KIND_ICON: Record<ContentLinkKind, typeof Presentation> = {
@@ -191,9 +193,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <StatePill tone={tone}>{link.published ? t('publishedBadge') : t('unpublishedBadge')}</StatePill>
           {kindBadgeLabel && (
-            <span className="bg-surface-2 text-ink-2 rounded-full px-2.5 py-0.5 text-xs font-medium">
-              {kindBadgeLabel}
-            </span>
+            <Chip>{kindBadgeLabel}</Chip>
           )}
           {!readOnly && canSave && (
             <Button loading={updateLink.isPending} size="sm" onClick={save} disabled={pending}>
@@ -204,7 +204,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
 
           <div className="ms-auto flex items-center gap-1">
             {!readOnly && updateLink.isPending && !canSave && (
-              <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             )}
             {!readOnly && (
               <label htmlFor={switchId} className="flex min-h-11 cursor-pointer items-center px-2">

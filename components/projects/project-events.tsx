@@ -38,7 +38,7 @@ export function ProjectEvents() {
             <RowsSkeleton rows={5} />
           </div>
         ) : query.data.length === 0 ? (
-          <EmptyState>{search.trim() ? t("events.noMatch") : t("events.empty")}</EmptyState>
+          <EmptyState size={search.trim() ? "line" : "row"}>{search.trim() ? t("events.noMatch") : t("events.empty")}</EmptyState>
         ) : (
           <ul className="divide-line divide-y">
             {query.data.map((event) => {

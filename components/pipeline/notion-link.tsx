@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ExternalLink, Loader2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { StateDot } from "@/components/gdg";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Notion's mark as Notion draws it: the black outline and N on a white cube.
@@ -61,7 +62,7 @@ export function NotionLink({ request, isSuperAdmin }: { request: EventRequestDet
       title={task.notion_error ? t("error", { error: task.notion_error }) : t("pendingHint")}
       className={cn("inline-flex h-9 items-center gap-1.5 px-1 text-[13px] font-bold", task.notion_error ? "text-red-ink" : "text-ink-2")}
     >
-      {task.notion_error ? <StateDot tone="red" /> : <Loader2 className="size-3.5 animate-spin" />}
+      {task.notion_error ? <StateDot tone="red" /> : <Spinner className="size-3.5" />}
       {t("pending")}
     </span>
   );

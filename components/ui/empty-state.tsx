@@ -36,7 +36,7 @@ export function EmptyState({
     );
   }
   return (
-    <div data-slot="empty-state" className={cn("flex min-h-16 flex-wrap items-center gap-x-5 gap-y-3 px-4 sm:px-5", size === "line" ? "py-4" : "py-6", className)}>
+    <div data-slot="empty-state" className={cn("flex min-h-16 flex-wrap items-center gap-x-5 gap-y-3 px-4 sm:px-5 [[data-slot=card]:not([data-flush])_&]:px-0", size === "line" ? "py-4" : "py-6", className)}>
       {size === "row" ? <Faces mood={mood} className="h-12 shrink-0" /> : null}
       <div className="min-w-48 flex-1 text-[15px] text-pretty">
         {title ? <p className="font-bold">{title}</p> : null}

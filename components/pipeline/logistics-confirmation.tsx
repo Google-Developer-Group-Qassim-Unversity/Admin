@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarCheck, CircleCheck, ExternalLink, Info, Loader2 } from "lucide-react";
+import { CalendarCheck, CircleCheck, ExternalLink, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { StateCard, CardPanel, Fact, StateDot, SectionHead } from "@/components/gdg";
@@ -32,6 +32,7 @@ import {
 } from "@/lib/pipeline-types";
 import { intlLocale, isolate } from "@/lib/format";
 import { isOfficialAllOnlineConflict } from "@/lib/official-event";
+import { Spinner } from "@/components/ui/spinner";
 
 const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
@@ -307,7 +308,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
                       disabled={!canGenerate}
                       className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] outline-none transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
                     >
-                      {generateMeet.isPending ? <Loader2 className="size-[18px] animate-spin text-black/55" /> : <MeetMark />}
+                      {generateMeet.isPending ? <Spinner className="size-[18px] text-black/55" /> : <MeetMark />}
                       {form.meet_event_id ? t("regenerateMeet") : t("generateMeet")}
                     </button>
                   ) : null}

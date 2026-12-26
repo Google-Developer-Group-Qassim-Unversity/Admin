@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Clock, ExternalLink, Globe, Loader2, Lock, RefreshCw, Video } from 'lucide-react';
+import { AlertCircle, Check, Clock, ExternalLink, Globe, Lock, RefreshCw, Video } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Chip } from '@/components/ui/chip';
 import { useCreateContentLink, useMakeRecordingPublic, useRecordingCandidates } from '@/hooks/use-event';
+import { Spinner } from '@/components/ui/spinner';
 import type { DriveRecordingCandidate } from '@/lib/api-types';
 
 interface RecordingPickerDialogProps {
@@ -217,7 +218,7 @@ export function RecordingPickerDialog({ eventId }: RecordingPickerDialogProps) {
               <Skeleton className="h-16 w-full" />
               <Skeleton className="h-16 w-full" />
               <div className="flex justify-center items-center gap-2 text-xs text-muted-foreground py-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Spinner />
                 <span>{t('refreshRecordings')}...</span>
               </div>
             </div>

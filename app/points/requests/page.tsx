@@ -18,7 +18,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { IconTile, RowsSkeleton, SOFT, type StateTone } from "@/components/gdg";
+import { IconTile, RowsSkeleton, type StateTone } from "@/components/gdg";
 import { RequestPointsDialog } from "@/components/points/request-points-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -65,6 +65,7 @@ import {
   normalizeReviewNote,
   type PointRequestFilter,
 } from "@/lib/point-requests";
+import { Chip } from "@/components/ui/chip";
 
 const OPTIONS_STALE_MS = 5 * 60 * 1000;
 
@@ -290,7 +291,6 @@ function PointRequestsContent() {
               const recipients = resolveRecipientLabels(req);
               const canWithdraw = canWithdrawPointRequest(req, access);
               const signedPoints = req.points > 0 ? `+${fmt.number(req.points)}` : fmt.number(req.points);
-              const pointsTone = req.points > 0 ? SOFT.green : SOFT.red;
 
               return (
                 <li key={req.id} className="flex flex-col gap-3 px-4 py-4">
@@ -301,21 +301,16 @@ function PointRequestsContent() {
                         <p className="text-[15px] leading-snug font-bold">
                           <bdi>{req.title}</bdi>
                         </p>
-                        <span
-                          dir="ltr"
-                          className={`tabular inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${pointsTone}`}
-                        >
+                        <Chip dir="ltr" size="sm" tone={req.points > 0 ? "green" : "red"} className="tabular">
                           {signedPoints}
-                        </span>
+                        </Chip>
                         {/* The filter already says it when it shows one state. */}
                         {statusFilter === "all" ? (
-                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${SOFT[tone]}`}>
-                            {t(`status.${req.status}`)}
-                          </span>
+                          <Chip size="sm" tone={tone}>{t(`status.${req.status}`)}</Chip>
                         ) : null}
                       </div>
 
-                      <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
                         <span className="inline-flex items-center gap-1">
                           {req.recipient_type === "member" ? (
                             <User className="size-3.5 shrink-0" aria-hidden="true" />
@@ -343,9 +338,7 @@ function PointRequestsContent() {
                           })}
                         </span>
                         {!req.is_public ? (
-                          <span className={`rounded-full px-2 py-0.5 font-medium ${SOFT.gray}`}>
-                            {t("private")}
-                          </span>
+                          <Chip size="sm">{t("private")}</Chip>
                         ) : null}
                       </div>
 
@@ -356,7 +349,7 @@ function PointRequestsContent() {
                       ) : null}
 
                       {req.status !== "pending" && (req.reviewed_by_name || req.review_note) ? (
-                        <div className="bg-surface-2 mt-1 space-y-1 rounded-xl px-3 py-2 text-xs">
+                        <div className="bg-surface-2 mt-1 space-y-1 rounded-xl px-3 py-2 text-[14px]">
                           {req.reviewed_by_name ? (
                             <p className="text-ink-2 font-medium">
                               {t(req.status === "approved" ? "approvedBy" : "rejectedBy", {

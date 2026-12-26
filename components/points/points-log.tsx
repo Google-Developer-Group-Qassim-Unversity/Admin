@@ -111,7 +111,7 @@ export function PointsLog({
 
   if (bonuses.length === 0) {
     return (
-      <Card >
+      <Card>
         <EmptyState action={<Button onClick={onGive}>{t("emptyAction")}</Button>}>{t("emptyTitle")}</EmptyState>
       </Card>
     );
@@ -123,8 +123,8 @@ export function PointsLog({
       <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
 
       {shown.length === 0 ? (
-        <Card >
-          <EmptyState>{t("noMatch")}</EmptyState>
+        <Card flush>
+          <EmptyState size="line">{t("noMatch")}</EmptyState>
         </Card>
       ) : (
         months.map((month) => (

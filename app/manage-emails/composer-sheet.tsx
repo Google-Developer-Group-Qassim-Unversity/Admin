@@ -5,8 +5,7 @@ import { useUser } from "@clerk/nextjs";
 import {
   FlaskConical,
   LayoutTemplate,
-  Loader2,
-  Palette,
+    Palette,
   Paperclip,
   Send as SendIcon,
   Upload,
@@ -67,6 +66,7 @@ import { cn } from "@/lib/utils";
 import { formatSize, sanitizeHtml } from "./email-composer-utils";
 import { RecipientsField, toRecipientInput, type RecipientEntry } from "./recipients-field";
 import { ScaledEmailFrame } from "./scaled-email-frame";
+import { Spinner } from "@/components/ui/spinner";
 
 export type Audience = "members" | "people";
 
@@ -510,7 +510,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                       <FileUploadItemMetadata />
                       {entry.status === "error" && <span className="text-red-ink text-xs">{t("attachmentFailed")}</span>}
                       {entry.status === "uploading" && (
-                        <Loader2 className="text-ink-2 size-4 animate-spin motion-reduce:animate-none" />
+                        <Spinner />
                       )}
                       <FileUploadItemDelete asChild>
                         <IconButton

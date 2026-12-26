@@ -4,7 +4,7 @@ import { ByPointer } from "@/components/by-pointer";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import Image from "next/image";
-import { Loader2, Upload, X, ImageIcon } from "lucide-react";
+import { Upload, X, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { useApi } from "@/lib/api/client";
 import { errorMessage, shouldContactSupport } from "@/lib/api/errors";
+import { Spinner } from "@/components/ui/spinner";
 
 interface EventImageUploadProps {
   onChange: (url: string | null) => void;
@@ -132,7 +133,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
           <FileUploadDropzone className="min-h-30 flex-col">
             {isUploading ? (
               <>
-                <Loader2 className="h-8 w-8 animate-spin text-ink-2" />
+                <Spinner className="size-8" />
                 <p className="mt-2 text-sm text-ink-2">
                   {t("uploading")}
                 </p>
@@ -156,7 +157,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
           <FileUploadDropzone className="min-h-20 flex-col mt-2">
             {isUploading ? (
               <>
-                <Loader2 className="h-6 w-6 animate-spin text-ink-2" />
+                <Spinner className="size-6" />
                 <p className="mt-1 text-xs text-ink-2">
                   {t("uploadingShort")}
                 </p>

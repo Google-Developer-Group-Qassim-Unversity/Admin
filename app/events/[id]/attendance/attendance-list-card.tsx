@@ -26,6 +26,7 @@ import { parseLocalDateTime } from '@/lib/utils';
 import { useDayLabels } from './day-labels';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SearchField } from "@/components/ui/search-field";
+import { Chip } from "@/components/ui/chip";
 
 const emptyAttendance: AttendanceRecord[] = [];
 
@@ -172,13 +173,9 @@ export function AttendanceListCard({
                       {isMultiDay && dayNumbers.length > 0 && (
                         <div className="flex flex-wrap justify-end gap-1">
                           {dayNumbers.map((dayNum) => (
-                            <span
-                              key={dayNum}
-                              title={labels.get(days[dayNum - 1].id)}
-                              className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-green-soft px-1.5 text-xs font-bold text-green-ink"
-                            >
+                            <Chip key={dayNum} size="sm" tone="green" title={labels.get(days[dayNum - 1].id)} className="tabular">
                               {dayNum}
-                            </span>
+                            </Chip>
                           ))}
                         </div>
                       )}

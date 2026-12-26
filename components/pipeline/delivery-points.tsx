@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Check, Clock, EyeOff, FileText, Link2, Loader2, Lock, Minus, Upload, X } from "lucide-react";
+import { Check, Clock, EyeOff, FileText, Link2, Lock, Minus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SectionHead } from "@/components/gdg";
@@ -15,6 +15,8 @@ import { useAccess } from "@/hooks/use-access";
 import { useSetTemplate, useTickExtra } from "@/hooks/use-pipeline";
 import { isolate, useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
+import { Spinner } from "@/components/ui/spinner";
 import type { EventRequestDetail, KpiItem, KpiState, PipelineTeam, TaskExtra } from "@/lib/pipeline-types";
 
 /**
@@ -35,12 +37,9 @@ export function PointsTag({ request, team, item }: { request: EventRequestDetail
   const found = kpiTeam(request, team)?.items.find((i) => i.item === item);
   if (!found || found.state === "na") return null;
   return (
-    <span
-      dir="ltr"
-      className="bg-surface-2 text-ink-2 tabular inline-flex h-[22px] items-center rounded-full px-2 text-[12px] font-bold whitespace-nowrap"
-    >
+    <Chip dir="ltr" size="sm" className="tabular">
       +{found.points}
-    </span>
+    </Chip>
   );
 }
 
@@ -174,14 +173,9 @@ function PointsRow({ request, team, item }: { request: EventRequestDetail; team:
 
 function Tag({ tone, children }: { tone?: "yellow"; children: React.ReactNode }) {
   return (
-    <span
-      className={cn(
-        "ms-1.5 inline-flex h-5 items-center rounded-full px-2 align-[2px] text-[11.5px] max-sm:text-xs font-bold whitespace-nowrap",
-        tone === "yellow" ? "bg-yellow-soft text-yellow-ink" : "bg-surface-2 text-ink-2",
-      )}
-    >
+    <Chip size="sm" tone={tone} className="ms-1.5 align-middle">
       {children}
-    </span>
+    </Chip>
   );
 }
 
@@ -266,7 +260,7 @@ export function TeamExtras({ request, team }: { request: EventRequestDetail; tea
                   <Checkbox checked={extra.done} disabled={disabled} onCheckedChange={(v) => onChange(extra, v === true)} />
                   <span className="text-[15px] font-bold">{tk(`items.${team}.${extra.item}`)}</span>
                   <PointsTag request={request} team={team} item={extra.item} />
-                  {pending === extra.item ? <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" /> : null}
+                  {pending === extra.item ? <Spinner /> : null}
                 </label>
                 {hint ? <p className="text-ink-2 -mt-1 ps-[30px] pb-2.5 text-[12.5px]">{hint}</p> : null}
               </li>
@@ -335,9 +329,7 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
         title={
           <span className="inline-flex flex-wrap items-center gap-2">
             {t("title")}
-            <span className="bg-surface-2 text-ink-2 inline-flex h-5 items-center rounded-full px-2 text-[11.5px] max-sm:text-xs font-bold">
-              {t("optional")}
-            </span>
+            <Chip size="sm">{t("optional")}</Chip>
             <PointsTag request={request} team="design" item="template" />
           </span>
         }
@@ -345,8 +337,8 @@ export function DesignTemplate({ request }: { request: EventRequestDetail }) {
       {canEdit ? <p className="text-ink-2 text-[13px]">{t("hint")}</p> : null}
 
       {url ? (
-        <div className="bg-card flex items-center gap-3 rounded-lg px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
-          <span className="bg-surface-2 text-ink-2 grid size-10 shrink-0 place-items-center rounded-[14px]">
+        <div className="bg-card border-line flex items-center gap-3 rounded-lg border px-3 py-2.5">
+          <span className="bg-surface-2 text-ink-2 grid size-10 shrink-0 place-items-center rounded-md">
             {name ? <FileText className="size-5" /> : <Link2 className="size-5" />}
           </span>
           <a

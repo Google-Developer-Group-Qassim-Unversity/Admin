@@ -8,8 +8,7 @@ import {
   Clock,
   Gauge,
   ImageOff,
-  Loader2,
-  MapPin,
+    MapPin,
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,6 +33,8 @@ import type {
   RequestEvent,
 } from "@/lib/pipeline-types";
 import { parseLocalDateTime } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Whether members get a meeting link: an online event, one with a link already,
@@ -102,7 +103,7 @@ export function EventSettings({
           canEdit ? (
             <span className="text-ink-3 flex items-center gap-1.5 text-[12.5px] font-medium">
               {save.isPending ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                <Spinner className="size-3.5" />
               ) : null}
               {save.isPending ? t("saving") : t("autosaves")}
             </span>
@@ -242,9 +243,7 @@ export function EventPreview({
           )}
         </div>
         <div className="flex flex-col gap-2.5 p-4">
-          <span className="bg-secondary text-ink-2 inline-flex h-6 items-center self-start rounded-full px-2 text-[12.5px] font-bold">
-            {tl(event.level)}
-          </span>
+          <Chip>{tl(event.level)}</Chip>
           <h4 className="text-[19px] leading-snug font-extrabold text-balance">
             <bdi>{event.name}</bdi>
           </h4>

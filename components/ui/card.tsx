@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * head of a page that says where you are (an event, your department): the
  * canvas's light falls on it. The one card that asks for something is a `FloodCard`.
  */
-export function Card<T extends "section" | "div" | "ul" | "li" | "article" | "header" | "dl" | "nav" = "section">({
+export function Card<T extends "section" | "div" | "ul" | "li" | "article" | "header" | "aside" | "dl" | "nav" = "section">({
   as,
   flush = false,
   link = false,
@@ -22,6 +22,7 @@ export function Card<T extends "section" | "div" | "ul" | "li" | "article" | "he
   return (
     <Comp
       data-slot="card"
+      data-flush={flush || undefined}
       className={cn(
         "bg-card border-line border shadow-[var(--e1)]",
         lit ? "rounded-4xl [background-image:var(--hdr)]" : "rounded-xl",

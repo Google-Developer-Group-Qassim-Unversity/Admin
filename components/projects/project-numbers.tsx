@@ -167,7 +167,7 @@ function TopPages({ visits }: { visits: ProjectStats["visits"] }) {
       <SectionHead id="top-projects" title={t("top.title")} />
       <Card as="div" flush>
         {visits.top.length === 0 ? (
-          <EmptyState>{t("top.empty")}</EmptyState>
+          <EmptyState size="line">{t("top.empty")}</EmptyState>
         ) : (
           <ol className="[&>li:last-child>a]:border-b-0">
             {visits.top.map((project) => (

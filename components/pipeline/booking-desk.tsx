@@ -51,7 +51,7 @@ function Panel({ tone, title, children }: { tone?: FloodTone; title: React.React
       {children}
     </div>
   );
-  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <Card flush >{body}</Card>;
+  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <Card flush>{body}</Card>;
 }
 
 /** The picked days as they'd be torn off a wall calendar. */

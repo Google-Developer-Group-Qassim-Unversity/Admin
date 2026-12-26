@@ -27,6 +27,7 @@ import {
   type MediaPlatform,
   type MediaShares,
 } from "@/lib/pipeline-types";
+import { Chip } from "@/components/ui/chip";
 
 /**
  * Media's station. Media works from what the two teams before it hand over,
@@ -152,9 +153,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
                       {platform === "whatsapp_telegram" ? (
-                        <span className="bg-yellow-soft text-yellow-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] max-sm:text-xs font-bold">
-                          {ts("required")}
-                        </span>
+                        <Chip size="sm" tone="yellow">{ts("required")}</Chip>
                       ) : null}
                       {platform === "other" ? null : <PointsTag request={request} team="media" item={platform} />}
                     </label>

@@ -8,8 +8,7 @@ import {
   Plus,
   Trash2,
   Send,
-  Loader2,
-  Globe,
+    Globe,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -36,6 +35,7 @@ import { useTranslations } from "next-intl";
 import { isolate, useFormatters } from "@/lib/format";
 import { SectionHead } from "@/components/gdg";
 import { Combobox } from "@/components/ui/combobox";
+import { Spinner } from "@/components/ui/spinner";
 
 interface CsvBatchPanelProps {
   events: Event[];
@@ -454,7 +454,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
       <div className="min-w-0 md:col-span-8 space-y-4 relative">
         {isCheckingAttendance && (
           <div className="absolute inset-0 bg-background/85 z-50 flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 rounded-xl border">
-            <Loader2 className="text-ink-2 size-8 animate-spin motion-reduce:animate-none" />
+            <Spinner className="size-8" />
             <p className="text-sm font-medium">{t("verifyingAttendance")}</p>
           </div>
         )}

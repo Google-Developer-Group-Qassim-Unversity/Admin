@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Copy, ExternalLink, Eye, Loader2, Trash2, Video } from "lucide-react";
+import { Copy, ExternalLink, Eye, Trash2, Video } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { IconTile } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
 import { useUpdateEventMeetingUrl } from "@/hooks/use-event";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
+import { Spinner } from "@/components/ui/spinner";
 import type { Event, MeetingUrlVisibility } from "@/lib/api-types";
 
 interface MeetingUrlItemProps {
@@ -235,7 +236,7 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
             <span className="ms-1 text-[14.5px] font-bold">{t("visibilityLabel")}</span>
             <FieldHelp label={t("visibilityHelpLabel")}>{t("visibilityHelp")}</FieldHelp>
             {updateMeetingUrl.isPending ? (
-              <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             ) : null}
           </div>
 

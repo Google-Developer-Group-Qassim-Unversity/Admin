@@ -16,6 +16,7 @@ import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { useListFormat } from "@/lib/format";
 import type { MemberAccess } from "@/lib/permissions-types";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 
 /** Leader before VP before member: the role a person is best known by. */
 const ROLE_RANK: Record<string, number> = { leader: 0, vp: 1, member: 2 };
@@ -149,9 +150,9 @@ function AccessCard({
                     <bdi className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{name(d)}</bdi>
                     <span className="flex shrink-0 gap-1">
                       {[...d.roles].sort((a, b) => (ROLE_RANK[a] ?? 9) - (ROLE_RANK[b] ?? 9)).map((role) => (
-                        <span key={role} className="bg-surface-2 rounded-full px-2 py-1 text-[12px] leading-none font-bold">
+                        <Chip key={role} size="sm">
                           {tr(role)}
-                        </span>
+                        </Chip>
                       ))}
                     </span>
                   </li>

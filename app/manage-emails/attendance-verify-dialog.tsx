@@ -72,12 +72,7 @@ export function AttendanceVerifyDialog({
                   )}
                 </p>
               </div>
-              <span
-                dir="auto"
-                className={`inline-flex max-w-full rounded-full px-2.5 py-0.5 text-xs font-medium ${SOFT.yellow}`}
-              >
-                <span className="truncate">{row.eventName}</span>
-              </span>
+              <Chip tone="yellow" dir="auto" className="shrink"><span className="truncate">{row.eventName}</span></Chip>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" className="text-destructive" onClick={() => onDeny(i)}>
                   <X className="h-4 w-4" />

@@ -213,7 +213,7 @@ export default function MagazinesPage() {
             </AlertDescription>
           </Alert>
         ) : magazines.length === 0 ? (
-          <EmptyState>{t("empty")}</EmptyState>
+          <Card as="div" flush><EmptyState>{t("empty")}</EmptyState></Card>
         ) : (
           <Card as="ul" flush className="divide-line divide-y">
             {magazines.map((mag) => {

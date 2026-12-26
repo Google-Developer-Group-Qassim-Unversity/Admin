@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, UserCheck, Users } from "lucide-react";
+import { UserCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { useFormData, useUpdateFormType } from "@/hooks/use-form-data";
 import { useEventContext } from "@/contexts/event-context";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * How people get in: by registering or by just coming, the form they fill in,
@@ -97,7 +98,7 @@ export function RegistrationSettings() {
               <span className="ms-1 text-[14.5px] font-bold">{t("modeLabel")}</span>
               <FieldHelp label={t("helpLabel", { field: t("modeLabel") })}>{t("modeHelp")}</FieldHelp>
               {updateFormType.isPending ? (
-                <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
               ) : null}
             </div>
 

@@ -124,7 +124,7 @@ export default function DepartmentPointsPage() {
           </div>
         </FloodCard>
       ) : !failed ? (
-        <EmptyState>{t("unranked")}</EmptyState>
+        <Card as="div" flush><EmptyState>{t("unranked")}</EmptyState></Card>
       ) : null}
 
       {waiting ? (

@@ -4,8 +4,7 @@ import { ByPointer } from "@/components/by-pointer";
 import * as React from "react";
 import { toast } from "sonner";
 import {
-  Loader2,
-  ChevronDown,
+    ChevronDown,
   ChevronUp,
   Mail,
   UserPlus,
@@ -56,6 +55,8 @@ import type { RecipientRow } from "@/app/manage-emails/types";
 import { editorDocument, emailDocument, splitTemplate } from "@/lib/event-email-template";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { IconButton } from "@/components/ui/icon-button";
+import { Spinner } from "@/components/ui/spinner";
 
 const MAX_ATTACHMENT_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_SIZE = 15 * 1024 * 1024;
@@ -94,6 +95,7 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
   const trc = useTranslations("recipientList");
   const tf = useTranslations("common.fields");
   const tsc = useTranslations("manageEmails.sendCertificates");
+  const tc = useTranslations("common.actions");
   const [memberDialogOpen, setMemberDialogOpen] = React.useState(false);
 
   const handleRowChange = (index: number, field: keyof RecipientRow, value: string) => {
@@ -155,16 +157,9 @@ function RecipientRowsEditor({ recipients, onChange, disabled, compact }: Recipi
             className="relative grid grid-cols-1 md:grid-cols-12 gap-2 p-2 rounded-lg border bg-surface-2/60"
           >
             {recipients.length > 1 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => removeRow(index)}
-                disabled={disabled}
-                className="absolute -end-2 -top-2 z-10 h-5 w-5 rounded-full border bg-card hover:text-destructive pointer-coarse:size-7"
-              >
-                <X className="h-3 w-3" />
-              </Button>
+              <IconButton size="xs" label={tc("remove")} onClick={() => removeRow(index)} disabled={disabled} className="bg-card border-line absolute -end-2 -top-2 z-10 rounded-full border">
+                <X />
+              </IconButton>
             )}
             <div className="md:col-span-5">
               <Input
@@ -489,17 +484,11 @@ export function SendCustomEmailDialog({
                   <FileUploadItem key={`${entry.file.name}-${entry.file.lastModified}`} value={entry.file}>
                     <FileUploadItemPreview />
                     <FileUploadItemMetadata />
-                    {entry.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-ink-2" />}
+                    {entry.status === "uploading" && <Spinner />}
                     <FileUploadItemDelete asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleRemoveFile(entry.file)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
+                      <IconButton size="sm" label={tc("remove")} onClick={() => handleRemoveFile(entry.file)}>
+                        <X />
+                      </IconButton>
                     </FileUploadItemDelete>
                   </FileUploadItem>
                 ))}

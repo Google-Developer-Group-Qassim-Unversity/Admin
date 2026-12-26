@@ -422,6 +422,13 @@
     line-height: 1.65;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Anything that answers a click says so before it. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input, button, select),
+  summary {
+    cursor: pointer;
+  }
   /* No 300ms double-tap-zoom wait on anything tappable. */
   a,
   button,

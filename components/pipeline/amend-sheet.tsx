@@ -56,7 +56,7 @@ import {
   type PipelineTeam,
   type TeamAction,
 } from "@/lib/pipeline-types";
-import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 
 const ALL_TEAMS: PipelineTeam[] = ["design", "logistics", "media"];
 
@@ -686,7 +686,7 @@ export function AmendSheet({
                       return (
                         <li
                           key={team}
-                          className="bg-surface-2 ring-line flex flex-col gap-2.5 rounded-lg p-3 ring-1 sm:flex-row sm:items-center sm:justify-between"
+                          className="bg-surface-2 flex flex-col gap-2.5 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex items-center gap-2.5">
                             <Icon className="text-ink-2 size-4 shrink-0" aria-hidden="true" />
@@ -709,16 +709,7 @@ export function AmendSheet({
                               />
                             </div>
                           ) : (
-                            <span
-                              className={cn(
-                                "w-fit rounded-full px-2.5 py-1 text-[12.5px] font-bold",
-                                currentAction === "reopen"
-                                  ? "bg-yellow-soft text-yellow-ink"
-                                  : "bg-card text-ink-2 ring-line ring-1",
-                              )}
-                            >
-                              {t(`actions.${currentAction}`)}
-                            </span>
+                            <Chip tone={currentAction === "reopen" ? "yellow" : "outline"}>{t(`actions.${currentAction}`)}</Chip>
                           )}
                         </li>
                       );
