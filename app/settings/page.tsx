@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { FloodCard } from "@/components/flood-card";
 import { IconTile, type Tone } from "@/components/gdg";
 import { LanguageSegmented } from "@/components/language-toggle";
 import { PageHeader } from "@/components/page-header";
@@ -318,7 +317,7 @@ function SemesterCard() {
   const days = current ? Math.ceil((Date.parse(`${current.end_date}T23:59:59+03:00`) - now) / 86_400_000) : 0;
 
   return (
-    <FloodCard tone="blue" aria-labelledby="semester" className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-7">
+    <Card lit aria-labelledby="semester" className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-7">
       <div className="min-w-0 flex-1 basis-60">
         <h2 id="semester" className="text-[26px] leading-tight font-black text-balance sm:text-[30px]">
           {current ? <bdi>{current.name}</bdi> : t("noSemester")}
@@ -331,11 +330,11 @@ function SemesterCard() {
         ) : null}
       </div>
       {can("semesters.manage") ? (
-        <Button asChild size="lg" className="max-sm:w-full">
+        <Button asChild variant="outline" className="max-sm:w-full">
           <Link href="/settings/semesters">{t("manageSemesters")}</Link>
         </Button>
       ) : null}
-    </FloodCard>
+    </Card>
   );
 }
 

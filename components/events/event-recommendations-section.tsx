@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { SectionHead } from "@/components/gdg";
-import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from "@/components/member-details";
 import { RecommendMemberDialog } from "@/components/responses-tab-components/recommend-member-dialog";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -79,9 +80,7 @@ export function EventRecommendationsSection({ event, applied }: { event: Event; 
               const isRemoving = remove.isPending && remove.variables === rec.member_id;
               return (
                 <li key={rec.id} className="border-line flex items-center gap-3 border-b px-4 py-3 last:border-b-0">
-                  <span aria-hidden="true" className="bg-yellow-soft text-yellow-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
-                    {memberInitials(rec.member_name)}
-                  </span>
+                  <MemberAvatar name={rec.member_name} tone="yellow" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[16px] font-bold">
                       <MemberDetailsTrigger member={{ id: rec.member_id, name: rec.member_name }} />

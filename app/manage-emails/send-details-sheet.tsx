@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, Copy, ExternalLink, Paperclip, RotateCw, Search, Shuffle, SquarePen } from "lucide-react";
+import { AlertCircle, Copy, ExternalLink, Paperclip, RotateCw, Shuffle, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -20,7 +20,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
@@ -32,6 +31,7 @@ import { normalizeArabic } from "@/lib/search-utils";
 
 import { EmailPreview } from "./email-preview";
 import { KIND_ICON, displaySubject, recipientCount, SendProgress, SendStatusPill, canReuse, isCertificate, useKindLabel, useSendTitle } from "./send-bits";
+import { SearchField } from "@/components/ui/search-field";
 
 /** Recipients shown before "show all": a glance, so the list never buries the sections around it. */
 const FIRST_RECIPIENTS = 10;
@@ -267,19 +267,7 @@ function Recipients({ send }: { send: SendDetail }) {
         <p className="text-ink-2 py-2 text-sm">{t("noRecipients")}</p>
       ) : (
         <>
-          <div className="relative">
-            <Search className="text-ink-2 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
-            <Input
-              type="search"
-              inputMode="search"
-              enterKeyHint="search"
-              aria-label={t("searchRecipients")}
-              placeholder={t("searchRecipients")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-9"
-            />
-          </div>
+          <SearchField value={search} onValueChange={setSearch} placeholder={t("searchRecipients")} />
           <ul className="flex flex-col">
             {shown.map((r, i) => (
               <li key={`${r.email}-${i}`} className="border-line flex min-h-12 items-center gap-3 border-b px-1 py-2">

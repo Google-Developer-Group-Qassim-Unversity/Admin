@@ -7,7 +7,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ClubDepartment, ClubRole, ClubRoleKey } from "@/lib/club-structure-types";
 import { cn } from "@/lib/utils";
-import { memberInitials } from "@/components/member-details";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
@@ -83,23 +82,6 @@ export function DepartmentIcon({
       style={{ "--dept": color } as React.CSSProperties}
     >
       <Icon strokeWidth={1.75} />
-    </span>
-  );
-}
-
-/** A member's initials in a circle. */
-export function MemberAvatar({ name, small = false, className }: { name: string; small?: boolean; className?: string }) {
-  const initials = memberInitials(name);
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "bg-surface-2 text-ink-2 flex shrink-0 items-center justify-center rounded-full font-bold",
-        small ? "size-6 text-[10px]" : "size-9 text-xs",
-        className,
-      )}
-    >
-      {initials}
     </span>
   );
 }

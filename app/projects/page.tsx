@@ -9,7 +9,7 @@ import { ProjectEvents } from "@/components/projects/project-events";
 import { ProjectNumbers } from "@/components/projects/project-numbers";
 import { ProjectQueue } from "@/components/projects/project-queue";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Toggle } from "@/components/ui/toggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VIEWS = ["projects", "events", "numbers"] as const;
 
@@ -35,19 +35,17 @@ function ProjectsContent() {
 
   return (
     <div className="flex w-full max-w-[1100px] flex-col gap-5">
-      <PageHeader
-        title={t("title")}
-        description={
-          <Toggle
-            className="sm:max-w-[420px]"
-            label={t("views.label")}
-            value={view}
-            onValueChange={(value) => router.replace(value === "projects" ? pathname : `${pathname}?view=${value}`, { scroll: false })}
-            options={VIEWS.map((value) => ({ value, label: t(`views.${value}`) }))}
-          />
-        }
-      />
-      {view === "numbers" ? <ProjectNumbers /> : view === "events" ? <ProjectEvents /> : <ProjectQueue />}
+      <PageHeader title={t("title")} />
+      <Tabs value={view} onValueChange={(value) => router.replace(value === "projects" ? pathname : `${pathname}?view=${value}`, { scroll: false })}>
+        <TabsList aria-label={t("views.label")}>
+          {VIEWS.map((value) => (
+            <TabsTrigger key={value} value={value}>
+              {t(`views.${value}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={view}>{view === "numbers" ? <ProjectNumbers /> : view === "events" ? <ProjectEvents /> : <ProjectQueue />}</TabsContent>
+      </Tabs>
     </div>
   );
 }

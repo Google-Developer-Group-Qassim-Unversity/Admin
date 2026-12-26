@@ -12,6 +12,7 @@ import { useJourneyWords } from "@/components/journey";
 import { PageBack } from "@/components/page-title";
 import { IconButton } from "@/components/ui/icon-button";
 import { config } from "@/lib/config";
+import { Card } from "@/components/ui/card";
 import type { Journey, Step } from "@/lib/journey";
 
 function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
@@ -66,7 +67,7 @@ export function EventHeader({
   return (
     <div className="flex flex-col gap-1.5">
       <PageBack {...back} />
-      <header className="group/head bg-card border-line relative overflow-hidden rounded-4xl border [background-image:var(--hdr)] shadow-[var(--e1)]">
+      <Card as="header" lit flush className="group/head relative">
         <div className="flex items-start gap-3.5 px-4 pt-4 max-sm:pt-3.5 sm:gap-7 sm:px-7 sm:pt-7">
           {j.image ? (
             <a
@@ -123,7 +124,7 @@ export function EventHeader({
         ) : null}
         <EventLine ref={lineRef} line={j.line} looking={looking} steps={steps} className="p-2.5 sm:p-4 sm:pt-6" />
         <div ref={actionRef} />
-      </header>
+      </Card>
     </div>
   );
 }

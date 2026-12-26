@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarDays, Check, CalendarIcon, Lock, Minus, Plus, Search, Trash2, Trophy, Users, XIcon } from "lucide-react";
+import { CalendarDays, Check, CalendarIcon, Lock, Minus, Plus, Trash2, Trophy, Users, XIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -55,6 +55,7 @@ import {
   type RecipientKind,
 } from "@/lib/give-points";
 import { cn } from "@/lib/utils";
+import { SearchField } from "@/components/ui/search-field";
 
 type SheetEvent = Pick<Event, "id" | "name" | "start_datetime">;
 
@@ -649,19 +650,7 @@ function EventPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
-        <Search className="text-ink-3 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("searchEvents")}
-          aria-label={t("searchEvents")}
-          className="ps-9"
-          disabled={disabled}
-          dir="auto"
-          enterKeyHint="search"
-        />
-      </div>
+      <SearchField value={search} onValueChange={setSearch} placeholder={t("searchEvents")} disabled={disabled} />
       <ul className="ring-line rounded-lg ring-1">
         <li className="border-line border-b">
           <span className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold">

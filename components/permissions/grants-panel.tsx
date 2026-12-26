@@ -5,7 +5,6 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
@@ -106,7 +105,7 @@ function DepartmentGrantsView({
 
   return (
     <>
-      <FloodCard tone="blue" aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
+      <Card lit aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
         <div>
           <h2 id="give-permission" className="text-[22px] leading-tight font-black sm:text-[26px]">{t("title")}</h2>
           <p className="text-ink-2 mt-1 text-[16px] font-medium">{t("hint")}</p>
@@ -139,7 +138,7 @@ function DepartmentGrantsView({
             </Button>
           </div>
         )}
-      </FloodCard>
+      </Card>
 
       <Card aria-labelledby="have-extras" >
         <SectionHead id="have-extras" title={t("listTitle")} />

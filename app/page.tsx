@@ -13,6 +13,7 @@ import { SectionHead } from "@/components/gdg";
 import { JourneyChip, JourneyHead, JourneyHero, JourneyRow } from "@/components/journey";
 import { RowChevron, SectionLink } from "@/components/list-card";
 import { PageTitle } from "@/components/page-title";
+import { Stats } from "@/components/stats";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -142,7 +143,7 @@ function JourneyList({ journeys, empty, isPending, showDepartment }: { journeys:
 function AllClear({ canBook }: { canBook: boolean }) {
   const t = useTranslations("home");
   return (
-    <Card as="div" className="flex items-center gap-8 rounded-4xl [background-image:var(--hdr)] px-6 py-7 max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9 sm:py-7">
+    <Card as="div" lit className="flex items-center gap-8 px-6 py-7 max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9 sm:py-7">
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <h2 className="text-[27px] leading-tight font-black text-balance sm:text-[32px]">{t("clear.title")}</h2>
         <p className="text-ink-2 mt-2 text-[16px] text-pretty">{t(canBook ? "clear.body" : "clear.bodyRest")}</p>
@@ -237,8 +238,8 @@ function Totals({ events, now }: { events: Event[]; now: number }) {
   const members = useQuery({ ...memberStatsQuery(api), enabled: can("members.view") });
   const emails = useQuery({ queryKey: ["emails", "stats", "dashboard", 1], queryFn: () => api.emails.dashboardStats(1) });
   const pending = members.data ? members.data.total - members.data.authenticated : 0;
-  const stats = [
-    ...(members.data ? [{ key: "members", tone: "blue", value: members.data.total, note: pending > 0 ? t("stats.pending", { count: fmt.number(pending) }) : null }] : []),
+  const stats: { key: string; tone: FloodTone; value: number; note: string | null }[] = [
+    ...(members.data ? [{ key: "members", tone: "blue" as const, value: members.data.total, note: pending > 0 ? t("stats.pending", { count: fmt.number(pending) }) : null }] : []),
     { key: "open", tone: "green", value: events.filter((e) => e.is_registration_open).length, note: null },
     { key: "live", tone: "red", value: events.filter((e) => isEventLive(e, now)).length, note: null },
     { key: "emails", tone: "yellow", value: emails.data?.total_24h ?? 0, note: null },
@@ -246,15 +247,7 @@ function Totals({ events, now }: { events: Event[]; now: number }) {
   return (
     <section aria-labelledby="totals">
       <SectionHead id="totals" title={t("totals")} />
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 @min-[760px]:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.key} className="flex flex-col-reverse justify-end rounded-xs border-s-4 ps-4" style={{ borderColor: `var(--st-${s.tone})` }}>
-            {s.note ? <dd className="text-ink-3 text-[13px]">{s.note}</dd> : null}
-            <dt className="text-ink-2 text-[14px]">{t(`stats.${s.key}`)}</dt>
-            <dd className="tabular text-[36px] leading-tight font-black">{fmt.number(s.value)}</dd>
-          </div>
-        ))}
-      </dl>
+      <Stats items={stats.map((s) => ({ ...s, label: t(`stats.${s.key}`), value: fmt.number(s.value) }))} />
     </section>
   );
 }

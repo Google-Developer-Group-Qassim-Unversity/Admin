@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Search, X, Check, UserPlus } from "lucide-react";
+import { X, Check, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { IconButton } from "@/components/ui/icon-button";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
+import { SearchField } from "@/components/ui/search-field";
 import type { Member } from "@/lib/api-types";
 
 export interface MemberOption {
@@ -179,19 +179,7 @@ export function MemberSelectDialog({
                   )}
                 </div>
                 <div className="shrink-0 px-3 py-2 border-b">
-                  <div className="relative">
-                    <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
-                    <Input
-                      type="search"
-                      inputMode="search"
-                      enterKeyHint="search"
-                      aria-label={t("searchPlaceholder")}
-                      placeholder={t("searchPlaceholder")}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="ps-8 h-8 pointer-coarse:h-11"
-                    />
-                  </div>
+                  <SearchField value={searchQuery} onValueChange={setSearchQuery} placeholder={t("searchPlaceholder")} />
                   {(showLimitHint || showSearchLimitHint) && (
                     <p className="text-xs text-ink-2 mt-1.5">
                       {t("showingLimit", { limit: DISPLAY_LIMIT, total: totalAvailable })}

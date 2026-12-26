@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Search, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SectionHead } from '@/components/gdg';
-import { MemberDetailsTrigger, memberInitials } from '@/components/member-details';
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from '@/components/member-details';
 import {
   Select,
   SelectContent,
@@ -25,6 +25,7 @@ import { parseLocalDateTime } from '@/lib/utils';
 
 import { useDayLabels } from './day-labels';
 import { EmptyState } from '@/components/ui/empty-state';
+import { SearchField } from "@/components/ui/search-field";
 
 const emptyAttendance: AttendanceRecord[] = [];
 
@@ -89,20 +90,7 @@ export function AttendanceListCard({
             (the wrappers dissolve with `contents`). */}
         <div className="mb-4 flex flex-col gap-2 sm:mb-6">
           <div className="flex gap-2">
-            <div className="relative min-w-0 flex-1 sm:min-w-48">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
-              <Input
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                aria-label={t('searchByName')}
-                placeholder={t('searchByName')}
-                value={searchQuery}
-                onChange={(e) => onSearchQueryChange(e.target.value)}
-                className="ps-9"
-              />
-            </div>
+            <SearchField value={searchQuery} onValueChange={onSearchQueryChange} placeholder={t('searchByName')} className="flex-1 sm:min-w-48" />
             <IconButton
               label={t('refresh')}
               variant="outline"
@@ -163,9 +151,7 @@ export function AttendanceListCard({
 
                 return (
                   <li key={member.id} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">
-                    <span aria-hidden="true" className="bg-green-soft text-green-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
-                      {memberInitials(member.name)}
-                    </span>
+                    <MemberAvatar name={member.name} tone="green" />
                     <div className="min-w-0 flex-1">
                       <p className="flex text-[16px] font-bold"><MemberDetailsTrigger member={member} className="cut-name truncate" /></p>
                       <p className="truncate text-[13px] text-ink-2">

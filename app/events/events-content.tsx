@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarPlus, Search, X } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EventPoster } from "@/components/event-bits";
@@ -12,7 +12,6 @@ import { JourneyHead, JourneyRow, useJourneyWords } from "@/components/journey";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
@@ -25,6 +24,7 @@ import type { Event } from "@/lib/api-types";
 import { byDate, byUrgency, type Journey } from "@/lib/journey";
 import { parseLocalDateTime } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
 
 /** `current` is everything not closed yet, booked or out; the rest are the event's three ways of being over. */
 const STATES = ["current", "finished", "cancelled", "old"] as const;
@@ -100,23 +100,7 @@ export function EventsContent() {
             ))}
           </SelectContent>
         </Select>
-        <div className="relative min-w-0 max-sm:flex-[2] sm:ms-auto sm:w-72">
-          <Search className="text-ink-3 pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2" aria-hidden="true" />
-          <Input
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t("searchName")}
-            placeholder={t("searchName")}
-            className="bg-card ps-10 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query ? (
-            <button type="button" onClick={() => setQuery("")} aria-label={t("clearSearch")} className="text-ink-3 hover:text-foreground absolute inset-y-0 end-0 grid w-11 place-items-center">
-              <X className="size-4" />
-            </button>
-          ) : null}
-        </div>
+        <SearchField value={query} onValueChange={setQuery} placeholder={t("searchName")} className="max-sm:flex-[2] sm:ms-auto sm:w-72" />
       </div>
 
       {error ? (

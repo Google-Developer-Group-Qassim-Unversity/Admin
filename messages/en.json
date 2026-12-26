@@ -1494,27 +1494,25 @@
       "gender": "Gender",
       "phone": "Phone",
       "status": "Status",
-      "lastActivity": "Last Activity",
-      "actions": "Page"
+      "lastActivity": "Last Activity"
     },
     "authenticated": "Has an account",
     "manual": "No account",
     "noActivity": "No activity",
-    "viewMemberPage": "View Member Page",
     "stats": {
-      "summary": "{total, number} members, {manual, number} without an account yet. {male} men and {female} women."
+      "total": "members",
+      "manual": "without an account",
+      "male": "men",
+      "female": "women"
     },
     "searchPlaceholder": "Search name, email or number...",
     "memberCount": "{count, plural, one {# member} other {# members}}",
-    "filteredFromTotal": " of {total}",
     "noneMatchSearch": "No members match your search",
     "noneFound": "No members found",
     "showingRange": "{from} to {to} of {count, number}",
     "rows": "Rows:",
     "page": "Page {current} of {total}",
     "columnsMenu": "Columns",
-    "rowActions": "Actions for {name}",
-    "emailMember": "Send email",
     "sort": {
       "label": "Sort members",
       "default": "Default order",

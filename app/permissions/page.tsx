@@ -10,7 +10,7 @@ import { LeadersPanel } from "@/components/permissions/leaders-panel";
 import { MemberAccessPanel } from "@/components/permissions/member-access-panel";
 import { SuperAdminsPanel } from "@/components/permissions/super-admins-panel";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Toggle } from "@/components/ui/toggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAccess } from "@/hooks/use-access";
 
 type Tab = "grants" | "leaders" | "member" | "super-admins";
@@ -64,13 +64,15 @@ function PermissionsTabs() {
 
   return (
     <>
-      <Toggle
-        fit
-        label={t("title")}
-        value={tab}
-        onValueChange={(value) => navigate({ tab: value })}
-        options={tabs.map((value) => ({ value, label: t(`tabs.${TAB_LABEL[value]}`) }))}
-      />
+      <Tabs value={tab} onValueChange={(value) => navigate({ tab: value })}>
+        <TabsList aria-label={t("title")}>
+          {tabs.map((value) => (
+            <TabsTrigger key={value} value={value}>
+              {t(`tabs.${TAB_LABEL[value]}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={tab} className="flex flex-col gap-6">
       {tab === "leaders" ? (
         <LeadersPanel />
       ) : tab === "member" ? (
@@ -80,6 +82,8 @@ function PermissionsTabs() {
       ) : (
         <GrantsPanel />
       )}
+        </TabsContent>
+      </Tabs>
     </>
   );
 }

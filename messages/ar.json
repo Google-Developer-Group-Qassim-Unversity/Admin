@@ -1494,27 +1494,25 @@
       "gender": "الجنس",
       "phone": "الجوال",
       "status": "الحالة",
-      "lastActivity": "آخر نشاط",
-      "actions": "صفحته"
+      "lastActivity": "آخر نشاط"
     },
     "authenticated": "عنده حساب",
     "manual": "بدون حساب",
     "noActivity": "ما فيه نشاط",
-    "viewMemberPage": "افتح صفحته",
     "stats": {
-      "summary": "{total, plural, few {# أعضاء} other {# عضو}}، منهم {manual, number} ما فتحوا حسابهم. الذكور {male} والإناث {female}."
+      "total": "كل الأعضاء",
+      "manual": "بدون حساب",
+      "male": "ذكور",
+      "female": "إناث"
     },
     "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم الجامعي",
     "memberCount": "{count, plural, =0 {ما فيه أحد} one {عضو واحد} two {عضوين} few {# أعضاء} other {# عضو}}",
-    "filteredFromTotal": " من {total}",
     "noneMatchSearch": "ما لقينا أحد بهذا البحث",
     "noneFound": "ما فيه أعضاء للحين",
     "showingRange": "{from} إلى {to} من {count}",
     "rows": "الصفوف:",
     "page": "صفحة {current} من {total}",
     "columnsMenu": "الأعمدة",
-    "rowActions": "خيارات {name}",
-    "emailMember": "راسله",
     "sort": {
       "label": "الترتيب",
       "default": "الترتيب المعتاد",

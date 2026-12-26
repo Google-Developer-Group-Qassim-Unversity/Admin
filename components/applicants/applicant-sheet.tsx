@@ -4,7 +4,7 @@ import * as React from "react";
 import { Check, ChevronLeft, ChevronRight, MailCheck, RotateCcw, Star, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { IconButton } from "@/components/ui/icon-button";
@@ -55,9 +55,7 @@ export function ApplicantSheet({
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full! gap-0 sm:max-w-md!">
         <header className="flex items-center gap-3 px-5 pt-5 pb-4 pe-14">
-          <span aria-hidden="true" className="bg-blue-soft text-blue-ink grid size-12 shrink-0 place-items-center rounded-full text-[15px] font-bold">
-            {memberInitials(String(row.name))}
-          </span>
+          <MemberAvatar name={String(row.name)} size="lg" />
           <div className="min-w-0">
             <SheetTitle className="text-[20px] wrap-anywhere">
               <bdi>{row.name}</bdi>

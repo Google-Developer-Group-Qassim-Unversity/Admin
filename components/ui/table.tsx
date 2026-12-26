@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 
 import { FOCUS } from "@/components/ui/styles"
 import { cn } from "@/lib/utils"
@@ -102,6 +103,22 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
+/** The words of a column that sorts its table, with an arrow for which way. Lit while it is the one sorting. */
+function TableSort({ sorted, className, children, ...props }: React.ComponentProps<"button"> & { sorted: false | "asc" | "desc" }) {
+  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown
+  return (
+    <button
+      type="button"
+      data-slot="table-sort"
+      className={cn(FOCUS, "hover:bg-surface-2 hover:text-foreground -mx-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-2 transition-colors", sorted && "text-foreground", className)}
+      {...props}
+    >
+      {children}
+      <Icon className={cn("size-3.5", !sorted && "text-ink-3")} aria-hidden="true" />
+    </button>
+  )
+}
+
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
@@ -131,6 +148,7 @@ export {
   TableBody,
   TableFooter,
   TableHead,
+  TableSort,
   TableRow,
   TableRowTitle,
   TableCell,

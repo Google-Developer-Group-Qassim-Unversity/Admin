@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Crown, Settings, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Chip } from "@/components/ui/chip";
@@ -18,12 +17,12 @@ import {
   ClubLoading,
   ClubRefresh,
   DepartmentTypeBadge,
-  MemberAvatar,
-  QueryError,
+    QueryError,
   RoleBadge,
   useDepartmentName,
   useRoleName,
 } from "@/components/club-structure/shared";
+import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { useClubDepartment, useClubMutation, useClubRoster } from "@/hooks/use-club-structure";
 import type {
@@ -37,6 +36,7 @@ import type {
 import { normalizeArabic } from "@/lib/search-utils";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { isolate } from "@/lib/format";
+import { SearchField } from "@/components/ui/search-field";
 
 function DepartmentRoster({
   semester,
@@ -92,16 +92,7 @@ function DepartmentRoster({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          inputMode="search"
-          enterKeyHint="search"
-          className="min-w-0 flex-1 basis-40"
-          aria-label={t("searchMembers")}
-          placeholder={t("searchMembers")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <SearchField value={search} onValueChange={setSearch} placeholder={t("searchMembers")} className="flex-1 basis-40" />
         {canEdit && (
           <Button
             size="sm"

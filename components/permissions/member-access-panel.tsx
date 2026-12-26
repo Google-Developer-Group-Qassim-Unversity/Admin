@@ -17,10 +17,10 @@ import {
 } from "lucide-react";
 
 import { ClubMemberPicker } from "@/components/club-structure/member-picker";
-import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from "@/components/member-details";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
@@ -31,6 +31,7 @@ import type { CataloguePermission, HeldPermission, MemberAccess, MemberDepartmen
 import { useFuzzySearch } from "@/lib/search-utils";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
 
 /** One reason a permission is held: a department and why, or `null` for the staff basics. */
 type Reason = { department: MemberDepartmentAccess; held: HeldPermission } | null;
@@ -145,12 +146,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
     <Card flush >
       <div className="flex flex-col gap-5 p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
-          <span
-            aria-hidden="true"
-            className="bg-blue-soft text-blue-ink flex size-14 shrink-0 items-center justify-center rounded-full text-base font-bold max-sm:size-12 max-sm:text-sm"
-          >
-            {memberInitials(data.member.name)}
-          </span>
+          <MemberAvatar name={data.member.name} size="lg" />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
             <MemberDetailsTrigger
               member={{ id: data.member.member_id, name: data.member.name }}
@@ -298,19 +294,7 @@ function PermissionList({ data }: { data: MemberAccess }) {
               })}
           </ul>
         ) : null}
-        <div className="relative w-full sm:w-80">
-          <Search className="text-ink-2 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
-          <Input
-            type="search"
-            inputMode="search"
-            enterKeyHint="search"
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="ps-9"
-          />
-        </div>
+        <SearchField value={search} onValueChange={setSearch} placeholder={t("searchPlaceholder")} className="w-full sm:w-80" />
       </div>
 
       {groups.length === 0 ? (

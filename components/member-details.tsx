@@ -4,10 +4,11 @@ import { Fragment, cloneElement, useState, type ReactElement, type ReactNode } f
 import { Slot } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, KeyRound, Mail, X, type LucideIcon } from "lucide-react";
-import { FloodCard } from "@/components/flood-card";
+import { Check, Copy, ExternalLink, KeyRound, Mail, type LucideIcon } from "lucide-react";
+import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FOCUS } from "@/components/ui/styles";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconButton } from "@/components/ui/icon-button";
 import { useAccess } from "@/hooks/use-access";
@@ -19,16 +20,6 @@ import { cn } from "@/lib/utils";
 export interface MemberRef {
   id: number;
   name: string;
-}
-
-export function memberInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .map((part) => Array.from(part)[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 }
 
 /**
@@ -64,7 +55,8 @@ export function MemberDetailsTrigger({
         aria-label={t("open", { name: member.name })}
         aria-haspopup="dialog"
         className={cn(
-          "group/member tap-area min-w-0 cursor-pointer rounded-sm text-start underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          "group/member tap-area min-w-0 cursor-pointer rounded-sm text-start underline-offset-4",
+          FOCUS,
           className,
         )}
         onClick={(event) => {
@@ -80,7 +72,8 @@ export function MemberDetailsTrigger({
   );
 }
 
-function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: () => void }) {
+/** The window itself, for a row that opens it from anywhere on it. */
+export function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: () => void }) {
   const t = useTranslations("memberDetails");
   const common = useTranslations("common");
   const format = useFormatter();
@@ -98,33 +91,24 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md" showCloseButton={false}>
-        <FloodCard as="div" tone="blue" className="-mx-(--dialog-px) -mt-(--dialog-pt) rounded-b-none! px-(--dialog-px) pt-8 pb-6 sm:pt-7">
-          <DialogClose asChild>
-            <IconButton label={common("actions.close")} className="absolute end-3 top-3">
-              <X />
-            </IconButton>
-          </DialogClose>
-          <DialogHeader>
-            <div className="flex min-w-0 items-center gap-3.5 pe-8">
-              <span aria-hidden="true" className="bg-primary text-primary-foreground grid size-14 shrink-0 place-items-center rounded-full text-[17px] font-black">
-                {memberInitials(details?.name ?? member.name)}
-              </span>
-              <div className="min-w-0 text-start">
-                <DialogTitle className="text-[22px] font-black wrap-anywhere" dir="auto">
-                  {details?.name ?? member.name}
-                </DialogTitle>
-                <DialogDescription className="text-ink-2 mt-0.5 text-[15px] font-medium">
-                  {details
-                    ? [details.uni_college, details.uni_level != null ? t("levelNumber", { level: details.uni_level }) : null, details.is_authenticated ? null : t("notSignedUp")]
-                        .filter(Boolean)
-                        .join(t("comma"))
-                    : t("description")}
-                </DialogDescription>
-              </div>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <div className="flex min-w-0 items-center gap-3.5 pe-10">
+            <MemberAvatar name={details?.name ?? member.name} size="lg" />
+            <div className="min-w-0 text-start">
+              <DialogTitle className="text-[22px] font-black wrap-anywhere" dir="auto">
+                {details?.name ?? member.name}
+              </DialogTitle>
+              <DialogDescription className="text-ink-2 mt-0.5 text-[15px] font-medium">
+                {details
+                  ? [details.uni_college, details.uni_level != null ? t("levelNumber", { level: details.uni_level }) : null, details.is_authenticated ? null : t("notSignedUp")]
+                      .filter(Boolean)
+                      .join(t("comma"))
+                  : t("description")}
+              </DialogDescription>
             </div>
-          </DialogHeader>
-        </FloodCard>
+          </div>
+        </DialogHeader>
 
         {query.isPending && (
           <div role="status" aria-label={common("states.loading")} className="space-y-3">
@@ -176,7 +160,7 @@ function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: 
 /** One thing to do with this person. `children` is the empty link it becomes. */
 function Action({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactElement }) {
   return (
-    <Slot.Root className="bg-surface-2 hover:bg-surface-3 focus-visible:outline-ring flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 text-center text-[14px] font-bold outline-none focus-visible:outline-2">
+    <Slot.Root className={cn(FOCUS, "bg-surface-2 hover:bg-surface-3 flex min-h-18 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-center text-[14px] font-bold transition-colors")}>
       {cloneElement(
         children,
         undefined,

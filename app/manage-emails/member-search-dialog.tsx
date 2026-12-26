@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, X, UserPlus, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, UserPlus, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,13 +12,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconButton } from "@/components/ui/icon-button";
 
 import { useMembersPaginated } from "@/hooks/use-members";
 import type { Member } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
+import { SearchField } from "@/components/ui/search-field";
 
 interface MemberSearchDialogProps {
   open: boolean;
@@ -98,18 +98,7 @@ export function MemberSearchDialog({ open, onOpenChange, onConfirm }: MemberSear
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain sm:block sm:space-y-4">
-          <div className="relative">
-            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              inputMode="search"
-              enterKeyHint="search"
-              placeholder={t("searchPlaceholder")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="ps-9"
-            />
-          </div>
+          <SearchField value={searchQuery} onValueChange={setSearchQuery} placeholder={t("searchPlaceholder")} />
 
           <div className="flex min-h-0 flex-1 flex-col border rounded-lg sm:block">
             <div className="p-3 border-b bg-surface-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">

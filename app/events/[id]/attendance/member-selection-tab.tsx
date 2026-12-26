@@ -1,9 +1,8 @@
 "use client";
 
-import { Search, X, Check, ChevronRight, Plus, UserPlus } from "lucide-react";
+import { X, Check, ChevronRight, Plus, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -19,6 +18,7 @@ import { DISPLAY_LIMIT } from "./types";
 import { useTranslations } from "next-intl";
 
 import { useDayLabels } from "./day-labels";
+import { SearchField } from "@/components/ui/search-field";
 
 export function MemberSelectionTab({
   isLoading,
@@ -83,19 +83,7 @@ export function MemberSelectionTab({
             )}
           </div>
           <div className="border-b px-3 py-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
-              <Input
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                placeholder={t("search")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 ps-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
-              />
-            </div>
+            <SearchField value={searchQuery} onValueChange={setSearchQuery} placeholder={t("search")} />
             {showLimitHint && (
               <p className="mt-1.5 text-xs text-ink-2">
                 {t("limitHint", { shown: DISPLAY_LIMIT, total: totalAvailable })}
