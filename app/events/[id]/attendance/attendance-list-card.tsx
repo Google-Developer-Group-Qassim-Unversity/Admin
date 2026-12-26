@@ -171,7 +171,7 @@ export function AttendanceListCard({
                       {memberInitials(member.name)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[16px] font-bold"><bdi><MemberDetailsTrigger member={member} /></bdi></p>
+                      <p className="flex text-[16px] font-bold"><MemberDetailsTrigger member={member} className="cut-name truncate" /></p>
                       <p className="truncate text-[13px] text-ink-2">
                         <span className="tabular" dir="ltr">
                           {member.uni_id ?? member.email}

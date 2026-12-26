@@ -278,7 +278,7 @@ export function BackfillTab({
                 <ul className="max-h-60 divide-y overflow-y-auto overscroll-contain rounded-lg border sm:hidden">
                   {verifiedRows.slice(0, 50).map((row, idx) => (
                     <li key={idx} className="px-3 py-2">
-                      <p className="truncate text-sm font-medium"><bdi>{row.name}</bdi></p>
+                      <p className="cut-name truncate text-sm font-medium"><bdi>{row.name}</bdi></p>
                       <p className="truncate text-[13px] text-ink-2">
                         <span className="tabular" dir="ltr">{row["university id"]}</span>
                         {" · "}

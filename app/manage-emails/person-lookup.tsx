@@ -55,7 +55,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
         <IconTile tone="neutral" icon={User} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-ink-2 text-[13px]">{t("showingFor")}</span>
-          <span className="truncate font-bold"><bdi>{person.name}</bdi></span>
+          <span className="cut-name truncate font-bold"><bdi>{person.name}</bdi></span>
           {person.name !== person.email && (
             <span className="text-ink-2 truncate text-[13px]">
               <bdi>{person.email}</bdi>
@@ -116,7 +116,7 @@ export function PersonLookup({ person, onPersonChange }: { person: Person | null
               >
                 <User className="text-ink-2 size-[18px] shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-bold"><bdi>{m.name}</bdi></span>
+                  <span className="cut-name truncate font-bold"><bdi>{m.name}</bdi></span>
                   <span className="text-ink-2 truncate text-[13px]">
                     <span className="tabular">{m.uni_id}</span> · <bdi>{m.email}</bdi>
                   </span>
