@@ -80,10 +80,10 @@ with a penalty clock) rather than a generic event tool.
 
 - The GDG logo (`public/gdg.png`, the four-colour chevrons) is the
   app's main logo.
-- The visual identity follows the club's posters: flat colour, the club's shapes,
-  no effects. It is recorded in `DESIGN.md`; new work extends it. It should be
-  lively, and never brown, muddy, grey or shiny.
-- Font: IBM Plex Sans Arabic, for both scripts.
+- The visual identity is recorded in `DESIGN.md`, and `/components` shows it; new
+  work extends it. It should be lively without shouting, and never brown, muddy
+  or grey.
+- Fonts: Tajawal for Arabic, Google Sans for Latin letters and digits.
 
 ## Evidence on Hand
 
@@ -98,6 +98,6 @@ with a penalty clock) rather than a generic event tool.
    screen's job, not a side page.
 2. Phone first for the three phone jobs; desktop gets more room, not a
    different product.
-3. Colour carries state, never decoration (DESIGN.md §1).
+3. Colour carries state, never decoration (DESIGN.md §4).
 4. Always say whose turn it is and what happens next.
 5. Arabic first; every layout mirrors.

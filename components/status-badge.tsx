@@ -23,7 +23,7 @@ import {
 
 /**
  * The one status vocabulary. Colour is bound to state everywhere in the
- * console (DESIGN.md §1), so these maps are the only place a status gets a
+ * console (DESIGN.md §4), so these maps are the only place a status gets a
  * colour: blue upcoming/informational, green published, live or done, yellow waiting on
  * someone, red returned/failed, grey draft, ended or cancelled.
  */

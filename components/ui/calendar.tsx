@@ -36,7 +36,7 @@ function Calendar({
   return (
     <DayPicker
       dir={dir}
-      // Month and weekday names in the reader's language, Western digits (DESIGN.md §2).
+      // Month and weekday names in the reader's language, Western digits (DESIGN.md §5).
       locale={appLocale === "ar" ? ar : enGB}
       numerals="latn"
       showOutsideDays={showOutsideDays}

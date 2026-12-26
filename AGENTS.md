@@ -34,8 +34,8 @@ this repo as `ADMIN_DIR`); see `tests/club-structure/README.md`.
 
 ## UI work follows DESIGN.md
 
-Admin has one look, taken from the club's posters. Read `DESIGN.md` before touching UI, and finish with its §7 checklist. Extend
-that look; don't invent another one.
+Admin has one look and one set of parts. Read `DESIGN.md` and look at `/components` (development and staging only)
+before touching UI, and finish with its §8 checklist. Build from those parts; improve one instead of making a second.
 A feature change isn't done until its line on the help page is right: `/guide` ("كيف يمشي النادي"), whose
 text is under `guide` in both message files.
 Screenshot UI changes with `node tests/ui-preview/shoot.mjs` (`tests/ui-preview/README.md`). It needs
