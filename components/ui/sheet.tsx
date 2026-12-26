@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
+import { focusWindow, returnFocus } from "@/lib/focus-window"
 import { cn } from "@/lib/utils"
 import { IconButton } from "@/components/ui/icon-button"
 import { XIcon } from "lucide-react"
@@ -53,6 +54,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   closeLabel: closeText,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   /** From the right in both languages. `bottom` is only for the phone's own menu. */
@@ -67,6 +69,11 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        onOpenAutoFocus={focusWindow}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
         data-side={side}
         className={cn(
           "bg-card fixed z-50 flex flex-col gap-4 text-[15px] shadow-[var(--shadow-float)] outline-none duration-250 ease-(--ease) motion-reduce:animate-none!",

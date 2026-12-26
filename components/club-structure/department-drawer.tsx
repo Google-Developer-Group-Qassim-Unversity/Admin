@@ -15,7 +15,6 @@ import { RoleSeatCard } from "@/components/club-structure/seat-card";
 import {
   DepartmentIcon,
   ClubLoading,
-  ClubRefresh,
   DepartmentTypeBadge,
     QueryError,
   RoleBadge,
@@ -383,9 +382,6 @@ export function DepartmentDrawer({
                 </div>
               )}
             </div>
-          </div>
-          <div className="mt-3">
-            <ClubRefresh />
           </div>
         </SheetHeader>
         {department.isPending && (

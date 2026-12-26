@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { XIcon } from "lucide-react"
 
+import { focusCancel, returnFocus } from "@/lib/focus-window"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
@@ -52,6 +53,7 @@ function AlertDialogContent({
   closeLabel: closeText,
   closeDisabled = false,
   onEscapeKeyDown,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
@@ -67,6 +69,11 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
+        onOpenAutoFocus={focusCancel}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
         onEscapeKeyDown={(event) => {
           if (closeDisabled) {
             event.preventDefault();

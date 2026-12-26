@@ -15,6 +15,7 @@ import { isBookable, useFormatDays, useFormatTimeRange } from "@/components/pipe
 import { DatesField, modesFor } from "@/components/pipeline/dates-field";
 import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
+import { TimeSelect } from "@/components/ui/time-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
@@ -250,11 +251,11 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={td("startTime")} name="confirm.daily_start_time">
                 <FieldChangedTag change={lastChange} field="daily_start_time" />
-                <Input type="time" value={hhmm(form.daily_start_time)} onChange={(e) => set("daily_start_time", e.target.value || null)} />
+                <TimeSelect label={td("startTime")} value={hhmm(form.daily_start_time)} onChange={(time) => set("daily_start_time", time)} />
               </Field>
               <Field label={td("endTime")} name="confirm.daily_end_time">
                 <FieldChangedTag change={lastChange} field="daily_end_time" />
-                <Input type="time" value={hhmm(form.daily_end_time)} onChange={(e) => set("daily_end_time", e.target.value || null)} />
+                <TimeSelect label={td("endTime")} value={hhmm(form.daily_end_time)} onChange={(time) => set("daily_end_time", time)} />
               </Field>
             </div>
             {timeChanged && request.details.daily_start_time ? (

@@ -679,7 +679,7 @@ export default function ManagePointsPage() {
 
           <div className="space-y-4 *:space-y-1.5">
             <div>
-              <label htmlFor="action-name" className="text-ink-2 text-[13px] font-bold">{t("nameEnglish")}</label>
+              <label htmlFor="action-name" className="mb-1.5 block text-sm font-bold">{t("nameEnglish")}</label>
               <Input
                 id="action-name"
                 dir="auto"
@@ -692,7 +692,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-ar-name" className="text-ink-2 text-[13px] font-bold">{t("nameArabic")}</label>
+              <label htmlFor="action-ar-name" className="mb-1.5 block text-sm font-bold">{t("nameArabic")}</label>
               <Input
                 id="action-ar-name"
                 dir="rtl"
@@ -706,7 +706,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-points" className="text-ink-2 text-[13px] font-bold">{t("points")}</label>
+              <label htmlFor="action-points" className="mb-1.5 block text-sm font-bold">{t("points")}</label>
               <Input
                 id="action-points"
                 type="number"
@@ -718,7 +718,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
+              <label className="mb-1.5 block text-sm font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
                 onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
@@ -763,7 +763,7 @@ export default function ManagePointsPage() {
 
           <div className="space-y-4 *:space-y-1.5">
             <div>
-              <label htmlFor="action-name" className="text-ink-2 text-[13px] font-bold">{t("nameEnglish")}</label>
+              <label htmlFor="action-name" className="mb-1.5 block text-sm font-bold">{t("nameEnglish")}</label>
               <Input
                 id="action-name"
                 dir="auto"
@@ -776,7 +776,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-ar-name" className="text-ink-2 text-[13px] font-bold">{t("nameArabic")}</label>
+              <label htmlFor="action-ar-name" className="mb-1.5 block text-sm font-bold">{t("nameArabic")}</label>
               <Input
                 id="action-ar-name"
                 dir="rtl"
@@ -790,7 +790,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-points" className="text-ink-2 text-[13px] font-bold">{t("points")}</label>
+              <label htmlFor="action-points" className="mb-1.5 block text-sm font-bold">{t("points")}</label>
               <Input
                 id="action-points"
                 type="number"
@@ -802,7 +802,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
+              <label className="mb-1.5 block text-sm font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
                 onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
@@ -869,7 +869,7 @@ export default function ManagePointsPage() {
                           {t("usedTimesWarning", { count: deletingAction.usage_count })}
                         </p>
                         <div>
-                          <label className="text-ink-2 text-[13px] font-bold">{t("replacementAction")}</label>
+                          <label className="mb-1.5 block text-sm font-bold">{t("replacementAction")}</label>
                           <Select
                             value={replacementActionId?.toString() || ""}
                             onValueChange={(value) => setReplacementActionId(parseInt(value))}

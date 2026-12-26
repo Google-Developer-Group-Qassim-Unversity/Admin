@@ -92,7 +92,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
 
       {rest.length || returned.length ? (
         <section aria-labelledby="tasks-rest">
-          <SectionHead id="tasks-rest" title={t("rest")} count={rest.length || undefined} />
+          <SectionHead id="tasks-rest" title={t("rest")} count={rest.length + returned.length} />
           <Card as="div" flush>
             <ul>
               {rest.map((r) => (

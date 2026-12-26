@@ -52,7 +52,7 @@ everyone; don't make a second one beside it.
 | Pick one by typing | `Combobox` | More than about ten choices, or people already know what they want |
 | Type something | `Input`, `Textarea` | The label above, the error under the field |
 | Narrow a list by typing | `SearchField`; `FilterBar` with selects | Above the list it narrows |
-| Pick a day | `PickerField` + `Calendar` | |
+| Pick a day or an hour | `DateField`, `TimeSelect` | Never the browser's own date or time input. `PickerField` + `Calendar` when picking is more than one day |
 | Say what state a thing is in | `Chip`; `StatePill` for a status | Read, never pressed |
 | Say how many | `Count` | Yellow (`mine`) only when they wait for the reader |
 | Hold content | `Card` | `flush` for rows, `link` when the card is the way in, `lit` at the head of a page about one thing |
@@ -60,7 +60,7 @@ everyone; don't make a second one beside it.
 | Compare many things | `Table` | `TableRow onOpen` opens from anywhere in the row; `TableRowTitle` is its name; `TableSort` sorts |
 | List a few things that open | `LIST_ROW` in a flush `Card` | |
 | Totals | `Stats` | Above the list or beside it, never inside the table they count |
-| Something to read or fill beside the page | `Sheet` | A person, a department, a send. It comes from the right in both languages |
+| Something to read or fill beside the page | `Sheet` | A department, a send, an applicant. It comes from the right in both languages |
 | A question or a short form | `Dialog` | |
 | Confirm a deletion | `AlertDialog` | |
 | Actions that don't fit | `DropdownMenu` | |

@@ -981,7 +981,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
   };
 
   return (
-    <div id="request-dates" className="flex scroll-mt-24 flex-col gap-3">
+    <div id="request-dates" className="flex flex-col gap-3">
       {bookOver.dialog}
       {behalf ? (
         <BehalfFrame

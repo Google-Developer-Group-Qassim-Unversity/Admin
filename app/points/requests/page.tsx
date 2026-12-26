@@ -9,7 +9,6 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Plus,
   Trash2,
   User,
   X,
@@ -44,6 +43,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle, type ToggleOption } from "@/components/ui/toggle";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAccess } from "@/hooks/use-access";
 import {
@@ -234,15 +234,10 @@ function PointRequestsContent() {
           label={t("filterLabel")}
         />
         {canReview && canRequest ? (
-          <Button
-            type="button"
-            variant={mineOnly ? "default" : "outline"}
-            size="sm"
-            aria-pressed={mineOnly}
-            onClick={() => setMineOnly((v) => !v)}
-          >
+          <label className="flex min-h-11 items-center gap-2.5 text-[15px] font-medium">
+            <Switch checked={mineOnly} onCheckedChange={setMineOnly} />
             {t("mineOnly")}
-          </Button>
+          </label>
         ) : null}
       </div>
 
@@ -269,16 +264,7 @@ function PointRequestsContent() {
         </Alert>
       ) : visibleRequests.length === 0 ? (
         <Card as="div" flush>
-          <EmptyState
-            action={
-              canRequest && statusFilter === "pending" ? (
-                <Button type="button" onClick={() => setCreateOpen(true)}>
-                  <Plus />
-                  {t("newRequest")}
-                </Button>
-              ) : null
-            }
-          >
+          <EmptyState>
             {t(`empty.${statusFilter}`)}
           </EmptyState>
         </Card>

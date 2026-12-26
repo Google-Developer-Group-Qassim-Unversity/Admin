@@ -205,7 +205,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const live = tokenData && !isExpired;
 
   return (
-    <Card ref={sectionRef} aria-labelledby="attendance-take" className="scroll-mt-20 flex min-w-0 flex-col gap-5">
+    <Card ref={sectionRef} aria-labelledby="attendance-take" className="flex min-w-0 flex-col gap-5">
       <h2 id="attendance-take" className="sr-only">{t('title')}</h2>
       <Toggle
         label={t('modeLabel')}

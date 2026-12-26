@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { useJourneyWords } from "@/components/journey";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Card } from "@/components/ui/card";
@@ -73,7 +73,7 @@ export function TaskHolder({ request, team, mine }: { request: EventRequestDetai
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="expected-on">{t("other")}</Label>
-              <Input id="expected-on" type="date" min={inDays(0)} defaultValue={task.expected_on ?? ""} onChange={(e) => e.target.value >= inDays(0) && save({ expectedOn: e.target.value })} />
+              <DateField id="expected-on" min={inDays(0)} value={task.expected_on} onValueChange={(expectedOn) => save({ expectedOn })} />
             </div>
             {by ? (
               <Button loading={take.isPending} variant="ghost" disabled={take.isPending} onClick={() => save({ leave: true })}>

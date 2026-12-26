@@ -8,6 +8,7 @@ import { useAutosavedDraft } from "@/components/pipeline/draft-autosave";
 import { Chips, Choice, ChoiceSelect, Field, FormSection } from "@/components/pipeline/form-kit";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { Input } from "@/components/ui/input";
+import { TimeSelect } from "@/components/ui/time-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useDepartments } from "@/hooks/use-event";
 import { useUpdateDetails } from "@/hooks/use-pipeline";
@@ -194,19 +195,19 @@ export function DetailsForm({ request }: { request: EventRequestDetail }) {
         </Field>
         <div className="grid grid-cols-2 gap-4 md:max-w-md">
           <Field label={t("startTime")} name="details.daily_start_time">
-            <Input
-              type="time"
+            <TimeSelect
+              label={t("startTime")}
               value={form.daily_start_time?.slice(0, 5) ?? ""}
               disabled={disabled}
-              onChange={(e) => set("daily_start_time", e.target.value || null)}
+              onChange={(time) => set("daily_start_time", time)}
             />
           </Field>
           <Field label={t("endTime")} name="details.daily_end_time">
-            <Input
-              type="time"
+            <TimeSelect
+              label={t("endTime")}
               value={form.daily_end_time?.slice(0, 5) ?? ""}
               disabled={disabled}
-              onChange={(e) => set("daily_end_time", e.target.value || null)}
+              onChange={(time) => set("daily_end_time", time)}
             />
           </Field>
         </div>

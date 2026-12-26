@@ -244,7 +244,7 @@ export default function MagazinesPage() {
                     </div>
 
                     {mag.description ? (
-                      <p className="text-ink-2 line-clamp-2 text-sm">
+                      <p className="text-ink-2 cut-name line-clamp-2 text-sm">
                         <bdi>{mag.description}</bdi>
                       </p>
                     ) : null}
@@ -360,6 +360,7 @@ export default function MagazinesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              variant="danger"
               loading={deleteMutation.isPending}
               onClick={(e) => {
                 e.preventDefault();

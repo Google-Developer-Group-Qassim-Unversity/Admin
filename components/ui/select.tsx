@@ -35,9 +35,7 @@ function SelectGroup({
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  // Options are often content (a department's Arabic name in the English UI),
-  // so the shown value takes the direction of its own text.
-  return <SelectPrimitive.Value data-slot="select-value" dir="auto" {...props} />
+  return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
 function SelectTrigger({
@@ -66,6 +64,8 @@ function SelectTrigger({
         "w-fit whitespace-nowrap data-placeholder:text-ink-3 data-placeholder:font-normal",
         "h-11 data-[size=sm]:h-9 data-[size=sm]:rounded-md data-[size=sm]:text-[14px] pointer-coarse:data-[size=sm]:h-11",
         "*:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate",
+        // Options are often content ("Fall 2026" on an Arabic page): each reads in its own direction, and still starts where the page does.
+        "*:data-[slot=select-value]:cut-name",
         className
       )}
       {...props}
@@ -151,8 +151,8 @@ function SelectItem({
       {...props}
     >
       {icon}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <SelectPrimitive.ItemText dir="auto">{children}</SelectPrimitive.ItemText>
+      <span className="flex min-w-0 flex-1 flex-col *:cut-name">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
         {hint ? <span className="text-ink-2 text-[13px] font-normal">{hint}</span> : null}
       </span>
       {/* Its place is always kept, so the words don't move when the choice does. */}

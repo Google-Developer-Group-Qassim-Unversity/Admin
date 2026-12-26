@@ -86,7 +86,6 @@ function PointsLogPage() {
           bonuses={bonuses.data ?? []}
           lookups={{ departments: options.departments.data ?? [], events: options.events.data ?? [], actions: options.actions.data ?? [] }}
           onOpen={(id) => go(`bonus=${encodeURIComponent(id)}`)}
-          onGive={() => go("give=1")}
         />
       )}
       <GivePointsSheet open={open} onOpenChange={(next) => !next && go("")} bonusId={bonusId} />

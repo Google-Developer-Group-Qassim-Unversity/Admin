@@ -125,7 +125,7 @@ export function EventLine({
   const open = picked?.at === at ? picked.key : usual;
 
   return (
-    <nav ref={ref} aria-label={t("label")} className={cn("flex scroll-mt-24 flex-wrap gap-x-2 gap-y-1 md:flex-nowrap md:gap-3", className)}>
+    <nav ref={ref} aria-label={t("label")} className={cn("flex flex-wrap gap-x-2 gap-y-1 md:flex-nowrap md:gap-3", className)}>
       {chapters.map((chapter) => {
         const done = chapter.steps.every((step) => line[step] === "done");
         if (chapter.key !== open) {

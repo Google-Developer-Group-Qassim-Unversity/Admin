@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { CalendarIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DateField } from "@/components/ui/date-field";
 import {
   Dialog,
   DialogContent,
@@ -15,78 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Semester, SemesterInput, SemesterTerm } from "@/lib/api-types";
 import { useTranslations } from "next-intl";
-import { isolate, useFormatters } from "@/lib/format";
-import { PickerField } from "@/components/ui/picker-field";
-
-/** Semesters get added ahead of time and back-filled for past terms, so allow a wide range. */
-const CALENDAR_START = new Date(2020, 0);
-const CALENDAR_END = new Date(2035, 11);
-
-/** Parse the API's YYYY-MM-DD into a local Date, avoiding the UTC shift `new Date(str)` applies. */
-function parseIsoDate(value: string): Date | undefined {
-  if (!value) return undefined;
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) return undefined;
-  return new Date(year, month - 1, day);
-}
-
-/** Format back to YYYY-MM-DD from local parts - toISOString() would shift the day. */
-function toIsoDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-interface DateFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  /** Days before this are unselectable, used to keep the end date after the start. */
-  minDate?: Date;
-  invalid?: boolean;
-}
-
-function DateField({ id, label, value, onChange, minDate, invalid }: DateFieldProps) {
-  const t = useTranslations("semesterDialog");
-  const fmt = useFormatters();
-  const [open, setOpen] = React.useState(false);
-  const selected = parseIsoDate(value);
-
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <PickerField id={id} icon={CalendarIcon} invalid={invalid} placeholder={t("selectDate")}>
-            {selected ? fmt.custom(selected, { day: "numeric", month: "long", year: "numeric" }) : null}
-          </PickerField>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={selected}
-            defaultMonth={selected ?? minDate}
-            captionLayout="dropdown"
-            startMonth={CALENDAR_START}
-            endMonth={CALENDAR_END}
-            disabled={minDate ? { before: minDate } : undefined}
-            onSelect={(date) => {
-              if (!date) return;
-              onChange(toIsoDate(date));
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
+import { isolate } from "@/lib/format";
 
 export interface SemesterFormValues {
   term: SemesterTerm;
@@ -254,21 +186,29 @@ export function SemesterDialog({ open, onOpenChange, semester, onSubmit, isLoadi
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <DateField
-                id="semester-start"
-                label={t("startDate")}
-                value={values.start_date}
-                onChange={(start_date) => setValues((v) => ({ ...v, start_date }))}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="semester-start">{t("startDate")}</Label>
+                <DateField
+                  id="semester-start"
+                  years
+                  placeholder={t("selectDate")}
+                  value={values.start_date}
+                  onValueChange={(start_date) => setValues((v) => ({ ...v, start_date }))}
+                />
+              </div>
 
-              <DateField
-                id="semester-end"
-                label={t("endDate")}
-                value={values.end_date}
-                onChange={(end_date) => setValues((v) => ({ ...v, end_date }))}
-                minDate={parseIsoDate(values.start_date)}
-                invalid={!!dateError}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="semester-end">{t("endDate")}</Label>
+                <DateField
+                  id="semester-end"
+                  years
+                  placeholder={t("selectDate")}
+                  value={values.end_date}
+                  onValueChange={(end_date) => setValues((v) => ({ ...v, end_date }))}
+                  min={values.start_date}
+                  invalid={!!dateError}
+                />
+              </div>
             </div>
             {dateError && <p className="text-xs text-destructive">{dateError}</p>}
             <p className="text-xs text-muted-foreground">{t("datesHint")}</p>

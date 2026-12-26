@@ -125,6 +125,7 @@ export function DeleteProjectDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remove.isPending}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
+            variant="danger"
             loading={remove.isPending}
             disabled={remove.isPending}
             onClick={(event) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Check, ChevronRight, Plus, UserPlus } from "lucide-react";
+import { X, Check, ChevronRight, Minus, Plus, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -111,7 +111,7 @@ export function MemberSelectionTab({
                   <button
                     key={member.id}
                     type="button"
-                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none active:bg-surface-2"
+                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2/60 cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 active:bg-surface-2"
                     onClick={() => onAdd(member.id)}
                   >
                     <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export function MemberSelectionTab({
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>
                     </div>
-                    <Plus className="h-5 w-5 shrink-0 text-ink-2 sm:hidden" />
+                    {isRemoveMode ? <Minus className="text-ink-2 size-5 shrink-0 sm:hidden" /> : <Plus className="text-ink-2 size-5 shrink-0 sm:hidden" />}
                     <ChevronRight className="hidden h-4 w-4 shrink-0 text-ink-2 rtl:-scale-x-100 sm:block" />
                   </button>
                 ))}

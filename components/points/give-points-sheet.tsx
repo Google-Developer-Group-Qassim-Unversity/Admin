@@ -88,7 +88,6 @@ export function GivePointsSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         className="w-full gap-0 p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
-        onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <SheetHeader className="border-line border-b pe-14">
           <SheetTitle>
@@ -358,7 +357,7 @@ function GiveForm({
             <AlertDialogFooter>
               <AlertDialogCancel disabled={remove.isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-red hover:bg-red/90 text-primary-foreground"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={async () => {
                   try {

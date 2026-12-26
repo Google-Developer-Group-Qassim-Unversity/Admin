@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -279,11 +280,11 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
                     <Label className="text-ink-2 text-xs font-bold mb-1 block">
                       {tf("date")}
                     </Label>
-                    <Input
-                      type="date"
+                    <DateField
+                      years
+                      aria-label={tf("date")}
                       value={eventForm.date}
-                      onChange={(e) => handleEventFieldChange("date", e.target.value)}
-                     
+                      onValueChange={(date) => handleEventFieldChange("date", date)}
                     />
                   </div>
                   <div>

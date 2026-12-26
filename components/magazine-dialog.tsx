@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -114,14 +115,7 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !save.isPending && onClose()}>
-      <DialogContent
-        className="sm:max-h-[92dvh] sm:max-w-2xl sm:overflow-y-auto"
-        // Typing the title is the first thing left to do once the PDF is on its way.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          if (!magazine) document.getElementById("magazine-title")?.focus();
-        }}
-      >
+      <DialogContent className="sm:max-h-[92dvh] sm:max-w-2xl sm:overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{magazine ? t("editTitle") : t("addTitle")}</DialogTitle>
           <DialogDescription className="flex flex-wrap items-center gap-x-2">
@@ -176,13 +170,13 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="magazine-date">{t("fields.publishDate")}</Label>
-                <Input
+                <DateField
                   id="magazine-date"
-                  type="date"
+                  years
                   value={form.publish_date}
-                  onChange={(event) => set({ publish_date: event.target.value })}
+                  onValueChange={(publish_date) => set({ publish_date })}
                   disabled={save.isPending}
-                  aria-invalid={errors.includes("publish_date")}
+                  invalid={errors.includes("publish_date")}
                   aria-describedby={errors.includes("publish_date") ? "magazine-date-error" : undefined}
                 />
                 {errors.includes("publish_date") ? (

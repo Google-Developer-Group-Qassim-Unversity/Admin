@@ -405,7 +405,6 @@ export function AmendSheet({
       {bookOver.dialog}
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          onOpenAutoFocus={(e) => e.preventDefault()}
           className="flex flex-col gap-0 overflow-x-hidden p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
         >
           <SheetHeader className="border-line border-b px-5 py-4">

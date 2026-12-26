@@ -80,7 +80,7 @@ export function Combobox({
           disabled={disabled || loading}
           className={cn(PICKER, "h-11 w-full", !shown && "text-ink-3 font-normal", className)}
         >
-          <bdi className="min-w-0 flex-1 truncate">{shown || placeholder}</bdi>
+          <span className="cut-name min-w-0 flex-1 truncate">{shown || placeholder}</span>
           {loading ? <LoaderCircle className="text-ink-3 size-4 shrink-0 animate-spin" aria-hidden="true" /> : <ChevronDown className={PICKER_ARROW} aria-hidden="true" />}
         </button>
       </PopoverTrigger>
@@ -95,8 +95,8 @@ export function Combobox({
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem key={option.value} value={option.value} keywords={[option.label]} data-chosen={option.value === value || undefined} onSelect={() => pick(option.value)}>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <bdi>{option.label}</bdi>
+                  <span className="flex min-w-0 flex-1 flex-col *:cut-name">
+                    <span>{option.label}</span>
                     {option.hint ? <span className="text-ink-2 text-[13px] font-normal">{option.hint}</span> : null}
                   </span>
                   {option.value === value ? <Check className="text-blue" strokeWidth={3} aria-hidden="true" /> : null}

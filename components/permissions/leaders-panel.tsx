@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
+import { FormActions } from "@/components/form-actions";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -177,23 +178,17 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      {/* Takes the tab bar's place on a phone only while there is something to save. */}
-      <div
-        data-action-bar={dirty ? "" : undefined}
-        className={cn(
-          !dirty && "hidden",
-          "bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24",
-        )}
-      >
-        <Button onClick={onSave} loading={pending} disabled={!dirty}>
-          {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
-        </Button>
-        {dirty ? (
-          <Button variant="ghost" onClick={() => setChosen(new Set(initial))} disabled={pending}>
+      {/* Takes the tab bar's place on a phone, only while there is something to save. */}
+      {dirty ? (
+        <FormActions>
+          <Button variant="outline" onClick={() => setChosen(new Set(initial))} disabled={pending}>
             {t("discard")}
           </Button>
-        ) : null}
-      </div>
+          <Button onClick={onSave} loading={pending}>
+            {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
+          </Button>
+        </FormActions>
+      ) : null}
     </div>
   );
 }

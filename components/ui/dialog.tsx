@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { focusWindow, returnFocus } from "@/lib/focus-window"
 import { cn } from "@/lib/utils"
 import { IconButton } from "@/components/ui/icon-button"
 import { XIcon } from "lucide-react"
@@ -51,6 +52,7 @@ function DialogContent({
   children,
   showCloseButton = true,
   closeLabel: closeText,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -63,6 +65,11 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={focusWindow}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
         className={cn(
           // Phones: a bottom sheet pinned to the lower edge, in thumb reach, that
           // scrolls inside itself. sm and up: the centred dialog.

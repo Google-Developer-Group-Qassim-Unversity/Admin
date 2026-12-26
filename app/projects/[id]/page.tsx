@@ -167,7 +167,7 @@ function Body({ project }: { project: AdminProject }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {project.images.map((image, index) => (
             <li key={image.id} className="bg-surface-2 rounded-lg sm:first:col-span-2">
-              <a href={image.url} target="_blank" rel="noopener noreferrer" className="focus-visible:outline-ring block rounded-lg focus-visible:outline-2">
+              <a href={image.url} target="_blank" rel="noopener noreferrer" className="focus-visible:outline-ring block rounded-lg transition-[filter] hover:brightness-95 focus-visible:outline-2">
                 <Image
                   src={image.url}
                   alt={t("imageAlt", { number: index + 1 })}

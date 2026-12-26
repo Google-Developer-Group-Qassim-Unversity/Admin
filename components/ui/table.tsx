@@ -72,6 +72,8 @@ function TableRow({ className, onOpen, onClick, ...props }: React.ComponentProps
               if (e.defaultPrevented || (e.target as HTMLElement).closest(OWN_CLICK) || window.getSelection()?.toString()) return
               // A window opened from the row is its child in React, not on the page.
               if (!e.currentTarget.contains(e.target as Node)) return
+              // So closing what it opens comes back to this row.
+              e.currentTarget.querySelector<HTMLElement>("[data-slot=table-row-title]")?.focus({ preventScroll: true })
               onOpen()
             }
           : onClick

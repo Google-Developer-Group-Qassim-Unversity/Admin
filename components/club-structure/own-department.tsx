@@ -47,7 +47,9 @@ export function OwnDepartment({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h2 id="own-department" className="text-[24px] leading-tight font-black text-balance sm:text-[30px]">
-            <bdi>{name(department)}</bdi>
+            <button type="button" onClick={onOpen} className={cn(FOCUS, "cursor-pointer rounded-md text-start underline-offset-4 hover:underline")}>
+              <bdi>{name(department)}</bdi>
+            </button>
           </h2>
           <p className="text-ink-2 mt-1 text-[16px] font-medium">{t("memberCount", { count: department.member_count })}</p>
         </div>

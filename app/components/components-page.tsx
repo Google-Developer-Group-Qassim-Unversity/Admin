@@ -70,7 +70,7 @@ const PEOPLE = [
 /** One part: its name in code, when to use it, and its specimens. */
 function Part({ id, title, code, use, children, className }: { id: string; title: string; code: string; use: string; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-10">
       <SectionHead id={`${id}-title`} title={title} action={<code dir="ltr" className="text-ink-3 font-sans text-[13px] font-medium">{code}</code>} className="pb-0" />
       <p className="text-ink-2 max-w-[70ch] pb-3 text-[15px]">{use}</p>
       <Card as="div" className={cn("flex flex-col gap-6", className)}>
@@ -374,7 +374,7 @@ function Cards() {
     { tone: "green", title: "الفعالية شغالة الحين", body: "حضر 86 من 120", action: "افتح الحضور" },
   ];
   return (
-    <section id="cards" aria-labelledby="cards-title" className="scroll-mt-32">
+    <section id="cards" aria-labelledby="cards-title" className="scroll-mt-10">
       <SectionHead id="cards-title" title="البطاقات" action={<code dir="ltr" className="text-ink-3 font-sans text-[13px] font-medium">Card, FloodCard, Stats</code>} className="pb-0" />
       <p className="text-ink-2 max-w-[70ch] pb-3 text-[15px]">الأبيض للمحتوى، والمضاءة تقول وين أنت، والملونة للشيء الواحد اللي يطلب منك شيء في الصفحة.</p>
       <div className="grid gap-4 md:grid-cols-2">
@@ -421,7 +421,7 @@ function TablePart() {
   const [sorted, setSorted] = React.useState<false | "asc" | "desc">(false);
   const rows = sorted ? [...PEOPLE].sort((a, b) => a.name.localeCompare(b.name, "ar") * (sorted === "asc" ? 1 : -1)) : PEOPLE;
   return (
-    <section id="table" aria-labelledby="table-title" className="scroll-mt-32">
+    <section id="table" aria-labelledby="table-title" className="scroll-mt-10">
       <SectionHead id="table-title" title="الجدول" action={<code dir="ltr" className="text-ink-3 font-sans text-[13px] font-medium">Table, TableRow onOpen</code>} className="pb-0" />
       <p className="text-ink-2 max-w-[70ch] pb-3 text-[15px]">اضغط أي مكان في الصف وينفتح. الأزرار اللي داخله لها ضغطتها، وتحديد النص ما يفتحه.</p>
       <Card as="div" flush>
@@ -533,7 +533,7 @@ function Windows() {
 
 function Empty() {
   return (
-    <section id="empty" aria-labelledby="empty-title" className="scroll-mt-32">
+    <section id="empty" aria-labelledby="empty-title" className="scroll-mt-10">
       <SectionHead id="empty-title" title="ما فيه شيء" action={<code dir="ltr" className="text-ink-3 font-sans text-[13px] font-medium">EmptyState, Skeleton, Spinner</code>} className="pb-0" />
       <p className="text-ink-2 max-w-[70ch] pb-3 text-[15px]">وجوه النادي، وش اللي بيكون هنا، وكيف تعبيه. سطر واحد يكفي إذا الصفحة فيها وجوه أصلا أو البحث ما طلع شيء.</p>
       <div className="grid gap-4 md:grid-cols-2">
@@ -562,7 +562,7 @@ function LinkPart() {
 function Motion() {
   const [run, setRun] = React.useState(0);
   return (
-    <section id="motion" aria-labelledby="motion-title" className="scroll-mt-32">
+    <section id="motion" aria-labelledby="motion-title" className="scroll-mt-10">
       <SectionHead id="motion-title" title="الحركة" action={<Button variant="outline" size="sm" onClick={() => setRun(run + 1)}><RotateCcw />عيدها</Button>} className="pb-0" />
       <p className="text-ink-2 max-w-[70ch] pb-3 text-[15px]">حركتين بس: خط يرسم نفسه مرة، وعلامة تنزلق للمكان الجديد. وتوقف كلها إذا الجهاز طالب حركة أقل.</p>
       <div key={run} className="grid gap-4 md:grid-cols-2">

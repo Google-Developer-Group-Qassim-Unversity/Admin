@@ -97,7 +97,7 @@ function Calendar({
         table: "w-full border-collapse",
         weekdays: cn("flex", defaultClassNames.weekdays),
         weekday: cn(
-          "text-ink-2 rounded-(--cell-radius) flex-1 font-normal text-[0.8rem] select-none",
+          "text-ink-2 rounded-(--cell-radius) flex-1 font-normal text-[11.5px] sm:tracking-tight select-none",
           defaultClassNames.weekday
         ),
         week: cn("flex w-full mt-2", defaultClassNames.week),

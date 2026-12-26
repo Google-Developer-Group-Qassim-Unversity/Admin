@@ -392,8 +392,8 @@
   }
   /* A clamp's dots hang past the line's end: leave them room, or they get cut off. */
   &[class*="line-clamp-"] {
-    margin-inline: -1em;
-    padding-inline: 1em;
+    margin-inline: -.6em;
+    padding-inline: .6em;
   }
 }
 
@@ -415,6 +415,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* What is scrolled to, or reached with Tab, stops clear of the top bar and of a bar at the bottom. */
+    scroll-padding-block: 5.5rem 6.5rem;
   }
   body {
     @apply bg-background text-foreground;

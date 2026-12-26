@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Building2, CalendarDays, EyeOff, User, Users } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Toggle } from "@/components/ui/toggle";
@@ -70,12 +69,10 @@ export function PointsLog({
   bonuses,
   lookups,
   onOpen,
-  onGive,
 }: {
   bonuses: BonusSummary[];
   lookups: LogLookups;
   onOpen: (id: string) => void;
-  onGive: () => void;
 }) {
   const t = useTranslations("pointsLog");
   const fmt = useFormatters();
@@ -112,7 +109,7 @@ export function PointsLog({
   if (bonuses.length === 0) {
     return (
       <Card>
-        <EmptyState action={<Button onClick={onGive}>{t("emptyAction")}</Button>}>{t("emptyTitle")}</EmptyState>
+        <EmptyState>{t("emptyTitle")}</EmptyState>
       </Card>
     );
   }

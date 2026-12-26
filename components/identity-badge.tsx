@@ -126,12 +126,12 @@ function AccessCard({
 
       <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4">
         {superAdmin ? (
-          <section className="bg-red-soft text-red-ink flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
+          <section className="bg-surface-2 flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
             <p className="flex items-center gap-2 text-[14px] font-bold">
               <Crown className="size-4 shrink-0" aria-hidden="true" />
               {t("access.superAdminTitle")}
             </p>
-            <p className="text-[13px] leading-relaxed font-medium text-pretty">{t("access.superAdminBody")}</p>
+            <p className="text-ink-2 text-[13px] leading-relaxed text-pretty">{t("access.superAdminBody")}</p>
           </section>
         ) : null}
 
