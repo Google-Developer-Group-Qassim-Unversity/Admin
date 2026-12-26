@@ -157,7 +157,7 @@ function FailedCard({ sends, onOpen }: { sends: Send[]; onOpen: (id: number) => 
         {sends.map((send) => (
           <li key={send.id} className="relative flex items-center gap-3 py-3 last:pb-0">
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 text-[17px] leading-snug font-bold"><bdi>{sendTitle(send)}</bdi></span>
+              <span className="cut-name line-clamp-2 text-[17px] leading-snug font-bold"><bdi>{sendTitle(send)}</bdi></span>
               <span className="text-ink-2 tabular block text-[15px]">{t("missed", { count: recipientsMissed(send) })}</span>
             </span>
             <Button variant="outline" className="after:absolute after:inset-0" onClick={() => onOpen(send.id)}>

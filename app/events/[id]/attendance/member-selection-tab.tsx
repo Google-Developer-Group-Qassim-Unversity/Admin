@@ -126,7 +126,7 @@ export function MemberSelectionTab({
                     onClick={() => onAdd(member.id)}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm"><bdi>{member.name}</bdi></p>
+                      <p className="cut-name truncate text-sm"><bdi>{member.name}</bdi></p>
                       <p className="truncate text-[13px] text-ink-2 sm:text-xs">
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>
@@ -165,7 +165,7 @@ export function MemberSelectionTab({
                   <div key={member.id} className="flex min-h-12 items-center gap-2 px-3 py-1.5 hover:bg-surface-2/60">
                     <Check className="text-green-ink h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm"><bdi>{member.name}</bdi></p>
+                      <p className="cut-name truncate text-sm"><bdi>{member.name}</bdi></p>
                       <p className="truncate text-[13px] text-ink-2 sm:text-xs">
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>

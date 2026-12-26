@@ -78,7 +78,7 @@ export function RequestRow({
       <IconTile tone={tone} icon={STAGE_ICON[request.stage]} className="max-@xl:self-start max-@xl:mt-0.5" />
       <span className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
+          <b className="cut-name line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
           <span className="text-ink-2 flex min-w-0 gap-1 text-[13px]">
             {showDepartment ? (
               <>
