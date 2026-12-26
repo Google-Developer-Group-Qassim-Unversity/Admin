@@ -105,7 +105,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   }));
   assert.equal(evidence.state, "closed", "closed content stays mounted");
   assert.equal(evidence.animation, "exit");
-  assert.equal(evidence.duration, "0.2s");
+  assert.equal(evidence.duration, "0.15s");
   assert.ok(evidence.animations.some((a) => a.state === "running"));
   await writeFile(path.join(out, `exit-${viewport}-${locale}-${theme}.json`), JSON.stringify(evidence, null, 2));
   await page.screenshot({ path: path.join(out, `exit-${viewport}-${locale}-${theme}.png`) });
@@ -122,7 +122,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       }));
       assert.equal(shared[key].state, "closed");
       assert.equal(shared[key].name, "exit");
-      assert.equal(shared[key].duration, "0.2s");
+      assert.equal(shared[key].duration, key === "popover" ? "0.15s" : "0.2s");
       if (key === "dialog") assert.equal(shared[key].search, "نورة", "picker preserves its search during exit");
       await locator.waitFor({ state: "hidden" });
     };

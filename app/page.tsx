@@ -133,7 +133,7 @@ function JourneyList({ journeys, empty, isPending, showDepartment }: { journeys:
           </ul>
         </>
       ) : (
-        <EmptyState>{empty}</EmptyState>
+        <EmptyState size="line">{empty}</EmptyState>
       )}
     </Card>
   );

@@ -101,7 +101,7 @@ export function useAmendFieldLabel() {
  * Displays what changed in an amendment and why.
  *
  * Inside a reopened team's `<StateCard>`, render inside `<CardPanel>` so there is
- * still one dark card per region (`DESIGN.md` §1 & §4). Outside a card
+ * still one dark card per region (`DESIGN.md` §5). Outside a card
  * (e.g. a notified team that stays done), pass `quiet` for a neutral card.
  */
 export function TaskChangeDiff({

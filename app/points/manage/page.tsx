@@ -23,13 +23,15 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow, TableSort,
+  TableRow,
+  TableSort,
 } from "@/components/ui/table";
 import {
   Dialog,
@@ -545,7 +547,7 @@ export default function ManagePointsPage() {
 
   const typeFilterSelect = (
     <Select value={filterType} onValueChange={(value) => setFilterType(value as ActionType | "all")}>
-      <SelectTrigger className="w-full md:w-[170px]" aria-label={t("filter")}>
+      <SelectTrigger className="w-full md:w-52" label={t("columnType")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -601,14 +603,13 @@ export default function ManagePointsPage() {
             {sortSelect}
           </div>
           <div className="mb-3 hidden items-center gap-2 md:flex">
-            <span className="text-ink-2 text-sm font-bold">{t("filter")}</span>
             {typeFilterSelect}
           </div>
 
           {isLoading ? (
             <PointsListSkeleton rows={6} />
           ) : filteredAndSortedActions.length === 0 ? (
-            <p className="text-ink-2 py-12 text-center text-sm">{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</p>
+            <Card flush><EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState></Card>
           ) : (
             <Card as="div" flush>
             <ul className="flex flex-col md:hidden">

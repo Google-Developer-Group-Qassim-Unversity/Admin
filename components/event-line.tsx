@@ -208,7 +208,7 @@ function StepCircle({ step, state, selected, href, onSelect, note }: LineStep & 
       <span className={cn("mt-1.5 text-[12.5px] leading-[1.25] text-balance sm:text-[14.5px]", isNow(state) || selected ? "font-bold" : "font-medium", state === "later" && !selected && "text-ink-2")}>
         <span className={cn("rounded-[2px] underline-offset-4", selected ? "underline decoration-[var(--st-blue)] decoration-3 underline-offset-[5px]" : "group-hover:underline")}>{t(`steps.${step}`)}</span>
       </span>
-      {said ? <span className={cn("mt-0.5 text-[12.5px] leading-tight", WORD[state])}>{said}</span> : null}
+      {said ? <span className={cn(selected ? "mt-2" : "mt-0.5", "text-[12.5px] leading-tight", WORD[state])}>{said}</span> : null}
       {state === "done" || state === "later" ? <span className="sr-only">{t(`word.${state}`)}</span> : null}
     </>
   );
