@@ -13,63 +13,50 @@
  *   blue   = with a team / open / informational
  */
 
-/* IBM Plex Sans Arabic draws both scripts: it is the face of the club's own
-   posters. OFL (public/fonts). Its heaviest weight is 700. */
+/* Tajawal draws the Arabic, Google Sans the Latin and the digits. Google Sans
+   ships Arabic letters of its own, so its unicode-range has to stay Latin only,
+   or every Arabic word silently changes face. Both are OFL (public/fonts). */
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
+  font-family: "Google Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/GoogleSans-400-700.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/PlexArabic-arabic-400.woff2) format("woff2");
+  src: url(/fonts/Tajawal-400.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
-  font-weight: 400;
-  font-display: swap;
-  src: url(/fonts/PlexArabic-latin-400.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "IBM Plex Sans Arabic";
+  font-family: "Tajawal";
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/PlexArabic-arabic-500.woff2) format("woff2");
+  src: url(/fonts/Tajawal-500.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
-  font-weight: 500;
-  font-display: swap;
-  src: url(/fonts/PlexArabic-latin-500.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "IBM Plex Sans Arabic";
-  font-weight: 600;
-  font-display: swap;
-  src: url(/fonts/PlexArabic-arabic-600.woff2) format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
-}
-@font-face {
-  font-family: "IBM Plex Sans Arabic";
-  font-weight: 600;
-  font-display: swap;
-  src: url(/fonts/PlexArabic-latin-600.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "IBM Plex Sans Arabic";
+  font-family: "Tajawal";
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/PlexArabic-arabic-700.woff2) format("woff2");
+  src: url(/fonts/Tajawal-700.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
-  font-weight: 700;
+  font-family: "Tajawal";
+  font-weight: 800;
   font-display: swap;
-  src: url(/fonts/PlexArabic-latin-700.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200F, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url(/fonts/Tajawal-800.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 900;
+  font-display: swap;
+  src: url(/fonts/Tajawal-900.woff2) format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 
 @theme inline {
@@ -131,183 +118,214 @@
   --color-pill-ink: var(--pill-ink);
   --color-track: var(--track);
 
+  /* md is a small control, lg a button or a field, xl a card, 4xl a painted card or a dialog. */
   --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-2xl: 20px;
   --radius-3xl: 24px;
-  --radius-4xl: 28px;
+  --radius-4xl: 24px;
 }
 
+/* The day: a pale blue canvas, white cards on it, Google's four colours for what matters. */
 :root {
-  /* What the line of stages sits on. A card or a block sets it to its own ground. */
+  /* What a drawing sits on. A card or a painted card sets it to its own ground. */
   --under: var(--bg);
-  --bg: #ffffff;
+  --bg: #f3f6fd;
   --surface: #ffffff;
-  --surface-2: #f4f5f7;
-  --surface-3: #e8eaef;
-  --side: #f4f5f7;
-  --ink: #17181c;
-  --ink-2: #474a53;
-  --ink-3: #636670;
-  --line: #e3e5ea;
-  --line-strong: #c3c7d0;
-  --inverse: #17181c;
+  --surface-2: #f0f4fc;
+  --surface-3: #e1e9f8;
+  /* The sidebar is its own place: a deeper ground, with a line where the page starts. */
+  --side: #e8effc;
+  --side-line: #d3def2;
+  --ink: #14151a;
+  --ink-2: #414a5e;
+  --ink-3: #586379;
+  --line: #e2e9f5;
+  --line-strong: #c3cfe6;
+  --inverse: #14151a;
   --on-inverse: #ffffff;
   --blue: #1a66e0;
-  --blue-soft: #dce8fe;
+  --blue-soft: #dde9ff;
   --blue-ink: #1350b4;
   --red: #cf2a20;
-  --red-soft: #fde0dd;
-  --red-ink: #a81c15;
-  --yellow: #fbbc04;
+  --red-soft: #ffe0dc;
+  --red-ink: #ad1710;
+  --yellow: #ffb700;
   /* Yellow text is always ink: a yellow dark enough to read on white is brown. */
-  --yellow-soft: #ffeeb8;
-  --yellow-ink: #17181c;
+  --yellow-soft: #ffeba6;
+  --yellow-ink: #14151a;
   --green: #128541;
-  --green-soft: #d6f0de;
-  --green-ink: #0b6330;
-  --pill-ink: #17181c;
-  --scrim: rgba(23, 24, 28, .5);
-  /* The only shadow: for what floats over the page (menus, dialogs, the phone's tab bar). */
-  --shadow-float: 0 2px 6px rgba(23, 24, 28, .08), 0 18px 44px -12px rgba(23, 24, 28, .28);
-  /* Google's four, flat: the line of stages, the drawings, a missing poster. */
+  --green-soft: #d5f3df;
+  --green-ink: #0a6631;
+  /* The spot of yellow that says "here": the open page, a count, the next step. */
+  --pill: #ffc62e;
+  --pill-ink: #14151a;
+  --gold: #ffc62e;
+  --silver: #c9d3e4;
+  --bronze: #ffa583;
+  --scrim: rgba(18, 28, 58, .42);
+  /* Shadows are the canvas's own blue, darker. Grey ones look like dust on it. */
+  --e1: 0 1px 2px rgba(38, 66, 134, .05), 0 3px 12px -4px rgba(38, 66, 134, .09);
+  --e2: 0 1px 2px rgba(38, 66, 134, .06), 0 10px 26px -10px rgba(38, 66, 134, .2);
+  --e3: 0 2px 8px rgba(38, 66, 134, .08), 0 22px 48px -14px rgba(38, 66, 134, .3);
+  /* Google's four, flat: the line of an event, the drawings, the faces. */
   --st-blue: #4285f4;
   --st-red: #ea4335;
-  --st-yellow: #fbbc04;
+  --st-yellow: #fbb400;
   --st-green: #34a853;
-  --track: #dcdfe5;
-  /* The four blocks. */
-  --block-blue: #cfe0fd;
-  --block-red: #fbd2ce;
-  --block-yellow: #fee9a6;
-  --block-green: #c5e8cf;
+  --track: #c5d4f1;
+  /* The main button is barely lit from above. */
+  --btn: linear-gradient(180deg, #2a2d38 0%, #14151a 85%);
+  --btn-hover: linear-gradient(180deg, #3b404f 0%, #262933 85%);
+  --btn-glow: 0 3px 8px -4px rgba(16, 17, 20, .5);
+  /* One soft light on the canvas, from above. */
+  --glow: rgba(120, 170, 255, .2);
+  /* The ground of an event's header. */
+  --hdr: linear-gradient(180deg, #e6eeff 0%, #ffffff 78%);
   /* Web only: a control needs a 3:1 edge on a white card (WCAG 1.4.11). The app draws fields as filled wells. */
-  --field-line: #878b96;
+  --field-line: #8b97b2;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* Night is navy, not grey. */
+/* Night, not grey: the same blue as the day's canvas with the light turned down. */
 .dark {
-  --bg: #101f3f;
-  --surface: #192d57;
-  --surface-2: #223968;
-  --surface-3: #2d4779;
-  --side: #0b1731;
-  --ink: #f3f8ff;
-  --ink-2: #c6d5ee;
-  --ink-3: #a6badb;
-  --line: #2b4576;
-  --line-strong: #48659c;
-  --inverse: #f3f8ff;
-  --on-inverse: #101f3f;
-  --blue: #8ab4f8;
-  --blue-soft: #27509a;
-  --blue-ink: #bcd5ff;
+  --bg: #0d142b;
+  --surface: #1a2446;
+  --surface-2: #243159;
+  --surface-3: #31406f;
+  --side: #0a1024;
+  --side-line: #223058;
+  --ink: #f4f7ff;
+  --ink-2: #c0cae0;
+  --ink-3: #a3b1d2;
+  --line: #2f3e6c;
+  --line-strong: #4a5c92;
+  --inverse: #f4f7ff;
+  --on-inverse: #14151a;
+  --blue: #8ab8ff;
+  --blue-soft: #1f4185;
+  --blue-ink: #b3d1ff;
   --red: #ff8b80;
-  --red-soft: #7d2a52;
-  --red-ink: #ffbdb7;
-  --yellow: #fdd04a;
-  /* A dimmed yellow is brown, so at night yellow's ground is a lighter navy and the yellow stays in the mark. */
-  --yellow-soft: #3a4f83;
-  --yellow-ink: #fddc73;
+  --red-soft: #6a2348;
+  --red-ink: #ffb8b2;
+  --yellow: #ffd24d;
+  /* Yellow on the night is gold on blue, never a dimmed yellow: that is brown. */
+  --yellow-soft: #33426f;
+  --yellow-ink: #ffdc70;
   --green: #6fdc98;
-  --green-soft: #145a50;
-  --green-ink: #9cefba;
-  --scrim: rgba(4, 9, 22, .7);
-  --shadow-float: 0 2px 6px rgba(0, 0, 0, .3), 0 20px 48px -12px rgba(0, 0, 0, .7);
-  --st-blue: #6ea6ff;
-  --st-red: #ff7b6e;
-  --st-yellow: #fdd04a;
-  --st-green: #5bd089;
-  --track: #38527f;
-  --block-blue: #234a8f;
-  --block-red: #742048;
-  --block-yellow: #30457a;
-  --block-green: #134f49;
-  --field-line: #7d95c2;
+  --green-soft: #11554b;
+  --green-ink: #97efb6;
+  --gold: #ffd24d;
+  --silver: #b9c5dc;
+  --bronze: #ffb08e;
+  --scrim: rgba(3, 6, 16, .68);
+  --e1: 0 2px 8px rgba(0, 0, 0, .25);
+  --e2: 0 14px 32px -10px rgba(0, 0, 0, .55);
+  --e3: 0 24px 54px -12px rgba(0, 0, 0, .75);
+  --st-blue: #5c9bff;
+  --st-red: #ff6455;
+  --st-yellow: #ffca38;
+  --st-green: #45c873;
+  --track: #42568f;
+  --btn: #eef3ff;
+  --btn-hover: #ffffff;
+  --btn-glow: none;
+  --glow: rgba(56, 112, 240, .22);
+  --hdr: linear-gradient(180deg, #22376d 0%, #1a2446 78%);
+  --field-line: #7585b4;
 }
 
 /*
- * A block: a flat ground in the colour of a state, for the one thing on the
- * page that asks for something. Everything inside reads the same tokens as
- * anywhere else, so a button or a chip needs nothing special to sit on one.
+ * A painted card: the one thing on the page that asks for something, in its
+ * state's colour. Everything inside reads the same tokens as anywhere else, so
+ * a button or a chip needs nothing special to sit on one. Yellow carries ink,
+ * the other three carry white, and both hold in either theme. The paint turns
+ * only a little from corner to corner: enough not to look printed flat.
  */
 .flood {
-  --flood: var(--block-yellow);
-  --under: var(--flood);
-  /* White, not a darker tint: darkened yellow is tan. */
-  --track: rgba(255, 255, 255, .72);
-  --surface: #ffffff;
-  --surface-2: rgba(255, 255, 255, .6);
-  --surface-3: rgba(255, 255, 255, .85);
-  --ink-2: #3a3d45;
-  --ink-3: #474a53;
-  --line: rgba(23, 24, 28, .14);
-  --line-strong: rgba(23, 24, 28, .42);
-  --field-line: rgba(23, 24, 28, .55);
-  --blue: #0d3f94;
+  --under: transparent;
+  --ink: #ffffff;
+  --ink-2: rgba(255, 255, 255, .92);
+  --ink-3: rgba(255, 255, 255, .86);
+  --surface: rgba(255, 255, 255, .16);
+  --surface-2: rgba(255, 255, 255, .15);
+  --surface-3: rgba(255, 255, 255, .26);
+  --line: rgba(255, 255, 255, .22);
+  --line-strong: rgba(255, 255, 255, .5);
+  --field-line: rgba(255, 255, 255, .7);
+  --inverse: #ffffff;
+  --on-inverse: #14151a;
+  --btn: #ffffff;
+  --btn-hover: #e9effb;
+  --btn-glow: none;
+  --track: rgba(255, 255, 255, .3);
+  --blue-ink: #ffffff;
+  --green-ink: #ffffff;
+  --red-ink: #ffffff;
+  --yellow-ink: #ffffff;
+  --blue-soft: rgba(255, 255, 255, .2);
+  --green-soft: rgba(255, 255, 255, .2);
+  --red-soft: rgba(255, 255, 255, .2);
+  --yellow-soft: rgba(255, 255, 255, .2);
+  --blue: #ffffff;
+  color: var(--ink);
+  background: var(--flood);
+  box-shadow: 0 12px 26px -18px var(--flood-glow);
+}
+.flood[data-tone="blue"] {
+  --flood: linear-gradient(200deg, #2f71ec 0%, #1f5ad3 100%);
+  --flood-glow: rgba(28, 86, 210, .7);
+}
+.flood[data-tone="green"] {
+  --flood: linear-gradient(200deg, #16864a 0%, #0e6f3b 100%);
+  --flood-glow: rgba(13, 112, 56, .65);
+}
+.flood[data-tone="red"] {
+  --flood: linear-gradient(200deg, #dc3a32 0%, #c52736 100%);
+  --flood-glow: rgba(195, 42, 44, .65);
+}
+.flood[data-tone="yellow"] {
+  --flood: linear-gradient(200deg, #ffd34f 0%, #ffbe27 100%);
+  --flood-glow: rgba(214, 146, 0, .7);
+  --ink: #14151a;
+  --ink-2: #2c2a22;
+  --ink-3: #35322a;
+  --surface: rgba(255, 255, 255, .62);
+  --surface-2: rgba(255, 255, 255, .48);
+  --surface-3: rgba(255, 255, 255, .74);
+  --line: rgba(16, 17, 20, .13);
+  --line-strong: rgba(16, 17, 20, .5);
+  --field-line: rgba(16, 17, 20, .6);
+  --inverse: #14151a;
+  --on-inverse: #ffffff;
+  --btn: #14151a;
+  --btn-hover: #2f323d;
+  --track: rgba(16, 17, 20, .16);
+  --blue: #14151a;
   --blue-ink: #0d3f94;
   --green-ink: #07522a;
   --red-ink: #8c0f0a;
-  --blue-soft: rgba(255, 255, 255, .7);
-  --green-soft: rgba(255, 255, 255, .7);
-  --red-soft: rgba(255, 255, 255, .7);
-  --yellow-soft: rgba(255, 255, 255, .7);
-  color: var(--ink);
-  background: var(--flood);
-}
-.dark .flood {
-  --track: rgba(255, 255, 255, .2);
-  --surface: rgba(255, 255, 255, .1);
-  --surface-2: rgba(255, 255, 255, .1);
-  --surface-3: rgba(255, 255, 255, .18);
-  --ink-2: #d5e0f3;
-  --ink-3: #c3d1ea;
-  --line: rgba(255, 255, 255, .17);
-  --line-strong: rgba(255, 255, 255, .42);
-  --field-line: rgba(255, 255, 255, .55);
-  --blue: #ffffff;
-  --blue-ink: #d3e3ff;
-  --green-ink: #b4f5cb;
-  --red-ink: #ffcfca;
-  --blue-soft: rgba(255, 255, 255, .14);
-  --green-soft: rgba(255, 255, 255, .14);
-  --red-soft: rgba(255, 255, 255, .14);
-  --yellow-soft: rgba(255, 255, 255, .14);
-}
-/* Yellow on yellow disappears, so by day the line is ink there. At night the block is navy and the yellow is in what you press. */
-.flood[data-tone="yellow"] {
-  --st-yellow: var(--ink);
-}
-.dark .flood[data-tone="yellow"] {
-  --st-yellow: var(--yellow);
-  --inverse: var(--yellow);
-  --on-inverse: var(--pill-ink);
-}
-.flood[data-tone="blue"] {
-  --flood: var(--block-blue);
-}
-.flood[data-tone="green"] {
-  --flood: var(--block-green);
-}
-.flood[data-tone="red"] {
-  --flood: var(--block-red);
+  --yellow-ink: #14151a;
+  --blue-soft: rgba(255, 255, 255, .55);
+  --green-soft: rgba(255, 255, 255, .55);
+  --red-soft: rgba(255, 255, 255, .55);
+  --yellow-soft: rgba(255, 255, 255, .55);
+  --pill: #ffffff;
 }
 .bg-card {
   --under: var(--surface);
 }
-
 /* shadcn's variables, on top of the palette. */
 :root,
 .dark,
 .flood {
-  --font-ui: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Google Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-ui);
-  --radius: 12px;
+  --radius: 14px;
 
   --background: var(--bg);
   --foreground: var(--ink);
@@ -338,8 +356,11 @@
   --sidebar-primary-foreground: var(--on-inverse);
   --sidebar-accent: var(--surface);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--line);
+  --sidebar-border: var(--side-line);
   --sidebar-ring: var(--blue);
+
+  --shadow-lift: var(--e2);
+  --shadow-float: var(--e3);
 }
 
 /* The dots under a final ي hang low: a cut line has to leave room for them, or the ي reads as ى.
@@ -405,9 +426,18 @@
   summary {
     touch-action: manipulation;
   }
+  /* The canvas is lit, softly, from above. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(1100px 420px at 50% -12%, var(--glow), transparent 72%);
+  }
   ::selection {
-    background-color: var(--blue-soft);
-    color: var(--foreground);
+    background-color: #ffd766;
+    color: #14151a;
   }
   :focus-visible {
     outline-color: var(--ring);
@@ -421,7 +451,7 @@
     scrollbar-color: var(--line-strong) transparent;
   }
   h1 {
-    font-weight: 700;
+    font-weight: 900;
   }
   /* Counts, IDs and times sit in columns that have to line up. */
   .tabular {
@@ -495,12 +525,26 @@
 
 /* Raised regions share spacing so forms, settings and lists read consistently. */
 @utility panel {
-  @apply bg-card ring-line rounded-xl p-4 ring-1;
+  @apply bg-card rounded-xl p-4 shadow-[var(--e1)];
   @media (width >= 40rem) {
     padding: 1.5rem;
   }
 }
 
+/* A line draws itself once when it first shows: the loop on a painted card, the
+   event's line, the bars that compare. Each path carries pathLength={1}. */
+@keyframes ribbon-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility animate-ribbon {
+  stroke-dasharray: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ribbon-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
 /* The coin answers a tap on the points stepper. */
 @keyframes coin-bump {
   40% {

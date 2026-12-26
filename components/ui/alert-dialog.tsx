@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 
 function AlertDialog({
   ...props
@@ -47,7 +49,7 @@ function AlertDialogContent({
   children,
   size = "default",
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel: closeText,
   closeDisabled = false,
   onEscapeKeyDown,
   ...props
@@ -57,6 +59,8 @@ function AlertDialogContent({
   closeLabel?: string
   closeDisabled?: boolean
 }) {
+  const t = useTranslations("common.actions")
+  const closeLabel = closeText ?? t("close")
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -78,15 +82,9 @@ function AlertDialogContent({
         {children}
         {showCloseButton && (
           <AlertDialogPrimitive.Cancel data-slot="alert-dialog-close" asChild disabled={closeDisabled}>
-            <Button
-              variant="ghost"
-              className="absolute top-4 end-4 max-sm:top-3.5 max-sm:end-3.5"
-              size="icon-sm"
-              disabled={closeDisabled}
-            >
+            <IconButton label={closeLabel} tip={false} disabled={closeDisabled} className="text-ink-2 absolute end-3 top-3">
               <XIcon />
-              <span className="sr-only">{closeLabel}</span>
-            </Button>
+            </IconButton>
           </AlertDialogPrimitive.Cancel>
         )}
       </AlertDialogPrimitive.Content>
@@ -143,7 +141,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("text-lg leading-tight font-extrabold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)}
+      className={cn("text-[20px] leading-snug font-extrabold text-balance sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)}
       {...props}
     />
   )
@@ -156,7 +154,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)}
+      className={cn("text-ink-2 *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)}
       {...props}
     />
   )
