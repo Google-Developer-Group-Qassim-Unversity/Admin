@@ -76,7 +76,7 @@ function SheetContent({
         }}
         data-side={side}
         className={cn(
-          "bg-card fixed z-50 flex flex-col gap-4 text-[15px] shadow-[var(--shadow-float)] outline-none duration-250 ease-(--ease) motion-reduce:animate-none!",
+          "transition-none bg-card fixed z-50 flex flex-col gap-4 text-[15px] shadow-[var(--shadow-float)] outline-none duration-250 ease-(--ease) motion-reduce:animate-none!",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=closed]:duration-150",
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:sm:max-w-md data-[side=right]:sm:rounded-l-4xl data-[side=right]:data-[state=open]:slide-in-from-right-16 data-[side=right]:data-[state=closed]:slide-out-to-right-16",
           "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:data-[state=open]:slide-in-from-bottom-16 data-[side=bottom]:data-[state=closed]:slide-out-to-bottom-16",

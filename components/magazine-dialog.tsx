@@ -302,7 +302,7 @@ function CoverPicker({
 }) {
   const t = useTranslations("magazinesPage");
   return (
-    <fieldset className="min-w-0" disabled={disabled}>
+    <fieldset disabled={disabled}>
       <legend className="mb-1.5 text-sm font-bold">{t("pickCover")}</legend>
       {/* The padding leaves room for the chosen page's outline, which scrolling would clip. */}
       <div className="-mx-1.5 flex gap-2.5 overflow-x-auto p-1.5">

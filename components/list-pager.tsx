@@ -78,19 +78,19 @@ export function ListPager({
         </IconButton>
         <Button
           variant="outline"
-          className="flex-1 sm:size-11 sm:flex-none sm:px-0"
+          className="min-w-0 flex-1 px-2 sm:size-11 sm:flex-none sm:px-0"
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={atStart}
         >
           <ChevronLeft className="rtl:-scale-x-100" />
           <span className="sm:sr-only">{t("previous")}</span>
         </Button>
-        <span className="tabular min-w-24 px-2 text-center text-sm font-bold" aria-live="polite">
+        <span className="tabular shrink-0 px-1 text-center sm:min-w-24 sm:px-2 text-sm font-bold" aria-live="polite">
           {t("page", { current: page, total })}
         </span>
         <Button
           variant="outline"
-          className="flex-1 sm:size-11 sm:flex-none sm:px-0"
+          className="min-w-0 flex-1 px-2 sm:size-11 sm:flex-none sm:px-0"
           onClick={() => onPageChange(Math.min(pageCount, page + 1))}
           disabled={atEnd}
         >

@@ -412,6 +412,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Browsers keep a fieldset as wide as its widest content, which pushes a phone sideways. */
+  fieldset {
+    min-width: 0;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
