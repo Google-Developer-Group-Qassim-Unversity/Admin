@@ -11,26 +11,28 @@ import {
   Minus,
   Search,
   ShieldCheck,
-  UserRound,
   Users,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
 
 import { ClubMemberPicker } from "@/components/club-structure/member-picker";
-import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from "@/components/member-details";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Card } from "@/components/ui/card";
 import { useMemberAccess, usePermissionCatalogue, usePermissionLabel } from "@/hooks/use-permissions";
 import { PERM_GROUPS, type Perm, type PermGroup } from "@/lib/access";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import type { CataloguePermission, HeldPermission, MemberAccess, MemberDepartmentAccess, PermissionSource } from "@/lib/permissions-types";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
+import { Chip } from "@/components/ui/chip";
 
 /** One reason a permission is held: a department and why, or `null` for the staff basics. */
 type Reason = { department: MemberDepartmentAccess; held: HeldPermission } | null;
@@ -54,9 +56,9 @@ const SOURCE_ICONS: Record<PermissionSource | "staff", LucideIcon> = {
  * (`ROLE_TONE`); someone outside the roster is inactive, so gray.
  */
 const STATUS = {
-  superAdmin: { icon: Crown, pill: "bg-red-soft text-red-ink", meter: "bg-red" },
-  staff: { icon: ShieldCheck, pill: "bg-green-soft text-green-ink", meter: "bg-green" },
-  regular: { icon: Ban, pill: "bg-surface-2 text-ink-2", meter: "bg-ink-3" },
+  superAdmin: { icon: Crown, tone: "red" as const, meter: "bg-red" },
+  staff: { icon: ShieldCheck, tone: "green" as const, meter: "bg-green" },
+  regular: { icon: Ban, tone: "neutral" as const, meter: "bg-ink-3" },
 } as const;
 
 /**
@@ -89,24 +91,21 @@ export function MemberAccessPanel({
 
   if (memberId === null) {
     return (
-      <section className="border-line-strong overflow-hidden rounded-xl border border-dashed">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserRound />
-            </EmptyMedia>
-            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("emptyHint")}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
+      <Card>
+        <EmptyState
+          size="page"
+          title={t("emptyTitle")}
+          action={
             <Button onClick={() => setPicking(true)}>
               <Search />
               {t("pick")}
             </Button>
-          </EmptyContent>
-        </Empty>
+          }
+        >
+          {t("emptyHint")}
+        </EmptyState>
         {picker}
-      </section>
+      </Card>
     );
   }
 
@@ -141,30 +140,25 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
   const t = useTranslations("permissions.member");
   const total = usePermissionCatalogue().data?.length ?? data.permissions.length;
   const status = data.is_super_admin ? "superAdmin" : data.is_staff ? "staff" : "regular";
-  const { icon: StatusIcon, pill, meter } = STATUS[status];
+  const { icon: StatusIcon, tone, meter } = STATUS[status];
   const held = data.is_super_admin ? total : data.permissions.length;
 
   return (
-    <section className="bg-card ring-line overflow-hidden rounded-xl ring-1">
+    <Card flush>
       <div className="flex flex-col gap-5 p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
-          <span
-            aria-hidden="true"
-            className="bg-blue-soft text-blue-ink flex size-14 shrink-0 items-center justify-center rounded-full text-base font-bold max-sm:size-12 max-sm:text-sm"
-          >
-            {memberInitials(data.member.name)}
-          </span>
+          <MemberAvatar name={data.member.name} size="lg" />
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
             <MemberDetailsTrigger
               member={{ id: data.member.member_id, name: data.member.name }}
               className="text-[22px] leading-tight font-extrabold wrap-anywhere max-sm:text-xl"
             />
-            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-bold", pill)}>
-              <StatusIcon className="h-3.5 w-3.5" />
+            <Chip tone={tone}>
+              <StatusIcon />
               {status === "staff" && data.semester
                 ? t("status.staff", { semester: data.semester.name })
                 : t(`status.${status}`)}
-            </span>
+            </Chip>
           </div>
           <Button variant="outline" size="sm" onClick={onChange} className="shrink-0">
             <Search />
@@ -203,7 +197,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
           </div>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -223,7 +217,7 @@ function DepartmentRole({ department }: { department: MemberDepartmentAccess }) 
     >
       <span
         aria-hidden="true"
-        className="flex size-8 items-center justify-center rounded-[10px] text-white"
+        className="flex size-8 items-center justify-center rounded-sm text-white"
         style={{ backgroundColor: department.color }}
       >
         <Icon className="h-4 w-4" />
@@ -301,26 +295,13 @@ function PermissionList({ data }: { data: MemberAccess }) {
               })}
           </ul>
         ) : null}
-        <div className="relative w-full sm:w-80">
-          <Search className="text-ink-2 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
-          <Input
-            type="search"
-            inputMode="search"
-            enterKeyHint="search"
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="ps-9"
-          />
-        </div>
+        <SearchField value={search} onValueChange={setSearch} placeholder={t("searchPlaceholder")} className="w-full sm:w-80" />
       </div>
 
       {groups.length === 0 ? (
-        <div className="text-ink-2 flex flex-col items-center gap-2 py-6 text-center text-sm">
-          {searching ? <Search className="h-5 w-5" /> : <Ban className="h-5 w-5" />}
-          <p>{searching ? t.rich("noMatch", { query: search.trim(), bdi: (chunks) => <bdi>{chunks}</bdi> }) : t("nothing")}</p>
-        </div>
+        <EmptyState size={searching ? "line" : "row"}>
+          {searching ? t.rich("noMatch", { query: search.trim(), bdi: (chunks) => <bdi>{chunks}</bdi> }) : t("nothing")}
+        </EmptyState>
       ) : (
         groups.map(({ group, rows, held, total }) => (
           <div key={group} className="flex flex-col gap-2.5">
@@ -363,7 +344,7 @@ function PermissionTile({
     <li
       className={cn(
         "flex flex-col gap-2 rounded-lg px-3 py-2.5",
-        held ? "bg-card ring-line ring-1" : "border-line-strong/70 border border-dashed",
+        held ? "bg-card border-line border" : "border-line-strong/70 border border-dashed",
       )}
     >
       <span className={cn("text-sm font-bold", !held && "text-ink-2 font-medium")}>{label}</span>
@@ -374,10 +355,10 @@ function PermissionTile({
             {t("notHeld")}
           </span>
         ) : superAdmin ? (
-          <span className="bg-blue-soft text-blue-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
-            <Crown className="h-3.5 w-3.5" />
+          <Chip size="sm" tone="blue">
+            <Crown />
             {t("why.superAdmin")}
-          </span>
+          </Chip>
         ) : (
           reasons.map((reason, i) => <ReasonChips key={i} reason={reason} />)
         )}
@@ -393,10 +374,10 @@ function ReasonChips({ reason }: { reason: Reason }) {
 
   if (!reason) {
     return (
-      <span className="bg-surface-2 text-ink-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
-        <BadgeCheck className="h-3.5 w-3.5" />
+      <Chip size="sm">
+        <BadgeCheck />
         {t("why.staff")}
-      </span>
+      </Chip>
     );
   }
 
@@ -413,17 +394,18 @@ function ReasonChips({ reason }: { reason: Reason }) {
           ? t.rich("why.grantBy", { name: granter.name, date, bdi: (chunks) => <bdi>{chunks}</bdi> })
           : t(`why.${source}`);
         return (
-          <span
+          <Chip
+            size="sm"
             key={source}
             title={granter ? `${granter.name} · ${date}` : undefined}
-            className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs"
+            className="text-foreground shrink"
             style={{ boxShadow: `inset 0 0 0 1px ${department.color}55`, backgroundColor: `${department.color}14` }}
           >
-            <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: department.color }} />
+            <Icon style={{ color: department.color }} />
             <span className="truncate">
               <span className="font-bold">{name}</span> <span className="text-ink-2">· {why}</span>
             </span>
-          </span>
+          </Chip>
         );
       })}
     </>

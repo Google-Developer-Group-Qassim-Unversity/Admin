@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Loader2, User } from "lucide-react";
+import { Building2, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -334,15 +334,8 @@ export function RequestPointsDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("dialog.submitting")}
-                </>
-              ) : (
-                t("dialog.submit")
-              )}
+            <Button loading={isSaving} type="submit" disabled={isSaving}>
+              {isSaving ? t("dialog.submitting") : t("dialog.submit")}
             </Button>
           </DialogFooter>
         </form>

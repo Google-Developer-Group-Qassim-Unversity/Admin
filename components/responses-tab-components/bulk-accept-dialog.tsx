@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface BulkAcceptDialogProps {
@@ -90,15 +89,8 @@ export function BulkAcceptDialog({
           >
             {tc("cancel")}
           </Button>
-          <Button onClick={handleSubmit} disabled={!emailsText.trim() || isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("processing")}
-              </>
-            ) : (
-              t("accept")
-            )}
+          <Button loading={isLoading} onClick={handleSubmit} disabled={!emailsText.trim() || isLoading}>
+            {isLoading ? t("processing") : t("accept")}
           </Button>
         </DialogFooter>
       </DialogContent>

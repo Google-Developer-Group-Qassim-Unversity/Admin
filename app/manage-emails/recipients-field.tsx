@@ -11,6 +11,7 @@ import { FieldHelp } from "@/components/field-help";
 import { parseEmailText } from "@/lib/parse-emails";
 import { useFormatters } from "@/lib/format";
 import { Label } from "@/components/ui/label";
+import { IconButton } from "@/components/ui/icon-button";
 import type { BlastGuaranteedRecipientInput, Member } from "@/lib/api-types";
 
 import { MemberSearchDialog } from "./member-search-dialog";
@@ -159,16 +160,13 @@ export function RecipientsField({
                   <bdi>{r.email}</bdi>
                 </span>
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={tc("remove")}
+              <IconButton
+                label={tc("remove")} size="sm"
                 onClick={() => onChange(value.filter((x) => x.email !== r.email))}
                 disabled={disabled}
               >
                 <X />
-              </Button>
+              </IconButton>
             </li>
           ))}
         </ul>

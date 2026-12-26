@@ -6,8 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Hourglass, Lock } from "lucide-react";
 
 import { useDepartmentName, useFormatDays } from "@/components/pipeline/shared";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { IconButton } from "@/components/ui/icon-button";
 import { usePipelineCalendar } from "@/hooks/use-pipeline";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { cn } from "@/lib/utils";
@@ -114,15 +114,15 @@ export function BookingCalendar({
     <div className={cn("@container flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex flex-1 items-center gap-1">
-          <Button variant="ghost" size="icon" className="ms-auto" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t("previous")}>
+          <IconButton label={t("previous")} className="ms-auto" onClick={() => setMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="size-5 rtl:-scale-x-100" />
-          </Button>
+          </IconButton>
           <h3 className="order-first min-w-36 text-start text-[17px] leading-relaxed font-extrabold" aria-live="polite">
             {monthLabel}
           </h3>
-          <Button variant="ghost" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={t("next")}>
+          <IconButton label={t("next")} onClick={() => setMonth((m) => addMonths(m, 1))}>
             <ChevronRight className="size-5 rtl:-scale-x-100" />
-          </Button>
+          </IconButton>
         </div>
         {toolbar ? <div className="ms-auto flex flex-wrap items-center gap-2">{toolbar}</div> : null}
       </div>
@@ -186,7 +186,7 @@ export function BookingCalendar({
                 title={words}
                 onClick={() => onDayClick?.(day, byDate)}
                 className={cn(
-                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[15px] transition-[background-color,filter,transform] duration-150 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[84px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
+                  "relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[15px] transition-[background-color,filter,transform] duration-150 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @xl:h-[84px] @xl:items-start @xl:justify-between @xl:px-2 @xl:pt-1.5 @xl:pb-1.5",
                   LOOK[look].cell,
                   clickable ? "cursor-pointer active:scale-[.97]" : "cursor-default",
                   clickable && day.status === "open" && !isSelected && "hover:bg-surface-2",

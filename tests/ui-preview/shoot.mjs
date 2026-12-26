@@ -10,10 +10,14 @@
 //        [--viewports phone,desktop] [--locales ar,en] [--themes light,dark]
 //        [--full] [--scroll 600] [--as super,design,logistics,dept]
 //        [--click "<selector>"] [--fill "<selector>=<text>"] [--exercise path/to/flow.mjs]
+//        [--rows 0]
 //
 // `--as` signs in as a sample person (see fixtures/a-roles.mjs): a super admin
 // (the default), a Design or Logistics leader, or a department leader. Each
 // fixture's body gets it as `ctx.as`.
+//
+// `--rows n` cuts every list the API answers with to its first n, to see a page
+// that is empty or nearly so. Who you are, the calendar and what a select offers stay whole.
 //
 // Writes <out>/<route>-<viewport>-<locale>-<theme>.png and prints page errors.
 // Uses CHROMIUM_PATH, or /usr/bin/chromium when present.
@@ -52,6 +56,13 @@ const click = args.click && args.click !== "1" ? args.click : null;
 const [fillSelector, fillText] = args.fill && args.fill !== "1" ? [args.fill.slice(0, args.fill.lastIndexOf("=")), args.fill.slice(args.fill.lastIndexOf("=") + 1)] : [null, null];
 const exercise = args.exercise ? (await import(pathToFileURL(path.resolve(args.exercise)).href)).default : null;
 let persona = personas[0];
+const rows = args.rows === undefined ? null : Number(args.rows);
+const WHOLE = /\/(me|access|calendar|semesters|departments|permissions|catalog|venues|enums)(\/|$)/;
+const cut = (value) => {
+  if (Array.isArray(value)) return value.slice(0, rows).map(cut);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /^(total|total_count|count|pages)$/.test(k) && typeof v === "number" ? Math.min(v, rows) : k === "days" ? v : cut(v)]));
+};
 const SIZES = { phone: { width: 390, height: 844 }, "phone-small": { width: 360, height: 800 }, "phone-large": { width: 430, height: 932 }, desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, tablet: { width: 820, height: 1180 } };
 
 await mkdir(out, { recursive: true });
@@ -151,6 +162,7 @@ async function answer(route) {
     }
     body = body({ url, pathname, query: Object.fromEntries(url.searchParams), match: pathname.match(hit.path), body: json, as: persona });
   }
+  if (rows !== null && method === "GET" && !WHOLE.test(pathname)) body = cut(body);
   return route.fulfill({ status: hit.status || 200, contentType: "application/json", body: JSON.stringify(body ?? null) });
 }
 

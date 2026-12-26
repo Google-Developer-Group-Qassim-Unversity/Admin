@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, Check } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -82,7 +82,7 @@ export function Field({
   const t = useTranslations("pipeline.form");
   const invalid = useIsMissing(name);
   return (
-    <div id={name ? fieldId(name) : undefined} className={cn("flex min-w-0 scroll-mt-24 flex-col gap-1.5", invalid && INVALID, className)}>
+    <div id={name ? fieldId(name) : undefined} className={cn("flex min-w-0 flex-col gap-1.5", invalid && INVALID, className)}>
       <Label className={cn("flex items-baseline gap-1.5 text-sm font-bold", invalid && "text-red-ink")}>
         {label}
         {optional ? <span className="text-ink-2 text-xs font-medium">{t("optional")}</span> : null}
@@ -172,7 +172,7 @@ export function Choice<T extends string>({
   ariaLabel: string;
 }) {
   return (
-    <SegmentedControl
+    <Toggle
       label={ariaLabel}
       value={value ?? ""}
       onValueChange={(v) => onChange(v as T)}
@@ -234,7 +234,7 @@ export function Chips<T extends string | number>({
             disabled={disabled}
             onClick={() => onChange(on ? current.filter((x) => x !== o) : [...current, o])}
             className={cn(
-              "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default pointer-coarse:min-h-11",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default pointer-coarse:min-h-11",
               on
                 ? "bg-foreground text-background"
                 : "bg-card text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] enabled:hover:text-foreground enabled:hover:shadow-[inset_0_0_0_1px_var(--line-strong)]",

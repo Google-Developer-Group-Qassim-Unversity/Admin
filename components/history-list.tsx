@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { SOFT, SectionHead, type Tone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,7 @@ export function HistoryList({
   const visible = expanded ? entries : entries.slice(0, COLLAPSED);
 
   return (
-    <section aria-labelledby={id} className="panel flex max-w-[860px] flex-col gap-1">
+    <Card aria-labelledby={id} className="flex max-w-[860px] flex-col gap-1">
       <SectionHead id={id} title={title} count={entries.length || undefined} />
       {hint ? <p className="text-ink-2 py-1 text-[13px]">{hint}</p> : null}
       {visible.length ? (
@@ -88,6 +89,6 @@ export function HistoryList({
           {footer}
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Loader2, Mail, XCircle, type LucideIcon } 
 
 import { PartsBar, INK, IconTile, type StateTone } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useEmailJob } from "@/hooks/use-email-jobs";
 import { useTranslations } from "next-intl";
 
@@ -119,12 +120,12 @@ function StatusShell({
   const hasBody = React.Children.toArray(children).some(Boolean);
   const state = TONE[tone];
   return (
-    <section role="status" className="bg-card ring-line flex items-start gap-3 rounded-xl p-4 ring-1">
+    <Card role="status" className="flex items-start gap-3 p-4">
       <IconTile tone={state} icon={icon} size="sm" className={tone === "info" ? "[&_svg]:motion-safe:animate-spin" : undefined} />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
         <p className={`self-stretch text-sm font-bold ${INK[state]}`}>{title}</p>
         {hasBody ? children : null}
       </div>
-    </section>
+    </Card>
   );
 }

@@ -15,13 +15,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ListCard, ListEmpty } from "@/components/list-card";
 import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { SemesterDialog } from "@/components/manage-semesters/semester-dialog";
 import { useCreateSemester, useDeleteSemester, useSemesters, useUpdateSemester } from "@/hooks/use-semesters";
 import type { Semester, SemesterInput } from "@/lib/api-types";
@@ -90,36 +92,32 @@ export default function ManageSemestersPage() {
   const renderBadges = (semester: Semester) => (
     <div className="flex flex-wrap items-center gap-1.5">
       {semester.is_current && (
-        <Badge variant="green">
+        <Chip tone="green">
           <CheckCircle2 />
           {t("current")}
-        </Badge>
+        </Chip>
       )}
       {!semester.is_public && (
-        <Badge variant="outline">
+        <Chip tone="outline">
           <EyeOff />
           {t("private")}
-        </Badge>
+        </Chip>
       )}
     </div>
   );
 
   const renderActions = (semester: Semester) => (
     <div className="flex items-center justify-end gap-1">
-      <Button variant="ghost" size="icon-sm" onClick={() => openEdit(semester)} title={t("edit")}>
+      <IconButton label={t("editSr", { name: semester.name })} size="sm" onClick={() => openEdit(semester)}>
         <Pencil className="h-4 w-4" />
-        <span className="sr-only">{t("editSr", { name: semester.name })}</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      </IconButton>
+      <IconButton
+        label={t("deleteSr", { name: semester.name })} size="sm"
         className="text-red-ink hover:bg-red-soft"
         onClick={() => { setPendingDelete(semester); setDeleteOpen(true); }}
-        title={t("delete")}
       >
         <Trash2 className="h-4 w-4" />
-        <span className="sr-only">{t("deleteSr", { name: semester.name })}</span>
-      </Button>
+      </IconButton>
     </div>
   );
 
@@ -144,9 +142,9 @@ export default function ManageSemestersPage() {
 
       {!isLoading && !error && (
         <section aria-label={t("title")}>
-          <ListCard>
+          <Card as="div" flush>
             {rows.length === 0 ? (
-              <ListEmpty>{t("noneYet")}</ListEmpty>
+              <EmptyState>{t("noneYet")}</EmptyState>
             ) : (
               <>
               {/* Phones: one row per semester - name, codes and dates, badges, actions. */}
@@ -202,7 +200,7 @@ export default function ManageSemestersPage() {
               </div>
               </>
             )}
-          </ListCard>
+          </Card>
         </section>
       )}
 

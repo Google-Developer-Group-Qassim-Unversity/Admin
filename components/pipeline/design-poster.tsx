@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CircleCheck, CornerUpLeft, ExternalLink, Loader2, Upload } from "lucide-react";
+import { CircleCheck, CornerUpLeft, ExternalLink, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { StateCard, CardPanel, StateDot, SectionHead } from "@/components/gdg";
@@ -14,6 +14,7 @@ import { useCompleteTask, useUploadPoster } from "@/hooks/use-pipeline";
 import type { EventRequestDetail } from "@/lib/pipeline-types";
 import { isolate, useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const ACCEPT = "image/png,image/jpeg,image/webp";
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -94,7 +95,7 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
       disabled={upload.isPending}
       className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong px-4 py-6 text-sm transition-colors hover:bg-surface-2 disabled:opacity-60"
     >
-      {upload.isPending ? <Loader2 className="size-6 animate-spin" /> : <Upload className="size-6" />}
+      {upload.isPending ? <Spinner className="size-6" /> : <Upload className="size-6" />}
       <span className="font-bold">{t("pick")}</span>
       <span className="text-[13px] opacity-75">{t("formats")}</span>
     </button>
@@ -131,8 +132,8 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
                 {isReopened ? t("finishReopenedFor") : t("finishFor")}
               </Button>
               {posterUrl ? (
-                <Button variant="outline" size="lg" onClick={() => input.current?.click()} disabled={upload.isPending}>
-                  {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+                <Button loading={upload.isPending} variant="outline" size="lg" onClick={() => input.current?.click()} disabled={upload.isPending}>
+                  <Upload />
                   {t("replace")}
                 </Button>
               ) : (
@@ -172,12 +173,13 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
           </Button>
           {posterUrl ? (
             <Button
+              loading={upload.isPending}
               variant="outline"
               size="lg"
               onClick={() => input.current?.click()}
               disabled={upload.isPending}
             >
-              {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+              <Upload />
               {t("replace")}
             </Button>
           ) : (
@@ -214,8 +216,8 @@ export function DesignPoster({ request, extra }: { request: EventRequestDetail; 
         }
         action={
           canUpload && posterUrl ? (
-            <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
-              {upload.isPending ? <Loader2 className="animate-spin" /> : <Upload />}
+            <Button loading={upload.isPending} variant="outline" size="sm" onClick={() => input.current?.click()} disabled={upload.isPending}>
+              <Upload />
               {t("replace")}
             </Button>
           ) : null

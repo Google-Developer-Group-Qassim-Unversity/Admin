@@ -3,13 +3,15 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, Download, ExternalLink, Loader2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 
 import { Fact } from "@/components/gdg";
 import { useDepartmentName, useFormatDays, useFormatTimeRange } from "@/components/pipeline/shared";
+import { CopyLink } from "@/components/copy-link";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { intlLocale } from "@/lib/format";
@@ -208,23 +210,12 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
 
 function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.briefs.design");
-  const ts = useTranslations("pipeline.stations");
+  const tp = useTranslations("pipeline.publish");
   const api = useApi();
-  const [copied, setCopied] = React.useState(false);
   const [downloading, setDownloading] = React.useState<EventQrFormat | null>(null);
 
   const eventUrl = getRequestEventUrl(request);
   if (!eventUrl) return null;
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(eventUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard blocked: the link stays selectable.
-    }
-  };
 
   const onDownload = async (format: EventQrFormat) => {
     setDownloading(format);
@@ -262,40 +253,35 @@ function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
         </div>
       </div>
 
-      <a
-        href={eventUrl}
-        target="_blank"
-        rel="noreferrer"
-        dir="ltr"
-        className="text-blue-ink inline-flex items-center gap-1.5 text-[13px] font-medium break-all underline-offset-3 hover:underline"
-      >
-        <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-        {eventUrl}
-      </a>
+      <CopyLink url={eventUrl} label={t("eventLinkQrTitle")}>
+        <IconButton label={tp("open")} size="sm" asChild>
+          <a href={eventUrl} target="_blank" rel="noreferrer">
+            <ExternalLink />
+          </a>
+        </IconButton>
+      </CopyLink>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button type="button" variant="outline" size="sm" onClick={onCopy}>
-          {copied ? <Check className="text-green-ink" /> : <Copy />}
-          {copied ? ts("copied") : ts("copy")}
-        </Button>
         <Button
+          loading={downloading === "png"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("png")}
           disabled={downloading !== null}
         >
-          {downloading === "png" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadPng")}
         </Button>
         <Button
+          loading={downloading === "svg"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("svg")}
           disabled={downloading !== null}
         >
-          {downloading === "svg" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadSvg")}
         </Button>
       </div>

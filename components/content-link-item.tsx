@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ClipboardList, Copy, ExternalLink, FileText, Image as ImageIcon, Loader2, Presentation, Save, Trash2, Video } from 'lucide-react';
+import { ClipboardList, Copy, ExternalLink, FileText, Image as ImageIcon, Presentation, Save, Trash2, Video } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -18,11 +18,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { IconButton } from '@/components/ui/icon-button';
 import { IconTile } from '@/components/gdg';
 import { CONTENT_LINK_TONE, StatePill } from '@/components/status-badge';
 import { useDeleteContentLink, useUpdateContentLink } from '@/hooks/use-event';
 import { looksLikeUrl } from '@/lib/content-links';
 import { isMediaKind } from '@/lib/event-media';
+import { Chip } from '@/components/ui/chip';
+import { Spinner } from '@/components/ui/spinner';
 import type { ContentLinkKind, EventContentLink } from '@/lib/api-types';
 
 const KIND_ICON: Record<ContentLinkKind, typeof Presentation> = {
@@ -46,7 +49,6 @@ interface ContentLinkItemProps {
  */
 export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLinkItemProps) {
   const t = useTranslations('eventContent');
-  const common = useTranslations('common');
   const updateLink = useUpdateContentLink(eventId);
   const deleteLink = useDeleteContentLink(eventId);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -190,20 +192,18 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <StatePill tone={tone}>{link.published ? t('publishedBadge') : t('unpublishedBadge')}</StatePill>
           {kindBadgeLabel && (
-            <span className="bg-surface-2 text-ink-2 rounded-full px-2.5 py-0.5 text-xs font-medium">
-              {kindBadgeLabel}
-            </span>
+            <Chip>{kindBadgeLabel}</Chip>
           )}
           {!readOnly && canSave && (
-            <Button size="sm" onClick={save} disabled={pending}>
-              {updateLink.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+            <Button loading={updateLink.isPending} size="sm" onClick={save} disabled={pending}>
+              <Save />
               {t('save')}
             </Button>
           )}
 
           <div className="ms-auto flex items-center gap-1">
             {!readOnly && updateLink.isPending && !canSave && (
-              <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             )}
             {!readOnly && (
               <label htmlFor={switchId} className="flex min-h-11 cursor-pointer items-center px-2">
@@ -211,24 +211,20 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                 <Switch id={switchId} checked={link.published} onCheckedChange={togglePublished} disabled={pending} />
               </label>
             )}
-            <Button variant="ghost" size="icon" onClick={copyUrl} title={t('copyLink')} aria-label={t('copyLink')}>
+            <IconButton label={t('copyLink')} onClick={copyUrl}>
               <Copy />
-            </Button>
+            </IconButton>
             {!readOnly && (
               <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <IconButton
+                  label={t('deleteLink')} loading={deleteLink.isPending}
                   className="text-red-ink hover:text-red-ink"
                   onClick={() => setConfirmDelete(true)}
                   disabled={pending}
-                  title={t('deleteLink')}
-                  aria-label={t('deleteLink')}
                 >
-                  {deleteLink.isPending ? <Loader2 className="animate-spin" /> : <Trash2 />}
-                </Button>
+                  <Trash2 />
+                </IconButton>
                 <AlertDialogContent
-                  closeLabel={common('actions.close')}
                   closeDisabled={deleteLink.isPending}
                 >
                   <AlertDialogHeader>
@@ -238,6 +234,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                   <AlertDialogFooter>
                     <AlertDialogCancel disabled={deleteLink.isPending}>{t('deleteCancel')}</AlertDialogCancel>
                     <AlertDialogAction
+                      loading={deleteLink.isPending}
                       variant="danger"
                       onClick={(e) => {
                         e.preventDefault();
@@ -245,7 +242,7 @@ export function ContentLinkItem({ eventId, link, readOnly = false }: ContentLink
                       }}
                       disabled={deleteLink.isPending}
                     >
-                      {deleteLink.isPending ? <Loader2 className="animate-spin" /> : t('deleteLink')}
+                      {t('deleteLink')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>

@@ -11,7 +11,6 @@ import {
   CalendarPlus,
   Check,
   CircleDashed,
-  FileQuestion,
   Hourglass,
   PencilLine,
   Trash2,
@@ -75,8 +74,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
 import { useEvent } from "@/hooks/use-event";
@@ -96,6 +95,7 @@ import {
 import { ApiRequestError } from "@/lib/api/errors";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 
 /** The steps of the event itself, once it is out. */
@@ -126,21 +126,23 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
   if (error || !request) {
     const notTheirs = error instanceof ApiRequestError && error.isNotAllowed;
     return (
-      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileQuestion />
-          </EmptyMedia>
-          <EmptyTitle>{t(notTheirs ? "notYours" : "notFound")}</EmptyTitle>
-          {error && !notTheirs ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
-        </EmptyHeader>
-        <Button asChild variant="outline">
-          <Link href="/events">
-            <ArrowLeft className="rtl:-scale-x-100" />
-            {t("back")}
-          </Link>
-        </Button>
-      </Empty>
+      <Card>
+        <EmptyState
+          size="page"
+          mood="lost"
+          title={t(notTheirs ? "notYours" : "notFound")}
+          action={
+            <Button asChild variant="outline">
+              <Link href="/events">
+                <ArrowLeft className="rtl:-scale-x-100" />
+                {t("back")}
+              </Link>
+            </Button>
+          }
+        >
+          {error && !notTheirs ? <span className="text-red-ink">{error.message}</span> : null}
+        </EmptyState>
+      </Card>
     );
   }
 
@@ -310,7 +312,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
           type="button"
           onClick={() => onJump(field)}
           className={cn(
-            "tap-area focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
+            "tap-area focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
             shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
           )}
         >
@@ -671,7 +673,7 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
   ];
 
   return (
-    <section aria-labelledby="publish-checklist" className="panel flex flex-col gap-1">
+    <Card aria-labelledby="publish-checklist" className="flex flex-col gap-1">
       <SectionHead id="publish-checklist" title={t("title")} as="h3" />
       <ul className="flex flex-col">
         {rows.map((row) => {
@@ -696,7 +698,7 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }
 
@@ -979,7 +981,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
   };
 
   return (
-    <div id="request-dates" className="flex scroll-mt-24 flex-col gap-3">
+    <div id="request-dates" className="flex flex-col gap-3">
       {bookOver.dialog}
       {behalf ? (
         <BehalfFrame

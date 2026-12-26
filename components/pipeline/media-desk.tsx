@@ -16,6 +16,7 @@ import { TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import { pipelineKeys, useCompleteTask, useSaveDeliverable } from "@/hooks/use-pipeline";
 import { isolate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ import {
   type MediaPlatform,
   type MediaShares,
 } from "@/lib/pipeline-types";
+import { Chip } from "@/components/ui/chip";
 
 /**
  * Media's station. Media works from what the two teams before it hand over,
@@ -140,7 +142,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
           </StateCard>
         )}
 
-        <div className="bg-card ring-line flex flex-col gap-5 rounded-xl p-4 ring-1 sm:p-6">
+        <Card as="div" className="flex flex-col gap-5 p-4 sm:p-6">
           <FormSection title={ts("title")}>
             <ul className="flex flex-col">
               {MEDIA_PLATFORMS.map((platform) => {
@@ -151,9 +153,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                       <Checkbox checked={on} onCheckedChange={(v) => toggle(platform, v === true)} />
                       <span className="text-[15px] font-bold">{ts(`platforms.${platform}`)}</span>
                       {platform === "whatsapp_telegram" ? (
-                        <span className="bg-yellow-soft text-yellow-ink inline-flex h-5 items-center rounded-full px-2 text-[11.5px] max-sm:text-xs font-bold">
-                          {ts("required")}
-                        </span>
+                        <Chip size="sm" tone="yellow">{ts("required")}</Chip>
                       ) : null}
                       {platform === "other" ? null : <PointsTag request={request} team="media" item={platform} />}
                     </label>
@@ -174,8 +174,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
                             />
                           </Field>
                         ) : null}
-                        <Field
-                          label={ts("link")}
+                        <Field label={ts("link")}
                           name={`share.links.${platform}`}
                           optional
                           invalidText={ts("notALink")}
@@ -209,7 +208,7 @@ function ShareForm({ request }: { request: EventRequestDetail }) {
               {behalf ? ts("buttonFor") : ts("button")}
             </Button>
           </div>
-        </div>
+        </Card>
       </section>
     </MissingProvider>
   );
@@ -223,7 +222,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
   const shares = (task.deliverable as unknown as MediaShares | null) ?? NO_SHARES;
 
   return (
-    <section aria-labelledby="media-shared" className="panel flex flex-col gap-3">
+    <Card aria-labelledby="media-shared" className="flex flex-col gap-3">
       <SectionHead
         id="media-shared"
         title={
@@ -265,7 +264,7 @@ export function MediaShared({ request }: { request: EventRequestDetail }) {
       ) : (
         <p className="text-ink-2 py-2 text-sm">{ts("nowhere")}</p>
       )}
-    </section>
+    </Card>
   );
 }
 

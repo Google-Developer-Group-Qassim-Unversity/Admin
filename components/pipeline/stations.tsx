@@ -13,10 +13,12 @@ import { usePartyName, type Party, type PipelineRole } from "@/components/pipeli
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { tabOf } from "@/components/pipeline/submit-bar";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useRequestSlice } from "@/hooks/use-pipeline";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { FORMS, REQUEST_STEPS, TEAM_STEPS, isTeamStep, type FormStep, type StepState } from "@/lib/journey";
 import { cn } from "@/lib/utils";
+import { IconButton } from "@/components/ui/icon-button";
 import type { EventRequestDetail, PipelineTeam } from "@/lib/pipeline-types";
 
 /**
@@ -307,14 +309,9 @@ export function Handoff({
         <p className="text-[15px] leading-snug font-bold">{title}</p>
         {body ? <p className="text-foreground/80 text-[13.5px] text-pretty">{body}</p> : null}
       </div>
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label={t("dismiss")}
-        className="-me-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-full opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
-      >
-        <X className="size-4" />
-      </button>
+      <IconButton size="sm" label={t("dismiss")} onClick={onDismiss} className="-me-1.5 -mt-1 text-current">
+        <X />
+      </IconButton>
     </div>
   );
 }
@@ -342,7 +339,7 @@ export function StationColumns({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       {foldOnPhone ? (
-        <details className="group bg-card ring-line rounded-xl ring-1 lg:hidden">
+        <details className="group bg-card border-line rounded-xl border shadow-[var(--e1)] lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-bold [&::-webkit-details-marker]:hidden">
             {t("show")}
             <ChevronDown className="text-ink-2 size-[18px] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
@@ -353,16 +350,18 @@ export function StationColumns({
       <div className="flex min-w-0 flex-col gap-6">{main}</div>
       <div className="flex min-w-0 flex-col gap-6">
         {sideTop}
-        <aside
+        <Card
+          as="aside"
+          flush
           aria-label={asideTitle}
           className={cn(
-            "bg-card ring-line flex min-w-0 flex-col gap-1 rounded-xl px-4 pt-3 pb-4 ring-1 sm:px-5",
+            "flex min-w-0 flex-col gap-1 px-4 pt-3 pb-4 sm:px-5",
             foldOnPhone && "max-lg:hidden",
           )}
         >
           <h3 className="border-line border-b pb-2 text-base font-bold">{asideTitle}</h3>
           {aside}
-        </aside>
+        </Card>
       </div>
     </div>
   );
@@ -371,10 +370,10 @@ export function StationColumns({
 /** A quiet note inside a step for when there is nothing to do there (yet). */
 export function StationNote({ tone = "neutral", icon, children }: { tone?: Tone; icon?: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className="bg-card ring-line flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1">
+    <Card as="div" className="flex items-start gap-3 px-4 py-3.5">
       {icon ? <IconTile tone={tone} icon={icon} size="sm" /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-[14px] text-pretty">{children}</div>
-    </div>
+    </Card>
   );
 }
 

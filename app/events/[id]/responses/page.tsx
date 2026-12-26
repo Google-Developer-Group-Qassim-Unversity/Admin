@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, CheckCheck, ClipboardPaste, Copy, Ellipsis, Mail, MailCheck, RefreshCw, RotateCcw, Search, ShieldCheck, Star, X } from "lucide-react";
+import { Check, CheckCheck, ClipboardPaste, Copy, Ellipsis, Mail, MailCheck, RefreshCw, RotateCcw, ShieldCheck, Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -9,10 +9,8 @@ import { ApplicantSheet } from "@/components/applicants/applicant-sheet";
 import { RegistrationStrip } from "@/components/applicants/registration-strip";
 import { EventRecommendationsSection } from "@/components/events/event-recommendations-section";
 import { EventAction } from "@/components/event-action";
-import { ShapeRow } from "@/components/shapes";
 import { SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
-import { memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
 import { AcceptAllDialog, BulkAcceptDialog, RecommendMemberDialog, SendAcceptanceDialog } from "@/components/responses-tab-components";
 import { AdminApplicantBadge, RecommendationBadge } from "@/components/responses-tab-components/applicant-badges";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -25,9 +23,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
+import { Toggle } from "@/components/ui/toggle";
 import { useEventContext } from "@/contexts/event-context";
 import { useSendAcceptance, useSendAcceptanceTest } from "@/hooks/use-acceptance";
 import { useAccess } from "@/hooks/use-access";
@@ -49,7 +48,8 @@ import {
   type TableRowData,
 } from "@/lib/responses-utils";
 import { normalizeArabic } from "@/lib/search-utils";
-import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
 
 const SHOW = ["all", "waiting", "accepted"] as const;
 type Show = (typeof SHOW)[number];
@@ -237,9 +237,9 @@ export default function ApplicantsPage() {
               rows.length ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label={t("menu.label")}>
+                    <IconButton label={t("menu.label")} variant="outline">
                       <Ellipsis />
-                    </Button>
+                    </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-60">
                     <DropdownMenuItem onClick={() => setDialog("all")} disabled={!toAccept.length}>
@@ -288,15 +288,15 @@ export default function ApplicantsPage() {
           />
 
           {rows.length === 0 ? (
-            <ListCard className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <ShapeRow className="w-44" />
-              <p className="text-[18px] font-extrabold">{t("empty.title")}</p>
-              <p className="text-ink-2 max-w-[42ch] text-[15px] text-pretty">{t("empty.body")}</p>
-            </ListCard>
+            <Card as="div" flush>
+              <EmptyState size="page" title={t("empty.title")}>
+                {t("empty.body")}
+              </EmptyState>
+            </Card>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2.5 pb-3">
-                <SegmentedControl
+                <Toggle
                   label={t("show.label")}
                   value={show}
                   onValueChange={(value) => {
@@ -305,28 +305,12 @@ export default function ApplicantsPage() {
                   }}
                   options={SHOW.map((value) => ({
                     value,
-                    label: (
-                      <>
-                        {t(`show.${value}`)}
-                        <span className="tabular text-ink-2 text-[13px] font-medium">{{ all: rows.length, waiting: rows.length - accepted.length, accepted: accepted.length }[value]}</span>
-                      </>
-                    ),
+                    label: t(`show.${value}`),
+                    count: { all: rows.length, waiting: rows.length - accepted.length, accepted: accepted.length }[value],
                   }))}
                   className="sm:w-[380px]"
                 />
-                <div className="relative min-w-0 flex-1 basis-52 sm:ms-auto sm:max-w-72">
-                  <Search className="text-ink-3 pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2" aria-hidden="true" />
-                  <Input
-                    type="search"
-                    enterKeyHint="search"
-                    autoComplete="off"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    aria-label={t("search")}
-                    placeholder={t("search")}
-                    className="bg-card ps-10"
-                  />
-                </div>
+                <SearchField value={query} onValueChange={setQuery} placeholder={t("search")} className="flex-1 basis-52 sm:ms-auto sm:max-w-72" />
                 {filtered ? (
                   <Button variant="secondary" size="sm" onClick={() => setOnly({ recommended: false, admin: false })}>
                     {t(only.recommended && only.admin ? "menu.both" : only.recommended ? "menu.recommended" : "menu.admin")}
@@ -335,19 +319,14 @@ export default function ApplicantsPage() {
                   </Button>
                 ) : null}
               </div>
-              <ListCard>
+              <Card as="div" flush>
                 {shown.length === 0 ? (
                   <p className="text-ink-2 px-4 py-8 text-center text-[15px]">{t(show === "waiting" && !needle && !filtered ? "allAnswered" : "noneFound")}</p>
                 ) : (
                   <ul>
                     {shown.slice(0, limit).map((row) => (
                       <li key={row.submission_id} className="border-line hover:bg-surface-2/60 relative flex min-h-[72px] items-center gap-3 border-b px-4 py-2.5 transition-colors last:border-b-0">
-                        <span
-                          aria-hidden="true"
-                          className={cn("grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold", row.is_accepted ? "bg-green-soft text-green-ink" : "bg-blue-soft text-blue-ink")}
-                        >
-                          {memberInitials(row.name)}
-                        </span>
+                        <MemberAvatar name={row.name} tone={row.is_accepted ? "green" : "blue"} />
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 items-center gap-1.5">
                             <button
@@ -389,7 +368,7 @@ export default function ApplicantsPage() {
                     ))}
                   </ul>
                 )}
-              </ListCard>
+              </Card>
               {shown.length > limit ? (
                 <Button variant="outline" className="mx-auto mt-4 flex" onClick={() => setLimit((was) => was + PAGE)}>
                   {t("more", { count: shown.length - limit })}

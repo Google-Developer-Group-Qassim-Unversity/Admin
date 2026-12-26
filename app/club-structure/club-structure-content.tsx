@@ -4,12 +4,14 @@ import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Copy, Network, Plus, Search } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AccessDenied } from "@/components/ui/access-denied";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Stats } from "@/components/stats";
+import { Card } from "@/components/ui/card";
 import { ConfirmChange } from "@/components/club-structure/confirm-change";
 import { PageHeader } from "@/components/page-header";
 import { IconTile } from "@/components/gdg";
@@ -31,6 +33,7 @@ import { useSemesters } from "@/hooks/use-semesters";
 import type { Semester } from "@/lib/api-types";
 import type { ClubOverview } from "@/lib/club-structure-types";
 import { normalizeArabic } from "@/lib/search-utils";
+import { SearchField } from "@/components/ui/search-field";
 
 export function ClubStructureContent() {
   return (
@@ -156,8 +159,8 @@ function AddDepartmentToSemester({ overview }: { overview: ClubOverview }) {
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" disabled={!departmentId || add.isPending} onClick={() => void submit()}>
-          <Plus className="size-4" aria-hidden="true" />
+        <Button variant="outline" disabled={!departmentId} loading={add.isPending} onClick={() => void submit()}>
+          <Plus />
           {t("add")}
         </Button>
       </div>
@@ -274,46 +277,20 @@ function ClubStructureOverview() {
               }}
             />
           ) : null}
-          {/* One quiet strip of numbers, not a row of tiles; on a phone, one line of text. */}
-          <dl className="text-ink-2 flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[13px] sm:bg-card sm:ring-line sm:grid sm:grid-cols-3 sm:overflow-hidden sm:rounded-xl sm:ring-1">
-            {[
-              { label: t("semesterDepartments", { semester: semester.name }), value: departments.length },
-              { label: t("active"), value: departments.filter((department) => department.active).length },
-              { label: t("totalMembers"), value: overview.data.total_members },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="border-line flex min-w-0 items-baseline gap-1 sm:flex-col-reverse sm:items-stretch sm:gap-0.5 sm:border-e sm:px-5 sm:py-3 sm:last:border-e-0"
-              >
-                <dt className="leading-snug sm:text-[13px]">{stat.label}</dt>
-                <dd className="text-foreground font-bold tabular-nums max-sm:order-first sm:text-[21px] sm:leading-tight">
-                  {format.number(stat.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Stats
+            items={[
+              { key: "departments", tone: "blue", label: t("semesterDepartments", { semester: semester.name }), value: format.number(departments.length) },
+              { key: "active", tone: "green", label: t("active"), value: format.number(departments.filter((department) => department.active).length) },
+              { key: "members", tone: "yellow", label: t("totalMembers"), value: format.number(overview.data.total_members) },
+            ]}
+          />
           {canEdit && overview.data.total_members === 0 && semesters.data && (
             <CopyStructure key={semester.id} overview={overview.data} semesters={semesters.data} />
           )}
-          <section aria-label={t("departments")} className="panel flex min-w-0 flex-col gap-4">
-            <div className="border-line [&_[data-slot=input]]:bg-surface-2 [&_[data-slot=input]]:not-focus-visible:border-transparent [&_[data-slot=select-trigger]]:bg-surface-2 [&_[data-slot=select-trigger]]:not-focus-visible:border-transparent flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <Card aria-label={t("departments")} flush>
+            <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b p-3 sm:px-4">
               {canEdit ? <AddDepartmentToSemester key={semester.id} overview={overview.data} /> : <span />}
-              <div className="relative w-full sm:w-64">
-                <Search
-                  className="text-ink-2 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <Input
-                  type="search"
-                  inputMode="search"
-                  enterKeyHint="search"
-                  className="ps-9"
-                  aria-label={t("searchDepartments")}
-                  placeholder={t("searchDepartments")}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </div>
+              <SearchField value={search} onValueChange={setSearch} placeholder={t("searchDepartments")} className="w-full sm:w-64" />
             </div>
             {visible.length ? (
               <div className="flex flex-col">
@@ -331,19 +308,20 @@ function ClubStructureOverview() {
                 ))}
               </div>
             ) : (
-              <div className="border-line-strong mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center">
-                <IconTile tone="neutral" icon={Network} />
-                <p className="text-ink-2 max-w-sm text-sm">
-                  {search.trim() ? t("noDepartmentsFound") : t("noSemesterDepartments", { semester: semester.name })}
-                </p>
-                {search.trim() && (
-                  <Button variant="outline" onClick={() => setSearch("")}>
-                    {t("clearSearch")}
-                  </Button>
-                )}
-              </div>
+              <EmptyState
+                size={search.trim() ? "line" : "page"}
+                action={
+                  search.trim() ? (
+                    <Button variant="outline" size="sm" onClick={() => setSearch("")}>
+                      {t("clearSearch")}
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {search.trim() ? t("noDepartmentsFound") : t("noSemesterDepartments", { semester: semester.name })}
+              </EmptyState>
             )}
-          </section>
+          </Card>
           {selectedId !== null && (
             <DepartmentDrawer
               key={`${semester.id}-${selectedId}-${adding}`}

@@ -59,11 +59,6 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await dialog.locator("#batch-token").fill("Kept during exit");
     await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
     await exit(dialog, "members-batch", "0.2s", async () => assert.equal(await dialog.locator("#batch-token").inputValue(), "Kept during exit"));
-    await page.locator('main [data-slot="dropdown-menu-trigger"]:visible').first().click();
-    const menu = page.locator('[data-slot="dropdown-menu-content"]');
-    await settled(menu, "members-menu");
-    await page.keyboard.press("Escape");
-    await exit(menu, "members-menu", "0.15s");
   } else if (route === "/settings/semesters") {
     await page.getByRole("button", { name: m.semestersPage.addSemester, exact: true }).click();
     await settled(dialog, "semester-dialog");
@@ -72,17 +67,17 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await settled(popover, "calendar-in-dialog");
     await page.screenshot({ path: path.join(out, `calendar-in-dialog-${viewport}-${locale}-${theme}.png`) });
     await page.keyboard.press("Escape");
-    await exit(popover, "calendar-in-dialog");
+    await exit(popover, "calendar-in-dialog", "0.15s");
     assert.equal(await dialog.getAttribute("data-state"), "open", "Escape closes only the top layer");
     assert.equal(await dialog.locator("#semester-start").evaluate((node) => node === document.activeElement), true);
     await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
     await exit(dialog, "semester-dialog");
-    await page.locator('main button[title]:visible').filter({ hasText: m.semestersPage.editSr.split("{name}")[0] }).first().click();
+    await page.locator(`main button[aria-label^='${m.semestersPage.editSr.split('{name}')[0]}']:visible`).first().click();
     await settled(dialog, "semester-edit");
     const editTitle = await dialog.locator('[data-slot="dialog-title"]').innerText();
     await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
     await exit(dialog, "semester-edit", "0.2s", async () => assert.equal(await dialog.locator('[data-slot="dialog-title"]').innerText(), editTitle));
-    await page.locator('main button[title]:visible').filter({ hasText: m.semestersPage.deleteSr.split("{name}")[0] }).first().click();
+    await page.locator(`main button[aria-label^='${m.semestersPage.deleteSr.split('{name}')[0]}']:visible`).first().click();
     const alert = page.locator('[data-slot="alert-dialog-content"]');
     await settled(alert, "semester-delete");
     const deleteTitle = await alert.locator('[data-slot="alert-dialog-title"]').innerText();

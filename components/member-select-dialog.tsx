@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Search, X, Check, UserPlus } from "lucide-react";
+import { X, Check, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,9 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { IconButton } from "@/components/ui/icon-button";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { CreateMemberDialog } from "@/components/manage-members/create-member-dialog";
+import { SearchField } from "@/components/ui/search-field";
 import type { Member } from "@/lib/api-types";
 
 export interface MemberOption {
@@ -136,7 +137,6 @@ export function MemberSelectDialog({
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          closeLabel={tc("close")}
           className="flex h-[88dvh] flex-col gap-4 overflow-hidden px-4 sm:h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:p-6 md:h-[min(40rem,85dvh)]"
         >
           <DialogHeader className="shrink-0 pe-6">
@@ -179,19 +179,7 @@ export function MemberSelectDialog({
                   )}
                 </div>
                 <div className="shrink-0 px-3 py-2 border-b">
-                  <div className="relative">
-                    <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-2" />
-                    <Input
-                      type="search"
-                      inputMode="search"
-                      enterKeyHint="search"
-                      aria-label={t("searchPlaceholder")}
-                      placeholder={t("searchPlaceholder")}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="ps-8 h-8 pointer-coarse:h-11"
-                    />
-                  </div>
+                  <SearchField value={searchQuery} onValueChange={setSearchQuery} placeholder={t("searchPlaceholder")} />
                   {(showLimitHint || showSearchLimitHint) && (
                     <p className="text-xs text-ink-2 mt-1.5">
                       {t("showingLimit", { limit: DISPLAY_LIMIT, total: totalAvailable })}
@@ -263,15 +251,13 @@ export function MemberSelectDialog({
                               <bdi>{member.uni_id ?? member.email}</bdi>
                             </p>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="size-10 shrink-0 sm:size-8"
-                            aria-label={`${tc("remove")} ${member.label}`}
+                          <IconButton
+                            label={`${tc("remove")} ${member.label}`} size="sm"
+                            className="size-10 sm:size-8"
                             onClick={() => handleRemoveMember(member.id)}
                           >
                             <X className="h-4 w-4" />
-                          </Button>
+                          </IconButton>
                         </div>
                       ))}
                     </div>

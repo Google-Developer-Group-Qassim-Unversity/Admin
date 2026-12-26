@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { focusWindow, returnFocus } from "@/lib/focus-window"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { XIcon } from "lucide-react"
 
 function Dialog({
@@ -44,25 +46,34 @@ function DialogOverlay({
   )
 }
 
+/** One question or a short form, over the page. More than a few fields, or something to read beside the page, is a Sheet. */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel: closeText,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   closeLabel?: string
 }) {
+  const t = useTranslations("common.actions")
+  const closeLabel = closeText ?? t("close")
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={focusWindow}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
         className={cn(
           // Phones: a bottom sheet pinned to the lower edge, in thumb reach, that
           // scrolls inside itself. sm and up: the centred dialog.
-          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 grid sm:max-w-lg rounded-4xl text-sm shadow-[var(--shadow-float)] duration-200 ease-out motion-reduce:animate-none! fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
+          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 grid sm:max-w-lg rounded-4xl text-sm shadow-[var(--shadow-float)] duration-200 ease-out motion-reduce:animate-none! transition-none fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
           "[--dialog-gap:--spacing(6)] [--dialog-px:--spacing(6)] [--dialog-pt:--spacing(6)] [--dialog-pb:--spacing(6)] [--dialog-max-h:calc(100dvh-2rem)] sm:overflow-y-auto sm:overscroll-contain *:min-w-0 gap-(--dialog-gap) px-(--dialog-px) pt-(--dialog-pt) pb-(--dialog-pb) max-h-(--dialog-max-h)",
           "max-sm:[--dialog-gap:--spacing(5)] max-sm:[--dialog-px:--spacing(5)] max-sm:[--dialog-pt:--spacing(7)] max-sm:[--dialog-pb:max(1.25rem,env(safe-area-inset-bottom))] max-sm:[--dialog-max-h:92dvh]",
           "max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:rounded-t-4xl max-sm:duration-200 max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom",
@@ -78,11 +89,9 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="ghost" className="absolute top-4 end-4 max-sm:top-3.5 max-sm:end-3.5" size="icon-sm">
-              <XIcon
-              />
-              <span className="sr-only">{closeLabel}</span>
-            </Button>
+            <IconButton label={closeLabel} tip={false} className="text-ink-2 absolute end-3 top-3">
+              <XIcon />
+            </IconButton>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -102,12 +111,9 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function DialogFooter({
   className,
-  showCloseButton = false,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
-}) {
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
@@ -118,11 +124,6 @@ function DialogFooter({
       {...props}
     >
       {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
-        </DialogPrimitive.Close>
-      )}
     </div>
   )
 }
@@ -134,7 +135,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-tight font-extrabold", className)}
+      className={cn("text-[20px] leading-snug font-extrabold text-balance", className)}
       {...props}
     />
   )
@@ -147,7 +148,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3", className)}
+      className={cn("text-ink-2 *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3", className)}
       {...props}
     />
   )

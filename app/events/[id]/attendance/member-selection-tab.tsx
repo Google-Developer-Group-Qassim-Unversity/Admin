@@ -1,9 +1,8 @@
 "use client";
 
-import { Search, X, Check, ChevronRight, Plus, UserPlus } from "lucide-react";
+import { X, Check, ChevronRight, Minus, Plus, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -12,12 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { IconButton } from "@/components/ui/icon-button";
 
 import type { MemberSelectionTabProps } from "./types";
 import { DISPLAY_LIMIT } from "./types";
 import { useTranslations } from "next-intl";
 
 import { useDayLabels } from "./day-labels";
+import { SearchField } from "@/components/ui/search-field";
 
 export function MemberSelectionTab({
   isLoading,
@@ -82,19 +83,7 @@ export function MemberSelectionTab({
             )}
           </div>
           <div className="border-b px-3 py-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
-              <Input
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                placeholder={t("search")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 ps-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
-              />
-            </div>
+            <SearchField value={searchQuery} onValueChange={setSearchQuery} placeholder={t("search")} />
             {showLimitHint && (
               <p className="mt-1.5 text-xs text-ink-2">
                 {t("limitHint", { shown: DISPLAY_LIMIT, total: totalAvailable })}
@@ -122,7 +111,7 @@ export function MemberSelectionTab({
                   <button
                     key={member.id}
                     type="button"
-                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none active:bg-surface-2"
+                    className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2/60 cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 active:bg-surface-2"
                     onClick={() => onAdd(member.id)}
                   >
                     <div className="min-w-0 flex-1">
@@ -131,7 +120,7 @@ export function MemberSelectionTab({
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>
                     </div>
-                    <Plus className="h-5 w-5 shrink-0 text-ink-2 sm:hidden" />
+                    {isRemoveMode ? <Minus className="text-ink-2 size-5 shrink-0 sm:hidden" /> : <Plus className="text-ink-2 size-5 shrink-0 sm:hidden" />}
                     <ChevronRight className="hidden h-4 w-4 shrink-0 text-ink-2 rtl:-scale-x-100 sm:block" />
                   </button>
                 ))}
@@ -170,15 +159,13 @@ export function MemberSelectionTab({
                         <span className="tabular" dir="ltr">{member.uni_id ?? member.email}</span>
                       </p>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
+                    <IconButton
+                      label={`${tc("remove")} ${member.name}`} size="sm"
                       onClick={() => onRemove(member.id)}
-                      aria-label={`${tc("remove")} ${member.name}`}
-                      className="pointer-coarse:size-11"
+
                     >
                       <X className="h-4 w-4" />
-                    </Button>
+                    </IconButton>
                   </div>
                 ))}
               </div>

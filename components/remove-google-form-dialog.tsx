@@ -53,6 +53,7 @@ export function RemoveGoogleFormDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
+            variant="danger"
             onClick={(e) => {
               e.preventDefault();
               onConfirm();

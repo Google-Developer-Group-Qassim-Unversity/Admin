@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle, ChevronDown, Loader2, MailPlus } from "lucide-react";
+import { CheckCircle, ChevronDown, MailPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { EventAction } from "@/components/event-action";
 import { SectionHead } from "@/components/gdg";
 import type { Gender } from "@/lib/api-types";
@@ -20,6 +21,7 @@ import { SendCustomEmailDialog } from "./send-custom-email-dialog";
 
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/lib/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface CertificateEmailLog {
   id: number;
@@ -203,12 +205,12 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
         isLoading ? (
           <Skeleton className="h-28 w-full rounded-4xl" />
         ) : (
-          <section className="panel flex flex-wrap items-center justify-between gap-3">
+          <Card className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[15px]">{t("loadFailed")}</p>
             <Button variant="outline" onClick={() => void loadData()}>
               {t("retry")}
             </Button>
-          </section>
+          </Card>
         )
       ) : notSentCount && !activeJob ? (
         <EventAction
@@ -216,8 +218,8 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           title={t("owed", { count: notSentCount })}
           actions={
             <>
-              <Button size="xl" onClick={handleSend} disabled={isSending}>
-                {isSending ? <Loader2 className="animate-spin" /> : null}
+              <Button loading={isSending} size="xl" onClick={handleSend} disabled={isSending}>
+
                 {t(isSending ? "sending" : "send")}
               </Button>
               <Button variant="outline" size="xl" onClick={() => setIsCustomEmailOpen(true)}>
@@ -227,7 +229,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           }
         >
           <Collapsible>
-            <CollapsibleTrigger className="group focus-visible:outline-ring flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-bold outline-none focus-visible:outline-2">
+            <CollapsibleTrigger className="group focus-visible:outline-ring flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-bold focus-visible:outline-2">
               {t("whoOwed")}
               <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
             </CollapsibleTrigger>
@@ -245,7 +247,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
       ) : null}
 
       {data && (sentCount || logs.length || !notSentCount) ? (
-        <section aria-labelledby="certificates-sent" className="panel">
+        <Card aria-labelledby="certificates-sent" >
           <SectionHead id="certificates-sent" title={t("title")} action={!notSentCount && sentCount ? custom : undefined} />
           {sentCount || logs.length ? (
             <Collapsible>
@@ -262,7 +264,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
                     </Button>
                   </CollapsibleTrigger>
                 ) : isStreaming ? (
-                  <Loader2 className="text-ink-3 size-4 animate-spin" aria-hidden="true" />
+                  <Spinner />
                 ) : null}
               </div>
               <CollapsibleContent>
@@ -286,7 +288,7 @@ export function CertificatesCard({ eventId }: { eventId: number }) {
           ) : (
             <p className="text-ink-2 text-[15px]">{t("nobody")}</p>
           )}
-        </section>
+        </Card>
       ) : null}
 
       <SendCustomEmailDialog

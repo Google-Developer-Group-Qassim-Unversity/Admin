@@ -16,6 +16,7 @@ import type { EventLevel } from "@/lib/api-types";
 import { isolate, useFormatters } from "@/lib/format";
 import { isEventLive } from "@/lib/event-lifecycle";
 import { parseLocalDateTime } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 
 const LEVEL_ICON: Record<EventLevel, LucideIcon> = {
   beginner: SignalLow,
@@ -63,7 +64,7 @@ export default function EventPrepPage() {
       />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section aria-labelledby="event-description" className="panel flex flex-col gap-2">
+          <Card aria-labelledby="event-description" className="flex flex-col gap-2">
             <SectionHead id="event-description" title={t("description")} />
             {event.description ? (
               <p dir="auto" className="max-w-[70ch] text-[16px] leading-relaxed break-words whitespace-pre-wrap">
@@ -72,11 +73,11 @@ export default function EventPrepPage() {
             ) : (
               <p className="text-ink-2 text-[15px]">{t("noDescription")}</p>
             )}
-          </section>
+          </Card>
           <EventHistory eventId={event.id} />
         </div>
 
-        <section aria-labelledby="event-details" className="panel max-lg:order-first">
+        <Card aria-labelledby="event-details" className="max-lg:order-first">
           <SectionHead id="event-details" title={t("details")} />
           <dl>
             <Fact icon={Clock} label={t("time")}>
@@ -117,7 +118,7 @@ export default function EventPrepPage() {
               </Fact>
             ) : null}
           </dl>
-        </section>
+        </Card>
       </div>
     </>
   );

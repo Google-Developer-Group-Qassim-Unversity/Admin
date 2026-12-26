@@ -16,14 +16,15 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   const main = page.locator("main");
   const sheet = () => page.locator('[data-slot="sheet-content"]');
   const button = (root, name) => root.getByRole("button", { name, exact: true });
-  // Single-choice ToggleGroup items expose radio semantics.
-  const filter = async (label) => { await main.getByRole("radio", { name: label, exact: true }).click(); await page.waitForTimeout(100); };
+  // Each kind of mail is a view of the feed, so they are tabs.
+  const filter = async (label) => { await main.getByRole("tab", { name: label, exact: true }).click(); await page.waitForTimeout(100); };
   const capture = async (state) => {
     await page.waitForTimeout(350); // Let a sheet finish sliding in.
     if (viewport !== "desktop") {
       const small = await page.locator('main button, [data-slot="sheet-content"] button, [role="alertdialog"] button').evaluateAll((nodes) =>
+        // A `tap-area` control takes taps from 44px around it, whatever its own size.
         // A feed row's button stretches over the whole row, so the row is the target.
-        nodes.filter((n) => n.checkVisibility() && (n.closest("section li") ?? n).getBoundingClientRect().height < 44).map((n) => `${n.getAttribute("aria-label") || n.innerText}: ${n.getBoundingClientRect().height}`));
+        nodes.filter((n) => n.checkVisibility() && !n.matches(".tap-area") && (n.closest("section li") ?? n).getBoundingClientRect().height < 44).map((n) => `${n.getAttribute("aria-label") || n.innerText}: ${n.getBoundingClientRect().height}`));
       assert.deepEqual(small, [], `${state}: targets under 44px`);
     }
     const overflow = await page.evaluate(() => ({ width: innerWidth, actual: document.documentElement.scrollWidth }));

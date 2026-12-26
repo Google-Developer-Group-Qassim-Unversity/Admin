@@ -1,94 +1,36 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
-function Card({
+/**
+ * The white ground things sit on. `flush` has no padding of its own, for rows
+ * that run to its edges; they can lay themselves out by its width (`@lg:`).
+ * `link` answers the pointer, for a card that is itself the way in: the link
+ * inside covers it with `after:absolute after:inset-0`. `lit` is the card at the
+ * head of a page that says where you are (an event, your department): the
+ * canvas's light falls on it. The one card that asks for something is a `FloodCard`.
+ */
+export function Card<T extends "section" | "div" | "ul" | "li" | "article" | "header" | "aside" | "dl" | "nav" = "section">({
+  as,
+  flush = false,
+  link = false,
+  lit = false,
   className,
-  size = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: Omit<React.ComponentProps<T>, "as"> & { as?: T; flush?: boolean; link?: boolean; lit?: boolean }) {
+  const Comp = (as ?? "section") as React.ElementType;
   return (
-    <div
+    <Comp
       data-slot="card"
-      data-size={size}
-      className={cn("[--card-gap:--spacing(5)] [--card-py:--spacing(5)] [--card-px:--spacing(4)] sm:[--card-gap:--spacing(6)] sm:[--card-py:--spacing(6)] sm:[--card-px:--spacing(6)] border-line border bg-card text-card-foreground gap-(--card-gap) overflow-hidden rounded-xl py-(--card-py) text-sm has-[>img:first-child]:pt-0 data-[size=sm]:gap-4 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col", className)}
-      {...props}
-    />
-  )
-}
-
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-header"
+      data-flush={flush || undefined}
       className={cn(
-        "gap-1 rounded-t-xl px-[var(--card-px,--spacing(6))] group-data-[size=sm]/card:px-4 [.border-b]:pb-[var(--card-py,--spacing(6))] group-data-[size=sm]/card:[.border-b]:pb-4 group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
-        className
+        "bg-card border-line border shadow-[var(--e1)]",
+        lit ? "rounded-4xl [background-image:var(--hdr)]" : "rounded-xl",
+        flush ? "@container overflow-hidden" : "p-4 sm:p-6",
+        link && "has-[a:hover]:border-line-strong relative transition-[box-shadow,border-color] duration-200 has-[a:hover]:shadow-[var(--e2)]",
+        className,
       )}
       {...props}
     />
-  )
-}
-
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn("text-base leading-snug font-bold group-data-[size=sm]/card:text-sm", className)}
-      {...props}
-    />
-  )
-}
-
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn("text-ink-2 text-sm", className)}
-      {...props}
-    />
-  )
-}
-
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-[var(--card-px,--spacing(6))] group-data-[size=sm]/card:px-4", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn("rounded-b-xl px-[var(--card-px,--spacing(6))] group-data-[size=sm]/card:px-4 [.border-t]:pt-6 group-data-[size=sm]/card:[.border-t]:pt-4 flex items-center", className)}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
+  );
 }

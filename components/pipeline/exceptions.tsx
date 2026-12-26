@@ -9,13 +9,13 @@ import { toast } from "sonner";
 import { FloodCard } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { useJourneyWords } from "@/components/journey";
-import { ListCard } from "@/components/list-card";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { StatePill } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import { useAnswerException, useBookingExceptions, useWithdrawException } from "@/hooks/use-booking-exceptions";
 import { useTimeAgo } from "@/lib/format";
 import type { BookingException } from "@/lib/pipeline-types";
@@ -48,13 +48,13 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
   return (
     <section aria-labelledby="exceptions-mine">
       <SectionHead id="exceptions-mine" title={t("mineTitle")} />
-      <ListCard>
+      <Card as="div" flush>
         <ul>
           {items.map((x) => (
             <Asked key={x.id} item={x} />
           ))}
         </ul>
-      </ListCard>
+      </Card>
     </section>
   );
 }

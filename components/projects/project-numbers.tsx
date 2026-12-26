@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { CellGrid, RowsSkeleton, SectionHead } from "@/components/gdg";
-import { LIST_ROW, ListCard, ListEmpty, RowChevron } from "@/components/list-card";
+import { LIST_ROW, RowChevron } from "@/components/list-card";
 import { LoadError } from "@/components/projects/load-error";
 import { useProjectStats } from "@/hooks/use-projects";
 import type { ProjectStats } from "@/lib/api-types";
 import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** How the gallery is doing. Every number says what it counts and out of how many. */
 export function ProjectNumbers() {
@@ -19,9 +21,9 @@ export function ProjectNumbers() {
 
   if (query.isPending) {
     return (
-      <ListCard className="px-4" aria-busy="true">
+      <Card as="div" flush className="px-4" aria-busy="true">
         <RowsSkeleton rows={5} />
-      </ListCard>
+      </Card>
     );
   }
   if (query.isError) {
@@ -97,9 +99,9 @@ function Events({ events }: { events: ProjectStats["events"] }) {
   return (
     <section aria-labelledby="submission-rate">
       <SectionHead id="submission-rate" title={t("rate.title")} />
-      <ListCard>
+      <Card as="div" flush>
         {events.length === 0 ? (
-          <ListEmpty>{t("rate.empty")}</ListEmpty>
+          <EmptyState>{t("rate.empty")}</EmptyState>
         ) : (
           <ul className="divide-line divide-y">
             {events.map((event) => {
@@ -121,7 +123,7 @@ function Events({ events }: { events: ProjectStats["events"] }) {
             })}
           </ul>
         )}
-      </ListCard>
+      </Card>
     </section>
   );
 }
@@ -134,7 +136,7 @@ function Months({ months }: { months: ProjectStats["months"] }) {
   return (
     <section aria-labelledby="per-month" className="min-w-0">
       <SectionHead id="per-month" title={t("months.title")} />
-      <div className="bg-card border-line rounded-xl border px-4 pt-5 pb-3">
+      <Card as="div" className="px-4 pt-5 pb-3">
         <ol className="flex h-44 items-stretch gap-1 sm:gap-2">
           {months.map(({ month, published }) => (
             <li key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
@@ -152,7 +154,7 @@ function Months({ months }: { months: ProjectStats["months"] }) {
             </li>
           ))}
         </ol>
-      </div>
+      </Card>
       <p className="text-ink-2 mt-2 text-[14px]">{t("months.context", { count: total })}</p>
     </section>
   );
@@ -163,9 +165,9 @@ function TopPages({ visits }: { visits: ProjectStats["visits"] }) {
   return (
     <section aria-labelledby="top-projects" className="min-w-0">
       <SectionHead id="top-projects" title={t("top.title")} />
-      <ListCard>
+      <Card as="div" flush>
         {visits.top.length === 0 ? (
-          <ListEmpty>{t("top.empty")}</ListEmpty>
+          <EmptyState size="line">{t("top.empty")}</EmptyState>
         ) : (
           <ol className="[&>li:last-child>a]:border-b-0">
             {visits.top.map((project) => (
@@ -179,7 +181,7 @@ function TopPages({ visits }: { visits: ProjectStats["visits"] }) {
             ))}
           </ol>
         )}
-      </ListCard>
+      </Card>
       <p className="text-ink-2 mt-2 text-[14px]">{t("top.context", { days: visits.days })}</p>
     </section>
   );

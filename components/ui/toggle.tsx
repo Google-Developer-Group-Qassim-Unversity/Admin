@@ -1,46 +1,117 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Toggle as TogglePrimitive } from "radix-ui"
+import * as React from "react";
+import type { LucideIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils"
+import { Count } from "@/components/gdg";
+import { FOCUS } from "@/components/ui/styles";
+import { useGlide } from "@/hooks/use-glide";
+import { cn } from "@/lib/utils";
 
-const toggleVariants = cva(
-  "hover:text-foreground aria-pressed:bg-muted focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive gap-1 rounded-full text-sm font-medium transition-[color,box-shadow] [&_svg:not([class*='size-'])]:size-4 group/toggle hover:bg-muted inline-flex items-center justify-center whitespace-nowrap outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        outline: "text-ink-2 rounded-lg px-4! font-bold bg-transparent hover:bg-transparent data-[state=on]:bg-card dark:data-[state=on]:bg-surface-3 data-[state=on]:text-foreground",
-      },
-      size: {
-        default: "h-11 min-w-11 px-3",
-        sm: "h-10 min-w-10 px-2 pointer-coarse:h-11",
-        lg: "h-12 min-w-12 px-4",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-function Toggle({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: React.ComponentProps<typeof TogglePrimitive.Root> &
-  VariantProps<typeof toggleVariants>) {
-  return (
-    <TogglePrimitive.Root
-      data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
-      {...props}
-    />
-  )
+export interface ToggleOption<T extends string = string> {
+  value: T;
+  label: React.ReactNode;
+  icon?: LucideIcon;
+  /** How many there are of it. Zero isn't shown. */
+  count?: number;
+  /** The count is work waiting on the reader. */
+  mine?: boolean;
+  disabled?: boolean;
 }
 
-export { Toggle, toggleVariants }
+/**
+ * A few choices, all in sight, one of them on: a filter over the same data, or
+ * a small setting. It never changes what a click elsewhere does. More than
+ * about five choices is a Select; different views of a thing are Tabs.
+ *
+ * It is a radio group, so the arrow keys move through it. `fit` keeps it as
+ * wide as its words instead of filling the line.
+ */
+export function Toggle<T extends string>({
+  label,
+  value,
+  onValueChange,
+  options,
+  disabled,
+  fit = false,
+  size = "default",
+  className,
+}: {
+  label: string;
+  value: T | "";
+  onValueChange: (value: T) => void;
+  options: readonly ToggleOption<T>[];
+  disabled?: boolean;
+  fit?: boolean;
+  size?: "default" | "sm";
+  className?: string;
+}) {
+  const row = useGlide('[aria-checked="true"]');
+  const chosen = options.some((o) => o.value === value);
+  const first = options.findIndex((o) => !o.disabled);
+
+  function onKeyDown(e: React.KeyboardEvent, index: number) {
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const step = e.key === (rtl ? "ArrowLeft" : "ArrowRight") || e.key === "ArrowDown" ? 1 : e.key === (rtl ? "ArrowRight" : "ArrowLeft") || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    let next = index;
+    do next = (next + step + options.length) % options.length;
+    while (options[next].disabled && next !== index);
+    onValueChange(options[next].value);
+    row.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  }
+
+  return (
+    <div
+      ref={row}
+      role="radiogroup"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      data-slot="toggle"
+      className={cn(
+        "bg-surface-3 dark:bg-surface-2 no-scrollbar group/toggle relative isolate flex max-w-full gap-0.5 overflow-x-auto overscroll-x-contain rounded-lg p-1",
+        fit ? "w-fit" : "w-full",
+        className,
+      )}
+    >
+      {/* The white tile under the chosen one slides to the next. */}
+      <span
+        aria-hidden="true"
+        className="bg-card dark:bg-line-strong in-data-[tone=yellow]:bg-white absolute inset-y-1 left-0 -z-10 hidden w-(--glide-w) translate-x-(--glide-x) rounded-[11px] shadow-[var(--e1)] group-data-glide/toggle:block group-data-[glide=ready]/toggle:transition-[translate,width] group-data-[glide=ready]/toggle:duration-200 group-data-[glide=ready]/toggle:ease-out motion-reduce:transition-none!"
+      />
+      {options.map((option, index) => {
+        const on = option.value === value;
+        const Icon = option.icon;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            // With nothing chosen yet, the first option that can be takes the tab stop.
+            tabIndex={on || (!chosen && index === first) ? 0 : -1}
+            disabled={disabled || option.disabled}
+            onClick={() => onValueChange(option.value)}
+            onKeyDown={(e) => onKeyDown(e, index)}
+            className={cn(
+              FOCUS,
+              "flex cursor-pointer items-center justify-center gap-1.5 rounded-[11px] font-bold whitespace-nowrap transition-colors duration-150 select-none focus-visible:-outline-offset-2 disabled:cursor-not-allowed",
+              size === "sm" ? "min-h-8 px-3 text-[13px] pointer-coarse:min-h-10" : "min-h-9 px-3.5 text-[14px] pointer-coarse:min-h-11",
+              fit ? "shrink-0" : "min-w-fit flex-1",
+              on ? "text-foreground" : "text-ink-2 enabled:hover:text-foreground enabled:hover:bg-card/55",
+              option.disabled && "line-through opacity-50",
+              disabled && "opacity-60",
+            )}
+          >
+            {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+            {option.label}
+            {option.count ? (
+              option.mine ? <Count tone="yellow" className="-me-1">{option.count}</Count> : <span className="text-ink-3 tabular text-[13px] font-medium">{option.count}</span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

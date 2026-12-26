@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { ListCard, ListEmpty } from "@/components/list-card";
 import { IconTile, RowsSkeleton } from "@/components/gdg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { isSending, useSends } from "@/hooks/use-email-sends";
 import { errorMessage } from "@/lib/api/errors";
 import type { Send, SendsFilters } from "@/lib/api-types";
@@ -54,7 +55,7 @@ export function SendsFeed({
   const dayLabel = useDayLabel();
   const query = useSends(filters);
 
-  if (query.isPending) return <ListCard><RowsSkeleton rows={6} className="px-3" /></ListCard>;
+  if (query.isPending) return <Card as="div" flush><RowsSkeleton rows={6} className="px-3" /></Card>;
 
   if (query.isError) {
     return (
@@ -72,7 +73,7 @@ export function SendsFeed({
   }
 
   const sends = query.data!.pages.flatMap((page) => page.items);
-  if (sends.length === 0) return <ListCard><ListEmpty>{emptyText}</ListEmpty></ListCard>;
+  if (sends.length === 0) return <Card as="div" flush><EmptyState>{emptyText}</EmptyState></Card>;
 
   const days: { key: string; label: string; sends: Send[] }[] = [];
   for (const send of sends) {
@@ -87,24 +88,25 @@ export function SendsFeed({
       {days.map((day) => (
         <section key={day.key} aria-label={day.label}>
           <h3 className="text-ink-2 px-1 pb-2 text-[14px] font-bold">{day.label}</h3>
-          <ListCard>
+          <Card as="div" flush>
             <ul className="flex flex-col">
             {day.sends.map((send) => (
               <SendRow key={send.id} send={send} showKind={!filters.kind} onOpen={onOpen} />
             ))}
             </ul>
-          </ListCard>
+          </Card>
         </section>
       ))}
       {query.nextPageError && <p role="alert" className="text-red-ink mt-3 text-sm">{t("loadFailed")}</p>}
       {query.hasNextPage && (
         <Button
+          loading={query.isFetchingNextPage}
           variant="outline"
           className="mt-4 self-center"
           onClick={() => void query.fetchNextPage()}
           disabled={query.isFetchingNextPage}
         >
-          {query.isFetchingNextPage && <Loader2 className="animate-spin motion-reduce:animate-none" />}
+
           {t("showMore")}
         </Button>
       )}

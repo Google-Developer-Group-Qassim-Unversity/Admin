@@ -10,6 +10,7 @@ import { ROLE_TONE } from "@/components/status-badge";
 import { useAccess } from "@/hooks/use-access";
 import { isolate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 import type {
   EventRequestStage,
   EventRequestSummary,
@@ -187,7 +188,7 @@ export function BehalfFrame({
   const icon = party.kind === "team" ? TEAM_ICON[party.team] : Building2;
 
   return (
-    <section className={cn("bg-card ring-line overflow-hidden rounded-xl ring-1", className)} {...props}>
+    <Card flush className={className} {...props}>
       <header className="flex items-start gap-3 px-4 pt-4 pb-3 sm:px-5">
         <IconTile tone={party.kind === "team" ? "blue" : "neutral"} icon={icon} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -213,7 +214,7 @@ export function BehalfFrame({
           {actions}
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

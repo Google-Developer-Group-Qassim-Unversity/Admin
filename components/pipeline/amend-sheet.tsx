@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Check,
   Globe,
-  Loader2,
   LockOpen,
   PencilLine,
 } from "lucide-react";
@@ -21,7 +20,6 @@ import { DatesField, modesFor } from "@/components/pipeline/dates-field";
 import { useAmendFieldLabel, useFormatDiffValue } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   Sheet,
   SheetContent,
@@ -31,6 +29,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { useAmendRequest, useReopenTask } from "@/hooks/use-pipeline";
 import { useApi } from "@/lib/api/client";
 import { intlLocale } from "@/lib/format";
@@ -57,7 +56,7 @@ import {
   type PipelineTeam,
   type TeamAction,
 } from "@/lib/pipeline-types";
-import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 
 const ALL_TEAMS: PipelineTeam[] = ["design", "logistics", "media"];
 
@@ -406,9 +405,6 @@ export function AmendSheet({
       {bookOver.dialog}
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          side={locale === "ar" ? "left" : "right"}
-          closeLabel={t("close")}
-          onOpenAutoFocus={(e) => e.preventDefault()}
           className="flex flex-col gap-0 overflow-x-hidden p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
         >
           <SheetHeader className="border-line border-b px-5 py-4">
@@ -689,7 +685,7 @@ export function AmendSheet({
                       return (
                         <li
                           key={team}
-                          className="bg-surface-2 ring-line flex flex-col gap-2.5 rounded-lg p-3 ring-1 sm:flex-row sm:items-center sm:justify-between"
+                          className="bg-surface-2 flex flex-col gap-2.5 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex items-center gap-2.5">
                             <Icon className="text-ink-2 size-4 shrink-0" aria-hidden="true" />
@@ -702,7 +698,7 @@ export function AmendSheet({
                           </div>
                           {canReopen ? (
                             <div className="sm:w-64">
-                              <SegmentedControl
+                              <Toggle
                                 label={tt(team)}
                                 value={currentAction}
                                 onValueChange={(v) =>
@@ -712,16 +708,7 @@ export function AmendSheet({
                               />
                             </div>
                           ) : (
-                            <span
-                              className={cn(
-                                "w-fit rounded-full px-2.5 py-1 text-[12.5px] font-bold",
-                                currentAction === "reopen"
-                                  ? "bg-yellow-soft text-yellow-ink"
-                                  : "bg-card text-ink-2 ring-line ring-1",
-                              )}
-                            >
-                              {t(`actions.${currentAction}`)}
-                            </span>
+                            <Chip tone={currentAction === "reopen" ? "yellow" : "outline"}>{t(`actions.${currentAction}`)}</Chip>
                           )}
                         </li>
                       );
@@ -749,8 +736,8 @@ export function AmendSheet({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("cancel")}
             </Button>
-            <Button type="button" variant="default" onClick={onSave} disabled={!canSubmit}>
-              {busy ? <Loader2 className="animate-spin" /> : <Check />}
+            <Button loading={busy} type="button" variant="default" onClick={onSave} disabled={!canSubmit}>
+              <Check />
               {t("save")}
             </Button>
           </SheetFooter>

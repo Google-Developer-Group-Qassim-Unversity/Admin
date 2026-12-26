@@ -7,19 +7,19 @@ import { ArrowLeft, CalendarX2, Check, ChevronDown, Hand, Hourglass, Undo2 } fro
 import { toast } from "sonner";
 
 import { Poster } from "@/components/event-bits";
-import { FloodCard } from "@/components/flood-card";
-import { ShapeRow } from "@/components/shapes";
+import { FloodCard, Faces } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { useJourneyWords } from "@/components/journey";
-import { ListCard, RowChevron } from "@/components/list-card";
+import { RowChevron } from "@/components/list-card";
 import { PageHeader } from "@/components/page-header";
 import { ExceptionsList } from "@/components/pipeline/exceptions";
 import { BehalfNote, usePipelineRole } from "@/components/pipeline/roles";
 import { useDepartmentName, useFormatTimeRange } from "@/components/pipeline/shared";
 import { TaskHolder } from "@/components/pipeline/task-holder";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { usePipelineRequest, useRequestSlice, useTakeTask } from "@/hooks/use-pipeline";
 import { isolate, useFormatters, useListFormat } from "@/lib/format";
@@ -62,7 +62,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
       </PageHeader>
       {!mine ? <BehalfNote>{t("overseen", { team: isolate(tt(team)) })}</BehalfNote> : null}
       {data?.items.length || who !== "all" ? (
-        <SegmentedControl
+        <Toggle
           label={t("who.label")}
           value={who}
           onValueChange={setWho}
@@ -79,21 +79,21 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
       ) : first ? (
         <NextTask key={first.id} summary={first} team={team} mine={mine} />
       ) : (
-        <section className="bg-card border-line flex items-center gap-8 rounded-4xl border px-6 py-8 max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
+        <Card className="flex items-center gap-8 px-6 py-8 [background-image:var(--hdr)] max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
           <div className="flex-1">
             <h2 className="text-[27px] leading-tight font-black">{t(who === "all" ? "clear.title" : "clear.mine")}</h2>
             <p className="text-ink-2 mt-2 text-[16px]">{t("clear.body")}</p>
           </div>
-          <ShapeRow className="w-36 shrink-0 sm:w-44" />
-        </section>
+          <Faces mood="happy" className="w-32 shrink-0 sm:w-44" />
+        </Card>
       )}
 
       {team === "logistics" ? <ExceptionsList answering /> : null}
 
       {rest.length || returned.length ? (
         <section aria-labelledby="tasks-rest">
-          <SectionHead id="tasks-rest" title={t("rest")} count={rest.length || undefined} />
-          <ListCard>
+          <SectionHead id="tasks-rest" title={t("rest")} count={rest.length + returned.length} />
+          <Card as="div" flush>
             <ul>
               {rest.map((r) => (
                 <TaskRow key={r.id} request={r} team={team} mine={mine} />
@@ -102,7 +102,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
                 <TaskRow key={r.id} request={r} team={team} mine={false} returned />
               ))}
             </ul>
-          </ListCard>
+          </Card>
         </section>
       ) : null}
 
@@ -172,7 +172,7 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
   const poster = summary.poster_url ?? (request?.tasks.find((x) => x.team === "design")?.deliverable?.poster_url as string | undefined) ?? null;
 
   return (
-    <section aria-labelledby="next-task" className="bg-card border-line overflow-hidden rounded-4xl border">
+    <Card flush aria-labelledby="next-task">
       <FloodCard as="div" tone={late ? "red" : "yellow"} className="flex items-center gap-2.5 rounded-none px-5 py-3 text-[16px] font-extrabold sm:px-7">
         <Hourglass className="size-[18px]" aria-hidden="true" />
         {state?.expected_on ? t(late ? "lateBy" : "due", { day: words.day(state.expected_on) }) : summary.start_date ? t("eventOn", { day: words.day(summary.start_date) }) : t("next")}
@@ -208,7 +208,7 @@ function NextTask({ summary, team, mine }: { summary: EventRequestSummary; team:
           ) : null}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -217,7 +217,7 @@ function DateTile({ date, icon: Icon, tone }: { date: string | null; icon?: type
   const fmt = useFormatters();
   const at = date ? new Date(`${date}T12:00:00`) : null;
   return (
-    <span className={cn("tabular grid size-[54px] shrink-0 place-content-center rounded-[16px] text-center leading-none", tone ? "bg-yellow text-pill-ink" : "bg-surface-3")}>
+    <span className={cn("tabular grid size-[54px] shrink-0 place-content-center rounded-lg text-center leading-none", tone ? "bg-(--pill) text-pill-ink" : "bg-surface-3")}>
       {Icon || !at ? (
         Icon ? <Icon className="size-5" aria-hidden="true" /> : null
       ) : (
@@ -284,7 +284,7 @@ function Done({ team }: { team: PipelineTeam }) {
   const { data, isFetching } = useRequestSlice({ team, teamStatuses: ["done"], page: 1, pageSize: size });
   if (!data?.total) return null;
   return (
-    <details className="group/done bg-card border-line overflow-hidden rounded-xl border">
+    <details className="group/done bg-card border-line overflow-hidden rounded-xl border shadow-[var(--e1)]">
       <summary className="hover:bg-surface-2 flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="bg-green-soft text-green-ink grid size-8 place-items-center rounded-full">
           <Check className="size-4" strokeWidth={3} aria-hidden="true" />
@@ -295,7 +295,7 @@ function Done({ team }: { team: PipelineTeam }) {
       <ul className="border-line border-t">
         {data.items.map((r) => (
           <li key={r.id} className="border-line border-b last:border-b-0">
-            <Link href={`/pipeline/requests/${r.id}`} className="group hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 items-center gap-3 px-4 py-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-5">
+            <Link href={`/pipeline/requests/${r.id}`} className="group hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 items-center gap-3 px-4 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-5">
               <span className="min-w-0 flex-1">
                 <bdi className="cut-name block truncate text-[16px] font-bold">{r.title || tj("noTitle")}</bdi>
                 <span className="text-ink-2 text-[14px]">

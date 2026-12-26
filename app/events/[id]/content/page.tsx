@@ -15,6 +15,7 @@ import { SlidesDropzone } from '@/components/slides-dropzone';
 import { CertificatesCard } from '@/components/events/certificates-card';
 import { SectionHead } from '@/components/gdg';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 import { useEventContext } from '@/contexts/event-context';
 import { useAccess } from '@/hooks/use-access';
 import { useDriveStorageQuota, useEventDetails } from '@/hooks/use-event';
@@ -64,7 +65,7 @@ export default function EventContentPage() {
   const mediaFirst = !canEditEvent && canManageMedia;
 
   const mediaSection = (
-    <section aria-labelledby="content-media" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="content-media" className="flex min-w-0 flex-col gap-4">
       <SectionHead
                id="content-media"
         title={t('mediaSection')}
@@ -98,11 +99,11 @@ export default function EventContentPage() {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 
   const slidesSection = (
-    <section aria-labelledby="content-slides" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="content-slides" className="flex min-w-0 flex-col gap-4">
       <SectionHead
                id="content-slides"
         title={t('slidesSection')}
@@ -144,11 +145,11 @@ export default function EventContentPage() {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 
   const recordingsSection = (
-    <section aria-labelledby="content-recordings" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="content-recordings" className="flex min-w-0 flex-col gap-4">
       <SectionHead
                id="content-recordings"
         title={t('recordingsSection')}
@@ -177,7 +178,7 @@ export default function EventContentPage() {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 
   return (

@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, ShieldCheck, Star } from "lucide-react";
+import { ShieldCheck, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { SOFT } from "@/components/gdg";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
 import type { ApplicantDepartment, SubmissionRecommendation } from "@/lib/api-types";
 import { formatAdminDepartments } from "@/lib/recommendations";
 import { cn } from "@/lib/utils";
@@ -28,10 +28,10 @@ export function AdminApplicantBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="outline" className="text-ink-2 gap-1 px-1.5 py-0 text-[11px] max-sm:text-xs font-bold">
+        <Chip tone="outline" className="text-ink-2 gap-1 px-1.5 py-0 text-[11px] max-sm:text-xs font-bold">
           <ShieldCheck className="size-3" aria-hidden="true" />
           {t("adminBadge")}
-        </Badge>
+        </Chip>
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">
         <div className="space-y-0.5 text-xs">
@@ -129,25 +129,17 @@ export function RecommendStarButton({
   };
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
+    <IconButton
+      label={label} size="sm" loading={isPending}
       disabled={isPending}
-      aria-label={label}
       aria-pressed={isRecommendedByMe}
-      title={label}
       onClick={(e) => void handleClick(e)}
       className={cn(
         "size-7 shrink-0",
         isRecommendedByMe ? "text-yellow-ink" : "text-ink-3 hover:text-foreground",
       )}
     >
-      {isPending ? (
-        <Loader2 className="size-3.5 animate-spin" />
-      ) : (
-        <Star className={cn("size-3.5", isRecommendedByMe && "fill-current")} />
-      )}
-    </Button>
+      <Star className={cn("size-3.5", isRecommendedByMe && "fill-current")} />
+    </IconButton>
   );
 }

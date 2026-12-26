@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, ChevronDown, ChevronUp, Mail, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, Mail, RotateCcw } from "lucide-react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -101,7 +101,7 @@ function formatArabicDate(start: Date, end: Date): string {
     }
     return `${startDay} - ${endDay} ${ARABIC_MONTHS[startMonth]} ${startYear}`;
   }
-  
+
   return `${startDay} ${ARABIC_MONTHS[startMonth]} ${startYear} - ${endDay} ${ARABIC_MONTHS[endMonth]} ${endYear}`;
 }
 
@@ -110,7 +110,7 @@ function formatArabicTime(start: Date, end: Date): string {
     let hours = date.getHours();
     const minutes = date.getMinutes();
     let period: string;
-    
+
     if (hours === 12) {
       period = 'ظهراً';
     } else if (hours === 0 || hours === 24) {
@@ -127,15 +127,15 @@ function formatArabicTime(start: Date, end: Date): string {
       hours -= 12;
       period = 'مساءً';
     }
-    
+
     if (hours === 0) hours = 12;
-    
+
     if (minutes > 0) {
       return `${hours}:${minutes.toString().padStart(2, '0')} ${period}`;
     }
     return `${hours} ${period}`;
   };
-  
+
   return `${formatTime(start)} حتى ${formatTime(end)}`;
 }
 
@@ -168,13 +168,13 @@ function replacePlaceholders(html: string, event: EventData): string {
     location: event.location,
     meetingRow: buildAcceptanceMeetingRow(event.meeting_url),
   };
-  
+
   let result = html;
   for (const [key, value] of Object.entries(replacements)) {
     const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'gi');
     result = result.replace(regex, value);
   }
-  
+
   return result;
 }
 
@@ -709,18 +709,14 @@ return (
                     </p>
                   </div>
                   <Button
+                    loading={isTestLoading}
                     type="button"
                     variant="secondary"
                     onClick={handleTestSubmit}
                     disabled={isTestDisabled}
                     className="w-full"
                   >
-                    {isTestLoading ? (
-                      <>
-                        <Loader2 className="animate-spin" />
-                        {tb("sendingTest")}
-                      </>
-                    ) : (
+                    {isTestLoading ? tb("sendingTest") : (
                       <>
                         <Mail />
                         {t("sendTestCount", { count: emailList.length })}
@@ -739,17 +735,12 @@ return (
               >
                 {tc("cancel")}
               </Button>
-              <Button onClick={handleSubmit} disabled={isSubmitDisabled || hasNoRecipients}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {ts("sending")}
-                  </>
-                ) : hasNoRecipients ? (
+              <Button loading={isLoading} onClick={handleSubmit} disabled={isSubmitDisabled || hasNoRecipients}>
+                {isLoading ? ts("sending") : (hasNoRecipients ? (
                   t("noRecipientsButton")
                 ) : (
                   t("sendToCount", { count: recipientCount })
-                )}
+                ))}
               </Button>
             </div>
           </div>

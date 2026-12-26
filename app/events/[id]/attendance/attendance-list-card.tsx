@@ -1,14 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Search, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ShapeRow } from '@/components/shapes';
 import { SectionHead } from '@/components/gdg';
-import { MemberDetailsTrigger, memberInitials } from '@/components/member-details';
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from '@/components/member-details';
 import {
   Select,
   SelectContent,
@@ -16,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 import type { AttendanceRecord, EventDay } from '@/lib/api-types';
 import { useFuzzySearch } from '@/lib/search-utils';
@@ -24,6 +24,9 @@ import { useFormatters } from '@/lib/format';
 import { parseLocalDateTime } from '@/lib/utils';
 
 import { useDayLabels } from './day-labels';
+import { EmptyState } from '@/components/ui/empty-state';
+import { SearchField } from "@/components/ui/search-field";
+import { Chip } from "@/components/ui/chip";
 
 const emptyAttendance: AttendanceRecord[] = [];
 
@@ -77,7 +80,7 @@ export function AttendanceListCard({
   const showDaySelect = isMultiDay;
 
   return (
-    <section aria-labelledby="attendance-list" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="attendance-list" className="flex min-w-0 flex-col gap-4">
       <SectionHead
         id="attendance-list"
         title={t('title')}
@@ -88,31 +91,16 @@ export function AttendanceListCard({
             (the wrappers dissolve with `contents`). */}
         <div className="mb-4 flex flex-col gap-2 sm:mb-6">
           <div className="flex gap-2">
-            <div className="relative min-w-0 flex-1 sm:min-w-48">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2" />
-              <Input
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                autoComplete="off"
-                aria-label={t('searchByName')}
-                placeholder={t('searchByName')}
-                value={searchQuery}
-                onChange={(e) => onSearchQueryChange(e.target.value)}
-                className="ps-9"
-              />
-            </div>
-            <Button
+            <SearchField value={searchQuery} onValueChange={onSearchQueryChange} placeholder={t('searchByName')} className="flex-1 sm:min-w-48" />
+            <IconButton
+              label={t('refresh')}
               variant="outline"
-              size="icon"
               onClick={onRefresh}
               disabled={isFetching}
-              title={t('refresh')}
-              aria-label={t('refresh')}
-              className="shrink-0"
+
             >
               <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            </Button>
+            </IconButton>
           </div>
 
           {showDaySelect && (
@@ -144,10 +132,7 @@ export function AttendanceListCard({
             ))}
           </ul>
         ) : filteredAttendance.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-8 text-center">
-            {searchQuery.trim() ? null : <ShapeRow className="w-40" />}
-            <p className="text-[16px] font-bold">{searchQuery.trim() ? t('noMatchSearch') : t('noneYet')}</p>
-          </div>
+          searchQuery.trim() ? <EmptyState size="line">{t('noMatchSearch')}</EmptyState> : <EmptyState size="page" title={t('noneYet')} />
         ) : (
           <>
             {searchQuery.trim() && (
@@ -167,9 +152,7 @@ export function AttendanceListCard({
 
                 return (
                   <li key={member.id} className="border-line flex min-h-18 items-center gap-3 border-b px-1 py-3">
-                    <span aria-hidden="true" className="bg-green-soft text-green-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
-                      {memberInitials(member.name)}
-                    </span>
+                    <MemberAvatar name={member.name} tone="green" />
                     <div className="min-w-0 flex-1">
                       <p className="flex text-[16px] font-bold"><MemberDetailsTrigger member={member} className="cut-name truncate" /></p>
                       <p className="truncate text-[13px] text-ink-2">
@@ -190,13 +173,9 @@ export function AttendanceListCard({
                       {isMultiDay && dayNumbers.length > 0 && (
                         <div className="flex flex-wrap justify-end gap-1">
                           {dayNumbers.map((dayNum) => (
-                            <span
-                              key={dayNum}
-                              title={labels.get(days[dayNum - 1].id)}
-                              className="tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-green-soft px-1.5 text-xs font-bold text-green-ink"
-                            >
+                            <Chip key={dayNum} size="sm" tone="green" title={labels.get(days[dayNum - 1].id)} className="tabular">
                               {dayNum}
-                            </span>
+                            </Chip>
                           ))}
                         </div>
                       )}
@@ -208,6 +187,6 @@ export function AttendanceListCard({
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

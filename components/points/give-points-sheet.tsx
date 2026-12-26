@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarDays, Check, CalendarIcon, Lock, Minus, Plus, Search, Trash2, Trophy, Users, XIcon } from "lucide-react";
+import { CalendarDays, Check, CalendarIcon, Lock, Minus, Plus, Trash2, Trophy, Users, XIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -22,10 +22,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { IconButton } from "@/components/ui/icon-button";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/gdg";
 import { ReasonPicker } from "@/components/points/reason-picker";
 import { RecipientPicker, type RecipientOption } from "@/components/points/recipient-picker";
@@ -53,6 +55,7 @@ import {
   type RecipientKind,
 } from "@/lib/give-points";
 import { cn } from "@/lib/utils";
+import { SearchField } from "@/components/ui/search-field";
 
 type SheetEvent = Pick<Event, "id" | "name" | "start_datetime">;
 
@@ -84,10 +87,7 @@ export function GivePointsSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={locale === "ar" ? "left" : "right"}
-        closeLabel={t("cancel")}
         className="w-full gap-0 p-0 data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-xl data-[side=right]:sm:max-w-xl"
-        onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <SheetHeader className="border-line border-b pe-14">
           <SheetTitle>
@@ -357,7 +357,7 @@ function GiveForm({
             <AlertDialogFooter>
               <AlertDialogCancel disabled={remove.isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-red hover:bg-red/90 text-primary-foreground"
+                variant="danger"
                 disabled={remove.isPending}
                 onClick={async () => {
                   try {
@@ -442,24 +442,21 @@ function GroupPanel({
     });
 
   return (
-    <section
-      className="bg-card ring-line flex flex-col gap-4 rounded-xl p-3 ring-1 sm:p-4"
+    <Card
+      className="flex flex-col gap-4 p-3 sm:p-4"
       aria-label={many ? t("group", { number }) : undefined}
     >
       {many ? (
         <div className="border-line -mx-3 -mt-3 flex items-center gap-2 border-b py-1.5 ps-3 pe-1.5 sm:-mx-4 sm:-mt-4 sm:ps-4">
           <span className="flex-1 text-sm font-bold">{t("group", { number })}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
+          <IconButton
+            label={t("removeGroup", { number })}
             className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
             onClick={onRemove}
             disabled={disabled}
-            aria-label={t("removeGroup", { number })}
           >
             <Trash2 />
-          </Button>
+          </IconButton>
         </div>
       ) : null}
 
@@ -468,7 +465,7 @@ function GroupPanel({
           {number === 1 && !many ? <StepNumber n={2} /> : null}
           {t("who")}
         </span>
-        <SegmentedControl
+        <Toggle
           label={t("recipientKind")}
           value={group.kind}
           onValueChange={(kind) => setKind(kind as RecipientKind)}
@@ -514,16 +511,14 @@ function GroupPanel({
         <div className="flex flex-wrap items-center gap-3">
           {/* Minus to plus left to right, like a number line, in both languages. */}
           <div dir="ltr" className="flex items-center gap-1">
-            <Button
-              type="button"
+            <IconButton
+              label={t("fewer")}
               variant="outline"
-              size="icon"
-              aria-label={t("fewer")}
               disabled={disabled || amountLocked || group.points <= 1}
               onClick={() => onChange({ points: Math.max(1, group.points - 1) })}
             >
               <Minus />
-            </Button>
+            </IconButton>
             <Input
               type="number"
               inputMode="numeric"
@@ -535,16 +530,14 @@ function GroupPanel({
               aria-invalid={shown.includes("points") && group.points <= 0}
               className={cn("tabular w-20 text-center text-lg font-bold", group.minus && "text-red-ink")}
             />
-            <Button
-              type="button"
+            <IconButton
+              label={t("more")}
               variant="outline"
-              size="icon"
-              aria-label={t("more")}
               disabled={disabled || amountLocked}
               onClick={() => onChange({ points: group.points + 1 })}
             >
               <Plus />
-            </Button>
+            </IconButton>
           </div>
           {reason || amountLocked ? (
             <p className="text-ink-2 flex min-w-0 flex-1 items-center gap-1 text-[13px]">
@@ -560,7 +553,7 @@ function GroupPanel({
           </label>
         ) : null}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -656,19 +649,7 @@ function EventPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
-        <Search className="text-ink-3 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("searchEvents")}
-          aria-label={t("searchEvents")}
-          className="ps-9"
-          disabled={disabled}
-          dir="auto"
-          enterKeyHint="search"
-        />
-      </div>
+      <SearchField value={search} onValueChange={setSearch} placeholder={t("searchEvents")} disabled={disabled} />
       <ul className="ring-line rounded-lg ring-1">
         <li className="border-line border-b">
           <span className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold">

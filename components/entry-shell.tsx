@@ -1,6 +1,6 @@
 import { LanguageToggle } from "@/components/language-toggle";
 import { GdgLogo } from "@/components/brand-mark";
-import { ShapeTile } from "@/components/shapes";
+import { LoopArt } from "@/components/flood-card";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 function Toggles() {
@@ -12,23 +12,22 @@ function Toggles() {
   );
 }
 
-/** Sign-in: the form on one side, the club's four shapes on the other, and above it on a phone. */
+/**
+ * Sign-in: the club's poster, full screen, with the form on a card of its own.
+ * The drawing keeps to the far side of the card, and above it on a phone.
+ */
 export function SignInShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative grid min-h-svh max-md:grid-rows-[auto_1fr] md:grid-cols-2">
-      <div aria-hidden="true" className="grid grid-cols-4 md:order-last md:grid-cols-2">
-        {[4, 5, 6, 7].map((seed) => (
-          <ShapeTile key={seed} seed={seed} className="max-md:aspect-square md:h-[50svh]" />
-        ))}
+    <main className="relative isolate flex min-h-svh overflow-hidden max-md:items-end md:items-center">
+      {/* Yellow in both themes. The card sits beside it, not in it, so it keeps the page's own colours. */}
+      <div data-tone="yellow" className="flood absolute inset-0 -z-10">
+        <LoopArt className="absolute end-0 top-0 h-[44svh] w-full md:inset-y-0 md:h-full md:w-[56%]" />
+        <Toggles />
       </div>
-      <section className="mx-auto flex w-full max-w-[460px] min-w-0 flex-col justify-center max-md:justify-start max-md:pt-10">
+      <section className="bg-card relative m-3 mt-[30svh] w-full min-w-0 rounded-4xl pt-8 shadow-[var(--e3)] md:m-0 md:ms-[max(2rem,10vw)] md:w-[420px] md:rounded-4xl">
         <GdgLogo height={34} priority className="ms-6 sm:ms-10" />
         {children}
       </section>
-      <div className="absolute start-3 bottom-3 flex">
-        <LanguageToggle />
-        <ThemeToggle />
-      </div>
     </main>
   );
 }

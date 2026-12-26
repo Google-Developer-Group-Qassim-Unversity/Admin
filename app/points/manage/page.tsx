@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Plus, Pencil, Loader2, GripVertical, Eye, EyeOff, Trash2, ArrowUpDown, ArrowUp, ArrowDown, EllipsisVertical } from "lucide-react";
+import { Plus, Pencil, GripVertical, Eye, EyeOff, Trash2, EllipsisVertical } from "lucide-react";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -23,6 +23,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -30,6 +31,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSort,
 } from "@/components/ui/table";
 import {
   Dialog,
@@ -50,8 +52,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ListCard } from "@/components/list-card";
 import { SectionHead } from "@/components/gdg";
 import { PointsListSkeleton } from "@/components/points-list-states";
 import {
@@ -70,6 +70,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -97,9 +100,9 @@ const initialFormData: ActionFormData = {
 function TypeBadge({ type }: { type: ActionType }) {
   const t = useTranslations("manageActions");
   return (
-    <Badge variant="outline" className="text-ink-2">
+    <Chip tone="outline" className="text-ink-2">
       {t(`types.${type}`)}
-    </Badge>
+    </Chip>
   );
 }
 
@@ -170,10 +173,10 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
           </span>
           {action.is_hidden && (
-            <Badge variant="secondary">
+            <Chip>
               <EyeOff />
               {t("hidden")}
-            </Badge>
+            </Chip>
           )}
         </div>
       </TableCell>
@@ -205,15 +208,13 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
             <Pencil />
             {t("edit")}
           </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <IconButton
+            label={t("delete")} size="sm"
             onClick={() => onDelete(action)}
             className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
-            aria-label={t("delete")}
           >
             <Trash2 />
-          </Button>
+          </IconButton>
         </div>
       </TableCell>
     </TableRow>
@@ -252,10 +253,10 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
         <div className="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
           <TypeBadge type={action.action_type} />
           {action.is_hidden && (
-            <Badge variant="secondary">
+            <Chip>
               <EyeOff />
               {t("hidden")}
-            </Badge>
+            </Chip>
           )}
           <span className="tabular">{t("usedCount", { count: action.usage_count })}</span>
           <span className="tabular">#{action.id}</span>
@@ -264,14 +265,11 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0"
-            aria-label={t("moreActions", { name: action.action_name })}
+          <IconButton label={t("moreActions", { name: action.action_name })}
+
           >
             <EllipsisVertical className="h-4 w-4" />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem onSelect={() => onEdit(action)}>
@@ -305,11 +303,11 @@ export default function ManagePointsPage() {
   const [editingAction, setEditingAction] = useState<ActionWithUsage | null>(null);
   const [formData, setFormData] = useState<ActionFormData>(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const [filterType, setFilterType] = useState<ActionType | "all">("all");
   const [sortBy, setSortBy] = useState<SortBy>("order");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
-  
+
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingAction, setDeletingAction] = useState<ActionWithUsage | null>(null);
   const [replacementActionId, setReplacementActionId] = useState<number | null>(null);
@@ -324,11 +322,11 @@ export default function ManagePointsPage() {
 
   const filteredAndSortedActions = useMemo(() => {
     let result = [...actions];
-    
+
     if (filterType !== "all") {
       result = result.filter(a => a.action_type === filterType);
     }
-    
+
     result.sort((a, b) => {
       let comparison = 0;
       switch (sortBy) {
@@ -344,7 +342,7 @@ export default function ManagePointsPage() {
       }
       return sortOrder === "asc" ? comparison : -comparison;
     });
-    
+
     return result;
   }, [actions, filterType, sortBy, sortOrder]);
 
@@ -416,7 +414,7 @@ export default function ManagePointsPage() {
 
     try {
       await api.actions.update(action.id, payload);
-      setActions(actions.map(a => 
+      setActions(actions.map(a =>
         a.id === action.id ? { ...a, is_hidden: newHiddenState } : a
       ));
       toast.success(newHiddenState ? t("actionHidden") : t("actionShown"));
@@ -433,7 +431,7 @@ export default function ManagePointsPage() {
 
   const handleDeleteAction = async () => {
     if (!deletingAction) return;
-    
+
     if (deletingAction.usage_count > 0 && !replacementActionId) {
       toast.error(t("selectReplacement"));
       return;
@@ -547,18 +545,9 @@ export default function ManagePointsPage() {
     }
   };
 
-  const getSortIcon = (column: SortBy) => {
-    if (sortBy !== column) {
-      return <ArrowUpDown className="h-4 w-4" />;
-    }
-    return sortOrder === "asc" 
-      ? <ArrowUp className="h-4 w-4" />
-      : <ArrowDown className="h-4 w-4" />;
-  };
-
   const typeFilterSelect = (
     <Select value={filterType} onValueChange={(value) => setFilterType(value as ActionType | "all")}>
-      <SelectTrigger className="w-full md:w-[170px]" aria-label={t("filter")}>
+      <SelectTrigger className="w-full md:w-52" label={t("columnType")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -614,16 +603,15 @@ export default function ManagePointsPage() {
             {sortSelect}
           </div>
           <div className="mb-3 hidden items-center gap-2 md:flex">
-            <span className="text-ink-2 text-sm font-bold">{t("filter")}</span>
             {typeFilterSelect}
           </div>
 
           {isLoading ? (
             <PointsListSkeleton rows={6} />
           ) : filteredAndSortedActions.length === 0 ? (
-            <p className="text-ink-2 py-12 text-center text-sm">{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</p>
+            <Card flush><EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState></Card>
           ) : (
-            <ListCard>
+            <Card as="div" flush>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -647,23 +635,11 @@ export default function ManagePointsPage() {
                       <TableHead className="w-[100px]">{t("columnId")}</TableHead>
                       <TableHead>{t("columnName")}</TableHead>
                       <TableHead className="w-[100px]">
-                        <button
-                          onClick={() => toggleSort("points")}
-                          className="hover:text-foreground flex items-center gap-1 transition-colors"
-                        >
-                          {t("columnPoints")}
-                          {getSortIcon("points")}
-                        </button>
+                        <TableSort sorted={sortBy === "points" && sortOrder} onClick={() => toggleSort("points")}>{t("columnPoints")}</TableSort>
                       </TableHead>
                       <TableHead className="w-[120px]">{t("columnType")}</TableHead>
                       <TableHead className="w-[80px]">
-                        <button
-                          onClick={() => toggleSort("used")}
-                          className="hover:text-foreground flex items-center gap-1 transition-colors"
-                        >
-                          {t("columnUsed")}
-                          {getSortIcon("used")}
-                        </button>
+                        <TableSort sorted={sortBy === "used" && sortOrder} onClick={() => toggleSort("used")}>{t("columnUsed")}</TableSort>
                       </TableHead>
                       <TableHead className="w-[140px] text-end">{t("columnActions")}</TableHead>
                     </TableRow>
@@ -687,7 +663,7 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </ListCard>
+            </Card>
           )}
         </div>
       </section>
@@ -703,7 +679,7 @@ export default function ManagePointsPage() {
 
           <div className="space-y-4 *:space-y-1.5">
             <div>
-              <label htmlFor="action-name" className="text-ink-2 text-[13px] font-bold">{t("nameEnglish")}</label>
+              <label htmlFor="action-name" className="mb-1.5 block text-sm font-bold">{t("nameEnglish")}</label>
               <Input
                 id="action-name"
                 dir="auto"
@@ -716,7 +692,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-ar-name" className="text-ink-2 text-[13px] font-bold">{t("nameArabic")}</label>
+              <label htmlFor="action-ar-name" className="mb-1.5 block text-sm font-bold">{t("nameArabic")}</label>
               <Input
                 id="action-ar-name"
                 dir="rtl"
@@ -730,7 +706,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-points" className="text-ink-2 text-[13px] font-bold">{t("points")}</label>
+              <label htmlFor="action-points" className="mb-1.5 block text-sm font-bold">{t("points")}</label>
               <Input
                 id="action-points"
                 type="number"
@@ -742,7 +718,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
+              <label className="mb-1.5 block text-sm font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
                 onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
@@ -769,15 +745,8 @@ export default function ManagePointsPage() {
             >
               {tc("cancel")}
             </Button>
-            <Button onClick={handleCreateAction} disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("creating")}
-                </>
-              ) : (
-                t("createAction")
-              )}
+            <Button loading={isSubmitting} onClick={handleCreateAction} disabled={isSubmitting}>
+              {isSubmitting ? t("creating") : t("createAction")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -794,7 +763,7 @@ export default function ManagePointsPage() {
 
           <div className="space-y-4 *:space-y-1.5">
             <div>
-              <label htmlFor="action-name" className="text-ink-2 text-[13px] font-bold">{t("nameEnglish")}</label>
+              <label htmlFor="action-name" className="mb-1.5 block text-sm font-bold">{t("nameEnglish")}</label>
               <Input
                 id="action-name"
                 dir="auto"
@@ -807,7 +776,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-ar-name" className="text-ink-2 text-[13px] font-bold">{t("nameArabic")}</label>
+              <label htmlFor="action-ar-name" className="mb-1.5 block text-sm font-bold">{t("nameArabic")}</label>
               <Input
                 id="action-ar-name"
                 dir="rtl"
@@ -821,7 +790,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label htmlFor="action-points" className="text-ink-2 text-[13px] font-bold">{t("points")}</label>
+              <label htmlFor="action-points" className="mb-1.5 block text-sm font-bold">{t("points")}</label>
               <Input
                 id="action-points"
                 type="number"
@@ -833,7 +802,7 @@ export default function ManagePointsPage() {
               />
             </div>
             <div>
-              <label className="text-ink-2 text-[13px] font-bold">{t("type")}</label>
+              <label className="mb-1.5 block text-sm font-bold">{t("type")}</label>
               <Select
                 value={formData.action_type}
                 onValueChange={(value: ActionType) => setFormData({ ...formData, action_type: value })}
@@ -876,15 +845,8 @@ export default function ManagePointsPage() {
             >
               {tc("cancel")}
             </Button>
-            <Button onClick={handleUpdateAction} disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("updating")}
-                </>
-              ) : (
-                t("updateAction")
-              )}
+            <Button loading={isSubmitting} onClick={handleUpdateAction} disabled={isSubmitting}>
+              {isSubmitting ? t("updating") : t("updateAction")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -907,7 +869,7 @@ export default function ManagePointsPage() {
                           {t("usedTimesWarning", { count: deletingAction.usage_count })}
                         </p>
                         <div>
-                          <label className="text-ink-2 text-[13px] font-bold">{t("replacementAction")}</label>
+                          <label className="mb-1.5 block text-sm font-bold">{t("replacementAction")}</label>
                           <Select
                             value={replacementActionId?.toString() || ""}
                             onValueChange={(value) => setReplacementActionId(parseInt(value))}
@@ -971,20 +933,16 @@ export default function ManagePointsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              loading={isDeleting}
               onClick={handleDeleteAction}
               disabled={isDeleting || (deletingAction !== null && deletingAction.usage_count > 0 && !replacementActionId)}
               variant="danger"
             >
-              {isDeleting ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("deleting")}
-                </>
-              ) : deletingAction && deletingAction.usage_count > 0 ? (
+              {isDeleting ? t("deleting") : (deletingAction && deletingAction.usage_count > 0 ? (
                 t("deleteAndReassign", { count: deletingAction.usage_count })
               ) : (
                 t("delete")
-              )}
+              ))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -6,9 +6,10 @@ import { toast } from "sonner";
 
 import { FilterBar } from "@/components/filter-bar";
 import { RowsSkeleton } from "@/components/gdg";
-import { ListCard, ListEmpty } from "@/components/list-card";
 import { LoadError } from "@/components/projects/load-error";
 import { Switch } from "@/components/ui/switch";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useProjectEvents, useSetProjectIntake } from "@/hooks/use-projects";
 import { errorMessage } from "@/lib/api/errors";
 import { useFormatters } from "@/lib/format";
@@ -30,14 +31,14 @@ export function ProjectEvents() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-ink-2 max-w-[70ch] text-[15px] text-pretty">{t("events.intro")}</p>
-      <ListCard>
+      <Card as="div" flush>
         <FilterBar inCard search={search} onSearchChange={setSearch} searchPlaceholder={t("events.search")} />
         {query.isPending ? (
           <div className="px-4" aria-busy="true">
             <RowsSkeleton rows={5} />
           </div>
         ) : query.data.length === 0 ? (
-          <ListEmpty>{search.trim() ? t("events.noMatch") : t("events.empty")}</ListEmpty>
+          <EmptyState size={search.trim() ? "line" : "row"}>{search.trim() ? t("events.noMatch") : t("events.empty")}</EmptyState>
         ) : (
           <ul className="divide-line divide-y">
             {query.data.map((event) => {
@@ -83,7 +84,7 @@ export function ProjectEvents() {
             })}
           </ul>
         )}
-      </ListCard>
+      </Card>
     </div>
   );
 }

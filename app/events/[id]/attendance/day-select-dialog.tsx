@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 
 import {
   AlertDialog,
@@ -96,8 +95,8 @@ export function DaySelectDialog({
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>{tc("cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={handleConfirm} disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="animate-spin" />}
+          <AlertDialogAction loading={isSubmitting} onClick={handleConfirm} disabled={isSubmitting}>
+
             {t("markAttendance")}
           </AlertDialogAction>
         </AlertDialogFooter>

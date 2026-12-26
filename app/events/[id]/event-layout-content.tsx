@@ -13,13 +13,13 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useAccess } from "@/hooks/use-access";
 import { useOwedCertificatesOf, useReader } from "@/hooks/use-journeys";
 import { REQUEST_STEPS, journeyOfEvent, journeyOfRequest, stopped, type Step } from "@/lib/journey";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventProvider } from "@/contexts/event-context";
 import { useEvent } from "@/hooks/use-event";
 import { usePipelineRequest } from "@/hooks/use-pipeline";
 import { ApiRequestError } from "@/lib/api/errors";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** The steps with a page of the event's own. */
 const PATHS = { applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" } as const;
@@ -63,18 +63,18 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
 
   if (error || !event) {
     return (
-      <Empty className="min-h-[60vh]">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <CalendarX />
-          </EmptyMedia>
-          <EmptyTitle>{t("eventNotFound")}</EmptyTitle>
-          <EmptyDescription>{t("eventNotFoundDescription")}</EmptyDescription>
-        </EmptyHeader>
-        <Button asChild>
-          <Link href="/events">{t("goBackToEvents")}</Link>
-        </Button>
-      </Empty>
+      <EmptyState
+        size="page"
+        mood="lost"
+        title={t("eventNotFound")}
+        action={
+          <Button asChild>
+            <Link href="/events">{t("goBackToEvents")}</Link>
+          </Button>
+        }
+      >
+        {t("eventNotFoundDescription")}
+      </EmptyState>
     );
   }
 

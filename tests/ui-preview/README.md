@@ -49,6 +49,8 @@ fixtures, checks 44px targets on phones, and captures the open composer and draw
 node tests/ui-preview/shoot.mjs --routes /manage-emails --viewports phone,phone-small,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/mail-flow.mjs --out .preview-shots/mail/flow
 ```
 
+`--rows 0` (or 1, 2) cuts every list to its first rows, to see a page that is empty or nearly so.
+
 `--exercise <module>` runs that module's default export with
 `{ page, locale, theme, viewport, out }` before the final screenshot.
 

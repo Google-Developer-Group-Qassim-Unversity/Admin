@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Ellipsis, ExternalLink, Loader2, Mail, Trash2 } from "lucide-react";
+import { Ellipsis, ExternalLink, Mail, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { FieldHelp } from "@/components/field-help";
 import { IconTile } from "@/components/gdg";
 import { GoogleFormsIcon } from "@/lib/google-icons";
@@ -122,17 +123,14 @@ export function FormsCopyItem({
   const moreMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
+        <IconButton
+          label={t("moreActions")} size="sm" loading={isLoading && !showEmailInput}
           variant="outline"
-          size="icon-sm"
-          className="shrink-0"
+
           disabled={isLoading || disabled}
-          aria-label={t("moreActions")}
-          title={t("moreActions")}
         >
-          {isLoading && !showEmailInput ? <Loader2 className="animate-spin" /> : <Ellipsis />}
-        </Button>
+          <Ellipsis />
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {youHaveAccess && !requestingDifferentEmail ? (
@@ -191,21 +189,17 @@ export function FormsCopyItem({
               />
               <div className="flex items-center gap-2">
                 <Button
+                  loading={attachForm.isPending}
                   type="submit"
                   size="sm"
                   className="flex-1 sm:flex-none"
                   disabled={isLoading || disabled || !email.trim()}
                 >
-                  {attachForm.isPending ? (
-                    <>
-                      <Loader2 className="animate-spin" />
-                      {hasExistingForm ? t("requestingAccess") : t("creatingForm")}
-                    </>
-                  ) : hasExistingForm ? (
+                  {attachForm.isPending ? hasExistingForm ? t("requestingAccess") : t("creatingForm") : (hasExistingForm ? (
                     t("requestAccess")
                   ) : (
                     t("createForm")
-                  )}
+                  ))}
                 </Button>
                 {youHaveAccess && requestingDifferentEmail ? (
                   <Button

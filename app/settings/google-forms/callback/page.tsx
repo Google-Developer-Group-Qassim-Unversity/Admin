@@ -5,15 +5,17 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
 import { IconTile } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useApi } from "@/lib/api/client";
 import { ApiRequestError } from "@/lib/api/errors";
 import { isolate } from "@/lib/format";
+import { Spinner } from "@/components/ui/spinner";
 
 function mapExchangeError(error: unknown, t: ReturnType<typeof useTranslations<"settingsPage">>): string {
   if (error instanceof ApiRequestError) {
@@ -87,9 +89,9 @@ function GoogleFormsCallbackInner() {
 
   return (
     <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
-      <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
+      <PageHeader title={t("googleFormsCallbackTitle")} />
 
-      <div className="panel flex flex-col gap-5 px-5 py-6">
+      <Card as="div" className="flex flex-col gap-5 px-5 py-6">
         {errorMessage ? (
           <>
             <div className="flex items-start gap-3">
@@ -100,15 +102,8 @@ function GoogleFormsCallbackInner() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={handleTryAgain} disabled={retrying}>
-                {retrying ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-                    {t("googleFormsAuthConnecting")}
-                  </>
-                ) : (
-                  t("googleFormsCallbackTryAgain")
-                )}
+              <Button loading={retrying} type="button" onClick={handleTryAgain} disabled={retrying}>
+                {retrying ? t("googleFormsAuthConnecting") : t("googleFormsCallbackTryAgain")}
               </Button>
               <Button asChild variant="outline">
                 <Link href="/settings">{t("googleFormsCallbackBackToSettings")}</Link>
@@ -117,11 +112,11 @@ function GoogleFormsCallbackInner() {
           </>
         ) : (
           <div className="flex items-center gap-3 py-2">
-            <Loader2 className="text-ink-2 h-5 w-5 animate-spin motion-reduce:animate-none" />
+            <Spinner className="size-5" />
             <p className="text-[14px] font-medium">{t("googleFormsCallbackWorking")}</p>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -132,11 +127,11 @@ export default function GoogleFormsOAuthCallbackPage() {
     <Suspense
       fallback={
         <div className="mx-auto flex w-full lg:mx-0 max-w-[760px] flex-col gap-6">
-          <PageHeader title={t("googleFormsCallbackTitle")} description={t("googleFormsAuthDescription")} />
-          <div className="panel flex items-center gap-3 px-5 py-6">
-            <Loader2 className="text-ink-2 h-5 w-5 animate-spin motion-reduce:animate-none" />
+          <PageHeader title={t("googleFormsCallbackTitle")} />
+          <Card as="div" className="flex items-center gap-3 px-5 py-6">
+            <Spinner className="size-5" />
             <p className="text-[14px] font-medium">{t("googleFormsCallbackWorking")}</p>
-          </div>
+          </Card>
         </div>
       }
     >

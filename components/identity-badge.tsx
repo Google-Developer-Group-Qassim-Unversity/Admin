@@ -16,6 +16,7 @@ import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { useListFormat } from "@/lib/format";
 import type { MemberAccess } from "@/lib/permissions-types";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 
 /** Leader before VP before member: the role a person is best known by. */
 const ROLE_RANK: Record<string, number> = { leader: 0, vp: 1, member: 2 };
@@ -61,7 +62,7 @@ export function IdentityBadge() {
           type="button"
           aria-label={t("badge.open", { who: label })}
           className={cn(
-            "group focus-visible:outline-ring flex h-10 min-w-0 shrink items-center gap-2 rounded-lg ps-1.5 pe-2 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
+            "group focus-visible:outline-ring flex h-10 min-w-0 shrink items-center gap-2 rounded-lg ps-1.5 pe-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-11",
             "hover:bg-surface-2 aria-expanded:bg-surface-2",
           )}
         >
@@ -125,12 +126,12 @@ function AccessCard({
 
       <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4">
         {superAdmin ? (
-          <section className="bg-red-soft text-red-ink flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
+          <section className="bg-surface-2 flex flex-col gap-1.5 rounded-lg px-3.5 py-3">
             <p className="flex items-center gap-2 text-[14px] font-bold">
               <Crown className="size-4 shrink-0" aria-hidden="true" />
               {t("access.superAdminTitle")}
             </p>
-            <p className="text-[13px] leading-relaxed font-medium text-pretty">{t("access.superAdminBody")}</p>
+            <p className="text-ink-2 text-[13px] leading-relaxed text-pretty">{t("access.superAdminBody")}</p>
           </section>
         ) : null}
 
@@ -149,9 +150,9 @@ function AccessCard({
                     <bdi className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{name(d)}</bdi>
                     <span className="flex shrink-0 gap-1">
                       {[...d.roles].sort((a, b) => (ROLE_RANK[a] ?? 9) - (ROLE_RANK[b] ?? 9)).map((role) => (
-                        <span key={role} className="bg-surface-2 rounded-full px-2 py-1 text-[12px] leading-none font-bold">
+                        <Chip key={role} size="sm">
                           {tr(role)}
-                        </span>
+                        </Chip>
                       ))}
                     </span>
                   </li>

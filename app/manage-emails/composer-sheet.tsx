@@ -5,8 +5,7 @@ import { useUser } from "@clerk/nextjs";
 import {
   FlaskConical,
   LayoutTemplate,
-  Loader2,
-  Palette,
+    Palette,
   Paperclip,
   Send as SendIcon,
   Upload,
@@ -47,9 +46,10 @@ import { FieldHelp } from "@/components/field-help";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
+import { IconButton } from "@/components/ui/icon-button";
 import { useAccess } from "@/hooks/use-access";
 import {
   MAX_ATTACHMENT_FILES,
@@ -66,6 +66,7 @@ import { cn } from "@/lib/utils";
 import { formatSize, sanitizeHtml } from "./email-composer-utils";
 import { RecipientsField, toRecipientInput, type RecipientEntry } from "./recipients-field";
 import { ScaledEmailFrame } from "./scaled-email-frame";
+import { Spinner } from "@/components/ui/spinner";
 
 export type Audience = "members" | "people";
 
@@ -264,9 +265,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
     <Sheet open={open} onOpenChange={(open) => !open && requestClose()}>
       <SheetContent
         onCloseAutoFocus={onCloseAutoFocus}
-        side={locale === "ar" ? "left" : "right"}
         className="w-full! gap-0 sm:max-w-[min(1040px,100vw)]!"
-        closeLabel={tc("close")}
         onAnimationEnd={(event) => {
           if (event.target === event.currentTarget && event.currentTarget.dataset.state === "closed") finishClose();
         }}
@@ -281,7 +280,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           <section className="flex flex-col gap-3" aria-label={t("to")}>
             <div className="flex items-center gap-1"><span className="text-sm font-bold">{t("to")}</span>{help("audience", t("to"))}</div>
             {audiences.length > 1 && (
-              <SegmentedControl
+              <Toggle
                 label={t("to")}
                 value={audience}
                 onValueChange={(v) => setAudience(v as Audience)}
@@ -341,7 +340,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="flex min-h-11 items-center gap-1"><span className="text-sm font-bold">{t("order")}</span>{help("order", t("order"))}</div>
-                    <SegmentedControl label={t("order")} value={orderBy} onValueChange={(v) => setOrderBy(v as BlastOrderBy)} options={[
+                    <Toggle label={t("order")} value={orderBy} onValueChange={(v) => setOrderBy(v as BlastOrderBy)} options={[
                       { value: "activity", label: t("orderActivity") },
                       { value: "alphabetical", label: t("orderName") },
                     ]} disabled={busy} />
@@ -431,7 +430,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                 </DropdownMenu>
               </div>
               {/* Phone: write or preview. From lg the two sit side by side. */}
-              <SegmentedControl
+              <Toggle
                 label={t("body")}
                 value={view}
                 onValueChange={(v) => setView(v as "write" | "preview")}
@@ -476,16 +475,13 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                     <li key={a.url} className="bg-surface-2 flex min-h-11 items-center gap-2 rounded-lg ps-3 pe-1 text-sm font-bold">
                       <Paperclip className="size-4" aria-hidden="true" />
                       <bdi className="max-w-52 truncate">{a.filename}</bdi>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={tc("remove")}
+                      <IconButton
+                        label={tc("remove")} size="sm"
                         onClick={() => setCarried((prev) => prev.filter((x) => x.url !== a.url))}
                         disabled={busy}
                       >
                         <X />
-                      </Button>
+                      </IconButton>
                     </li>
                   ))}
                 </ul>
@@ -514,18 +510,15 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                       <FileUploadItemMetadata />
                       {entry.status === "error" && <span className="text-red-ink text-xs">{t("attachmentFailed")}</span>}
                       {entry.status === "uploading" && (
-                        <Loader2 className="text-ink-2 size-4 animate-spin motion-reduce:animate-none" />
+                        <Spinner />
                       )}
                       <FileUploadItemDelete asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={tc("remove")}
+                        <IconButton
+                          label={tc("remove")}
                           onClick={() => uploads.handleRemoveFile(entry.file)}
                         >
                           <X />
-                        </Button>
+                        </IconButton>
                       </FileUploadItemDelete>
                     </FileUploadItem>
                   ))}
@@ -546,24 +539,26 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
         <div className="bg-card border-line shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           {canBlast && myEmail && (
             <div className="flex items-center max-sm:flex-1"><Button
+              loading={test.isPending}
               type="button"
               variant="outline"
               onClick={() => void sendTest()}
               disabled={!hasMessage || attachmentsBlocked || test.isPending || busy}
               className="max-sm:flex-1"
             >
-              {test.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <FlaskConical />}
+              <FlaskConical />
               {t("test")}
             </Button>{help("test", t("test"))}</div>
           )}
           <Button
+            loading={busy}
             type="button"
             variant="default"
             onClick={() => setConfirmingSend(true)}
             disabled={!canSend}
             className="ms-auto max-sm:flex-1"
           >
-            {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <SendIcon className="rtl:-scale-x-100" />}
+            <SendIcon className="rtl:-scale-x-100" />
             {t("send", { count: total })}
           </Button>
         </div>

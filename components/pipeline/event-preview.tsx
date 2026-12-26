@@ -8,8 +8,7 @@ import {
   Clock,
   Gauge,
   ImageOff,
-  Loader2,
-  MapPin,
+    MapPin,
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,7 +17,8 @@ import { posterUrl, useEventDates } from "@/components/event-bits";
 import { FieldHelp } from "@/components/field-help";
 import { IconTile, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useUpdateRequestEvent } from "@/hooks/use-pipeline";
 import {
   EVENT_LEVELS,
@@ -33,6 +33,8 @@ import type {
   RequestEvent,
 } from "@/lib/pipeline-types";
 import { parseLocalDateTime } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Whether members get a meeting link: an online event, one with a link already,
@@ -101,7 +103,7 @@ export function EventSettings({
           canEdit ? (
             <span className="text-ink-3 flex items-center gap-1.5 text-[12.5px] font-medium">
               {save.isPending ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                <Spinner className="size-3.5" />
               ) : null}
               {save.isPending ? t("saving") : t("autosaves")}
             </span>
@@ -122,7 +124,7 @@ export function EventSettings({
           <span className="text-sm font-bold">{tl(level)}</span>
         ) : (
           <div className="w-full sm:w-auto sm:min-w-80">
-            <SegmentedControl
+            <Toggle
               label={t("level")}
               value={level}
               disabled={save.isPending}
@@ -160,7 +162,7 @@ export function EventSettings({
             </span>
           ) : (
             <div className="w-full sm:w-auto sm:min-w-80">
-              <SegmentedControl
+              <Toggle
                 label={tm("visibilityLabel")}
                 value={visibility}
                 disabled={save.isPending}
@@ -223,7 +225,7 @@ export function EventPreview({
         </StatePill>
       </div>
 
-      <article className="bg-card ring-line overflow-hidden rounded-xl ring-1">
+      <Card as="article" flush >
         <div className="bg-surface-2 relative aspect-[16/9] max-lg:aspect-[16/7]">
           {url ? (
             <Image
@@ -241,9 +243,7 @@ export function EventPreview({
           )}
         </div>
         <div className="flex flex-col gap-2.5 p-4">
-          <span className="bg-secondary text-ink-2 inline-flex h-6 items-center self-start rounded-full px-2 text-[12.5px] font-bold">
-            {tl(event.level)}
-          </span>
+          <Chip>{tl(event.level)}</Chip>
           <h4 className="text-[19px] leading-snug font-extrabold text-balance">
             <bdi>{event.name}</bdi>
           </h4>
@@ -272,7 +272,7 @@ export function EventPreview({
             ) : null}
           </dl>
         </div>
-      </article>
+      </Card>
 
       {event.status === "draft" ? (
         <p className="text-ink-3 text-[12.5px] text-pretty">{t("draftNote")}</p>

@@ -41,6 +41,7 @@ import ManageEmailsPage from "@/app/manage-emails/page";
 import MagazinesPage from "@/app/magazines/page";
 import ProjectsPage from "@/app/projects/page";
 import ProjectPage from "@/app/projects/[id]/page";
+import { ComponentsPage } from "@/app/components/components-page";
 import SettingsPage from "@/app/settings/page";
 import SemestersPage from "@/app/settings/semesters/page";
 import QRDisplayPage from "@/app/(minimal)/qr-display/page";
@@ -103,6 +104,7 @@ const ROUTES = [
   ["/magazines", MagazinesPage],
   ["/projects", ProjectsPage],
   ["/projects/:id", ProjectPage],
+  ["/components", ComponentsPage],
   ["/settings", SettingsPage],
   ["/settings/semesters", SemestersPage],
 ];

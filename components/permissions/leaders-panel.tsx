@@ -5,7 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
+import { FormActions } from "@/components/form-actions";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAssignments, usePermissionCatalogue, useSetDepartment, useSetShared } from "@/hooks/use-permissions";
@@ -44,22 +46,19 @@ export function LeadersPanel() {
         <p className="text-ink-2 mt-1 max-w-[70ch] text-[15px]">{t("hint")}</p>
       </div>
 
-      <div className="bg-surface-3 dark:bg-surface-2 flex flex-wrap gap-0.5 rounded-2xl p-1" role="radiogroup" aria-label={t("pickTarget")}>
-        <TargetChip active={target === "all"} onClick={() => setTarget("all")} count={shared.size}>
-          {t("everyDepartment")}
-        </TargetChip>
-        {departments.map((d) => (
-          <TargetChip
-            key={d.department_id}
-            active={target === d.department_id}
-            onClick={() => setTarget(d.department_id)}
-            count={extras(d.permissions).length}
-            plus
-          >
-            {name(d)}
-          </TargetChip>
-        ))}
-      </div>
+      <Select value={String(target)} onValueChange={(value) => setTarget(value === "all" ? "all" : Number(value))}>
+        <SelectTrigger aria-label={t("pickTarget")} className="w-full sm:w-80">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{t("everyDepartment")}</SelectItem>
+          {departments.map((d) => (
+            <SelectItem key={d.department_id} value={String(d.department_id)}>
+              {name(d)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <p className="bg-blue-soft text-blue-ink rounded-lg px-3.5 py-3 text-sm font-medium">
         {department
@@ -80,43 +79,6 @@ export function LeadersPanel() {
         departmentName={department ? name(department) : null}
       />
     </section>
-  );
-}
-
-function TargetChip({
-  active,
-  onClick,
-  count,
-  plus = false,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  count: number;
-  plus?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={active}
-      onClick={onClick}
-      className={cn(
-        "flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        active ? "bg-card dark:bg-surface-3 text-foreground" : "text-ink-2 hover:text-foreground",
-      )}
-    >
-      {children}
-      <span
-        className={cn(
-          "grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-xs tabular-nums",
-          active ? "bg-surface-2 text-ink-2" : "bg-card text-ink-2",
-        )}
-      >
-        {plus ? `+${count}` : count}
-      </span>
-    </button>
   );
 }
 
@@ -185,7 +147,7 @@ function PermissionChecklist({
                     key={p.key}
                     className={cn(
                       "flex min-h-12 items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm",
-                      locked ? "bg-surface-2" : "bg-card ring-line hover:ring-line-strong cursor-pointer ring-1 has-[[data-state=checked]]:ring-foreground",
+                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong has-[[data-state=checked]]:border-blue has-[[data-state=checked]]:bg-blue-soft/40 cursor-pointer border transition-colors",
                     )}
                   >
                     <Checkbox
@@ -216,23 +178,17 @@ function PermissionChecklist({
           </fieldset>
         ),
       )}
-      {/* Takes the tab bar's place on a phone only while there is something to save. */}
-      <div
-        data-action-bar={dirty ? "" : undefined}
-        className={cn(
-          !dirty && "hidden",
-          "bg-card border-line sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t px-4 py-3 sm:mx-0 sm:rounded-b-lg md:max-lg:bottom-24",
-        )}
-      >
-        <Button onClick={onSave} disabled={!dirty || pending}>
-          {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
-        </Button>
-        {dirty ? (
-          <Button variant="ghost" onClick={() => setChosen(new Set(initial))} disabled={pending}>
+      {/* Takes the tab bar's place on a phone, only while there is something to save. */}
+      {dirty ? (
+        <FormActions>
+          <Button variant="outline" onClick={() => setChosen(new Set(initial))} disabled={pending}>
             {t("discard")}
           </Button>
-        ) : null}
-      </div>
+          <Button onClick={onSave} loading={pending}>
+            {departmentName ? t("saveDepartment", { department: isolate(departmentName) }) : t("saveShared")}
+          </Button>
+        </FormActions>
+      ) : null}
     </div>
   );
 }

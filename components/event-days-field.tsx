@@ -4,93 +4,22 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { addDays, endOfMonth, format, isSameDay, set, startOfDay, startOfMonth } from "date-fns";
 import { ar, enGB } from "date-fns/locale";
-import { CalendarIcon, ClockIcon, Plus, X } from "lucide-react";
+import { CalendarIcon, Plus, X } from "lucide-react";
 
 import { usePipelineCalendar } from "@/hooks/use-pipeline";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { TimeSelect } from "@/components/ui/time-select";
+import { IconButton } from "@/components/ui/icon-button";
+import { PickerField } from "@/components/ui/picker-field";
 
 /** One day of the event as the form holds it. `id` is a saved day: it keeps its attendance when it moves. */
 export type EventDayDraft = { id?: string; start: Date; end: Date };
 
-/** Granularity of the time dropdown. */
-const TIME_STEP_MINUTES = 15;
-
-/**
- * Every step of the day as "HH:mm", plus `current` when it falls between steps
- * so an event saved at 10:07 still shows its own time instead of snapping.
- */
-function buildTimeOptions(current: string): string[] {
-  const options: string[] = [];
-  for (let minutes = 0; minutes < 24 * 60; minutes += TIME_STEP_MINUTES) {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    options.push(
-      `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`
-    );
-  }
-
-  if (!options.includes(current)) {
-    options.push(current);
-    options.sort();
-  }
-
-  return options;
-}
-
 /** date-fns locale for the reader's language: Arabic or English month and AM/PM words, Western digits. */
 function useDateFnsLocale() {
   return useLocale() === "ar" ? ar : enGB;
-}
-
-/** "14:30" -> "2:30 PM" / "2:30 م", matching the format used in the trigger label. */
-function formatTimeLabel(time: string, locale: typeof enGB): string {
-  const [hours, mins] = time.split(":").map(Number);
-  return format(set(new Date(), { hours, minutes: mins }), "h:mm a", { locale });
-}
-
-function TimeSelect({
-  value,
-  onChange,
-  label,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-}) {
-  const options = React.useMemo(() => buildTimeOptions(value), [value]);
-  const dateLocale = useDateFnsLocale();
-
-  return (
-          <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label} className="w-full justify-between font-medium tabular-nums">
-          <span className="flex items-center gap-2">
-            <ClockIcon className="size-3.5 shrink-0 text-ink-2 max-[380px]:hidden" />
-            <SelectValue />
-          </span>
-        </SelectTrigger>
-        <SelectContent
-          className="max-h-60"
-          // Match the trigger instead of the wider default, so the list does
-          // not hang off the side of the field it belongs to.
-          style={{ minWidth: "var(--radix-select-trigger-width)" }}
-        >
-          {options.map((option) => (
-            <SelectItem key={option} value={option} className="tabular-nums">
-              {formatTimeLabel(option, dateLocale)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-  );
 }
 
 /** `date` with the hour and minute of `time`. */
@@ -120,6 +49,7 @@ function DayCalendar({ day, others, onPick }: { day: Date; others: Date[]; onPic
   return (
     <>
       <Calendar
+        autoFocus
         mode="single"
         required
         selected={day}
@@ -180,15 +110,13 @@ export function EventDaysField({
             >
               <Popover open={openRow === index} onOpenChange={(open) => setOpenRow(open ? index : null)}>
                 <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="field"
+                  <PickerField
+                    icon={CalendarIcon}
                     aria-label={t("date", { number: index + 1, date: format(day.start, "EEEE d MMMM", { locale: dateLocale }) })}
-                    className="w-full min-w-0 justify-start text-start font-medium max-sm:col-span-2"
+                    className="max-sm:col-span-2"
                   >
-                    <CalendarIcon className="text-ink-2 shrink-0" />
-                    <span className="min-w-0 truncate">{format(day.start, "EEEE d MMMM", { locale: dateLocale })}</span>
-                  </Button>
+                    {format(day.start, "EEEE d MMMM", { locale: dateLocale })}
+                  </PickerField>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start" collisionPadding={16}>
                   <DayCalendar
@@ -202,17 +130,14 @@ export function EventDaysField({
                   />
                 </PopoverContent>
               </Popover>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
+              <IconButton
+                label={t("remove", { number: index + 1 })}
                 className="text-ink-2 sm:order-last"
                 disabled={value.length === 1}
-                aria-label={t("remove", { number: index + 1 })}
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
               >
                 <X />
-              </Button>
+              </IconButton>
               <TimeSelect label={t("from")} value={format(day.start, "HH:mm")} onChange={(time) => setTime(index, "start", time)} />
               <TimeSelect label={t("to")} value={format(day.end, "HH:mm")} onChange={(time) => setTime(index, "end", time)} />
               {overnight ? <p className="text-ink-2 col-span-full text-[14px]">{t("overnight")}</p> : null}

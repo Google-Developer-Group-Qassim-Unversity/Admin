@@ -1,15 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Star, X } from "lucide-react";
+import { Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
-import { MemberDetailsTrigger, memberInitials } from "@/components/member-details";
+import { MemberAvatar } from "@/components/member-avatar";
+import { MemberDetailsTrigger } from "@/components/member-details";
 import { RecommendMemberDialog } from "@/components/responses-tab-components/recommend-member-dialog";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useEventRecommendations, useRemoveRecommendation } from "@/hooks/use-recommendations";
 import { errorMessage } from "@/lib/api/errors";
@@ -71,16 +73,14 @@ export function EventRecommendationsSection({ event, applied }: { event: Event; 
       ) : items.length === 0 ? (
         <p className="text-ink-2 max-w-[60ch] text-[14px] text-pretty">{t("crossDepartmentHint")}</p>
       ) : (
-        <ListCard>
+        <Card as="div" flush>
           <ul>
             {items.map((rec) => {
               const isMine = canRecommend && access?.member_id != null && rec.recommended_by_id === access.member_id;
               const isRemoving = remove.isPending && remove.variables === rec.member_id;
               return (
                 <li key={rec.id} className="border-line flex items-center gap-3 border-b px-4 py-3 last:border-b-0">
-                  <span aria-hidden="true" className="bg-yellow-soft text-yellow-ink grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold">
-                    {memberInitials(rec.member_name)}
-                  </span>
+                  <MemberAvatar name={rec.member_name} tone="yellow" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[16px] font-bold">
                       <MemberDetailsTrigger member={{ id: rec.member_id, name: rec.member_name }} />
@@ -93,23 +93,20 @@ export function EventRecommendationsSection({ event, applied }: { event: Event; 
                     <p className="text-ink-2 text-[13px]">{t("recommendedBy", { name: rec.recommended_by_name, when: ago(rec.created_at) })}</p>
                   </div>
                   {isMine ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
+                    <IconButton
+                      label={t("removeMyRecommendationAria", { name: rec.member_name })} loading={isRemoving}
                       disabled={isRemoving}
-                      aria-label={t("removeMyRecommendationAria", { name: rec.member_name })}
                       onClick={() => void handleRemove(rec)}
-                      className="text-ink-2 shrink-0"
+                      className="text-ink-2"
                     >
-                      {isRemoving ? <Loader2 className="animate-spin" /> : <X />}
-                    </Button>
+                      <X />
+                    </IconButton>
                   ) : null}
                 </li>
               );
             })}
           </ul>
-        </ListCard>
+        </Card>
       )}
 
       {canPickMember && (

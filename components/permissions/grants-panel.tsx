@@ -5,14 +5,15 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
-import { EmptyLine, SectionHead } from "@/components/gdg";
+import { SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Combobox } from "@/components/ui/combobox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAssignments, useDepartmentGrants, useGrant, usePermissionLabel, useRevoke } from "@/hooks/use-permissions";
 import type { Perm } from "@/lib/access";
@@ -104,7 +105,7 @@ function DepartmentGrantsView({
 
   return (
     <>
-      <FloodCard tone="blue" aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
+      <Card lit aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
         <div>
           <h2 id="give-permission" className="text-[22px] leading-tight font-black sm:text-[26px]">{t("title")}</h2>
           <p className="text-ink-2 mt-1 text-[16px] font-medium">{t("hint")}</p>
@@ -113,8 +114,7 @@ function DepartmentGrantsView({
           <p className="text-[16px]">{t("noMembers")}</p>
         ) : (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <Combobox
-              label={t("pickMember")}
+            <Combobox label={t("pickMember")}
               placeholder={t("pickMember")}
               searchPlaceholder={t("searchMember")}
               emptyMessage={t("noMatch")}
@@ -123,8 +123,7 @@ function DepartmentGrantsView({
               onChange={setMemberId}
               className="sm:flex-1"
             />
-            <Combobox
-              label={t("pickPermission")}
+            <Combobox label={t("pickPermission")}
               placeholder={t("pickPermission")}
               searchPlaceholder={t("searchPermission")}
               emptyMessage={t("noMatch")}
@@ -139,12 +138,12 @@ function DepartmentGrantsView({
             </Button>
           </div>
         )}
-      </FloodCard>
+      </Card>
 
-      <section aria-labelledby="have-extras" className="panel">
+      <Card aria-labelledby="have-extras" >
         <SectionHead id="have-extras" title={t("listTitle")} />
         {data.grants.length === 0 ? (
-          <EmptyLine>{t("noGrants")}</EmptyLine>
+          <EmptyState>{t("noGrants")}</EmptyState>
         ) : (
           <ul className="flex flex-col">
             {data.grants.map((row) => (
@@ -156,7 +155,7 @@ function DepartmentGrantsView({
           <Switch checked={history} onCheckedChange={onHistory} />
           {t("showHistory")}
         </label>
-      </section>
+      </Card>
     </>
   );
 }

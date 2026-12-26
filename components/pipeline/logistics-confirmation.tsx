@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarCheck, CircleCheck, ExternalLink, Info, Loader2 } from "lucide-react";
+import { CalendarCheck, CircleCheck, ExternalLink, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { StateCard, CardPanel, Fact, StateDot, SectionHead } from "@/components/gdg";
@@ -15,8 +15,10 @@ import { isBookable, useFormatDays, useFormatTimeRange } from "@/components/pipe
 import { DatesField, modesFor } from "@/components/pipeline/dates-field";
 import { FieldChangedTag, TaskChangeDiff } from "@/components/pipeline/task-change-diff";
 import { Button } from "@/components/ui/button";
+import { TimeSelect } from "@/components/ui/time-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { pipelineKeys, useCompleteTask, useGenerateMeet, useSaveDeliverable } from "@/hooks/use-pipeline";
 import {
@@ -31,6 +33,7 @@ import {
 } from "@/lib/pipeline-types";
 import { intlLocale, isolate } from "@/lib/format";
 import { isOfficialAllOnlineConflict } from "@/lib/official-event";
+import { Spinner } from "@/components/ui/spinner";
 
 const hhmm = (time: string | null | undefined) => time?.slice(0, 5) ?? "";
 
@@ -182,7 +185,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
           </StateCard>
         )}
 
-        <div className="bg-card ring-line flex flex-col gap-6 rounded-xl p-4 ring-1 sm:p-6">
+        <Card as="div" className="flex flex-col gap-6 p-4 sm:p-6">
           <FormSection title={t("sections.when")}>
             <Field label={t("summary.dates")} name="confirm.start_date">
               {/* Only the first or only the last day moving is said on its own. */}
@@ -248,11 +251,11 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
             <div className="grid grid-cols-2 gap-4 md:max-w-md">
               <Field label={td("startTime")} name="confirm.daily_start_time">
                 <FieldChangedTag change={lastChange} field="daily_start_time" />
-                <Input type="time" value={hhmm(form.daily_start_time)} onChange={(e) => set("daily_start_time", e.target.value || null)} />
+                <TimeSelect label={td("startTime")} value={hhmm(form.daily_start_time)} onChange={(time) => set("daily_start_time", time)} />
               </Field>
               <Field label={td("endTime")} name="confirm.daily_end_time">
                 <FieldChangedTag change={lastChange} field="daily_end_time" />
-                <Input type="time" value={hhmm(form.daily_end_time)} onChange={(e) => set("daily_end_time", e.target.value || null)} />
+                <TimeSelect label={td("endTime")} value={hhmm(form.daily_end_time)} onChange={(time) => set("daily_end_time", time)} />
               </Field>
             </div>
             {timeChanged && request.details.daily_start_time ? (
@@ -304,9 +307,9 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
                       type="button"
                       onClick={onGenerateMeet}
                       disabled={!canGenerate}
-                      className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] outline-none transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
+                      className="focus-visible:outline-ring inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-white ps-3 pe-3.5 text-[14px] font-bold text-black shadow-[0_0_0_1px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.08)] transition-[box-shadow,transform,opacity] enabled:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.22),var(--shadow-lift)] enabled:active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55"
                     >
-                      {generateMeet.isPending ? <Loader2 className="size-[18px] animate-spin text-black/55" /> : <MeetMark />}
+                      {generateMeet.isPending ? <Spinner className="size-[18px] text-black/55" /> : <MeetMark />}
                       {form.meet_event_id ? t("regenerateMeet") : t("generateMeet")}
                     </button>
                   ) : null}
@@ -378,7 +381,7 @@ function ConfirmationForm({ request, me }: { request: EventRequestDetail; me: Pi
               {behalf ? t("buttonFor") : t("button")}
             </Button>
           </div>
-        </div>
+        </Card>
       </section>
     </MissingProvider>
   );

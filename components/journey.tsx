@@ -7,7 +7,7 @@ import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
 
 import { Poster } from "@/components/event-bits";
 import { RowLine, STEP_ICON } from "@/components/event-line";
-import { FloodCard } from "@/components/flood-card";
+import { FloodCard, LoopArt, LoopArtWide } from "@/components/flood-card";
 import { Button } from "@/components/ui/button";
 import { daysText } from "@/lib/days";
 import { intlLocale, isolate, useListFormat, useTimeAgo } from "@/lib/format";
@@ -150,8 +150,10 @@ export function JourneyHero({ journey: j }: { journey: Journey }) {
   const t = useTranslations("home");
   const Icon = STEP_ICON[stepNow(j.line) ?? "wrap"];
   return (
-    <FloodCard tone={j.tone} aria-labelledby="your-turn" className="flex @min-[640px]:min-h-[290px]">
-      <div className="flex min-w-0 flex-1 flex-col p-5 @min-[640px]:p-8">
+    <FloodCard tone={j.tone} aria-labelledby="your-turn" className="flex h-full flex-col @min-[640px]:min-h-[290px]">
+      <LoopArt className="absolute inset-y-0 end-0 -z-10 h-full w-[260px] @max-[640px]:hidden" />
+      <LoopArtWide className="-mb-3 h-[100px] w-full @min-[640px]:hidden" />
+      <div className="flex min-w-0 flex-1 flex-col p-5 @min-[640px]:max-w-[calc(100%-230px)] @min-[640px]:p-8">
         <h2 id="your-turn" className="text-ink-2 flex items-center gap-2 text-[15px] font-bold">
           <span className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-full">
             <Icon className="size-4" strokeWidth={2.4} aria-hidden="true" />
@@ -183,9 +185,6 @@ export function JourneyHero({ journey: j }: { journey: Journey }) {
           </Button>
         </div>
       </div>
-      <div className="shrink-0 self-start pe-8 pt-8 @max-[640px]:hidden">
-        <Poster src={j.image} seed={j.departmentId} sizes="190px" className="w-[182px] rounded-2xl" />
-      </div>
     </FloodCard>
   );
 }
@@ -194,11 +193,11 @@ export function JourneyHero({ journey: j }: { journey: Journey }) {
 export function JourneyChip({ journey: j }: { journey: Journey }) {
   const words = useJourneyWords();
   return (
-    <li className="group bg-card border-line has-[a:hover]:border-line-strong relative flex min-h-[86px] flex-1 items-center gap-3.5 rounded-2xl border p-3.5 transition-colors">
+    <li className="group bg-card border-line has-[a:hover]:border-line-strong relative flex min-h-[86px] flex-1 items-center gap-3.5 rounded-xl border p-3.5 shadow-[var(--e1)] transition-[box-shadow,border-color] duration-200 has-[a:hover]:shadow-[var(--e2)]">
       <Poster src={j.image} seed={j.departmentId} sizes="56px" className="w-12 rounded-[12px]" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h3 className="cut-name line-clamp-1 text-[17px] leading-snug font-extrabold">
-          <Link href={j.action?.href ?? j.href} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2">
+          <Link href={j.action?.href ?? j.href} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2">
             <bdi>{words.title(j)}</bdi>
           </Link>
         </h3>

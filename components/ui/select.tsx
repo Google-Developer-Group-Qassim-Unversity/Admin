@@ -3,8 +3,15 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
 
+import { FLOAT, FLOAT_ITEM, PICKER, PICKER_ARROW } from "@/components/ui/styles"
 import { cn } from "@/lib/utils"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon, CheckIcon, ChevronUpIcon, LoaderCircle } from "lucide-react"
+
+/**
+ * One choice out of a known list. Under about five short choices that fit the
+ * line, use a `Toggle`; past about ten, or when people will type what they
+ * want, a `Combobox`. Both look like this one.
+ */
 
 function Select({
   ...props
@@ -28,33 +35,50 @@ function SelectGroup({
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  // Options are often content (a department's Arabic name in the English UI),
-  // so the shown value takes the direction of its own text.
-  return <SelectPrimitive.Value data-slot="select-value" dir="auto" {...props} />
+  return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
 function SelectTrigger({
   className,
   size = "default",
+  label,
+  loading = false,
+  disabled,
   children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default"
+  /** What the choice is about, said before it: a filter that only shows "الكل" says nothing. */
+  label?: string
+  /** Its list is still on the way. */
+  loading?: boolean
 }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
       className={cn(
-        "border-input data-placeholder:text-ink-3 bg-card hover:border-ink-3 focus-visible:border-blue focus-visible:ring-blue-soft aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 gap-1.5 rounded-lg border py-2 pe-3 ps-3.5 text-base md:text-[15px] transition-[color,box-shadow] focus-visible:ring-4 aria-invalid:ring-3 data-[size=default]:h-11 data-[size=sm]:h-10 pointer-coarse:data-[size=sm]:h-11 *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*='size-'])]:size-4 flex min-w-0 max-w-full w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        PICKER,
+        "w-fit whitespace-nowrap data-placeholder:text-ink-3 data-placeholder:font-normal",
+        "h-11 data-[size=sm]:h-9 data-[size=sm]:rounded-md data-[size=sm]:text-[14px] pointer-coarse:data-[size=sm]:h-11",
+        "*:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:truncate",
+        // Options are often content ("Fall 2026" on an Arabic page): each reads in its own direction, and still starts where the page does.
+        "*:data-[slot=select-value]:cut-name",
         className
       )}
       {...props}
     >
+      {label ? <span className="text-ink-3 shrink-0 font-normal">{label}</span> : null}
       {children}
-      <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="text-muted-foreground size-4 pointer-events-none" />
-      </SelectPrimitive.Icon>
+      {loading ? (
+        <LoaderCircle className="text-ink-3 size-4 shrink-0 animate-spin" aria-hidden="true" />
+      ) : (
+        <SelectPrimitive.Icon asChild>
+          <ChevronDownIcon className={PICKER_ARROW} />
+        </SelectPrimitive.Icon>
+      )}
     </SelectPrimitive.Trigger>
   )
 }
@@ -62,35 +86,28 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "popper",
   align = "start",
+  sideOffset = 6,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Content>, "position">) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
-        data-align-trigger={position === "item-aligned"}
-        className={cn(
-                                  "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-line min-w-36 rounded-2xl p-1 shadow-[var(--shadow-float)] ring-1 duration-150 ease-out motion-reduce:animate-none! relative z-50 max-h-(--radix-select-content-available-height) origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
-                                  position === "popper" &&
-                                    "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-                                  className
-                                )}
-        position={position}
+        position="popper"
         align={align}
+        sideOffset={sideOffset}
+        collisionPadding={12}
+        className={cn(
+          FLOAT,
+          // At least as wide as its field, never wider than reads well: a long name wraps instead of being cut.
+          "max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[max(9rem,var(--radix-select-trigger-width))] max-w-[max(22rem,var(--radix-select-trigger-width))] origin-(--radix-select-content-transform-origin) overflow-hidden",
+          className
+        )}
         {...props}
       >
         <SelectScrollUpButton />
-        <SelectPrimitive.Viewport
-          data-position={position}
-          className={cn(
-            "data-[position=popper]:h-(--radix-select-trigger-height) data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)",
-            position === "popper" && ""
-          )}
-        >
-          {children}
-        </SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport className="flex scroll-py-1.5 flex-col gap-0.5 p-1.5">{children}</SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
@@ -104,7 +121,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("text-muted-foreground px-2 py-1.5 text-xs", className)}
+      className={cn("text-ink-3 px-3 pt-2 pb-1 text-[13px] font-bold", className)}
       {...props}
     />
   )
@@ -113,23 +130,37 @@ function SelectLabel({
 function SelectItem({
   className,
   children,
+  hint,
+  icon,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+  /** A quieter line under the choice, only in the list. */
+  hint?: React.ReactNode
+  /** Before the choice, only in the list. */
+  icon?: React.ReactNode
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "focus:bg-muted focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground gap-2 rounded-lg min-h-11 py-2 pe-8 ps-3 text-[15px] [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        FLOAT_ITEM,
+        "data-highlighted:bg-surface-2 data-[state=checked]:bg-blue-soft/70 data-[state=checked]:data-highlighted:bg-blue-soft data-[state=checked]:font-bold",
+        "data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
+      {icon}
+      <span className="flex min-w-0 flex-1 flex-col *:cut-name">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        {hint ? <span className="text-ink-2 text-[13px] font-normal">{hint}</span> : null}
+      </span>
+      {/* Its place is always kept, so the words don't move when the choice does. */}
+      <span className="grid size-4 shrink-0 place-items-center">
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="pointer-events-none" />
+          <CheckIcon className="text-blue" strokeWidth={3} />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText dir="auto">{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }
@@ -141,7 +172,7 @@ function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("bg-border -mx-1 my-1 h-px pointer-events-none", className)}
+      className={cn("bg-line pointer-events-none mx-1.5 my-1 h-px", className)}
       {...props}
     />
   )
@@ -154,7 +185,7 @@ function SelectScrollUpButton({
   return (
     <SelectPrimitive.ScrollUpButton
       data-slot="select-scroll-up-button"
-      className={cn("bg-popover z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4", className)}
+      className={cn("text-ink-3 flex h-7 cursor-default items-center justify-center [&_svg]:size-4", className)}
       {...props}
     >
       <ChevronUpIcon
@@ -170,7 +201,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownButton
       data-slot="select-scroll-down-button"
-      className={cn("bg-popover z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4", className)}
+      className={cn("text-ink-3 flex h-7 cursor-default items-center justify-center [&_svg]:size-4", className)}
       {...props}
     >
       <ChevronDownIcon

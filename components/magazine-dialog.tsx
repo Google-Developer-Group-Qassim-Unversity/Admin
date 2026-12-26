@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, FileUp, Loader2 } from "lucide-react";
+import { AlertCircle, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -16,11 +16,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import type { MagazineUpload } from "@/hooks/use-magazine-upload";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -114,15 +115,7 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !save.isPending && onClose()}>
-      <DialogContent
-        closeLabel={tc("close")}
-        className="sm:max-h-[92dvh] sm:max-w-2xl sm:overflow-y-auto"
-        // Typing the title is the first thing left to do once the PDF is on its way.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          if (!magazine) document.getElementById("magazine-title")?.focus();
-        }}
-      >
+      <DialogContent className="sm:max-h-[92dvh] sm:max-w-2xl sm:overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{magazine ? t("editTitle") : t("addTitle")}</DialogTitle>
           <DialogDescription className="flex flex-wrap items-center gap-x-2">
@@ -131,7 +124,7 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
               type="button"
               onClick={onPickFile}
               disabled={save.isPending}
-              className="text-blue-ink focus-visible:outline-ring min-h-11 rounded-sm font-bold underline-offset-4 outline-none hover:underline focus-visible:outline-2 sm:min-h-0"
+              className="text-blue-ink focus-visible:outline-ring min-h-11 rounded-sm font-bold underline-offset-4 hover:underline focus-visible:outline-2 sm:min-h-0"
             >
               {uploadName || file ? t("changePdf") : t("replaceWithPdf")}
             </button>
@@ -177,13 +170,13 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="magazine-date">{t("fields.publishDate")}</Label>
-                <Input
+                <DateField
                   id="magazine-date"
-                  type="date"
+                  years
                   value={form.publish_date}
-                  onChange={(event) => set({ publish_date: event.target.value })}
+                  onValueChange={(publish_date) => set({ publish_date })}
                   disabled={save.isPending}
-                  aria-invalid={errors.includes("publish_date")}
+                  invalid={errors.includes("publish_date")}
                   aria-describedby={errors.includes("publish_date") ? "magazine-date-error" : undefined}
                 />
                 {errors.includes("publish_date") ? (
@@ -240,8 +233,8 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
             <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
               {tc("cancel")}
             </Button>
-            <Button type="submit" disabled={save.isPending || !settled}>
-              {save.isPending ? <Loader2 className="animate-spin" /> : null}
+            <Button loading={save.isPending} type="submit" disabled={save.isPending || !settled}>
+
               {magazine ? tc("save") : form.is_hidden ? t("saveHidden") : t("publish")}
             </Button>
           </DialogFooter>
@@ -309,7 +302,7 @@ function CoverPicker({
 }) {
   const t = useTranslations("magazinesPage");
   return (
-    <fieldset className="min-w-0" disabled={disabled}>
+    <fieldset disabled={disabled}>
       <legend className="mb-1.5 text-sm font-bold">{t("pickCover")}</legend>
       {/* The padding leaves room for the chosen page's outline, which scrolling would clip. */}
       <div className="-mx-1.5 flex gap-2.5 overflow-x-auto p-1.5">
@@ -370,7 +363,7 @@ function DirectionPicker({
       </div>
       <div className="grid min-w-0 flex-1 gap-1.5">
         <p className="text-sm font-bold">{t("label")}</p>
-        <SegmentedControl
+        <Toggle
           label={t("label")}
           value={value}
           onValueChange={(next) => onChange(next as MagazineDirection)}

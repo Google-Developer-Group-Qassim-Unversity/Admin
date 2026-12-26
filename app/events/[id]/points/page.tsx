@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Loader2, Minus, Plus, RotateCcw } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { RowsSkeleton, SectionHead } from "@/components/gdg";
 import { GivePointsSheet } from "@/components/points/give-points-sheet";
 import { LogRow, useLogRows } from "@/components/points/points-log";
@@ -60,7 +62,7 @@ function ExtraPoints({ event }: { event: Pick<Event, "id" | "name" | "start_date
   const loading = bonuses.isPending || options.departments.isPending || options.actions.isPending;
 
   return (
-    <section className="panel flex flex-col gap-3" aria-labelledby="extra-points-title">
+    <Card className="flex flex-col gap-3" aria-labelledby="extra-points-title">
       <SectionHead
         id="extra-points-title"
         title={t("title")}
@@ -93,7 +95,7 @@ function ExtraPoints({ event }: { event: Pick<Event, "id" | "name" | "start_date
         bonusId={sheet?.bonusId ?? null}
         lockedEvent={sheet?.bonusId ? null : event}
       />
-    </section>
+    </Card>
   );
 }
 
@@ -151,8 +153,8 @@ function PointsForm({ eventId, initial }: { eventId: number; initial: EventPoint
           <Button type="button" variant="ghost" onClick={() => setValue({ student: total(saved.student), department: total(saved.department) })} disabled={mutation.isPending}>
             {t("undo")}
           </Button>
-          <Button type="submit" disabled={invalid || mutation.isPending}>
-            {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
+          <Button loading={mutation.isPending} type="submit" disabled={invalid || mutation.isPending}>
+
             {t("save")}
           </Button>
         </FormActions>
@@ -174,15 +176,15 @@ function RolePoints({ role, points, value, onChange, disabled }: {
   const base = value ?? points.default_points;
   const step = (by: number) => onChange(Math.min(MAX, base < 0 ? base + by : Math.max(0, base + by)));
   return (
-    <section className="panel flex flex-col gap-4" aria-labelledby={`${role}-points-title`}>
+    <Card className="flex flex-col gap-4" aria-labelledby={`${role}-points-title`}>
       <div>
         <h2 id={`${role}-points-title`} className="text-[19px] font-extrabold">{t(`${role}.title`)}</h2>
         <p className="text-ink-2 text-[15px]">{t(`${role}.hint`)}</p>
       </div>
       <div dir="ltr" className="flex items-center gap-2">
-        <Button type="button" variant="outline" size="icon" className="size-12 shrink-0" onClick={() => step(-1)} disabled={disabled || base === 0} aria-label={t("minus")}>
+        <IconButton label={t("minus")} variant="outline" className="size-12" onClick={() => step(-1)} disabled={disabled || base === 0}>
           <Minus />
-        </Button>
+        </IconButton>
         <input
           type="text"
           inputMode="numeric"
@@ -196,12 +198,12 @@ function RolePoints({ role, points, value, onChange, disabled }: {
             onChange(digits === "" ? null : Math.min(MAX, Number(digits)));
           }}
           data-testid={`${role}-total`}
-          className="tabular focus-visible:outline-ring h-16 min-w-0 flex-1 rounded-2xl bg-transparent text-center text-[52px] leading-none font-black outline-none focus-visible:outline-2"
+          className="tabular focus-visible:outline-ring hover:bg-surface-2 h-16 min-w-0 flex-1 rounded-xl bg-transparent transition-colors text-center text-[52px] leading-none font-black focus-visible:outline-2"
         />
         {[1, 5].map((by) => (
-          <Button key={by} type="button" variant="outline" size="icon" className="tabular size-12 shrink-0 text-[17px] font-extrabold" onClick={() => step(by)} disabled={disabled} aria-label={t("plus", { by })}>
+          <IconButton label={t("plus", { by })} key={by} variant="outline" className="tabular size-12 text-[17px] font-extrabold" onClick={() => step(by)} disabled={disabled}>
             +{by}
-          </Button>
+          </IconButton>
         ))}
       </div>
       <div className="text-ink-2 border-line flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-3 text-[15px]">
@@ -215,6 +217,6 @@ function RolePoints({ role, points, value, onChange, disabled }: {
           <span>{t("usual", { points: points.default_points })}</span>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

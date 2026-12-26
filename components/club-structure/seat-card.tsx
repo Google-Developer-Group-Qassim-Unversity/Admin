@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ClubMemberPicker } from "@/components/club-structure/member-picker";
 import { ConfirmChange } from "@/components/club-structure/confirm-change";
-import { MemberAvatar } from "@/components/club-structure/shared";
+
+import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { useClubMutation } from "@/hooks/use-club-structure";
 import type { ClubMember, ClubRoleKey } from "@/lib/club-structure-types";

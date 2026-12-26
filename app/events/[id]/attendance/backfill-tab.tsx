@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Loader2, Upload, CheckCircle } from "lucide-react";
+import { ExternalLink, Upload, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -29,10 +29,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Chip } from "@/components/ui/chip";
 import { config } from "@/lib/config";
 
 import {
@@ -245,13 +245,8 @@ export function BackfillTab({
       </div>
 
       {!isVerified ? (
-        <Button onClick={handleVerify} disabled={isVerifying || !token.trim()} className="w-full sm:w-auto">
-          {isVerifying ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {t("verifying")}
-            </>
-          ) : (
+        <Button loading={isVerifying} onClick={handleVerify} disabled={isVerifying || !token.trim()} className="w-full sm:w-auto">
+          {isVerifying ? t("verifying") : (
             <>
               <CheckCircle />
               {t("verifyToken")}
@@ -292,7 +287,7 @@ export function BackfillTab({
                     </li>
                   )}
                 </ul>
-                <Card className="hidden overflow-hidden p-0 sm:flex">
+                <Card flush className="hidden sm:block">
                   <ScrollArea className="h-48">
                     <Table>
                       <TableHeader>
@@ -361,13 +356,8 @@ export function BackfillTab({
             </Button>
 
             {isValidData && (
-              <Button onClick={handleSubmit} disabled={isSubmitting} className="whitespace-normal">
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {t("submitting")}
-                  </>
-                ) : (
+              <Button loading={isSubmitting} onClick={handleSubmit} disabled={isSubmitting} className="whitespace-normal">
+                {isSubmitting ? t("submitting") : (
                   <>
                     <Upload />
                     {t("backfillButton", { count: verifiedRows?.length ?? 0 })}
@@ -396,19 +386,16 @@ export function BackfillTab({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
-            <Card size="sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">{t("members")}</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
+            <Card className="flex flex-col gap-3 sm:p-4">
+              <h3 className="font-bold">{t("members")}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">
                       {t("created")}
                     </span>
-                    <Badge className="tabular border-transparent bg-green-soft text-green-ink">
+                    <Chip tone="green" className="tabular">
                       {summaryDialog?.created_count ?? 0}
-                    </Badge>
+                    </Chip>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">{t("found")}</span>
@@ -417,32 +404,27 @@ export function BackfillTab({
                     </span>
                   </div>
                 </div>
-              </CardContent>
             </Card>
-            <Card size="sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">{t("attendance")}</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
+            <Card className="flex flex-col gap-3 sm:p-4">
+              <h3 className="font-bold">{t("attendance")}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">
                       {t("marked")}
                     </span>
-                    <Badge className="tabular border-transparent bg-green-soft text-green-ink">
+                    <Chip tone="green" className="tabular">
                       {summaryDialog?.marked_count ?? 0}
-                    </Badge>
+                    </Chip>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-ink-2">
                       {t("skipped")}
                     </span>
-                    <Badge className="tabular border-transparent bg-yellow-soft text-yellow-ink">
+                    <Chip tone="yellow" className="tabular">
                       {summaryDialog?.already_attended_count ?? 0}
-                    </Badge>
+                    </Chip>
                   </div>
                 </div>
-              </CardContent>
             </Card>
             <div className="flex justify-between items-center p-3 bg-surface-2 rounded-lg">
               <span className="text-sm text-ink-2">{t("date")}</span>
