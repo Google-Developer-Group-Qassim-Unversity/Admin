@@ -1244,9 +1244,7 @@
     "errorPrefix": "Error: {message}",
     "openPoster": "Open the full poster",
     "edit": "Edit details",
-    "cancelled": "Cancelled",
-    "attended": "{count, plural, one {# came} other {# came}}",
-    "certificatesLeft": "{count, plural, one {# certificate left} other {# certificates left}}"
+    "cancelled": "Cancelled"
   },
   "editEvent": {
     "editHeading": "Edit details",
@@ -2680,7 +2678,6 @@
         "waiting": "Waiting"
       },
       "points": "Delivery points",
-      "left": "{count} left",
       "turn": {
         "yours": "Your turn",
         "yourTeam": "Your team's turn",
@@ -3564,10 +3561,10 @@
     "today": "today",
     "tomorrow": "tomorrow",
     "chapters": {
-      "request": "The request",
-      "teams": "Teams and publishing",
-      "prep": "Prep",
-      "event": "The event and after"
+      "request": "Booking",
+      "teams": "Preparing",
+      "prep": "Preparing",
+      "event": "The event"
     },
     "steps": {
       "event": "Event details",
@@ -3584,18 +3581,33 @@
       "wrap": "Wrap-up"
     },
     "word": {
+      "done": "Done",
+      "later": "Later",
+      "here": "The event is here",
       "mine": "Your turn",
       "back": "Sent back to fix",
       "live": "Happening now",
-      "with": "With {who}",
-      "department": "its department",
-      "now": "Now",
-      "itsDay": "Waiting for its day",
-      "done": "Done",
-      "later": "Later"
+      "theirs": "With someone else"
     },
     "nowAt": "Now: {steps}",
-    "notMoving": "Not moving"
+    "notMoving": "Not moving",
+    "line": {
+      "event": "Details",
+      "design_brief": "Design brief",
+      "design_brief_short": "Design",
+      "logistics_brief": "Logistics brief",
+      "logistics_brief_short": "Logistics",
+      "send": "Send",
+      "design": "Poster",
+      "logistics": "Place",
+      "media": "Announcement",
+      "publish": "Publish",
+      "applicants": "Applicants",
+      "attendance": "Attendance",
+      "points": "Points",
+      "wrap": "Wrap-up"
+    },
+    "stepOf": "{step}, in {stage}"
   },
   "booking": {
     "title": "Book an event",

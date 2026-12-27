@@ -89,7 +89,6 @@ import {
   lineOfRequest,
   type FormStep,
   type Line,
-  type Step,
   type StepState,
 } from "@/lib/journey";
 import { ApiRequestError } from "@/lib/api/errors";
@@ -170,7 +169,6 @@ interface StepContext {
 
 function RequestBody({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const tj = useTranslations("journey.steps");
-  const ts = useTranslations("pipeline.stations");
   // Missing fields turn red only after someone tries to submit.
   const [shown, setShown] = React.useState(false);
 
@@ -258,7 +256,6 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
             lineRef={nav.lineRef}
             onStep={nav.go}
             // How much each form still needs, so an unfinished one says so before it is opened.
-            notes={Object.fromEntries(FORMS.filter((f) => left[f.step].length).map((f) => [f.step, ts("left", { count: left[f.step].length })]))}
           />
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}
@@ -768,7 +765,6 @@ function RequestHeader({
   looking,
   lineRef,
   onStep,
-  notes,
 }: {
   request: EventRequestDetail;
   me: PipelineMe;
@@ -776,7 +772,6 @@ function RequestHeader({
   lineRef: React.Ref<HTMLElement>;
   onStep: (step: RequestStep) => void;
   /** A word under a step's name: what its form still needs, a team's points. */
-  notes: Partial<Record<Step, string>>;
 }) {
   const t = useTranslations("pipeline.request");
   const cancel = useCancelRequest(request.id);
@@ -819,7 +814,7 @@ function RequestHeader({
         looking={looking}
         lineRef={lineRef}
         steps={{
-          ...Object.fromEntries(REQUEST_STEPS.map((step) => [step, { href: `/pipeline/requests/${request.id}?step=${step}`, onSelect: () => onStep(step), note: notes[step] }])),
+          ...Object.fromEntries(REQUEST_STEPS.map((step) => [step, { href: `/pipeline/requests/${request.id}?step=${step}`, onSelect: () => onStep(step) }])),
           ...(root ? Object.fromEntries(Object.entries(EVENT_PATHS).map(([step, path]) => [step, { href: `${root}${path}` }])) : {}),
         }}
         place={event?.location ?? place}

@@ -1244,9 +1244,7 @@
     "errorPrefix": "خطأ: {message}",
     "openPoster": "افتح الملصق كامل",
     "edit": "عدل البيانات",
-    "cancelled": "ملغاة",
-    "attended": "{count, plural, one {حضر واحد} two {حضر اثنين} few {حضر #} other {حضر #}}",
-    "certificatesLeft": "{count, plural, one {باقي شهادة} two {باقي شهادتين} few {باقي # شهادات} other {باقي # شهادة}}"
+    "cancelled": "ملغاة"
   },
   "editEvent": {
     "editHeading": "عدل البيانات",
@@ -2680,7 +2678,6 @@
         "waiting": "ما جهز للحين"
       },
       "points": "نقاط التسليم",
-      "left": "باقي {count}",
       "turn": {
         "yours": "دورك الحين",
         "yourTeam": "دور فريقك الحين",
@@ -3564,10 +3561,10 @@
     "today": "اليوم",
     "tomorrow": "بكرة",
     "chapters": {
-      "request": "الطلب",
-      "teams": "تجهيز الفرق والنشر",
+      "request": "الحجز",
+      "teams": "التجهيز",
       "prep": "التجهيز",
-      "event": "الفعالية وبعدها"
+      "event": "الفعالية"
     },
     "steps": {
       "event": "بيانات الفعالية",
@@ -3584,18 +3581,33 @@
       "wrap": "الختام"
     },
     "word": {
+      "done": "تم",
+      "later": "بعدين",
+      "here": "الفعالية هنا",
       "mine": "دورك",
       "back": "رجعت للتعديل",
       "live": "شغالة الحين",
-      "with": "عند {who}",
-      "department": "القسم",
-      "now": "الحين",
-      "itsDay": "تنتظر يومها",
-      "done": "تم",
-      "later": "بعدين"
+      "theirs": "عند غيرك"
     },
     "nowAt": "الحين: {steps}",
-    "notMoving": "متوقفة"
+    "notMoving": "متوقفة",
+    "line": {
+      "event": "البيانات",
+      "design_brief": "طلب التصميم",
+      "design_brief_short": "التصميم",
+      "logistics_brief": "طلب اللوجستيات",
+      "logistics_brief_short": "اللوجستيات",
+      "send": "الإرسال",
+      "design": "البوستر",
+      "logistics": "المكان",
+      "media": "الإعلان",
+      "publish": "النشر",
+      "applicants": "المتقدمين",
+      "attendance": "الحضور",
+      "points": "النقاط",
+      "wrap": "الختام"
+    },
+    "stepOf": "{step}، من {stage}"
   },
   "booking": {
     "title": "احجز فعالية",

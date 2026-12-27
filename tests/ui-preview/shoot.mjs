@@ -182,6 +182,11 @@ try {
     await context.route("http://posters.test/**", (route) =>
       route.fulfill({ path: path.join(here, "fixtures/posters", path.basename(new URL(route.request().url()).pathname)) }),
     );
+    // The optimizer's address, which the poster's colour is read through.
+    await context.route(`${base}/_next/image*`, (route) => {
+      const file = path.join(here, "fixtures/posters", path.basename(new URL(new URL(route.request().url()).searchParams.get("url")).pathname));
+      return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+    });
     await context.route(`${base}/api/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
     for (const locale of locales) {
       for (const theme of themes) {

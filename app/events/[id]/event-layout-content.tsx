@@ -97,8 +97,6 @@ export function EventLayoutContent({ eventId, children }: { eventId: string; chi
   };
   steps.event = { href: root };
   if (!event.pipeline_request_id) steps.publish = { href: root };
-  if (event.attendance_count) steps.attendance!.note = t("attended", { count: event.attendance_count });
-  if (owed) steps.wrap!.note = t("certificatesLeft", { count: owed });
 
   return (
     <EventProvider event={event} isLoading={isLoading} error={error} refetch={refetch}>
