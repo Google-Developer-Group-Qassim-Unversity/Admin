@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, FilePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EventPoster } from "@/components/event-bits";
@@ -65,10 +65,11 @@ export function EventsContent() {
   return (
     <div className="flex w-full max-w-[1280px] flex-col gap-5">
       <PageHeader title={t("title")}>
-        {can("events.create_direct") ? (
+        {/* It lives with the calendar; this is for someone who may create and can't book. */}
+        {can("events.create_direct") && !can("pipeline.request") ? (
           <Button asChild variant="outline">
             <Link href="/events/create">
-              <CalendarPlus />
+              <FilePlus />
               {t("createDirect")}
             </Link>
           </Button>
@@ -132,7 +133,7 @@ function Current({ journeys, showDepartment, canBook }: { journeys: Journey[]; s
       <Nothing title={t("noneFound")}>
         {canBook ? (
           <Button asChild size="xl">
-            <Link href="/pipeline?book=1">
+            <Link href="/pipeline">
               <CalendarPlus />
               {t("bookFirst")}
             </Link>

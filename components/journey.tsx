@@ -87,7 +87,7 @@ export function JourneyHead({ className, children }: { className?: string; child
   return (
     <div aria-hidden="true" className={cn(ROW_GRID, "text-ink-3 hidden px-5 pt-3.5 text-[13px] font-bold @min-[860px]:grid", className)}>
       <span>{children}</span>
-      <span className="grid grid-cols-3 gap-4">
+      <span className="grid grid-cols-3 text-center">
         {(["request", "teams", "event"] as const).map((chapter) => (
           <span key={chapter}>{t(chapter)}</span>
         ))}
@@ -119,7 +119,7 @@ export function JourneyRow({ journey: j, showDepartment = false, plain = false }
           </span>
         </div>
       </div>
-      <RowLine line={j.line} />
+      <RowLine line={j.line} tone={j.tone} />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 @min-[860px]:flex-col @min-[860px]:items-start @min-[860px]:justify-center">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 @min-[860px]:flex-none">
           <span className={cn("min-w-0 text-[15px] leading-snug", j.action ? "font-semibold" : cn("font-medium", SAY_INK[j.tone]))}>{words.say(j)}</span>

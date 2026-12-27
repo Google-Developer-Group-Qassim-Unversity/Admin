@@ -46,19 +46,8 @@ export function daysText(days: readonly string[], loc: string, { weekdays = fals
   return parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
-/**
- * What the pick becomes when a free day is tapped. The first two taps are the first and last day and fill what is
- * free between them, as a booking is nearly always days in a row. A picked day tapped again is freed alone, which is
- * how a day in the middle is left out. Once the pick has a gap, or the days between would pass `max`, a tap adds
- * only its own day. Null when even that day is one too many.
- */
-export function tapDay(picked: readonly string[], day: string, max: number | null, isFree: (day: string) => boolean): string[] | null {
+/** What the pick becomes when a day is tapped: a picked day is dropped, any other is added. Null when it is one more than `max`. */
+export function tapDay(picked: readonly string[], day: string, max: number | null): string[] | null {
   if (picked.includes(day)) return picked.filter((d) => d !== day);
-  const room = max ?? Infinity;
-  if (picked.length && !isApart(picked)) {
-    const [first, last] = [picked[0], picked[picked.length - 1]];
-    const fill = (day < first ? daysBetween(day, first) : daysBetween(last, day)).filter((d) => d === day || (!picked.includes(d) && isFree(d)));
-    if (picked.length + fill.length <= room) return [...picked, ...fill].sort();
-  }
-  return picked.length < room ? [...picked, day].sort() : null;
+  return max === null || picked.length < max ? [...picked, day].sort() : null;
 }

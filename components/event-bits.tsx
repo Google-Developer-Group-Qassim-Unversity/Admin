@@ -104,6 +104,7 @@ export function Poster({
   seed,
   sizes,
   label,
+  labelClassName,
   className,
 }: {
   src: string | null;
@@ -112,6 +113,7 @@ export function Poster({
   sizes: string;
   /** Written on the drawing at full size: who the poster is waiting for. */
   label?: React.ReactNode;
+  labelClassName?: string;
   className?: string;
 }) {
   if (src) {
@@ -125,7 +127,7 @@ export function Poster({
   return (
     <span className={cn("relative block aspect-[4/5] shrink-0 overflow-hidden", className)}>
       <Ghost seed={seed} lifted={Boolean(label)} className="absolute inset-0" />
-      {label ? <span className="bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]">{label}</span> : null}
+      {label ? <span className={cn("bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]", labelClassName)}>{label}</span> : null}
     </span>
   );
 }

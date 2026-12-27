@@ -8,9 +8,10 @@ import { Poster } from "@/components/event-bits";
 import { CopyLink } from "@/components/copy-link";
 import { EventQrCodeDialog } from "@/components/event-qr-code-dialog";
 import { EventLine, type LineStep } from "@/components/event-line";
-import { useJourneyWords } from "@/components/journey";
+import { SayDot, useJourneyWords } from "@/components/journey";
 import { PageBack } from "@/components/page-title";
 import { IconButton } from "@/components/ui/icon-button";
+import { usePosterHue } from "@/hooks/use-poster-hue";
 import { config } from "@/lib/config";
 import { Card } from "@/components/ui/card";
 import type { Journey, Step } from "@/lib/journey";
@@ -27,7 +28,8 @@ function HeadFact({ icon: Icon, children }: { icon: LucideIcon; children: React.
 /**
  * The top of an event, the same from the day it is booked to the day it is
  * closed: its poster, its name, when and where, its link, the line that says
- * which steps are behind it and whose turn it is, and what it waits for.
+ * which steps are behind it and whose turn it is, and what it waits for. The
+ * light on it is a little of the poster's own colour.
  */
 export function EventHeader({
   journey: j,
@@ -61,13 +63,21 @@ export function EventHeader({
   const tj = useTranslations("journey");
   const words = useJourneyWords();
   const wait = words.wait(j);
+  const hue = usePosterHue(j.image);
   const frame = "w-[68px] rounded-xl sm:w-[156px] sm:rounded-2xl";
-  const poster = <Poster src={j.image} seed={j.departmentId} sizes="160px" label={j.image ? undefined : tj("noPoster")} className={frame} />;
+  const poster = <Poster src={j.image} seed={j.departmentId} sizes="160px" labelClassName="max-sm:sr-only" label={j.image ? undefined : tj("noPoster")} className={frame} />;
 
   return (
     <div className="flex flex-col gap-1.5">
       <PageBack {...back} />
-      <Card as="header" lit flush className="group/head relative">
+      <Card
+        as="header"
+        lit
+        flush
+        data-lit=""
+        className="event-sky group/head relative"
+        style={hue == null ? undefined : ({ "--tint": `oklch(0.7 0.15 ${hue})` } as React.CSSProperties)}
+      >
         <div className="flex items-start gap-3.5 px-4 pt-4 max-sm:pt-3.5 sm:gap-7 sm:px-7 sm:pt-7">
           {j.image ? (
             <a
@@ -93,7 +103,10 @@ export function EventHeader({
             <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold group-has-data-event-action/head:hidden sm:text-[18px]">
               {status ?? (
                 <>
-                  <span>{words.say(j)}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <SayDot tone={j.tone} />
+                    <span className="min-w-0">{words.say(j)}</span>
+                  </span>
                   {wait ? <span className="text-ink-2 font-normal">{wait}</span> : null}
                 </>
               )}
@@ -122,7 +135,7 @@ export function EventHeader({
             {actions}
           </div>
         ) : null}
-        <EventLine ref={lineRef} line={j.line} looking={looking} steps={steps} className="p-2.5 sm:p-4 sm:pt-6" />
+        <EventLine ref={lineRef} line={j.line} tone={j.tone} looking={looking} steps={steps} className="mt-1" />
         <div ref={actionRef} />
       </Card>
     </div>

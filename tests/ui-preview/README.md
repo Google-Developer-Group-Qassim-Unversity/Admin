@@ -90,7 +90,7 @@ published bookings, verifies the available choices and email notice, and confirm
 that both bookings are kept:
 
 ```bash
-node tests/ui-preview/shoot.mjs --routes '/pipeline?book=1' --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
+node tests/ui-preview/shoot.mjs --routes /pipeline --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
 ```
 
 The event points check verifies the steps, typing (Arabic digits too), one save for both numbers, a failed

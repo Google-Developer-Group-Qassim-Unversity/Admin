@@ -176,7 +176,7 @@
   --st-red: #ea4335;
   --st-yellow: #fbb400;
   --st-green: #34a853;
-  --track: #c5d4f1;
+  --track: #b1c4ee;
   /* The main button is barely lit from above. */
   --btn: linear-gradient(180deg, #2a2d38 0%, #14151a 85%);
   --btn-hover: linear-gradient(180deg, #3b404f 0%, #262933 85%);
@@ -282,18 +282,22 @@
   box-shadow: 0 12px 26px -18px var(--flood-glow);
 }
 .flood[data-tone="blue"] {
+  --ground: #2866e0;
   --flood: linear-gradient(200deg, #2f71ec 0%, #1f5ad3 100%);
   --flood-glow: rgba(28, 86, 210, .7);
 }
 .flood[data-tone="green"] {
+  --ground: #127b43;
   --flood: linear-gradient(200deg, #16864a 0%, #0e6f3b 100%);
   --flood-glow: rgba(13, 112, 56, .65);
 }
 .flood[data-tone="red"] {
+  --ground: #d13134;
   --flood: linear-gradient(200deg, #dc3a32 0%, #c52736 100%);
   --flood-glow: rgba(195, 42, 44, .65);
 }
 .flood[data-tone="yellow"] {
+  --ground: #ffc93b;
   --flood: linear-gradient(200deg, #ffd34f 0%, #ffbe27 100%);
   --flood-glow: rgba(214, 146, 0, .7);
   --ink: #14151a;
@@ -321,6 +325,31 @@
   --yellow-soft: rgba(255, 255, 255, .55);
   --pill: #ffffff;
 }
+/* A painted row's line is drawn in the row's own ink: its colour is already the ground. */
+.flood .row-line {
+  --st-blue: var(--ink);
+  --st-red: var(--ink);
+  --st-yellow: var(--ink);
+  --st-green: var(--ink);
+  --track: color-mix(in srgb, var(--ink) 26%, var(--ground));
+}
+
+/*
+ * An event's header: a little of its poster's colour (--tint), falling from the top,
+ * and brightest behind the step the event is at (--at, set where the line is drawn).
+ * At night the tint stays blue: yellow and red over navy turn to mud.
+ */
+.event-sky {
+  background-image:
+    radial-gradient(440px 260px at var(--at, 80% 76%), color-mix(in oklab, var(--tint, var(--st-blue)) 26%, transparent) 0%, transparent 100%),
+    linear-gradient(180deg, color-mix(in oklab, var(--tint, var(--st-blue)) 15%, var(--surface)) 0%, var(--surface) 78%);
+}
+.dark .event-sky {
+  background-image:
+    radial-gradient(440px 260px at var(--at, 80% 76%), color-mix(in oklab, var(--st-blue) 20%, transparent) 0%, transparent 100%),
+    var(--hdr);
+}
+
 .bg-card {
   --under: var(--surface);
 }

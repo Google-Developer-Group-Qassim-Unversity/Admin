@@ -21,7 +21,7 @@ import { useEvents } from "@/hooks/use-event";
 import { parseLocalDateTime } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
-  { href: "/pipeline?book=1", key: "bookDates", icon: CalendarPlus },
+  { href: "/pipeline", key: "bookDates", icon: CalendarPlus },
   { href: "/events/create", key: "newEvent", icon: CalendarCheck },
   { href: "/points/log?give=1", key: "grantPoints", icon: Trophy },
   { href: "/manage-members", key: "addMember", icon: UserPlus },

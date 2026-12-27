@@ -163,7 +163,8 @@ function buildR21(as) {
     },
     {
       ...base.tasks[2],
-      status: "open",
+      // Media waits for the poster and the place.
+      status: "brief",
       last_change: { ...SAMPLE_CHANGE, action: "notify" },
     },
   ];

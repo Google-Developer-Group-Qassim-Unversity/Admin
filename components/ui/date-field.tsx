@@ -22,6 +22,7 @@ export function DateField({
   value,
   onValueChange,
   min,
+  max,
   years = false,
   ...props
 }: Omit<React.ComponentProps<typeof PickerField>, "value" | "children" | "icon"> & {
@@ -29,6 +30,8 @@ export function DateField({
   onValueChange: (value: string) => void;
   /** Days before this one can't be picked. */
   min?: string;
+  /** Nor days after this one. */
+  max?: string;
   /** Jump by month and year, for dates far from today. */
   years?: boolean;
 }) {
@@ -36,6 +39,7 @@ export function DateField({
   const [open, setOpen] = React.useState(false);
   const selected = parseDay(value);
   const first = parseDay(min);
+  const final = parseDay(max);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -50,7 +54,7 @@ export function DateField({
           selected={selected}
           defaultMonth={selected ?? first}
           {...(years ? { captionLayout: "dropdown", startMonth: new Date(2020, 0), endMonth: new Date(2035, 11) } : {})}
-          disabled={first ? { before: first } : undefined}
+          disabled={[...(first ? [{ before: first }] : []), ...(final ? [{ after: final }] : [])]}
           onSelect={(date) => {
             if (!date) return;
             onValueChange(toDay(date));

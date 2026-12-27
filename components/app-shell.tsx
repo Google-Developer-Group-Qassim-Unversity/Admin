@@ -70,6 +70,8 @@ type NavItem = {
   team?: PipelineTeam;
   /** Any one of these, where the page itself also opens for others. */
   needs?: Perm[];
+  /** Whoever has this one gets there another way: the booking button is above the menu. */
+  unless?: Perm;
 };
 type NavGroup = { key: string; items: NavItem[] };
 
@@ -87,7 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/pipeline/logistics", key: "tasks.logistics", icon: Truck, team: "logistics" },
       { href: "/pipeline/media", key: "tasks.media", icon: Megaphone, team: "media" },
       { href: "/events", key: "events", icon: CalendarDays },
-      { href: "/pipeline/days", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"] },
+      { href: "/pipeline", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"], unless: "pipeline.request" },
     ],
   },
   {
@@ -126,7 +128,7 @@ export function useNavGroups(): NavGroup[] {
       NAV_GROUPS.map((g) => ({
         ...g,
         items: g.items.filter(
-          (i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (!i.needs || i.needs.some((perm) => can(perm))),
+          (i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (!i.needs || i.needs.some((perm) => can(perm))) && !(i.unless && can(i.unless)),
         ),
       })).filter((g) => g.items.length > 0),
     // canOpen and can change identity every render; access is what they read.
@@ -218,8 +220,8 @@ function useWaiting(): Record<string, number> {
   }, [inbox.data, overview.data, projects, reader, role, now]);
 }
 
-/** What starts every event: the booking calendar, in booking mode. */
-const BOOK_HREF = "/pipeline?book=1";
+/** What starts every event: the booking calendar. */
+const BOOK_HREF = "/pipeline";
 
 const BRAND_LINK =
   "hover:bg-surface-3 focus-visible:outline-ring rounded-lg transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2";
@@ -239,6 +241,7 @@ function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigat
 }
 
 function Sidebar() {
+  const pathname = usePathname();
   const t = useTranslations("nav");
   const { can } = useAccess();
 
@@ -248,7 +251,7 @@ function Sidebar() {
       <BrandBlock size="lg" />
       {can("pipeline.request") ? (
         <Button asChild size="lg" className="w-full">
-          <Link href={BOOK_HREF} prefetch>
+          <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined}>
             <CalendarPlus />
             {t("book")}
           </Link>
@@ -348,8 +351,8 @@ function BottomNav() {
           <>
             {tabs.slice(0, 2)}
             <li className="min-w-0">
-              <Link href={BOOK_HREF} prefetch className={TAB_CLASS}>
-                <TabLink icon={CalendarPlus} label={t("bookShort")} active={false} />
+              <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined} className={TAB_CLASS}>
+                <TabLink icon={CalendarPlus} label={t("bookShort")} active={pathname === BOOK_HREF} />
               </Link>
             </li>
             {tabs.slice(2)}

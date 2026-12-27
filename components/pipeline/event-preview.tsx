@@ -16,7 +16,6 @@ import { toast } from "sonner";
 import { posterUrl, useEventDates } from "@/components/event-bits";
 import { FieldHelp } from "@/components/field-help";
 import { IconTile, SectionHead } from "@/components/gdg";
-import { StatePill } from "@/components/status-badge";
 import { Toggle } from "@/components/ui/toggle";
 import { Card } from "@/components/ui/card";
 import { useUpdateRequestEvent } from "@/hooks/use-pipeline";
@@ -100,12 +99,10 @@ export function EventSettings({
         title={t("settings")}
         as="h3"
         action={
-          canEdit ? (
-            <span className="text-ink-3 flex items-center gap-1.5 text-[12.5px] font-medium">
-              {save.isPending ? (
-                <Spinner className="size-3.5" />
-              ) : null}
-              {save.isPending ? t("saving") : t("autosaves")}
+          save.isPending ? (
+            <span role="status" className="text-ink-3 flex items-center gap-1.5 text-[12.5px] font-medium">
+              <Spinner className="size-3.5" />
+              {t("saving")}
             </span>
           ) : undefined
         }
@@ -210,22 +207,8 @@ export function EventPreview({
         : (event.meeting_url ?? t("linkAll"));
 
   return (
-    <section aria-labelledby="event-preview" className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-2">
-        <h3 id="event-preview" className="text-ink-2 text-[13px] font-bold">
-          {t("previewTitle")}
-        </h3>
-        <StatePill
-          tone={event.status === "published" ? "green" : "neutral"}
-          className="ms-auto"
-        >
-          {event.status === "published"
-            ? t("statusPublished")
-            : t("statusDraft")}
-        </StatePill>
-      </div>
-
-      <Card as="article" flush >
+    <section aria-label={t("previewTitle")}>
+      <Card as="article" flush>
         <div className="bg-surface-2 relative aspect-[16/9] max-lg:aspect-[16/7]">
           {url ? (
             <Image
@@ -273,10 +256,6 @@ export function EventPreview({
           </dl>
         </div>
       </Card>
-
-      {event.status === "draft" ? (
-        <p className="text-ink-3 text-[12.5px] text-pretty">{t("draftNote")}</p>
-      ) : null}
     </section>
   );
 }
