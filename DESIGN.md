@@ -32,8 +32,9 @@ Three ideas hold it together:
 2. **One painted card a page.** `FloodCard` is the thing that asks for something, in the colour of its state.
    Only home and the "your turn" list on events may have more. A page with nothing to ask has none.
 3. **One line for an event.** Every event walks the same steps, from the first form to the last certificate.
-   `lib/journey.ts` knows where it is, `event-line.tsx` draws it. Don't invent another progress display, and
-   don't say beside the line what it already says.
+   `lib/journey.ts` knows where it is, `event-line.tsx` draws it: three loops, and the one you open rolls out
+   into its steps (`EventLine` on the event's pages, `RowLine` in a list). `lib/loops.ts` holds the shapes. Don't
+   invent another progress display, and don't say beside the line what it already says.
 
 ---
 
@@ -161,14 +162,16 @@ The model is the points page: the line on the yellow card draws itself once, and
 when something first shows or changes, and never in the way.
 
 - **A line that draws itself**: `animate-ribbon` on a path, `animate-bar` on a bar that compares.
+- **The event's line** draws itself up to where the event is, and rolls a loop open when you go to it.
 - **A mark that slides to its new place**: `useGlide`, under tabs and toggles.
 
-Reach for these two before writing a third. Hover and press take about 150ms. Everything stops under
+Reach for these before writing another. Hover and press take about 150ms. Everything stops under
 `prefers-reduced-motion`.
 
 The club's drawings are in `components/flood-card.tsx`. The loop (`LoopArt`) belongs to the large yellow card.
 The four faces (`Faces`) belong to moments: all done, nothing on, not found. Text stays readable over any of
-them. A missing poster is a pale shape (`Ghost`), so nobody takes it for a real one. Posters sit in a 4:5 frame
+them. An event's header takes a soft light from its own poster
+(`usePosterHue`); without a poster, or with a grey one, it stays the page's blue. A missing poster is a pale shape (`Ghost`), so nobody takes it for a real one. Posters sit in a 4:5 frame
 and are shown whole.
 
 ## 7. Building a page

@@ -7,6 +7,7 @@ import {
 
 import { CopyLink } from "@/components/copy-link";
 import { DirectionProvider } from "@/components/direction-provider";
+import { EventLine, RowLine } from "@/components/event-line";
 import { Faces, FloodCard, LoopArt, type FloodTone } from "@/components/flood-card";
 import { Count, IconTile, SectionHead } from "@/components/gdg";
 import { LIST_ROW, RowChevron } from "@/components/list-card";
@@ -38,6 +39,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
+import type { JourneyTone, Line } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 
 import { ShowStates } from "./show-states";
@@ -100,7 +102,7 @@ function Is({ state, show, children, className }: { state: string; show?: "hover
 }
 
 const PARTS = [
-  ["buttons", "الأزرار"], ["tabs", "التبويبات"], ["toggle", "المبدّل"], ["select", "القائمة"], ["fields", "الحقول"], ["chips", "الشارات"], ["cards", "البطاقات"], ["table", "الجدول"], ["windows", "النوافذ"], ["empty", "الفاضي"], ["link", "الرابط"], ["motion", "الحركة"],
+  ["buttons", "الأزرار"], ["tabs", "التبويبات"], ["toggle", "المبدّل"], ["select", "القائمة"], ["fields", "الحقول"], ["chips", "الشارات"], ["cards", "البطاقات"], ["line", "خط الفعالية"], ["table", "الجدول"], ["windows", "النوافذ"], ["empty", "الفاضي"], ["link", "الرابط"], ["motion", "الحركة"],
 ] as const;
 
 export function ComponentsPage() {
@@ -126,7 +128,8 @@ export function ComponentsPage() {
         <Fields />
         <Chips />
         <Cards />
-        <TablePart />
+        <LinePart />
+      <TablePart />
         <Windows />
         <Empty />
         <LinkPart />
@@ -413,6 +416,31 @@ function Cards() {
         ]} />
       </div>
     </section>
+  );
+}
+
+const WRITTEN = { event: "done", design_brief: "done", logistics_brief: "done", send: "done" } as const;
+const AHEAD = { applicants: "later", attendance: "later", points: "later", wrap: "later" } as const;
+const LINES: { state: string; tone: JourneyTone; line: Line }[] = [
+  { state: "دورك: البيانات", tone: "yellow", line: { event: "mine", design_brief: "later", logistics_brief: "later", send: "later", design: "later", logistics: "later", media: "later", publish: "later", ...AHEAD } },
+  { state: "البوستر والمكان مع بعض", tone: "blue", line: { ...WRITTEN, design: "theirs", logistics: "theirs", media: "later", publish: "later", ...AHEAD } },
+  { state: "رجعها التصميم", tone: "red", line: { ...WRITTEN, design: "back", logistics: "done", media: "later", publish: "later", ...AHEAD } },
+  { state: "الإعلان", tone: "blue", line: { ...WRITTEN, design: "done", logistics: "done", media: "theirs", publish: "later", ...AHEAD } },
+  { state: "شغالة الحين", tone: "green", line: { ...WRITTEN, design: "done", logistics: "done", media: "done", publish: "done", applicants: "done", attendance: "live", points: "later", wrap: "later" } },
+  { state: "بدون حجز", tone: "yellow", line: { event: "done", publish: "mine", ...AHEAD } },
+];
+
+function LinePart() {
+  return (
+    <Part id="line" title="خط الفعالية" code="EventLine, RowLine" use="ثلاث حلقات: الحجز والتجهيز والفعالية. اللي تفتحها تنفرد على الخط وتطلع خطواتها. الكبير فوق صفحة الفعالية، والصغير في القوائم. لون الخطوة يقول دور مين.">
+      {LINES.map(({ state, tone, line }) => (
+        <div key={state} className="flex flex-col gap-2">
+          <p className="text-ink-3 text-[13px] font-medium">{state}</p>
+          <EventLine line={line} tone={tone} steps={{}} />
+          <div className="border-line border-t pt-3"><RowLine line={line} tone={tone} className="max-w-100" /></div>
+        </div>
+      ))}
+    </Part>
   );
 }
 

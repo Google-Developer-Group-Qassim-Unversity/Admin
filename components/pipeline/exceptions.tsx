@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { useJourneyWords } from "@/components/journey";
 import { useDepartmentName } from "@/components/pipeline/shared";
@@ -33,8 +32,8 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
 
   if (answering) {
     return (
-      <FloodCard tone="blue" aria-labelledby="exceptions-answer" className="p-5 sm:p-6">
-        <h2 id="exceptions-answer" className="pb-3 text-[23px] leading-tight font-black">
+      <Card aria-labelledby="exceptions-answer" className="bg-blue-soft rounded-4xl border-transparent">
+        <h2 id="exceptions-answer" className="pb-3 text-[19px] leading-tight font-extrabold">
           {t("answerTitle", { count: items.length })}
         </h2>
         <ul className="flex flex-col gap-2.5">
@@ -42,7 +41,7 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
             <Answer key={x.id} item={x} />
           ))}
         </ul>
-      </FloodCard>
+      </Card>
     );
   }
   return (
@@ -77,7 +76,7 @@ function Answer({ item: x }: { item: BookingException }) {
     }
   };
   return (
-    <li className="bg-surface flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[20px] p-4">
+    <li className="bg-surface flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl p-4">
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-[17px] leading-snug font-extrabold">
           <bdi>{departmentName(x.department)}</bdi> {t("wants", { day: words.dates(x.dates, { weekdays: true }) })}

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { BookDays } from "@/components/pipeline/booking-desk";
+import { BookingDesk } from "@/components/pipeline/booking-desk";
 import { ExceptionsList } from "@/components/pipeline/exceptions";
 import { usePipelineRole } from "@/components/pipeline/roles";
 import { PipelineGate } from "@/components/pipeline/shared";
@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { useAccess } from "@/hooks/use-access";
 import type { PipelineMe } from "@/lib/pipeline-types";
 
-/** Booking days for an event, and nothing else. Closing days and answering for them is `/pipeline/days`. */
+/** The club's days: booking one, closing one, and answering who asks for one that can't be booked. */
 export default function BookingPage() {
   return (
     <div className="flex w-full max-w-[1280px] flex-col gap-5">
@@ -23,12 +23,11 @@ function Booking({ me }: { me: PipelineMe }) {
   const t = useTranslations("booking");
   const { can } = useAccess();
   const role = usePipelineRole(me);
-  const canBook = can("pipeline.request");
-
   return (
     <>
-      <PageHeader title={t(canBook ? "title" : "titleLook")} />
-      <BookDays me={me} ownIds={role.ownDepartmentIds} canBook={canBook} />
+      <PageHeader title={t(can("pipeline.request") ? "title" : "titleLook")} />
+      <ExceptionsList answering />
+      <BookingDesk me={me} ownIds={role.ownDepartmentIds} />
       <ExceptionsList />
     </>
   );

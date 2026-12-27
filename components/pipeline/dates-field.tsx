@@ -66,7 +66,6 @@ export function DatesField({
             }}
             isSelectable={isSelectable}
             openOn={value[0]}
-            showNotes={false}
           />
         </div>
       ) : null}

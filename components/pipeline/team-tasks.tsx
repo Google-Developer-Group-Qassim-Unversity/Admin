@@ -53,7 +53,7 @@ export function TeamTasks({ team, me }: { team: PipelineTeam; me: PipelineMe }) 
       <PageHeader title={t(`title.${team}`)}>
         {team === "logistics" && can("pipeline.bans") ? (
           <Button asChild variant="outline">
-            <Link href="/pipeline/days">
+            <Link href="/pipeline">
               <CalendarX2 />
               {t("closeDays")}
             </Link>
