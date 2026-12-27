@@ -12,6 +12,7 @@ import {
   Check,
   CircleDashed,
   Hourglass,
+  MoreHorizontal,
   PencilLine,
   Trash2,
 } from "lucide-react";
@@ -34,7 +35,7 @@ import { DraftSaveProvider } from "@/components/pipeline/draft-autosave";
 import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { LogisticsConfirmation } from "@/components/pipeline/logistics-confirmation";
 import { MediaJob, MediaReceives, MediaShared } from "@/components/pipeline/media-desk";
-import { NotionLink } from "@/components/pipeline/notion-link";
+import { NotionLink, NotionMark } from "@/components/pipeline/notion-link";
 import { EventPreview, EventSettings, hasOnlineDay } from "@/components/pipeline/event-preview";
 import { PublishPanel } from "@/components/pipeline/publish-panel";
 import { RequestHistory } from "@/components/pipeline/request-history";
@@ -74,6 +75,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
@@ -255,7 +258,6 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
             looking={nav.step}
             lineRef={nav.lineRef}
             onStep={nav.go}
-            // How much each form still needs, so an unfinished one says so before it is opened.
           />
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}
@@ -771,9 +773,10 @@ function RequestHeader({
   looking: RequestStep;
   lineRef: React.Ref<HTMLElement>;
   onStep: (step: RequestStep) => void;
-  /** A word under a step's name: what its form still needs, a team's points. */
 }) {
   const t = useTranslations("pipeline.request");
+  const tn = useTranslations("pipeline.notion");
+  const notion = request.tasks.find((x) => x.team === "design")?.notion_url;
   const cancel = useCancelRequest(request.id);
   const [confirming, setConfirming] = React.useState(false);
   const [amending, setAmending] = React.useState(false);
@@ -828,9 +831,36 @@ function RequestHeader({
                 {t("amend")}
               </Button>
             ) : null}
-            <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
+            <span className="contents max-sm:hidden">
+              <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
+            </span>
+            {notion || request.actions.can_cancel ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton label={t("more")} variant="outline" className="sm:hidden">
+                    <MoreHorizontal />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {notion ? (
+                    <DropdownMenuItem asChild>
+                      <a href={notion} target="_blank" rel="noreferrer">
+                        <NotionMark className="size-4" />
+                        {tn("open")}
+                      </a>
+                    </DropdownMenuItem>
+                  ) : null}
+                  {request.actions.can_cancel ? (
+                    <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+                      <Ban />
+                      {t("cancel")}
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
             {request.actions.can_cancel ? (
-              <Button variant="ghost" className="text-red-ink hover:text-red-ink" onClick={() => setConfirming(true)}>
+              <Button variant="ghost" className="text-red-ink hover:text-red-ink max-sm:hidden" onClick={() => setConfirming(true)}>
                 <Ban />
                 {t("cancel")}
               </Button>
@@ -952,7 +982,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       }),
     [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
   );
-  const picker = useDayPicker(me.rules.max_booking_days, bookable);
+  const picker = useDayPicker(me.rules.max_booking_days);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);

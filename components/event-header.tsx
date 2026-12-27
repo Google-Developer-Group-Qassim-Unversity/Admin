@@ -65,7 +65,7 @@ export function EventHeader({
   const wait = words.wait(j);
   const hue = usePosterHue(j.image);
   const frame = "w-[68px] rounded-xl sm:w-[156px] sm:rounded-2xl";
-  const poster = <Poster src={j.image} seed={j.departmentId} sizes="160px" label={j.image ? undefined : tj("noPoster")} className={frame} />;
+  const poster = <Poster src={j.image} seed={j.departmentId} sizes="160px" labelClassName="max-sm:sr-only" label={j.image ? undefined : tj("noPoster")} className={frame} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -103,8 +103,10 @@ export function EventHeader({
             <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold group-has-data-event-action/head:hidden sm:text-[18px]">
               {status ?? (
                 <>
-                  <SayDot tone={j.tone} />
-                  <span>{words.say(j)}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <SayDot tone={j.tone} />
+                    <span className="min-w-0">{words.say(j)}</span>
+                  </span>
                   {wait ? <span className="text-ink-2 font-normal">{wait}</span> : null}
                 </>
               )}

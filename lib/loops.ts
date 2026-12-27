@@ -61,7 +61,8 @@ const WIDE: Size = { cy: 72, H: 168, up: 49, tall: 74, R: 34, r: 28, sw: 13, gap
 
 /** The sizes for a line this wide, with the side-by-side stage open this far. */
 export function sizeOf(width: number, splitOpen = 0): Size {
-  const size = width < 640 ? PHONE : { ...WIDE, closed: width < 900 ? 130 : WIDE.closed };
+  // On the narrowest phones the closed loops give the open stage's names more room.
+  const size = width < 345 ? { ...PHONE, closed: 55, lead: 27, tail: 23 } : width < 640 ? PHONE : { ...WIDE, closed: width < 900 ? 130 : WIDE.closed };
   return { ...size, cy: size.cy + size.up * splitOpen, H: size.H + size.tall * splitOpen };
 }
 
@@ -219,13 +220,15 @@ export function sceneOf(stages: LoopStage[], W: number, z: Size, open: number[],
       from = to;
     }
   }
+  // The way into a stage is only behind the event once the stage before it is, whatever a team has already done.
+  const reached = (i: number) => begun(stages[i]) && (i === 0 || stages[i - 1].steps.at(-1)!.state !== "later");
   stages.forEach((stage, i) => {
     const n = stage.steps.length;
     const o = open[i];
     const w = z.closed + o * room;
     const st = stage.steps;
     const colorOf = (k: number): Paint => (st[k].state === "later" ? "track" : COLOR[k]);
-    const lit = begun(stage);
+    const lit = reached(i);
     const mid = X + z.closed / 2;
     const first = X + mix(z.closed / 2, z.lead, smooth(o * 1.8));
     const end = X + w - z.tail;
@@ -345,7 +348,7 @@ export function sceneOf(stages: LoopStage[], W: number, z: Size, open: number[],
       const T = (turn + TUCK - 1) * RAD;
       const e = arc(c, R, turn + TUCK - 1, turn + TUCK - 1)[0];
       const out = { s: mix(c.s, c.s + R * 0.5, whole), y: base + z.sw * 0.62 * whole };
-      const on = i < last ? begun(stages[i + 1]) : over;
+      const on = i < last ? reached(i + 1) : over;
       const reach = R * 0.62 * 0.55;
       const tail = bezier(e, { s: e.s + Math.cos(T) * reach, y: e.y - Math.sin(T) * reach }, { s: out.s - R * 0.55, y: out.y }, out, 14);
       if (whole > 0.02) tails.push({ pts: cut(tail, lengthOf(tail) * whole), color: on ? "blue" : "track", at: run });
@@ -358,7 +361,7 @@ export function sceneOf(stages: LoopStage[], W: number, z: Size, open: number[],
     X += w;
     if (i < last && open[i + 1] <= 0.001 && o < 0.999) {
       const crest = { s: mix(from.s, X + z.closed / 2, 0.52), y: z.cy + z.R * 0.46 };
-      run += go(from, crest, "blue", begun(stages[i + 1]), { under: true });
+      run += go(from, crest, "blue", reached(i + 1), { under: true });
       from = crest;
     }
   });

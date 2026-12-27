@@ -351,8 +351,8 @@ function BottomNav() {
           <>
             {tabs.slice(0, 2)}
             <li className="min-w-0">
-              <Link href={BOOK_HREF} prefetch className={TAB_CLASS}>
-                <TabLink icon={CalendarPlus} label={t("bookShort")} active={false} />
+              <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined} className={TAB_CLASS}>
+                <TabLink icon={CalendarPlus} label={t("bookShort")} active={pathname === BOOK_HREF} />
               </Link>
             </li>
             {tabs.slice(2)}

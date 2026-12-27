@@ -350,7 +350,7 @@
     "pointRequestsHint": "Approve or turn down",
     "failedEmails": "{count, plural, one {# email didn't arrive} other {# emails didn't arrive}}",
     "failedEmailsHint": "See why and send again",
-    "exceptions": "{count, plural, one {# late booking} other {# late bookings}}",
+    "exceptions": "{count, plural, one {# day asked for} other {# days asked for}}",
     "exceptionsHint": "Departments asking for a day that already closed",
     "totals": "The club in numbers",
     "stats": {
@@ -2063,7 +2063,8 @@
       "holdLine": "Your days are held. Send before the hold runs out:",
       "holdLineFor": "{department}'s days are held. The hold ends in",
       "amend": "Edit event details",
-      "cancelledShort": "Cancelled"
+      "cancelledShort": "Cancelled",
+      "more": "More options"
     },
     "details": {
       "title": "Event title",
@@ -3560,8 +3561,8 @@
     "tomorrow": "tomorrow",
     "chapters": {
       "request": "Booking",
-      "teams": "Preparing",
-      "prep": "Preparing",
+      "teams": "Prep",
+      "prep": "Prep",
       "event": "The event"
     },
     "steps": {
@@ -3603,7 +3604,9 @@
       "applicants": "Applicants",
       "attendance": "Attendance",
       "points": "Points",
-      "wrap": "Wrap-up"
+      "wrap": "Wrap-up",
+      "applicants_short": "Signups",
+      "media_short": "Share"
     },
     "stepOf": "{step}, in {stage}"
   },
@@ -3641,7 +3644,8 @@
       "soon": "{day} is too soon",
       "soonWhy": "Design and Logistics need at least {lockout} days to get ready.",
       "free": "The day is free.",
-      "anyway": "Book it anyway"
+      "anyway": "Book it anyway",
+      "today": "Too late for today"
     },
     "ask": {
       "button": "Need this day? Ask for it",
@@ -3681,10 +3685,11 @@
       "opened": "The day is open",
       "openedAll": "The days are open",
       "reasonSaved": "Reason updated",
-      "failed": "That didn't save. Try again."
+      "failed": "That didn't save. Try again.",
+      "also": "The day is closed too: {reason}"
     },
     "exceptions": {
-      "answerTitle": "{count, plural, one {One exception waits for your answer} other {# exceptions wait for your answer}}",
+      "answerTitle": "{count, plural, one {A day asked for, waiting for your answer} other {# requests for days wait for your answer}}",
       "wants": "wants {day}",
       "approve": "Approve",
       "decline": "Decline",
@@ -3696,7 +3701,7 @@
       "approved": "Approved, the day is held for them",
       "declined": "Declined, and they've been told",
       "failed": "The answer didn't go out. Try again.",
-      "mineTitle": "Exceptions you asked for",
+      "mineTitle": "Days you asked for",
       "withdraw": "Withdraw",
       "withdrawn": "Withdrawn",
       "open": "Add details",

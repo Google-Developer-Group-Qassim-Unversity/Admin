@@ -11,22 +11,16 @@ import type { CalendarDay } from "@/lib/pipeline-types";
  * Picks days on the calendar, one tap at a time; `tapDay` says what each tap does. A tap past `maxDays` adds
  * nothing: `flash` names the days to flash red and a toast says why.
  */
-export function useDayPicker(maxDays: number | null, isSelectable?: (day: CalendarDay) => boolean) {
+export function useDayPicker(maxDays: number | null) {
   const t = useTranslations("pipeline.book");
   const [days, setDays] = React.useState<string[]>([]);
   const [flash, setFlash] = React.useState<{ days: string[]; n: number } | null>(null);
-  // The calendar loads a month at a time, and a pick can start in one and end in the next.
-  const seen = React.useRef(new Map<string, CalendarDay>());
 
   const selected = React.useMemo(() => new Set(days), [days]);
 
   /** The pick after this tap. Null when it was refused. */
-  const onDayClick = (day: CalendarDay, loaded: ReadonlyMap<string, CalendarDay>): string[] | null => {
-    for (const [date, one] of loaded) seen.current.set(date, one);
-    const next = tapDay(days, day.date, maxDays, (date) => {
-      const one = seen.current.get(date);
-      return !!one && (!isSelectable || isSelectable(one));
-    });
+  const onDayClick = (day: CalendarDay): string[] | null => {
+    const next = tapDay(days, day.date, maxDays);
     if (next) {
       setDays(next);
     } else {

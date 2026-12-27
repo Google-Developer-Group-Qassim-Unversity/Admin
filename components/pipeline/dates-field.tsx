@@ -30,7 +30,7 @@ export function DatesField({
 }) {
   const t = useTranslations("pipeline.amend");
   const formatDays = useFormatDays();
-  const picker = useDayPicker(maxDays, isSelectable);
+  const picker = useDayPicker(maxDays);
   const [open, setOpen] = React.useState(false);
   return (
     <div className="flex flex-col gap-3">
@@ -61,7 +61,7 @@ export function DatesField({
             selected={picker.selected}
             flash={picker.flash}
             onDayClick={(day, loaded) => {
-              const next = picker.onDayClick(day, loaded);
+              const next = picker.onDayClick(day);
               if (next?.length) onChange(next, loaded);
             }}
             isSelectable={isSelectable}

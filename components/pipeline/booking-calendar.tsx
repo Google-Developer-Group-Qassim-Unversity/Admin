@@ -217,6 +217,7 @@ export function BookingCalendar({
                 {day.status === "banned" ? (
                   <Lock className={cn("size-3.5 @xl:absolute @xl:end-2 @xl:top-2", first && "@max-xl:hidden")} strokeWidth={2.4} aria-hidden="true" />
                 ) : null}
+                {!first && notes?.has(iso) ? <Hourglass className={cn("size-3.5 @xl:hidden", day.status === "banned" && "hidden")} strokeWidth={2.2} aria-hidden="true" /> : null}
                 {Icon ? <Icon className="size-3.5 @xl:hidden" strokeWidth={2.2} aria-hidden="true" /> : null}
                 {asked?.has(iso) ? <i aria-hidden="true" className="bg-red absolute end-2 top-2 size-2.5 rounded-full" /> : null}
               </button>

@@ -216,7 +216,8 @@ function Stop({ id, step, state, selected, href, onSelect }: LineStep & { id: st
   const t = useTranslations("journey");
   const now = isNow(state);
   const Icon = state === "done" ? Check : state === "back" ? CornerUpLeft : STEP_ICON[step];
-  const brief = step === "design_brief" || step === "logistics_brief";
+  // A phone has room for one short word a step.
+  const short = `line.${step}_short`;
   const body = (
     <>
       <span
@@ -237,10 +238,10 @@ function Stop({ id, step, state, selected, href, onSelect }: LineStep & { id: st
         )}
       >
         <span className={cn("block", UNDERLINE, selected ? "after:-bottom-1 after:h-[3px] after:scale-x-100" : href && "group-hover/stop:after:scale-x-100")}>
-          {brief ? (
+          {t.has(short) ? (
             <>
               <span className="group-data-phone/line:hidden">{t(`line.${step}`)}</span>
-              <span className="hidden group-data-phone/line:inline">{t(`line.${step}_short`)}</span>
+              <span className="hidden group-data-phone/line:inline">{t(short)}</span>
             </>
           ) : (
             t(`line.${step}`)

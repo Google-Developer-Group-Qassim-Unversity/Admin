@@ -39,6 +39,8 @@ function Calendar({
       // Month and weekday names in the reader's language, Western digits (DESIGN.md §5).
       locale={appLocale === "ar" ? ar : enGB}
       numerals="latn"
+      // The club's week, as on the booking calendar.
+      weekStartsOn={0}
       showOutsideDays={showOutsideDays}
       className={cn(
         "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(9)] max-sm:[--cell-size:--spacing(11)] bg-background group/calendar [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
