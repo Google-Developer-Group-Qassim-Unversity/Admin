@@ -128,8 +128,8 @@ export function ComponentsPage() {
         <Fields />
         <Chips />
         <Cards />
-      <LinePart />
-      <TablePart />
+        <LinePart />
+        <TablePart />
         <Windows />
         <Empty />
         <LinkPart />
