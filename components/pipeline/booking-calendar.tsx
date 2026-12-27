@@ -176,6 +176,7 @@ export function BookingCalendar({
               || previous?.status !== "banned" || previous.block_id !== day.block_id || previous.reason !== day.reason;
             const words = [
               longDay.format(new Date(`${iso}T00:00:00Z`)),
+              iso === today ? t("today") : null,
               t(look === "past" ? "status.past" : `status.${day.status}`),
               day.reason,
               day.blocked_by ? t("closedBy", { name: day.blocked_by.name }) : null,
@@ -201,12 +202,14 @@ export function BookingCalendar({
                   clickable && look === "open" && "hover:shadow-[inset_0_0_0_2px_var(--blue)]",
                   clickable && look !== "open" && "hover:shadow-[inset_0_0_0_2px_var(--field-line)]",
                   isSelected && "bg-primary! text-primary-foreground! shadow-none!",
-                  (iso === today || looking === iso) && !isSelected && "shadow-[inset_0_0_0_2.5px_var(--foreground)]!",
+                  looking === iso && !isSelected && "shadow-[inset_0_0_0_2.5px_var(--foreground)]!",
                 )}
               >
                 <b className={cn("tabular flex items-baseline leading-none @max-xl:flex-col @max-xl:items-center @xl:gap-1.5", look === "past" ? "font-normal" : "font-bold")}>
                   {dayNumber.format(cell.getDate())}
-                  {i === 0 || cell.getDate() === 1 ? <span className="text-[10px] @xl:text-[12.5px]">{monthName.format(cell)}</span> : null}
+                  {iso === today ? (
+                    <span className={cn("text-[10px] @xl:text-[12.5px]", !isSelected && "text-blue-ink")}>{t("today")}</span>
+                  ) : i === 0 || cell.getDate() === 1 ? <span className="text-[10px] @xl:text-[12.5px]">{monthName.format(cell)}</span> : null}
                 </b>
                 {label && showLabel ? (
                   <small className="max-w-full line-clamp-2 text-start text-[12.5px] leading-snug font-medium @max-xl:hidden"><bdi>{label}</bdi></small>

@@ -1991,7 +1991,8 @@
         "banned": "Closed",
         "locked": "Too soon"
       },
-      "asked": "Someone asked for it"
+      "asked": "Someone asked for it",
+      "today": "Today"
     },
     "stage": {
       "draft": "Draft",
