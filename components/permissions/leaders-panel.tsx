@@ -60,7 +60,7 @@ export function LeadersPanel() {
         </SelectContent>
       </Select>
 
-      <p className="bg-blue-soft text-blue-ink rounded-lg px-3.5 py-3 text-sm font-medium">
+      <p className="bg-blue-wash text-blue-ink rounded-lg px-3.5 py-3 text-sm font-medium">
         {department
           ? t("departmentSummary", {
               department: name(department),
@@ -147,7 +147,7 @@ function PermissionChecklist({
                     key={p.key}
                     className={cn(
                       "flex min-h-12 items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm",
-                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong has-[[data-state=checked]]:border-blue has-[[data-state=checked]]:bg-blue-soft/40 cursor-pointer border transition-colors",
+                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong has-[[data-state=checked]]:border-blue has-[[data-state=checked]]:bg-picked/40 cursor-pointer border transition-colors",
                     )}
                   >
                     <Checkbox

@@ -417,7 +417,7 @@ export function DepartmentDrawer({
               </TabsTrigger>
             </TabsList>
             {!card && (
-              <p className="bg-blue-soft text-blue-ink border-line border-b px-4 py-3 text-[13px] sm:px-6">
+              <p className="bg-blue-wash text-blue-ink border-line border-b px-4 py-3 text-[13px] sm:px-6">
                 {t("notInSemesterHint", { semester: semester.name })}
               </p>
             )}

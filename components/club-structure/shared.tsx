@@ -74,7 +74,7 @@ export function DepartmentIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_16%,transparent)]",
+        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_var(--dept-mix),var(--dept-ground))]",
         size === "sm" && "size-9 rounded-[12px] [&_svg]:size-4",
         size === "md" && "size-10 rounded-[14px] [&_svg]:size-[18px]",
         size === "lg" && "size-14 rounded-[16px] [&_svg]:size-6",

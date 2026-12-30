@@ -35,7 +35,7 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
   if (answering) {
     const title = t("answerTitle", { count: items.length });
     return (
-      <Card aria-labelledby="exceptions-answer" className="bg-blue-soft rounded-4xl border-transparent">
+      <Card aria-labelledby="exceptions-answer" className="bg-blue-wash rounded-4xl border-transparent">
         <h2 id="exceptions-answer" className="text-[19px] leading-tight font-extrabold max-lg:text-[17px]">
           <span className="max-lg:hidden">{title}</span>
           {/* On a phone one line, so the calendar stays in sight. */}

@@ -191,7 +191,7 @@ export function DepartmentForm({
                   className={cn(
                     "bg-card hover:bg-surface-2 inset-ring-line hover:inset-ring-line-strong flex aspect-square min-h-11 cursor-pointer items-center justify-center rounded-lg p-2 inset-ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
                     mode === "create" && "size-11 shrink-0",
-                    values.icon === icon && "bg-blue-soft inset-ring-blue hover:inset-ring-blue inset-ring-2",
+                    values.icon === icon && "bg-picked inset-ring-blue hover:inset-ring-blue inset-ring-2",
                   )}
                   onClick={() => setValues({ ...values, icon })}
                 >

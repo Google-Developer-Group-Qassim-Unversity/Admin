@@ -235,7 +235,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
           className={cn(
             "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 rounded-3xl",
             // Until the camera is on there is nothing to aim, so a phone keeps the button on the first screen.
-            isCameraOn ? "ring-2 ring-green" : cn("max-sm:aspect-[4/1]", failed ? "bg-red-soft" : "bg-blue-soft")
+            isCameraOn ? "ring-2 ring-green" : cn("max-sm:aspect-[4/1]", failed ? "bg-red-soft" : "bg-blue-wash")
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
@@ -251,7 +251,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
             className={cn(
               "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-4 text-center transition-opacity duration-100",
               flash ? "opacity-100" : "opacity-0 pointer-events-none",
-              flash?.status === "marked" && "bg-green text-white",
+              flash?.status === "marked" && "bg-green text-primary-foreground",
               flash?.status === "already_marked" && "bg-yellow text-pill-ink",
               flash?.status === "error" && "bg-red text-primary-foreground"
             )}

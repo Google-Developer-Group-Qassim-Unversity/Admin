@@ -61,7 +61,7 @@ function TableRow({ className, onOpen, onClick, ...props }: React.ComponentProps
     <tr
       data-slot="table-row"
       className={cn(
-        "border-line data-[state=selected]:bg-blue-soft border-b transition-colors",
+        "border-line data-[state=selected]:bg-picked border-b transition-colors",
         onOpen && "group/row hover:bg-surface-2 has-[[data-slot=table-row-title]:focus-visible]:bg-surface-2 cursor-pointer",
         className
       )}

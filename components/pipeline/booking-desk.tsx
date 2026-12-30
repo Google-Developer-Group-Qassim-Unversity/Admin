@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 const DAY = 86_400_000;
 const message = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 const isFree = (day: CalendarDay) => day.status === "open";
-const GROUND = { yellow: "bg-yellow-soft", blue: "bg-blue-soft", red: "bg-red-soft" } as const;
+const GROUND = { yellow: "bg-yellow-soft", blue: "bg-blue-wash", red: "bg-red-soft" } as const;
 
 /** What the panel is asking for, over the days it is about. */
 type Act = "close" | "ask" | "reason" | null;

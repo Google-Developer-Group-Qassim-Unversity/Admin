@@ -631,7 +631,7 @@ function EventPicker({
   if (value !== null) {
     const event = events.find((e) => e.id === value);
     return (
-      <div className="bg-blue-soft flex min-h-14 items-center gap-3 rounded-lg p-2.5">
+      <div className="bg-picked flex min-h-14 items-center gap-3 rounded-lg p-2.5">
         <IconTile tone="blue" size="sm" icon={locked ? Lock : CalendarDays} />
         <span className="flex min-w-0 flex-1 flex-col">
           <bdi className="truncate text-sm font-bold">{name ?? `#${value}`}</bdi>

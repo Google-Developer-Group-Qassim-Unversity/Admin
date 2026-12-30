@@ -9,7 +9,7 @@ const alertVariants = cva("grid gap-0.5 rounded-2xl border border-transparent px
       default: "bg-card text-card-foreground border-line",
       warning: "bg-yellow-soft text-yellow-ink *:data-[slot=alert-description]:text-yellow-ink/90",
       success: "bg-green-soft text-green-ink *:data-[slot=alert-description]:text-green-ink/90",
-      info: "bg-blue-soft text-blue-ink *:data-[slot=alert-description]:text-blue-ink/90",
+      info: "bg-blue-wash text-blue-ink *:data-[slot=alert-description]:text-blue-ink/90",
       destructive: "bg-red-soft text-red-ink *:data-[slot=alert-description]:text-red-ink/90 *:[svg]:text-current",
     },
   },

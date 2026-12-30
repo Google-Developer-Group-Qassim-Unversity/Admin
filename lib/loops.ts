@@ -438,7 +438,7 @@ export function svgOf(scene: Scene, W: number, z: Size, { id, rtl, reveal, glow 
       else rings += drawn;
     }
   }
-  const shadow = glow ? ` style="filter:drop-shadow(0 ${z.sw / 2}px ${z.sw * 0.7}px color-mix(in srgb, var(--st-${glow}) 34%, transparent))"` : "";
+  const shadow = glow ? ` style="filter:drop-shadow(0 ${z.sw / 2}px ${z.sw * 0.7}px color-mix(in srgb, var(--st-${glow}) var(--st-glow), transparent))"` : "";
   const area = `x="-40" y="-40" width="${W + 80}" height="${z.H + 80}"`;
   return (
     `<defs><mask id="${id}" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="#fff"/>${holes}</mask></defs>` +
