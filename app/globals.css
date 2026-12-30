@@ -258,7 +258,7 @@
   --track: #454d5b;
   --bar: #6f9be3;
   --btn: #f4f6fa;
-  --btn-hover: #ffffff;
+  --btn-hover: #d3d9e3;
   --btn-glow: none;
   --glow: transparent;
   /* Whatever colour a poster's or a department's drawing has, its ground stays graphite. */
@@ -299,6 +299,8 @@
   --red-ink: #ffffff;
   --yellow-ink: #ffffff;
   --blue-soft: rgba(255, 255, 255, .2);
+  --blue-wash: rgba(255, 255, 255, .2);
+  --picked: rgba(255, 255, 255, .2);
   --green-soft: rgba(255, 255, 255, .2);
   --red-soft: rgba(255, 255, 255, .2);
   --yellow-soft: rgba(255, 255, 255, .2);
@@ -346,6 +348,8 @@
   --red-ink: #8c0f0a;
   --yellow-ink: #14151a;
   --blue-soft: rgba(255, 255, 255, .55);
+  --blue-wash: rgba(255, 255, 255, .55);
+  --picked: rgba(255, 255, 255, .55);
   --green-soft: rgba(255, 255, 255, .55);
   --red-soft: rgba(255, 255, 255, .55);
   --yellow-soft: rgba(255, 255, 255, .55);
