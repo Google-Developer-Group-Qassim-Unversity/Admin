@@ -106,6 +106,9 @@
   --color-blue: var(--blue);
   --color-blue-soft: var(--blue-soft);
   --color-blue-ink: var(--blue-ink);
+  --color-blue-wash: var(--blue-wash);
+  --color-picked: var(--picked);
+  --color-bar: var(--bar);
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
   --color-green-ink: var(--green-ink);
@@ -150,6 +153,10 @@
   --blue: #1a66e0;
   --blue-soft: #dde9ff;
   --blue-ink: #1350b4;
+  /* blue-soft for a whole block: a card, a camera's place. */
+  --blue-wash: #dde9ff;
+  /* The chosen line of a list. */
+  --picked: #dde9ff;
   --red: #cf2a20;
   --red-soft: #ffe0dc;
   --red-ink: #ad1710;
@@ -176,7 +183,11 @@
   --st-red: #ea4335;
   --st-yellow: #fbb400;
   --st-green: #34a853;
+  /* How much of its colour the event's line drops as a shadow. */
+  --st-glow: 34%;
   --track: #b1c4ee;
+  /* A bar beside the reader's own yellow one. */
+  --bar: color-mix(in oklab, var(--st-blue) 45%, transparent);
   /* The main button is barely lit from above. */
   --btn: linear-gradient(180deg, #2a2d38 0%, #14151a 85%);
   --btn-hover: linear-gradient(180deg, #3b404f 0%, #262933 85%);
@@ -186,6 +197,9 @@
   /* Where a poster will be: a pale drawing on this, a little in its own colour. */
   --ghost: #ffffff;
   --ghost-mix: 16%;
+  /* The tile behind a department's icon. */
+  --dept-ground: transparent;
+  --dept-mix: 16%;
   /* The ground of an event's header. */
   --hdr: linear-gradient(180deg, #e6eeff 0%, #ffffff 78%);
   /* Web only: a control needs a 3:1 edge on a white card (WCAG 1.4.11). The app draws fields as filled wells. */
@@ -194,54 +208,66 @@
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* Night, not grey: the same blue as the day's canvas with the light turned down. */
+/*
+ * Night: the iOS app's dark (gdg-app src/theme/tokens.ts). The ground is a neutral near-black and colour
+ * appears only where it means something. Yellow is the exception to the app's values: a yellow, gold or
+ * orange dimmed into a dark ground is brown, so here it stays bright and its ground is plain graphite.
+ */
 .dark {
-  --bg: #0d142b;
-  --surface: #1a2446;
-  --surface-2: #243159;
-  --surface-3: #31406f;
-  --side: #0a1024;
-  --side-line: #223058;
-  --ink: #f4f7ff;
-  --ink-2: #c0cae0;
-  --ink-3: #a3b1d2;
-  --line: #2f3e6c;
-  --line-strong: #4a5c92;
-  --inverse: #f4f7ff;
-  --on-inverse: #14151a;
-  --blue: #8ab8ff;
-  --blue-soft: #1f4185;
-  --blue-ink: #b3d1ff;
-  --red: #ff8b80;
-  --red-soft: #6a2348;
-  --red-ink: #ffb8b2;
-  --yellow: #ffd24d;
-  /* Yellow on the night is gold on blue, never a dimmed yellow: that is brown. */
-  --yellow-soft: #33426f;
-  --yellow-ink: #ffdc70;
-  --green: #6fdc98;
-  --green-soft: #11554b;
-  --green-ink: #97efb6;
-  --gold: #ffd24d;
-  --silver: #b9c5dc;
+  --bg: #0e1014;
+  --surface: #171a20;
+  --surface-2: #1f232b;
+  --surface-3: #2a2f39;
+  --side: #0a0c0f;
+  --side-line: #1f232b;
+  --ink: #f4f6fa;
+  --ink-2: #c2c9d4;
+  --ink-3: #9aa3b2;
+  --line: #2a2f38;
+  --line-strong: #444c5a;
+  --inverse: #f4f6fa;
+  --on-inverse: #101114;
+  --blue: #8ab4f8;
+  --blue-soft: #1b2a44;
+  --blue-ink: #aecbfa;
+  /* A chip can be deep blue; a whole block of it is navy again. */
+  --blue-wash: #1f232b;
+  --picked: #333945;
+  --red: #f28b82;
+  /* Towards rose: a dark red leaning to orange is brown too. */
+  --red-soft: #451c28;
+  --red-ink: #f9b4b0;
+  --yellow: #fdd663;
+  --yellow-soft: #2d323c;
+  --yellow-ink: #fdd663;
+  --green: #81c995;
+  --green-soft: #173626;
+  --green-ink: #a8dab5;
+  --gold: #fdd663;
+  --silver: #aeb7c4;
   --bronze: #ffb08e;
-  --scrim: rgba(3, 6, 16, .68);
-  --e1: 0 2px 8px rgba(0, 0, 0, .25);
-  --e2: 0 14px 32px -10px rgba(0, 0, 0, .55);
-  --e3: 0 24px 54px -12px rgba(0, 0, 0, .75);
+  --scrim: rgba(0, 0, 0, .66);
+  --e1: 0 1px 2px rgba(0, 0, 0, .4);
+  --e2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
+  --e3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 56px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .06);
   --st-blue: #5c9bff;
   --st-red: #ff6455;
   --st-yellow: #ffca38;
   --st-green: #45c873;
-  --track: #42568f;
-  --btn: #eef3ff;
-  --btn-hover: #ffffff;
+  --st-glow: 0%;
+  --track: #454d5b;
+  --bar: #6f9be3;
+  --btn: #f4f6fa;
+  --btn-hover: #d3d9e3;
   --btn-glow: none;
-  --glow: rgba(56, 112, 240, .22);
-  --ghost: #263c78;
-  --ghost-mix: 12%;
-  --hdr: linear-gradient(180deg, #22376d 0%, #1a2446 78%);
-  --field-line: #7585b4;
+  --glow: transparent;
+  /* Whatever colour a poster's or a department's drawing has, its ground stays graphite. */
+  --ghost: #2a2f39;
+  --ghost-mix: 0%;
+  --dept-ground: #2a2f39;
+  --dept-mix: 0%;
+  --hdr: linear-gradient(180deg, #1f232b 0%, #171a20 78%);
+  --field-line: #6f788a;
 }
 
 /*
@@ -273,6 +299,8 @@
   --red-ink: #ffffff;
   --yellow-ink: #ffffff;
   --blue-soft: rgba(255, 255, 255, .2);
+  --blue-wash: rgba(255, 255, 255, .2);
+  --picked: rgba(255, 255, 255, .2);
   --green-soft: rgba(255, 255, 255, .2);
   --red-soft: rgba(255, 255, 255, .2);
   --yellow-soft: rgba(255, 255, 255, .2);
@@ -320,10 +348,31 @@
   --red-ink: #8c0f0a;
   --yellow-ink: #14151a;
   --blue-soft: rgba(255, 255, 255, .55);
+  --blue-wash: rgba(255, 255, 255, .55);
+  --picked: rgba(255, 255, 255, .55);
   --green-soft: rgba(255, 255, 255, .55);
   --red-soft: rgba(255, 255, 255, .55);
   --yellow-soft: rgba(255, 255, 255, .55);
   --pill: #ffffff;
+}
+/* At night the paint is a shade deeper, so white text holds 4.5:1 on it, and a coloured shadow would be a glow. */
+.dark .flood {
+  box-shadow: none;
+}
+.dark .flood:not([data-tone="yellow"]) {
+  --surface: rgba(0, 0, 0, .18);
+}
+.dark .flood[data-tone="blue"] {
+  --ground: #2459c6;
+  --flood: linear-gradient(200deg, #2a62d4 0%, #1d4fb8 100%);
+}
+.dark .flood[data-tone="green"] {
+  --ground: #10693a;
+  --flood: linear-gradient(200deg, #137541 0%, #0c5d32 100%);
+}
+.dark .flood[data-tone="red"] {
+  --ground: #b9292f;
+  --flood: linear-gradient(200deg, #c6302d 0%, #ab2231 100%);
 }
 /* A painted row's line is drawn in the row's own ink: its colour is already the ground. */
 .flood .row-line {
@@ -337,7 +386,7 @@
 /*
  * An event's header: a little of its poster's colour (--tint), falling from the top,
  * and brightest behind the step the event is at (--at, set where the line is drawn).
- * At night the tint stays blue: yellow and red over navy turn to mud.
+ * At night it is plain graphite: on a dark ground a blue poster's tint is navy and a warm one's is brown.
  */
 .event-sky {
   background-image:
@@ -345,9 +394,7 @@
     linear-gradient(180deg, color-mix(in oklab, var(--tint, var(--st-blue)) 15%, var(--surface)) 0%, var(--surface) 78%);
 }
 .dark .event-sky {
-  background-image:
-    radial-gradient(440px 260px at var(--at, 80% 76%), color-mix(in oklab, var(--st-blue) 20%, transparent) 0%, transparent 100%),
-    var(--hdr);
+  background-image: var(--hdr);
 }
 
 .bg-card {

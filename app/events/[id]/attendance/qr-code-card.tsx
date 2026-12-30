@@ -240,7 +240,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
                   />
                 </button>
               ) : (
-                <div className="bg-blue-soft text-blue-ink grid aspect-square w-full max-w-[18rem] place-items-center rounded-3xl max-sm:hidden">
+                <div className="bg-blue-wash text-blue-ink grid aspect-square w-full max-w-[18rem] place-items-center rounded-3xl max-sm:hidden">
                   <QrCode className="size-24" strokeWidth={1.25} aria-hidden="true" />
                 </div>
               )}

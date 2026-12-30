@@ -194,7 +194,7 @@ export default function DepartmentPointsPage() {
                     </span>
                     <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
                       <span
-                        className={cn("block h-full rounded-full", "animate-bar", isOwn ? "bg-[var(--pill)]" : "bg-[var(--st-blue)]/45")}
+                        className={cn("block h-full rounded-full", "animate-bar", isOwn ? "bg-[var(--pill)]" : "bg-bar")}
                         style={{ width: `${(Math.max(row.total_points, 0) / top) * 100}%` }}
                       />
                     </span>

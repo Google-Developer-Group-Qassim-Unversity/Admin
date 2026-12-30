@@ -144,7 +144,7 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         FLOAT_ITEM,
-        "data-highlighted:bg-surface-2 data-[state=checked]:bg-blue-soft/70 data-[state=checked]:data-highlighted:bg-blue-soft data-[state=checked]:font-bold",
+        "data-highlighted:bg-surface-2 data-[state=checked]:bg-picked/70 data-[state=checked]:data-highlighted:bg-picked data-[state=checked]:font-bold",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}

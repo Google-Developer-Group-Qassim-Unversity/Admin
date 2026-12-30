@@ -126,11 +126,16 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
 | `border-input` | Field edges only: they need 3:1 contrast |
 | `bg-primary` | Ink: black in light, white in dark |
 
-- **Yellow never turns brown.** Yellow text is ink in light and gold on navy in dark. Don't put a translucent
-  yellow or red over navy.
+- **Yellow never turns brown.** Yellow text is ink in light, and bright gold on graphite in dark. Never dim a
+  yellow, gold, orange or bronze into a ground, and never lay a translucent one over a dark ground.
 - **Inside a `FloodCard` every token already adapts**, in both themes. Nothing inside it sets a colour of its own.
-- **Night is navy, not grey.** It works by itself if you use tokens. No hex value or `dark:` colour outside
-  `globals.css`, except in the drawings.
+- **Night is the iOS app's dark**: a neutral near-black, graphite cards, and colour only where it means something.
+  The values are the app's (`gdg-app` `src/theme/tokens.ts`) except yellow's and bronze's grounds, which are brown
+  there. So a yellow chip, a department's icon and a missing poster all sit on graphite and keep only their own
+  bright colour. A whole block in blue is `bg-blue-wash`, not `bg-blue-soft`: large and dark, it reads as navy.
+  Nothing glows, and painted cards are a shade deeper so white text reads.
+- Night works by itself if you use tokens. No hex value or `dark:` colour outside `globals.css`, except in the
+  drawings.
 - A status gets its colour in `components/status-badge.tsx` and nowhere else.
 - A poster may lend its colour to its event. Department colours identify a department. Neither is a state.
 
@@ -152,7 +157,8 @@ Each has a fill (`bg-green`), a tinted ground (`bg-green-soft`) and a text colou
   nothing else. In a translated sentence, wrap the value with `isolate()`.
 - Corners are soft: `rounded-md` a small control, `rounded-lg` a button or a field, `rounded-xl` a card,
   `rounded-4xl` a painted card or a window. Full pills are for chips and counters.
-- Shadows are the canvas's blue, darker, and small on the page. `--shadow-float` is for what floats over it.
+- Shadows are the canvas's blue, darker, and small on the page. On black they vanish, so in dark it is the thin line
+  that gives a card its edge. `--shadow-float` is for what floats over it.
 - Cards don't sit inside cards. A quieter area inside one is `bg-surface-2`.
 - Icons are Lucide, 16 to 20px. Icons that point somewhere flip in Arabic (`rtl:-scale-x-100`). No emoji.
 
@@ -171,7 +177,8 @@ Reach for these before writing another. Hover and press take about 150ms. Everyt
 The club's drawings are in `components/flood-card.tsx`. The loop (`LoopArt`) belongs to the large yellow card.
 The four faces (`Faces`) belong to moments: all done, nothing on, not found. Text stays readable over any of
 them. An event's header takes a soft light from its own poster
-(`usePosterHue`); without a poster, or with a grey one, it stays the page's blue. A missing poster is a pale shape (`Ghost`), so nobody takes it for a real one. Posters sit in a 4:5 frame
+(`usePosterHue`); without a poster, or with a grey one, it stays the page's blue. In dark it is always
+graphite: there a blue poster's light is navy and a warm one's is brown. A missing poster is a pale shape (`Ghost`), so nobody takes it for a real one. Posters sit in a 4:5 frame
 and are shown whole.
 
 ## 7. Building a page
