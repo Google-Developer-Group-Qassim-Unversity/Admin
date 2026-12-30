@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { useCreatePointRequest } from "@/hooks/use-point-requests";
 import { errorMessage } from "@/lib/api/errors";
 import type { ActionWithUsage, Department, Member } from "@/lib/api-types";
@@ -179,29 +180,17 @@ export function RequestPointsDialog({
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           <div className="space-y-2">
-            <Label>{t("dialog.recipientType")}</Label>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("dialog.recipientType")}>
-              <Button
-                type="button"
-                variant={form.recipient_type === "member" ? "default" : "outline"}
-                disabled={isSaving || !canViewMembers}
-                onClick={() => handleRecipientTypeChange("member")}
-                aria-pressed={form.recipient_type === "member"}
-              >
-                <User />
-                {t("recipientTypes.member")}
-              </Button>
-              <Button
-                type="button"
-                variant={form.recipient_type === "department" ? "default" : "outline"}
-                disabled={isSaving}
-                onClick={() => handleRecipientTypeChange("department")}
-                aria-pressed={form.recipient_type === "department"}
-              >
-                <Building2 />
-                {t("recipientTypes.department")}
-              </Button>
-            </div>
+            <span className="text-[14px] leading-relaxed font-bold">{t("dialog.recipientType")}</span>
+            <Toggle
+              label={t("dialog.recipientType")}
+              value={form.recipient_type}
+              onValueChange={handleRecipientTypeChange}
+              options={[
+                { value: "member", label: t("recipientTypes.member"), icon: User, disabled: !canViewMembers },
+                { value: "department", label: t("recipientTypes.department"), icon: Building2 },
+              ]}
+              disabled={isSaving}
+            />
             {!canViewMembers ? (
               <p className="text-ink-2 text-xs">{t("dialog.membersPermissionHint")}</p>
             ) : null}

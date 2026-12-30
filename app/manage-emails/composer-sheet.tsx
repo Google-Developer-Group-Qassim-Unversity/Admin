@@ -62,6 +62,7 @@ import { useBlastEligibleCount, useSendBlast, useSendBlastTest, useSendDirect } 
 import { errorMessage } from "@/lib/api/errors";
 import type { BlastOrderBy, EmailAttachmentInfo } from "@/lib/api-types";
 import { isolate, useFormatters } from "@/lib/format";
+import { focusNext } from "@/lib/focus-window";
 import { cn } from "@/lib/utils";
 
 import { formatSize, sanitizeHtml } from "./email-composer-utils";
@@ -120,6 +121,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
   const toMembers = audience === "members";
 
   const [count, setCount] = React.useState<number | null>(null); // null: everyone it can reach today
+  const [countBlank, setCountBlank] = React.useState(false); // while it is cleared to type another
   const [orderBy, setOrderBy] = React.useState<BlastOrderBy>("activity");
   const [always, setAlways] = React.useState<RecipientEntry[]>([]);
   const [addingAlways, setAddingAlways] = React.useState(false);
@@ -191,6 +193,16 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
     window.addEventListener("beforeunload", prevent);
     return () => window.removeEventListener("beforeunload", prevent);
   }, [dirty]);
+
+  const askToSend = () => {
+    // Typed but not added: they'd be left out without a word.
+    if (toMembers ? recipientDrafts.always : recipientDrafts.people) {
+      toast.error(t("unadded"));
+      document.getElementById(toMembers ? "composer-always" : "composer-people")?.focus();
+      return;
+    }
+    setConfirmingSend(true);
+  };
 
   const requestClose = () => {
     if (dirty && !busy) setConfirmingClose(true);
@@ -301,13 +313,17 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                         inputMode="numeric"
                         min={countMin}
                         max={poolSize}
-                        value={requestedCount}
-                        onChange={(e) => setCount(Math.min(poolSize, Math.max(countMin, Math.floor(Number(e.target.value) || 0))))}
+                        value={countBlank ? "" : requestedCount}
+                        onBlur={() => setCountBlank(false)}
+                        onChange={(e) => {
+                          setCountBlank(e.target.value === "");
+                          if (e.target.value !== "") setCount(Math.min(poolSize, Math.max(countMin, Math.floor(Number(e.target.value) || 0))));
+                        }}
                         disabled={busy || !poolSize || eligibleQuery.isPending}
                         className="tabular w-24"
                       />
                       <span className="text-ink-2 tabular text-[15px]">{t("outOf", { total: fmt.number(poolSize) })}</span>
-                      <Button type="button" variant="outline" size="sm" className="ms-auto" onClick={() => setCount(null)} disabled={busy || !poolSize || count === null}>
+                      <Button type="button" variant="outline" size="sm" aria-pressed={count === null} className="aria-pressed:bg-surface-2 aria-pressed:text-ink-2 ms-auto" onClick={() => setCount(null)} disabled={busy || !poolSize}>
                         {t(cap < poolSize ? "most" : "everyone")}
                       </Button>
                     </div>
@@ -356,7 +372,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                     onClick={() => {
                       setAddingAlways(true);
                       // The field takes the button's place, and its focus.
-                      requestAnimationFrame(() => document.getElementById("composer-always")?.focus());
+                      focusNext(() => document.getElementById("composer-always"));
                     }} disabled={busy}>
                     <UserPlus />
                     {t("addAlways")}
@@ -551,7 +567,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
               {t("test")}
             </Button>
           )}
-          <Button loading={busy} type="button" onClick={() => setConfirmingSend(true)} disabled={!canSend}>
+          <Button loading={busy} type="button" onClick={askToSend} disabled={!canSend}>
             <SendIcon className="rtl:-scale-x-100" />
             {t("send", { count: total })}
           </Button>

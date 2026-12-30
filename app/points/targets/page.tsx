@@ -155,8 +155,8 @@ function TargetsForm({
 
   return (
     <>
-      <Card as="div" flush >
-      <ul className="-mb-px grid lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-e">
+      <Card as="div" flush>
+      <ul className="-mb-px grid lg:grid-cols-2 lg:[&>li:nth-child(odd):not(:last-child)]:border-e">
         {data.departments.map((d, i) => {
           const name = locale === "ar" ? d.ar_name : d.name;
           return (

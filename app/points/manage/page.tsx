@@ -24,6 +24,8 @@ import { CSS } from "@dnd-kit/utilities";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { OPENS_ROW } from "@/components/list-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
@@ -215,7 +217,7 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
   const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   return (
-    <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
+    <li className="border-line has-[[data-open]:hover]:bg-surface-2 relative flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 transition-colors last:border-b-0">
       <span
         className={`bg-surface-2 tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
           action.points < 0 ? "text-red-ink" : action.is_hidden ? "text-ink-2" : ""
@@ -227,9 +229,9 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`}>
-          <bdi>{name}</bdi>
-        </p>
+        <button type="button" data-open="" aria-haspopup="dialog" onClick={() => onEdit(action)} className={cn(OPENS_ROW, action.is_hidden && "text-ink-2")}>
+          <bdi className="line-clamp-2">{name}</bdi>
+        </button>
         {otherName ? (
           <p className="text-ink-2 line-clamp-2 text-[13px]">
             <bdi>{otherName}</bdi>
@@ -249,9 +251,7 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton label={t("moreActions", { name: action.action_name })}
-
-          >
+          <IconButton label={t("moreActions", { name: action.action_name })} className="relative z-1">
             <EllipsisVertical className="h-4 w-4" />
           </IconButton>
         </DropdownMenuTrigger>
@@ -583,7 +583,7 @@ export default function ManagePointsPage() {
         />
         <Card as="div" flush>
           {isLoading || actions.length > 0 ? (
-            <div className="border-line grid grid-cols-2 gap-2 border-b p-3 sm:px-4 md:flex">
+            <div className="border-line grid grid-cols-[1fr_1.25fr] gap-2 border-b p-3 sm:px-4 md:flex">
               {typeFilterSelect}
               <div className="md:hidden">{sortSelect}</div>
             </div>
@@ -624,7 +624,7 @@ export default function ManagePointsPage() {
                       <TableHead className="w-[80px]">
                         <TableSort sorted={sortBy === "used" && sortOrder} onClick={() => toggleSort("used")}>{t("columnUsed")}</TableSort>
                       </TableHead>
-                      <TableHead className="w-[140px] text-end">{t("columnActions")}</TableHead>
+                      <TableHead className="w-[140px] text-end"><span className="sr-only">{t("columnActions")}</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

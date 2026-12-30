@@ -24,6 +24,7 @@ import { AttendanceVerifyDialog } from "./attendance-verify-dialog";
 import { SheetFooter } from "@/components/ui/sheet";
 import { FOCUS_INSIDE } from "@/components/ui/styles";
 import { useTranslations } from "next-intl";
+import { focusNext } from "@/lib/focus-window";
 import { isolate, useFormatters } from "@/lib/format";
 import { SectionHead } from "@/components/gdg";
 import { Combobox } from "@/components/ui/combobox";
@@ -34,6 +35,9 @@ interface CsvBatchPanelProps {
   /** A batch was queued. `close` is false when some groups failed to queue, so the panel stays on what failed. */
   onSent: (result: { close: boolean }) => void;
 }
+
+/** Ticked, and complete enough to send to: a row still being typed isn't counted or sent. */
+const willGet = (row: CsvRow) => row.included && Boolean(row.name.trim() && row.email.trim());
 
 export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   const t = useTranslations("manageEmails.csvBatch");
@@ -296,7 +300,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   };
 
   const handleSubmit = async () => {
-    const includedRows = csvRows.filter((r) => r.included);
+    const includedRows = csvRows.filter(willGet);
     if (includedRows.length === 0) {
       toast.error(t("noRecipientsSelected"));
       return;
@@ -360,18 +364,18 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
     setIsSubmitting(false);
   };
 
-  const chosenCount = csvRows.filter((r) => r.included).length;
+  const chosenCount = csvRows.filter(willGet).length;
 
   return (
     <>
-      <div className="relative flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain p-4 sm:p-6">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {isCheckingAttendance && (
           <div role="status" className="bg-card/90 absolute inset-0 z-50 flex flex-col items-center justify-center gap-2">
             <Spinner className="size-8" />
             <p className="text-sm font-medium">{t("verifyingAttendance")}</p>
           </div>
         )}
-
+      <div inert={isCheckingAttendance} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain p-4 sm:p-6">
         <section aria-labelledby="batch-event">
           <SectionHead id="batch-event" as="h3" title={tSend("event")} />
           <Combobox
@@ -400,7 +404,10 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   <Button variant="outline" size="sm" onClick={() => setCsvRows([{ name: "", email: "", eventName: "", gender: "Male", included: true }, ...csvRows])}>
                     <Plus /> {t("addRow")}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={clearCsv} className="text-ink-2 hover:bg-red-soft hover:text-red-ink">
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    clearCsv();
+                    focusNext(() => document.getElementById("cert-csv-drop"));
+                  }} className="text-ink-2 hover:bg-red-soft hover:text-red-ink">
                     <Trash2 /> {t("clear")}
                   </Button>
                 </>
@@ -410,6 +417,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
           <div className="border-line overflow-hidden rounded-xl border">
             {!fileName ? (
               <div
+                id="cert-csv-drop"
                 role="button"
                 tabIndex={0}
                 className={cn(FOCUS_INSIDE, "bg-surface-2 hover:bg-surface-3 flex cursor-pointer flex-col items-center justify-center rounded-xl px-6 py-10 text-center transition-colors")}
@@ -665,8 +673,9 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
           </Alert>
         )}
       </div>
+      </div>
       <SheetFooter>
-        <Button loading={isSubmitting} onClick={handleSubmit} disabled={chosenCount === 0}>
+        <Button loading={isSubmitting} onClick={handleSubmit} disabled={chosenCount === 0 || isCheckingAttendance}>
           <Send className="rtl:-scale-x-100" />
           {tSend("send", { count: chosenCount })}
         </Button>

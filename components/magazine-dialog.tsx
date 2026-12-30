@@ -320,7 +320,7 @@ function CoverPicker({
               aria-label={t("coverPage", { page })}
               onClick={() => onChange(page)}
               className={cn(
-                "border-line focus-visible:outline-ring w-18 shrink-0 overflow-hidden rounded-md border outline-offset-2 focus-visible:outline-2",
+                "border-line hover:border-ink-2 focus-visible:outline-ring w-18 shrink-0 cursor-pointer overflow-hidden transition-[border-color,filter] hover:brightness-95 rounded-md border outline-offset-2 focus-visible:outline-2",
                 value === page && "outline-foreground outline-[3px]",
               )}
             >
@@ -366,6 +366,7 @@ function DirectionPicker({
         <Toggle
           label={t("label")}
           value={value}
+          stack
           onValueChange={(next) => onChange(next as MagazineDirection)}
           options={[
             { value: "rtl", label: t("rtl") },

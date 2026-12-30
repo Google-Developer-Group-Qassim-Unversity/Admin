@@ -14,6 +14,7 @@ import { FOCUS, FOCUS_INSIDE } from "@/components/ui/styles";
 import { useMembers } from "@/hooks/use-members";
 import type { Member } from "@/lib/api-types";
 import { useFuzzySearch } from "@/lib/search-utils";
+import { focusNext } from "@/lib/focus-window";
 import { cn } from "@/lib/utils";
 
 const PAGE = 50;
@@ -34,7 +35,7 @@ interface MemberPickerProps {
 /**
  * Choose one person or several from everyone with an account. People are marked
  * where they stand in the list, so it never jumps under the finger; with
- * `multiple`, whoever is picked is also held above it while the search moves on.
+ * `multiple`, whoever is picked is also held under it while the search moves on.
  */
 export function MemberPicker({ open, onOpenChange, ...props }: MemberPickerProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
@@ -57,6 +58,10 @@ function Picker({ multiple = false, excludedIds = NOBODY, confirmLabel, onPick, 
   const [search, setSearch] = React.useState("");
   const [picked, setPicked] = React.useState<Member[]>([]);
   const [shown, setShown] = React.useState(PAGE);
+  // The window stays pressable while it slides away, and this must happen once.
+  const done = React.useRef(false);
+  const chips = React.useRef<HTMLUListElement>(null);
+  const footer = React.useRef<HTMLDivElement>(null);
 
   // Compared by its ids: callers build the list as they render.
   const excluded = excludedIds.join();
@@ -71,33 +76,14 @@ function Picker({ multiple = false, excludedIds = NOBODY, confirmLabel, onPick, 
 
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <SearchField
-          value={search}
-          onValueChange={(value) => {
-            setSearch(value);
-            setShown(PAGE);
-          }}
-          placeholder={t("search")}
-        />
-        {multiple && picked.length > 0 ? (
-          <ul aria-label={t("picked")} className="-m-1 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto p-1">
-            {picked.map((member) => (
-              <li key={member.id} className="max-w-full">
-                <button
-                  type="button"
-                  aria-label={t("unpick", { name: member.name })}
-                  onClick={() => toggle(member)}
-                  className={cn(FOCUS, "bg-blue-soft text-blue-ink hover:bg-surface-3 hover:text-foreground flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full ps-3 pe-2 text-[14px] font-bold transition-colors pointer-coarse:h-10")}
-                >
-                  <bdi className="truncate">{member.name}</bdi>
-                  <X className="size-4 shrink-0" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+      <SearchField
+        value={search}
+        onValueChange={(value) => {
+          setSearch(value);
+          setShown(PAGE);
+        }}
+        placeholder={t("search")}
+      />
 
       <div className="border-line -mx-(--dialog-px) -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y">
         {members.isPending ? (
@@ -125,7 +111,7 @@ function Picker({ multiple = false, excludedIds = NOBODY, confirmLabel, onPick, 
                     className={cn(
                       FOCUS_INSIDE,
                       "group/pick border-line flex min-h-15 w-full cursor-pointer items-center gap-3 border-b px-(--dialog-px) py-2 text-start transition-colors",
-                      on ? "bg-blue-soft/60" : "hover:bg-surface-2",
+                      on ? "bg-picked/60 hover:bg-picked" : "hover:bg-surface-2",
                     )}
                   >
                     <MemberAvatar name={member.name} />
@@ -156,11 +142,34 @@ function Picker({ multiple = false, excludedIds = NOBODY, confirmLabel, onPick, 
         ) : null}
       </div>
 
-      <DialogFooter className="pb-(--dialog-pb)">
+      {multiple && picked.length > 0 ? (
+        <ul ref={chips} aria-label={t("picked")} className="-m-1 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto p-1">
+          {picked.map((member, index) => (
+            <li key={member.id} className="max-w-full">
+              <button
+                type="button"
+                aria-label={t("unpick", { name: member.name })}
+                onClick={() => {
+                  toggle(member);
+                  focusNext(() => chips.current?.querySelectorAll("button")[Math.min(index, picked.length - 2)] ?? footer.current?.querySelector("button"));
+                }}
+                className={cn(FOCUS, "bg-blue-soft text-blue-ink hover:bg-surface-3 hover:text-foreground flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full ps-3 pe-2 text-[14px] font-bold transition-colors pointer-coarse:h-10")}
+              >
+                <bdi className="truncate">{member.name}</bdi>
+                <X className="size-4 shrink-0" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <DialogFooter ref={footer} className="pb-(--dialog-pb)">
         <Button variant="outline" onClick={onClose}>{tc("cancel")}</Button>
         <Button
           disabled={picked.length === 0}
           onClick={() => {
+            if (done.current) return;
+            done.current = true;
             onPick(picked);
             onClose();
           }}

@@ -14,6 +14,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Toggle } from "@/components/ui/toggle";
 import { useAccess } from "@/hooks/use-access";
+import { focusNext } from "@/lib/focus-window";
 
 export const isCompleteRow = (row: RecipientRow) => Boolean(row.member_id || (row.name.trim() && row.email.trim()));
 
@@ -29,17 +30,24 @@ export function RecipientRows({ value, onChange, disabled }: { value: RecipientR
   const { can } = useAccess();
   const id = React.useId();
   const [picking, setPicking] = React.useState(false);
+  const section = React.useRef<HTMLElement>(null);
   const list = React.useRef<HTMLUListElement>(null);
   const change = (index: number, patch: Partial<RecipientRow>) => onChange(value.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
   const addByHand = () => {
     onChange([...value, { name: "", email: "", gender: "Male" }]);
     // Ready to type in, once the row is there.
-    requestAnimationFrame(() => list.current?.querySelector<HTMLInputElement>("li:last-child input")?.focus());
+    focusNext(() => list.current?.querySelector<HTMLInputElement>("li:last-child input"));
+  };
+
+  const remove = (index: number) => {
+    onChange(value.filter((_, i) => i !== index));
+    // On to the next one's, or back to the start once there is nobody.
+    focusNext(() => list.current?.children[Math.min(index, value.length - 2)]?.querySelector<HTMLElement>("[data-remove]") ?? section.current?.querySelector("button"));
   };
 
   return (
-    <section aria-labelledby={id}>
+    <section ref={section} aria-labelledby={id}>
       <SectionHead
         id={id}
         as="h3"
@@ -61,7 +69,7 @@ export function RecipientRows({ value, onChange, disabled }: { value: RecipientR
         }
       />
       {value.length === 0 ? (
-        <EmptyState size="line" className="bg-surface-2 rounded-lg">{t("empty")}</EmptyState>
+        <EmptyState size="line" className="bg-surface-2 rounded-lg px-4!">{t("empty")}</EmptyState>
       ) : (
         <ul ref={list} className="border-line border-t">
           {value.map((row, index) => (
@@ -91,7 +99,7 @@ export function RecipientRows({ value, onChange, disabled }: { value: RecipientR
                   />
                 </div>
               )}
-              <IconButton label={row.name ? t("remove", { name: row.name }) : tc("remove")} onClick={() => onChange(value.filter((_, i) => i !== index))} disabled={disabled} className="text-ink-2">
+              <IconButton data-remove="" label={row.name ? t("remove", { name: row.name }) : tc("remove")} onClick={() => remove(index)} disabled={disabled} className="text-ink-2">
                 <X />
               </IconButton>
             </li>

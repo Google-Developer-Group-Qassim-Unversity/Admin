@@ -90,7 +90,6 @@ export default function PointsLayout({
 
       <LinkTabs
         label={t("sectionsLabel")}
-        className="max-lg:-mt-2"
         tabs={tabs.map((tab) => ({
           href: tab.href,
           label: t(`tabs.${tab.key}`),

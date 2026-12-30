@@ -789,7 +789,8 @@
       "addAlways": "Add other people",
       "help": {
         "count": "It goes to members who have an email address, starting from the order you choose. There is a daily sending limit, which comes back bit by bit over 24 hours. The yellow mark on the slider is that limit. People you add yourself don't count towards it."
-      }
+      },
+      "unadded": "You typed addresses but didn't add them. Add or clear them first."
     },
     "recipients": {
       "add": "Add",

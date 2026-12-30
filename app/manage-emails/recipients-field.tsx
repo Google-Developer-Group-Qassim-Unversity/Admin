@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MemberPicker } from "@/components/member-picker";
 import { parseEmailText } from "@/lib/parse-emails";
+import { focusNext } from "@/lib/focus-window";
 import { useFormatters } from "@/lib/format";
 import { Count } from "@/components/gdg";
 import { Label } from "@/components/ui/label";
@@ -55,6 +56,7 @@ export function RecipientsField({
   const alreadyAdded = new Set(value.map((r) => r.email.toLowerCase()));
   const repeated = parsed.duplicates + parsed.emails.filter((r) => alreadyAdded.has(r.email)).length;
   const freshCount = parsed.emails.filter((r) => !alreadyAdded.has(r.email)).length;
+  const list = React.useRef<HTMLUListElement>(null);
   const [pickerOpen, setPickerOpen] = React.useState(false);
 
   const add = (entries: RecipientEntry[]) => {
@@ -77,6 +79,7 @@ export function RecipientsField({
   const addPasted = () => {
     add(parsed.emails.map(({ email, name }) => ({ name: name || email, email })));
     changePasted(parsed.invalid.join("\n"));
+    document.getElementById(id)?.focus();
   };
 
   const addMembers = (members: Member[]) => {
@@ -139,8 +142,8 @@ export function RecipientsField({
         </p>}
       </div>
       {value.length > 0 && (
-        <ul className="border-line divide-line max-h-56 divide-y overflow-y-auto overscroll-contain rounded-lg border">
-          {value.map((r) => (
+        <ul ref={list} className="border-line divide-line max-h-56 divide-y overflow-y-auto overscroll-contain rounded-lg border">
+          {value.map((r, index) => (
             <li key={r.email} className="flex items-center gap-2 py-1 ps-3 pe-1">
               <span className="flex min-w-0 flex-1 flex-col">
                 {r.name !== r.email && (
@@ -154,7 +157,10 @@ export function RecipientsField({
               </span>
               <IconButton
                 label={tc("remove")} size="sm"
-                onClick={() => onChange(value.filter((x) => x.email !== r.email))}
+                onClick={() => {
+                  onChange(value.filter((x) => x.email !== r.email));
+                  focusNext(() => list.current?.querySelectorAll("button")[Math.min(index, value.length - 2)] ?? document.getElementById(id));
+                }}
                 disabled={disabled}
               >
                 <X />

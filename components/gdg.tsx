@@ -238,7 +238,7 @@ export function SectionHead({
         {title}
         {count != null ? <Count tone={countTone}>{count}</Count> : null}
       </Tag>
-      {action ? <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13.5px] font-bold">{action}</div> : null}
+      {action ? <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13.5px] font-bold max-sm:has-[>[data-slot=select-trigger]]:w-full">{action}</div> : null}
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OPENS_ROW } from "@/components/list-card";
 import { Page, PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowTitle } from "@/components/ui/table";
 import { Chip } from "@/components/ui/chip";
@@ -107,7 +108,7 @@ export default function ManageSemestersPage() {
   );
 
   const renderActions = (semester: Semester) => (
-    <div className="flex items-center justify-end gap-1">
+    <div className="relative z-1 flex items-center justify-end gap-1">
       <IconButton label={t("editSr", { name: semester.name })} size="sm" className="text-ink-2" onClick={() => openEdit(semester)}>
         <Pencil className="h-4 w-4" />
       </IconButton>
@@ -150,10 +151,12 @@ export default function ManageSemestersPage() {
               {/* Phones: one row per semester - name, codes and dates, badges, actions. */}
               <ul className="flex flex-col md:hidden">
                 {rows.map((semester) => (
-                  <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
+                  <li key={semester.id} className="border-line has-[[data-open]:hover]:bg-surface-2 relative flex items-start gap-3 border-b py-3.5 ps-4 pe-2 transition-colors last:border-b-0">
                     <IconTile tone={semester.is_current ? "green" : "gray"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <bdi className="font-bold">{semester.name}</bdi>
+                      <button type="button" data-open="" aria-haspopup="dialog" onClick={() => openEdit(semester)} className={OPENS_ROW}>
+                        <bdi>{semester.name}</bdi>
+                      </button>
                       <span className="text-ink-2 tabular text-[13px]">
                         {semester.hijri_code} · {semester.gregorian_code}
                       </span>

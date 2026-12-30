@@ -37,6 +37,7 @@ import { useClubError } from "@/components/club-structure/use-club-error";
 import { useClubMutation, useClubOverview } from "@/hooks/use-club-structure";
 import { useAccess } from "@/hooks/use-access";
 import { useSemesters } from "@/hooks/use-semesters";
+import { focusNext } from "@/lib/focus-window";
 import { useFormatters } from "@/lib/format";
 import type { Semester } from "@/lib/api-types";
 import type { ClubOverview } from "@/lib/club-structure-types";
@@ -133,6 +134,8 @@ function CopyStructure({ overview, semesters }: { overview: ClubOverview; semest
   );
 }
 
+const ADD_DEPARTMENT = "add-department";
+
 /** Bring a department the club already has into this semester, or start a new one. */
 function AddDepartment({ overview }: { overview: ClubOverview }) {
   const t = useTranslations("clubStructure");
@@ -144,7 +147,7 @@ function AddDepartment({ overview }: { overview: ClubOverview }) {
   if (!overview.available_departments.length) {
     return (
       <Button asChild>
-        <Link href={create}>
+        <Link id={ADD_DEPARTMENT} href={create}>
           <Plus />
           {t("newDepartment")}
         </Link>
@@ -159,12 +162,14 @@ function AddDepartment({ overview }: { overview: ClubOverview }) {
     } catch (error) {
       toast.error(describeError(error as Error, true));
     }
+    // It was off while the department came in, so the keyboard fell from it.
+    focusNext(() => document.getElementById(ADD_DEPARTMENT));
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button loading={add.isPending}>
+        <Button id={ADD_DEPARTMENT} loading={add.isPending}>
           <Plus />
           {t("addDepartmentToSemester")}
         </Button>

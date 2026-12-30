@@ -240,7 +240,7 @@ export function SendCertificatesTab({ onSent }: { onSent: (result: { close: bool
 function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {htmlFor ? <Label htmlFor={htmlFor}>{label}</Label> : <span className="text-sm font-bold">{label}</span>}
+      {htmlFor ? <Label htmlFor={htmlFor}>{label}</Label> : <span className="text-[14px] leading-relaxed font-bold">{label}</span>}
       {children}
     </div>
   );
