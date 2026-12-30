@@ -11,8 +11,8 @@ import {
   CalendarPlus,
   Check,
   CircleDashed,
-  FileQuestion,
   Hourglass,
+  MoreHorizontal,
   PencilLine,
   Trash2,
 } from "lucide-react";
@@ -20,22 +20,22 @@ import { toast } from "sonner";
 
 import { EventHeader } from "@/components/event-header";
 import { TaskHolder } from "@/components/pipeline/task-holder";
-import { StateCard, INK, StateDot, SectionHead, type Tone } from "@/components/gdg";
+import { StateCard, INK, StateDot, SectionHead } from "@/components/gdg";
 import { AmendSheet } from "@/components/pipeline/amend-sheet";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
-import { useRangePicker } from "@/hooks/use-range-picker";
+import { useDayPicker } from "@/hooks/use-day-picker";
 import { useBookOver } from "@/components/pipeline/override-dialog";
 import { Countdown } from "@/components/pipeline/countdown";
 import { DesignBriefForm, LogisticsBriefForm } from "@/components/pipeline/brief-forms";
 import { DesignBriefSummary, EventFacts, LogisticsBriefSummary } from "@/components/pipeline/brief-summaries";
 import { DesignPoster } from "@/components/pipeline/design-poster";
-import { DesignTemplate, TeamExtras, TeamPointsCard, railPoints } from "@/components/pipeline/delivery-points";
+import { DesignTemplate, TeamExtras, TeamPointsCard } from "@/components/pipeline/delivery-points";
 import { DetailsForm } from "@/components/pipeline/details-form";
 import { DraftSaveProvider } from "@/components/pipeline/draft-autosave";
 import { MissingProvider, focusField } from "@/components/pipeline/form-kit";
 import { LogisticsConfirmation } from "@/components/pipeline/logistics-confirmation";
 import { MediaJob, MediaReceives, MediaShared } from "@/components/pipeline/media-desk";
-import { NotionLink } from "@/components/pipeline/notion-link";
+import { NotionLink, NotionMark } from "@/components/pipeline/notion-link";
 import { EventPreview, EventSettings, hasOnlineDay } from "@/components/pipeline/event-preview";
 import { PublishPanel } from "@/components/pipeline/publish-panel";
 import { RequestHistory } from "@/components/pipeline/request-history";
@@ -48,25 +48,21 @@ import {
   whoseTurn,
   type PipelineRole,
 } from "@/components/pipeline/roles";
-import { isBookable, TEAM_ICON, useDepartmentName, useFormatDateRange } from "@/components/pipeline/shared";
+import { isBookable, TEAM_ICON, useDepartmentName, useFormatDays } from "@/components/pipeline/shared";
 import {
-  FORM_STATIONS,
   Handoff,
   NextOnDesk,
   StationColumns,
-  StationHead,
   StationNote,
-  StationPanel,
-  StationRail,
-  StationSteps,
-  stationOfField,
-  useStationNav,
-  useStations,
-  type FormStation,
-  type Station,
-  type StationKey,
+  StepHead,
+  StepNav,
+  StepPanel,
+  stepOfField,
+  stepParty,
+  useStepNav,
+  type RequestStep,
 } from "@/components/pipeline/stations";
-import { DraftBar, useFieldLabel } from "@/components/pipeline/submit-bar";
+import { AllFilled, DraftBar, PartFilled, useFieldLabel } from "@/components/pipeline/submit-bar";
 import { PenaltyNote, ReturnedNotice } from "@/components/pipeline/team-actions";
 import {
   AlertDialog,
@@ -79,25 +75,42 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { useCancelRequest, useDeleteRequest, usePipelineRequest, useRedate } from "@/hooks/use-pipeline";
 import { useAccess } from "@/hooks/use-access";
 import { useEvent } from "@/hooks/use-event";
 import { useReader } from "@/hooks/use-journeys";
-import { STOPS, journeyOfEvent, journeyOfRequest } from "@/lib/journey";
+import {
+  FORMS,
+  REQUEST_STEPS,
+  isFormStep,
+  journeyOfEvent,
+  journeyOfRequest,
+  lineOfRequest,
+  type FormStep,
+  type Line,
+  type StepState,
+} from "@/lib/journey";
+import { ApiRequestError } from "@/lib/api/errors";
 import { isolate, useFormatters, useListFormat, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { EventRequestDetail, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
+
+/** The steps of the event itself, once it is out. */
+const EVENT_PATHS = { applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" } as const;
 
 const FORM_PANEL = "panel";
 
 /**
- * One request: what it is and whose turn it is, then its five stations
- * (Event, Design, Logistics, Media, Publish) one at a time. Each party works
- * in its own station; the page lands each reader on theirs and moves on with
- * the request as it is handed over. A draft gets a bar that stays above the
- * thumb and walks the forms in order, ending in Submit.
+ * One request: what it is and whose turn it is, on the line at the top, then
+ * its steps one at a time. Each party works in its own step; the page lands
+ * each reader on theirs and moves on with the request as it is handed over. A
+ * draft gets a bar that stays above the thumb and walks the forms in order,
+ * ending in Send.
  */
 export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
   const t = useTranslations("pipeline.request");
@@ -107,30 +120,31 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
     return (
       <div className="flex flex-col gap-5">
         <Skeleton className="h-[380px] w-full rounded-4xl" />
-        {/* The steps, then the one showing. */}
-        <Skeleton className="h-[86px] w-full rounded-xl" />
         <Skeleton className="h-14 w-full" />
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
     );
   }
   if (error || !request) {
+    const notTheirs = error instanceof ApiRequestError && error.isNotAllowed;
     return (
-      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileQuestion />
-          </EmptyMedia>
-          <EmptyTitle>{t("notFound")}</EmptyTitle>
-          {error ? <EmptyDescription className="text-red-ink">{error.message}</EmptyDescription> : null}
-        </EmptyHeader>
-        <Button asChild variant="outline">
-          <Link href="/events">
-            <ArrowLeft className="rtl:-scale-x-100" />
-            {t("back")}
-          </Link>
-        </Button>
-      </Empty>
+      <Card>
+        <EmptyState
+          size="page"
+          mood="lost"
+          title={t(notTheirs ? "notYours" : "notFound")}
+          action={
+            <Button asChild variant="outline">
+              <Link href="/events">
+                <ArrowLeft className="rtl:-scale-x-100" />
+                {t("back")}
+              </Link>
+            </Button>
+          }
+        >
+          {error && !notTheirs ? <span className="text-red-ink">{error.message}</span> : null}
+        </EmptyState>
+      </Card>
     );
   }
 
@@ -141,21 +155,23 @@ export function RequestView({ id, me }: { id: string; me: PipelineMe }) {
   );
 }
 
-interface StationContext {
+interface StepContext {
   request: EventRequestDetail;
+  me: PipelineMe;
   role: PipelineRole;
-  station: Station;
+  /** Where the step showing stands. */
+  state: StepState;
+  /** Whether the step belongs to the reader's own department or team. */
+  mine: boolean;
   /** Whether the reader is the requesting department (not a super admin stepping in). */
   ownsDepartment: boolean;
-  /** Missing fields to show on this station, once anything is shown at all. */
-  missing: string[];
-  shown: boolean;
+  /** What stands above a form: what it still needs, or that everything is filled in. */
+  status: React.ReactNode;
   onJump: (field: string) => void;
-  onGo: (key: StationKey) => void;
 }
 
 function RequestBody({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
-  const ts = useTranslations("pipeline.stations");
+  const tj = useTranslations("journey.steps");
   // Missing fields turn red only after someone tries to submit.
   const [shown, setShown] = React.useState(false);
 
@@ -173,27 +189,32 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   const showMissing = request.can_edit && canAct && (isDraft || (isReturned && missing.length > 0));
   const holding = isDraft && canAct && !!request.hold_expires_at && !holdRanOut;
 
-  const missingBy = React.useMemo(() => {
-    const out: Record<FormStation, string[]> = { event: [], design: [], logistics: [] };
-    if (showMissing) for (const field of missing) if (field !== "dates") out[stationOfField(field)].push(field);
+  const left = React.useMemo(() => {
+    const out: Record<FormStep, string[]> = { event: [], design_brief: [], logistics_brief: [] };
+    if (showMissing) for (const field of missing) if (field !== "dates") out[stepOfField(field)].push(field);
     return out;
   }, [missing, showMissing]);
-  const counts = { event: missingBy.event.length, design: missingBy.design.length, logistics: missingBy.logistics.length };
-  const firstMissing = FORM_STATIONS.find((key) => missingBy[key].length) ?? null;
-
-  const stations = useStations(request, role, counts);
-  const nav = useStationNav(request, role, firstMissing);
-  const station = stations.find((s) => s.key === nav.station) ?? stations[0];
+  // Logistics' form isn't finished while the days have no mode, though its fields can't say so yet.
+  const formsLeft = FORMS.filter((f) => request.forms_left.includes(f.form)).map((f) => f.step);
+  const nav = useStepNav(request, role, FORMS.find((f) => left[f.step].length)?.step ?? formsLeft[0] ?? null);
+  const { reader } = useReader();
+  const [now] = React.useState(() => Date.now());
+  const line = lineOfRequest(request, reader, now);
+  const party = stepParty(request, nav.step);
+  const mine = party.kind === "team" ? role.ownsTeam(party.team) : ownsDepartment;
+  // The line shows one form at a time as the next to do, but all three are open to whoever writes them.
+  const writing = isFormStep(nav.step) && request.can_edit && line[nav.step] === "later";
+  const state: StepState = writing ? (mine ? "mine" : "theirs") : (line[nav.step] ?? "later");
 
   const jump = (field: string) => {
     if (field === "dates") {
       document.getElementById("request-dates")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    const target = stationOfField(field);
-    if (target !== nav.station) nav.go(target);
-    // The station has to be on screen before its field can scroll into view.
-    window.setTimeout(() => focusField(field), target === nav.station ? 0 : 140);
+    const target = stepOfField(field);
+    if (target !== nav.step) nav.go(target);
+    // The step has to be on screen before its field can scroll into view.
+    window.setTimeout(() => focusField(field), target === nav.step ? 0 : 140);
   };
 
   const onIncomplete = (fields: string[]) => {
@@ -201,26 +222,43 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
     if (fields[0]) jump(fields[0]);
   };
 
-  // A draft is filled in station by station: the bar's Next walks to the following form.
-  const formIndex = (FORM_STATIONS as readonly string[]).indexOf(nav.station);
-  const nextForm = isDraft && formIndex >= 0 && formIndex < FORM_STATIONS.length - 1 ? FORM_STATIONS[formIndex + 1] : null;
+  // A draft is filled in form by form: the bar's Next walks to the following one.
+  const formIndex = FORMS.findIndex((f) => f.step === nav.step);
+  const nextForm = isDraft && formIndex >= 0 ? (FORMS[formIndex + 1]?.step ?? null) : null;
 
-  const context: StationContext = {
-    request,
+  // What stands where the missing fields were once a form has none: the form that
+  // still needs something (the next one, else an earlier one), or sending.
+  const partDone = isDraft && showBar && formIndex >= 0 && !formsLeft.includes(FORMS[formIndex].step);
+  const goNext = FORMS.slice(formIndex + 1).concat(FORMS.slice(0, Math.max(formIndex, 0))).find((f) => formsLeft.includes(f.step))?.step ?? null;
+
+  const context: StepContext = {
+    request, me,
     role,
-    station,
+    state,
+    mine,
     ownsDepartment,
-    missing: (FORM_STATIONS as readonly string[]).includes(nav.station) ? missingBy[nav.station as FormStation] : [],
-    shown,
     onJump: jump,
-    onGo: nav.go,
+    status:
+      isDraft && showBar && !request.missing.length ? (
+        <AllFilled request={request} onIncomplete={onIncomplete} />
+      ) : partDone ? (
+        <PartFilled part={tj(nav.step)} left={formsLeft.map((step) => tj(step))} next={goNext && tj(goNext)} onGo={() => (goNext ? nav.go(goNext) : jump("dates"))} />
+      ) : isFormStep(nav.step) ? (
+        <MissingHere missing={left[nav.step]} shown={shown} onJump={jump} />
+      ) : null,
   };
 
   return (
     <RoleProvider role={role}>
       <MissingProvider missing={request.missing} shown={shown}>
         <div className={cn("flex flex-col gap-5", showBar && "max-md:pb-40")}>
-          <RequestHeader request={request} me={me} />
+          <RequestHeader
+            request={request}
+            me={me}
+            looking={nav.step}
+            lineRef={nav.lineRef}
+            onStep={nav.go}
+          />
           <OversightNote request={request} role={role} />
           {holding ? <HoldLine request={request} /> : null}
 
@@ -229,27 +267,20 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
           {isReturned ? <ReturnedNotice request={request} /> : null}
           <PenaltyNote request={request} />
 
-          <div className="flex flex-col gap-5">
-            <StationRail
-              stations={stations}
-              current={nav.station}
-              onSelect={nav.go}
-              railRef={nav.railRef}
-              points={railPoints(request)}
-            />
-            <StationPanel station={nav.station} direction={nav.direction}>
-              {nav.handoff ? (
-                <Handoff kind={nav.handoff} request={request} ownsDepartment={ownsDepartment} onDismiss={nav.dismissHandoff} />
-              ) : null}
-              {nav.station === "event" ? <EventStation {...context} /> : null}
-              {nav.station === "design" ? <DesignStation {...context} /> : null}
-              {nav.station === "logistics" ? <LogisticsStation {...context} /> : null}
-              {nav.station === "media" ? <MediaStation {...context} /> : null}
-              {nav.station === "publish" ? <PublishStation {...context} /> : null}
-              {/* A draft's bar walks its forms; everywhere else the stations are walked from here. */}
-              {showBar && isDraft && formIndex >= 0 ? null : <StationSteps station={nav.station} onGo={nav.go} />}
-            </StationPanel>
-          </div>
+          <StepPanel step={nav.step} direction={nav.direction}>
+            {nav.handoff ? (
+              <Handoff kind={nav.handoff} request={request} ownsDepartment={ownsDepartment} onDismiss={nav.dismissHandoff} />
+            ) : null}
+            {nav.step === "event" ? <EventStep {...context} /> : null}
+            {nav.step === "design_brief" || nav.step === "logistics_brief" ? <BriefStep step={nav.step} {...context} /> : null}
+            {nav.step === "send" ? <SendStep left={left} shown={shown} {...context} /> : null}
+            {nav.step === "design" ? <DesignStep {...context} /> : null}
+            {nav.step === "logistics" ? <LogisticsStep {...context} /> : null}
+            {nav.step === "media" ? <MediaStep {...context} /> : null}
+            {nav.step === "publish" ? <PublishStep {...context} /> : null}
+            {/* A draft's bar walks its forms; everywhere else the steps are walked from here. */}
+            {showBar && isDraft && formIndex >= 0 ? null : <StepNav step={nav.step} onGo={nav.go} />}
+          </StepPanel>
 
           <RequestHistory request={request} />
 
@@ -257,7 +288,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
             <DraftBar
               request={request}
               onIncomplete={onIncomplete}
-              next={nextForm ? { label: ts(`names.${nextForm}`), onGo: () => nav.go(nextForm) } : null}
+              next={nextForm ? { label: tj(nextForm), onGo: () => nav.go(nextForm) } : null}
             />
           ) : null}
         </div>
@@ -266,14 +297,7 @@ function RequestBody({ request, me }: { request: EventRequestDetail; me: Pipelin
   );
 }
 
-/** The icon colour of a station's head: its own tone while it is active or finished, neutral while it waits. */
-function headTone(station: Station): Tone {
-  if (station.state === "later") return "neutral";
-  if (station.state === "active" && !station.mine && station.tone === "yellow") return "neutral";
-  return station.tone;
-}
-
-/** What the department still has to fill in on this station, as chips that jump to each field. */
+/** What the department still has to fill in on this form, as chips that jump to each field. */
 function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boolean; onJump: (field: string) => void }) {
   const t = useTranslations("pipeline.stations");
   const label = useFieldLabel();
@@ -287,7 +311,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
           type="button"
           onClick={() => onJump(field)}
           className={cn(
-            "focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
+            "tap-area focus-visible:outline-ring inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[13px] font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-10",
             shown ? "bg-red-soft text-red-ink" : "bg-yellow-soft text-yellow-ink",
           )}
         >
@@ -299,7 +323,7 @@ function MissingHere({ missing, shown, onJump }: { missing: string[]; shown: boo
   );
 }
 
-/** "Sent by Ibrahim 2 days ago": a person and a time, for a station's line. */
+/** "Sent by Ibrahim 2 days ago": a person and a time, for a step's line. */
 function useWhoWhen() {
   const timeAgo = useTimeAgo();
   return (name: string | null | undefined, at: string | null | undefined) => ({
@@ -308,7 +332,7 @@ function useWhoWhen() {
   });
 }
 
-function EventStation({ request, station, ownsDepartment, missing, shown, onJump }: StationContext) {
+function EventStep({ request, state, mine, ownsDepartment, status }: StepContext) {
   const t = useTranslations("pipeline.stations.head.event");
   const departmentName = useDepartmentName();
   const whoWhen = useWhoWhen();
@@ -328,8 +352,8 @@ function EventStation({ request, station, ownsDepartment, missing, shown, onJump
 
   return (
     <>
-      <StationHead station="event" request={request} line={line} tone={headTone(station)} mine={station.mine} />
-      <MissingHere missing={missing} shown={shown} onJump={onJump} />
+      <StepHead step="event" request={request} state={state} mine={mine} line={line} />
+      {status}
       {request.can_edit ? (
         <div className={FORM_PANEL}>
           <DetailsForm request={request} />
@@ -343,26 +367,101 @@ function EventStation({ request, station, ownsDepartment, missing, shown, onJump
   );
 }
 
-/** The line under a team station's name, by where its part stands and whose it is. */
-function useTeamLine(request: EventRequestDetail, team: PipelineTeam, station: Station, ownsDepartment: boolean) {
+/** What the department writes for a team: its form while it can still change, what was sent after. */
+function BriefStep({ step, request, state, mine, ownsDepartment, status, onJump }: StepContext & { step: "design_brief" | "logistics_brief" }) {
+  const t = useTranslations(`pipeline.stations.head.${step}`);
+  const departmentName = useDepartmentName();
+  const whoWhen = useWhoWhen();
+  const department = isolate(departmentName(request.department));
+  const design = step === "design_brief";
+  const line = request.can_edit
+    ? design && request.stage === "returned"
+      ? ownsDepartment
+        ? t("returned")
+        : t("returnedFor", { department })
+      : ownsDepartment
+        ? t("filling")
+        : t("fillingFor", { department })
+    : request.submitted_at
+      ? t("sent", whoWhen(request.submitted_by?.name ?? request.requested_by.name, request.submitted_at))
+      : t("fillingFor", { department });
+  return (
+    <>
+      <StepHead step={step} request={request} state={state} mine={mine} line={line} />
+      {status}
+      <div className={cn(FORM_PANEL, !request.can_edit && "pt-2 sm:pt-3")}>
+        {request.can_edit ? (
+          design ? (
+            <DesignBriefForm request={request} />
+          ) : (
+            // Its questions depend on each day's mode, which is set with the event's details.
+            <LogisticsBriefForm request={request} onGoToDetails={() => onJump("details.day_modes")} />
+          )
+        ) : design ? (
+          <DesignBriefSummary request={request} />
+        ) : (
+          <LogisticsBriefSummary request={request} />
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Sending: what is left in each form, or the button; then what each team was sent. */
+function SendStep({ request, state, mine, ownsDepartment, status, left, shown, onJump }: StepContext & { left: Record<FormStep, string[]>; shown: boolean }) {
+  const t = useTranslations("pipeline.stations.head.send");
+  const tj = useTranslations("journey.steps");
+  const departmentName = useDepartmentName();
+  const whoWhen = useWhoWhen();
+  const department = isolate(departmentName(request.department));
+  const sent = !request.can_edit && !!request.submitted_at;
+  const line = sent
+    ? t("sent", whoWhen(request.submitted_by?.name ?? request.requested_by.name, request.submitted_at))
+    : ownsDepartment
+      ? t("yours")
+      : t("theirs", { department });
+  const waiting = FORMS.filter((f) => left[f.step].length);
+  return (
+    <>
+      <StepHead step="send" request={request} state={state} mine={mine} line={line} />
+      {status}
+      {waiting.length ? (
+        <ul className={cn(FORM_PANEL, "flex flex-col gap-5")}>
+          {waiting.map((f) => (
+            <li key={f.step} className="flex flex-col gap-2">
+              <h3 className="text-base font-bold">{tj(f.step)}</h3>
+              <MissingHere missing={left[f.step]} shown={shown} onJump={onJump} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          {FORMS.map((f) => (
+            <section key={f.step} aria-labelledby={`sent-${f.step}`} className={FORM_PANEL}>
+              <h3 id={`sent-${f.step}`} className="border-line mb-3 border-b pb-2 text-base font-bold">
+                {tj(f.step)}
+              </h3>
+              {f.form === "event" ? <EventFacts request={request} /> : f.form === "design" ? <DesignBriefSummary request={request} /> : <LogisticsBriefSummary request={request} />}
+            </section>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The line under a team step's name, by where its part stands and whose it is. */
+function useTeamLine(request: EventRequestDetail, team: PipelineTeam, mine: boolean) {
   const t = useTranslations("pipeline.stations.head");
   const departmentName = useDepartmentName();
   const whoWhen = useWhoWhen();
   const timeAgo = useTimeAgo();
-  const department = isolate(departmentName(request.department));
   const task = request.tasks.find((x) => x.team === team);
-  const status = task?.status;
 
-  if (team === "media") {
-    if (status === "done") return t("media.done", whoWhen(task?.done_by?.name, task?.done_at));
-    if (status === "open") return station.mine ? t("media.yours") : t("media.working", { ago: timeAgo(task?.opened_at) });
-    return t("media.later");
-  }
-  if (status === "done") return t(`${team}.done`, whoWhen(task?.done_by?.name, task?.done_at));
-  if (status === "open") return station.mine ? t(`${team}.yours`) : t(`${team}.working`, { ago: timeAgo(task?.opened_at) });
-  if (status === "returned") return t("design.sentBack");
-  if (request.can_edit) return ownsDepartment ? t(`${team}.brief`) : t(`${team}.briefFor`, { department });
-  return t(`${team}.notSent`, { department });
+  if (task?.status === "done") return t(`${team}.done`, whoWhen(task.done_by?.name, task.done_at));
+  if (task?.status === "open") return mine ? t(`${team}.yours`) : t(`${team}.working`, { ago: timeAgo(task.opened_at) });
+  if (task?.status === "returned") return t("design.sentBack");
+  return t(`${team}.later`, { department: isolate(departmentName(request.department)) });
 }
 
 /** Beside a team's job: what the department asked of that team, and the event in brief. */
@@ -379,38 +478,18 @@ function AskedFor({ request, brief }: { request: EventRequestDetail; brief: Reac
   );
 }
 
-function DesignStation({ request, role, station, ownsDepartment, missing, shown, onJump }: StationContext) {
+function DesignStep({ request, role, state, mine }: StepContext) {
   const t = useTranslations("pipeline.stations");
   const tp = useTranslations("pipeline.poster");
   const departmentName = useDepartmentName();
-  const line = useTeamLine(request, "design", station, ownsDepartment);
+  const line = useTeamLine(request, "design", mine);
   const task = request.tasks.find((x) => x.team === "design");
   const status = task?.status;
   const posterUrl = task?.deliverable?.poster_url as string | undefined;
-  const head = <StationHead station="design" request={request} line={line} tone={headTone(station)} mine={station.mine} />;
+  const head = <StepHead step="design" request={request} state={state} mine={mine} line={line} />;
 
-  // Still the department's to write (a draft, or a request Design returned).
-  if (request.can_edit) {
-    return (
-      <>
-        {head}
-        <MissingHere missing={missing} shown={shown} onJump={onJump} />
-        <div className={FORM_PANEL}>
-          <DesignBriefForm request={request} />
-        </div>
-      </>
-    );
-  }
-  if (!status || status === "brief") {
-    return (
-      <>
-        {head}
-        <div className={cn(FORM_PANEL, "pt-2 sm:pt-3")}>
-          <DesignBriefSummary request={request} />
-        </div>
-      </>
-    );
-  }
+  // Nothing has reached Design yet, or it is back with the department.
+  if (!status || status === "brief" || status === "returned") return head;
 
   const posterShows = request.actions.can_upload_poster || !!posterUrl;
   return (
@@ -442,36 +521,15 @@ function DesignStation({ request, role, station, ownsDepartment, missing, shown,
   );
 }
 
-function LogisticsStation({ request, role, station, ownsDepartment, missing, shown, onJump }: StationContext) {
+function LogisticsStep({ request, me, role, state, mine }: StepContext) {
   const t = useTranslations("pipeline.stations");
   const departmentName = useDepartmentName();
-  const line = useTeamLine(request, "logistics", station, ownsDepartment);
+  const line = useTeamLine(request, "logistics", mine);
   const task = request.tasks.find((x) => x.team === "logistics");
   const status = task?.status;
-  const head = <StationHead station="logistics" request={request} line={line} tone={headTone(station)} mine={station.mine} />;
+  const head = <StepHead step="logistics" request={request} state={state} mine={mine} line={line} />;
 
-  if (request.can_edit) {
-    return (
-      <>
-        {head}
-        <MissingHere missing={missing} shown={shown} onJump={onJump} />
-        <div className={FORM_PANEL}>
-          {/* Its questions depend on each day's mode, which is set on the Event station. */}
-          <LogisticsBriefForm request={request} onGoToDetails={() => onJump("details.day_modes")} />
-        </div>
-      </>
-    );
-  }
-  if (!status || status === "brief") {
-    return (
-      <>
-        {head}
-        <div className={cn(FORM_PANEL, "pt-2 sm:pt-3")}>
-          <LogisticsBriefSummary request={request} />
-        </div>
-      </>
-    );
-  }
+  if (!status || status === "brief") return head;
 
   const confirming = request.actions.complete.includes("logistics");
   const shows = confirming || (status === "done" && !!task?.deliverable);
@@ -488,7 +546,7 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
         main={
           <>
             {shows ? (
-              <LogisticsConfirmation request={request} />
+              <LogisticsConfirmation request={request} me={me} />
             ) : (
               <StationNote tone="blue" icon={TEAM_ICON.logistics}>
                 <p className="font-bold">{t("receives.confirmed")}</p>
@@ -504,14 +562,14 @@ function LogisticsStation({ request, role, station, ownsDepartment, missing, sho
   );
 }
 
-function MediaStation({ request, role, station, ownsDepartment }: StationContext) {
+function MediaStep({ request, role, state, mine }: StepContext) {
   const t = useTranslations("pipeline.stations");
-  const line = useTeamLine(request, "media", station, ownsDepartment);
+  const line = useTeamLine(request, "media", mine);
   const status = request.tasks.find((x) => x.team === "media")?.status;
 
   return (
     <>
-      <StationHead station="media" request={request} line={line} tone={headTone(station)} mine={station.mine} />
+      <StepHead step="media" request={request} state={state} mine={mine} line={line} />
       <TaskHolder request={request} team="media" mine={role.ownsTeam("media")} />
       <StationColumns
         asideTitle={t("context.event")}
@@ -535,13 +593,13 @@ function MediaStation({ request, role, station, ownsDepartment }: StationContext
   );
 }
 
-function PublishStation({ request, station, ownsDepartment }: StationContext) {
+function PublishStep({ request, state, mine, ownsDepartment }: StepContext) {
   const t = useTranslations("pipeline.stations");
   const departmentName = useDepartmentName();
   const whoWhen = useWhoWhen();
   const department = isolate(departmentName(request.department));
   const event = request.event;
-  // From submit until it is published, the station holds the request's draft event.
+  // From submit until it is published, the step holds the request's draft event.
   const holding = !!event && request.stage !== "published" && request.stage !== "cancelled";
   const line =
     request.stage === "cancelled"
@@ -560,7 +618,7 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
 
   return (
     <>
-      <StationHead station="publish" request={request} line={line} tone={headTone(station)} mine={station.mine} />
+      <StepHead step="publish" request={request} state={state} mine={mine} line={line} />
       {holding && event ? (
         // Ready: publishing comes first. Before that, setting it up does. Wide: the preview stays beside them.
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
@@ -598,7 +656,7 @@ function PublishStation({ request, station, ownsDepartment }: StationContext) {
 /**
  * What goes out to members, who handed each part over and when: the poster,
  * the confirmed dates and place, and Media's part. Each part changes at its
- * own station, never here.
+ * own step, never here.
  */
 function PublishChecklist({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.stations.checklist");
@@ -614,7 +672,7 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
   ];
 
   return (
-    <section aria-labelledby="publish-checklist" className="panel flex flex-col gap-1">
+    <Card aria-labelledby="publish-checklist" className="flex flex-col gap-1">
       <SectionHead id="publish-checklist" title={t("title")} as="h3" />
       <ul className="flex flex-col">
         {rows.map((row) => {
@@ -639,13 +697,13 @@ function PublishChecklist({ request }: { request: EventRequestDetail }) {
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }
 
 /**
  * The days are held while the request is filled in: one line with the clock,
- * above every station, so it never has to be scrolled back up to.
+ * above every step, so it never has to be scrolled back up to.
  */
 function HoldLine({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.request");
@@ -654,19 +712,21 @@ function HoldLine({ request }: { request: EventRequestDetail }) {
   return (
     <p
       className={cn(
-        "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3.5 py-2.5 text-[14px] font-medium",
+        "flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-[14px] font-medium",
         behalf ? "bg-surface-2 text-ink-2" : "bg-yellow-soft text-yellow-ink",
       )}
     >
       <Hourglass className="size-4 shrink-0" aria-hidden="true" />
-      <span>{behalf ? t("holdLineFor", { department: isolate(departmentName(request.department)) }) : t("holdLine")}</span>
-      <Countdown
-        until={request.hold_expires_at}
-        serverNow={request.now}
-        format="clock"
-        plain
-        className={cn("text-[16px] font-bold", behalf ? "text-foreground" : undefined)}
-      />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{behalf ? t("holdLineFor", { department: isolate(departmentName(request.department)) }) : t("holdLine")}</span>
+        <Countdown
+          until={request.hold_expires_at}
+          serverNow={request.now}
+          format="clock"
+          plain
+          className={cn("text-[16px] font-bold", behalf ? "text-foreground" : undefined)}
+        />
+      </span>
     </p>
   );
 }
@@ -700,9 +760,23 @@ function OversightNote({ request, role }: { request: EventRequestDetail; role: P
 }
 
 
-/** The event's own header, while it is still a request: the same poster, name, ribbon and link it keeps after. */
-function RequestHeader({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
+/** The event's own header, while it is still a request: the same poster, name, line and link it keeps after. */
+function RequestHeader({
+  request,
+  me,
+  looking,
+  lineRef,
+  onStep,
+}: {
+  request: EventRequestDetail;
+  me: PipelineMe;
+  looking: RequestStep;
+  lineRef: React.Ref<HTMLElement>;
+  onStep: (step: RequestStep) => void;
+}) {
   const t = useTranslations("pipeline.request");
+  const tn = useTranslations("pipeline.notion");
+  const notion = request.tasks.find((x) => x.team === "design")?.notion_url;
   const cancel = useCancelRequest(request.id);
   const [confirming, setConfirming] = React.useState(false);
   const [amending, setAmending] = React.useState(false);
@@ -721,10 +795,15 @@ function RequestHeader({ request, me }: { request: EventRequestDetail; me: Pipel
   const { reader } = useReader();
   const [now] = React.useState(() => Date.now());
   const cancelled = request.stage === "cancelled";
-  // Once it is out, its event says where it is; a cancelled request keeps its place at the start.
+  // Once it is out, its event says where it is; a cancelled request stays where it stopped.
   const journey =
     (event ? journeyOfEvent(event, reader, now) : journeyOfRequest(cancelled ? { ...request, stage: "draft" } : request, reader, now)) ??
     journeyOfRequest({ ...request, stage: "ready" }, reader, now)!;
+  const own = lineOfRequest(request, reader, now);
+  const line: Line = cancelled
+    ? own
+    : // Once it is out its event knows the rest; the request still knows what a team was asked to redo.
+      { ...journey.line, ...Object.fromEntries(REQUEST_STEPS.map((step) => [step, own[step]])) };
   const root = request.stage === "published" && request.event_id ? `/events/${request.event_id}` : null;
   const logistics = request.tasks.find((x) => x.team === "logistics");
   const poster = request.poster_url ?? (request.tasks.find((x) => x.team === "design")?.deliverable?.poster_url as string | undefined);
@@ -733,13 +812,14 @@ function RequestHeader({ request, me }: { request: EventRequestDetail; me: Pipel
   return (
     <>
       <EventHeader
-        journey={{ ...journey, image: journey.image ?? poster ?? null }}
+        journey={{ ...journey, line, image: journey.image ?? poster ?? null }}
         back={{ href: "/events", label: t("back") }}
-        looking="prep"
-        stops={STOPS.map((stop) => ({
-          key: stop,
-          href: stop === "prep" ? `/pipeline/requests/${request.id}` : root ? `${root}${{ applicants: "/responses", attendance: "/attendance", points: "/points", wrap: "/content" }[stop]}` : null,
-        }))}
+        looking={looking}
+        lineRef={lineRef}
+        steps={{
+          ...Object.fromEntries(REQUEST_STEPS.map((step) => [step, { href: `/pipeline/requests/${request.id}?step=${step}`, onSelect: () => onStep(step) }])),
+          ...(root ? Object.fromEntries(Object.entries(EVENT_PATHS).map(([step, path]) => [step, { href: `${root}${path}` }])) : {}),
+        }}
         place={event?.location ?? place}
         link={request.event_id ? { id: request.event_id, open: request.stage === "published" } : null}
         status={cancelled ? <span className="text-red-ink">{t("cancelledShort")}</span> : undefined}
@@ -751,9 +831,36 @@ function RequestHeader({ request, me }: { request: EventRequestDetail; me: Pipel
                 {t("amend")}
               </Button>
             ) : null}
-            <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
+            <span className="contents max-sm:hidden">
+              <NotionLink request={request} isSuperAdmin={me.is_super_admin} />
+            </span>
+            {notion || request.actions.can_cancel ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton label={t("more")} variant="outline" className="sm:hidden">
+                    <MoreHorizontal />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {notion ? (
+                    <DropdownMenuItem asChild>
+                      <a href={notion} target="_blank" rel="noreferrer">
+                        <NotionMark className="size-4" />
+                        {tn("open")}
+                      </a>
+                    </DropdownMenuItem>
+                  ) : null}
+                  {request.actions.can_cancel ? (
+                    <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+                      <Ban />
+                      {t("cancel")}
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
             {request.actions.can_cancel ? (
-              <Button variant="ghost" className="text-red-ink hover:text-red-ink" onClick={() => setConfirming(true)}>
+              <Button variant="ghost" className="text-red-ink hover:text-red-ink max-sm:hidden" onClick={() => setConfirming(true)}>
                 <Ban />
                 {t("cancel")}
               </Button>
@@ -863,7 +970,7 @@ const LOST_DATES = {
 function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }) {
   const t = useTranslations("pipeline.request");
   const tb = useTranslations("pipeline.book");
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const { can } = useAccess();
   const [open, setOpen] = React.useState(false);
   const bookable = React.useCallback(
@@ -875,18 +982,18 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       }),
     [me, request.id, request.actions.can_override_lockout, request.actions.can_override_bookings, can],
   );
-  const range = useRangePicker(me.rules.max_booking_days, bookable);
+  const picker = useDayPicker(me.rules.max_booking_days);
   const redate = useRedate(request.id);
   const behalf = useBehalfOf({ kind: "department", department: request.department });
   const bookOver = useBookOver(me);
 
   const onSave = async () => {
-    if (!range.start || !range.end) return;
-    const [start, end] = [range.start, range.end];
+    const dates = picker.days;
+    if (!dates.length) return;
     try {
-      await bookOver.guard(start, end, request.id, async (bumps) => {
+      await bookOver.guard(dates, request.id, async (bumps) => {
         try {
-          await redate.mutateAsync({ start, end, bumps });
+          await redate.mutateAsync({ dates, bumps });
           toast.success(t("redated"));
           setOpen(false);
         } catch (error) {
@@ -899,7 +1006,7 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
   };
 
   return (
-    <div id="request-dates" className="flex scroll-mt-24 flex-col gap-3">
+    <div id="request-dates" className="flex flex-col gap-3">
       {bookOver.dialog}
       {behalf ? (
         <BehalfFrame
@@ -937,23 +1044,22 @@ function Redate({ request, me }: { request: EventRequestDetail; me: PipelineMe }
       {open ? (
         <section className="bg-card ring-yellow flex flex-col gap-4 rounded-xl p-4 ring-2 sm:p-5">
           <BookingCalendar
-            selected={range.selected}
-            range={{ start: range.start, end: range.end }}
-            flash={range.flash}
-            onDayClick={range.onDayClick}
+            selected={picker.selected}
+            flash={picker.flash}
+            onDayClick={picker.onDayClick}
             isSelectable={bookable}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <span className={cn("flex-1 text-sm", range.start && range.end ? "tabular text-[17px] font-bold" : "text-ink-2")}>
-              {range.start && range.end
-                ? formatRange(range.start, range.end)
-                : tb(request.actions.can_override_bookings || can("pipeline.override_bookings") ? "hintSuperAdmin" : "hint", { max: me.rules.max_booking_days })}
+            <span className={cn("flex-1 text-sm", picker.days.length ? "tabular text-[17px] font-bold" : "text-ink-2")}>
+              {picker.days.length
+                ? formatDays(picker.days)
+                : tb("hint", { max: me.rules.max_booking_days })}
             </span>
             <div className="flex gap-2 *:flex-1 sm:*:flex-none">
               <Button variant="ghost" size="lg" onClick={() => setOpen(false)}>
                 {t("redateCancel")}
               </Button>
-              <Button variant="default" size="lg" onClick={onSave} disabled={!range.start || redate.isPending}>
+              <Button variant="default" size="lg" onClick={onSave} disabled={!picker.days.length || redate.isPending}>
                 <CalendarCheck />
                 {t("redateSave")}
               </Button>

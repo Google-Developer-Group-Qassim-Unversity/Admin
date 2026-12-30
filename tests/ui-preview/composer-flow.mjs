@@ -41,13 +41,14 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     assert.ok(locale === "ar" ? Number(await count.inputValue()) < 2185 : Number(await count.inputValue()) > 2185, "touch drag follows RTL/LTR direction");
     await cdp.detach();
   }
-  await sheet.getByRole("button", { name: m.composer.everyone, exact: true }).click();
-  assert.equal(await count.inputValue(), "2184", "Everyone restores capacity default");
+  await sheet.getByRole("button", { name: m.composer.most, exact: true }).click();
+  assert.equal(await count.inputValue(), "2184", "the most it can send today is one press away");
   await count.fill("3000");
   const mark = sheet.locator("[data-capacity-mark]");
   await mark.waitFor();
   const boxes = await Promise.all([mark.boundingBox(), sheet.locator('[data-slot="slider"]').boundingBox()]);
   assert.ok(boxes[0].x > boxes[1].x && boxes[0].x < boxes[1].x + boxes[1].width);
+  await sheet.getByRole("button", { name: m.composer.addAlways, exact: true }).click();
   const paste = sheet.locator("#composer-always");
   await paste.fill('Name\tEmail\nنورة العلي\tNOURA@example.com\nAli Ahmad\tali@example.com\nNoura\tnoura@example.com\nناقص\tbroken@');
   assert.ok((await sheet.locator("#composer-always-summary").innerText()).includes(locale === "ar" ? "عنوانين" : "2"));
@@ -56,7 +57,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   await page.locator('[data-slot="popover-content"]').waitFor();
   await shot("help-count");
   await page.keyboard.press("Escape");
-  await paste.locator("..").getByRole("button", { name: m.recipients.add, exact: true }).click();
+  await sheet.locator("[data-recipients]").filter({ has: page.locator("#composer-always") }).getByRole("button", { name: m.recipients.add, exact: true }).click();
   assert.equal(await paste.inputValue(), "broken@", "invalid input is retained");
   await sheet.getByText("نورة العلي", { exact: true }).waitFor();
   await sheet.getByText("Ali Ahmad", { exact: true }).waitFor();
@@ -81,9 +82,6 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await shot("phone-preview");
     await sheet.getByRole("radio", { name: m.composer.write, exact: true }).click();
   }
-  await sheet.getByRole("button", { name: name(m.composer.test), exact: true }).click();
-  await shot("help-test");
-  await page.keyboard.press("Escape");
   await sheet.getByRole("button", { name: action.close, exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: m.composer.keepWriting, exact: true }).click();
   await page.getByRole("alertdialog").waitFor({ state: "hidden" });
@@ -105,7 +103,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   }));
   assert.equal(evidence.state, "closed", "closed content stays mounted");
   assert.equal(evidence.animation, "exit");
-  assert.equal(evidence.duration, "0.2s");
+  assert.equal(evidence.duration, "0.15s");
   assert.ok(evidence.animations.some((a) => a.state === "running"));
   await writeFile(path.join(out, `exit-${viewport}-${locale}-${theme}.json`), JSON.stringify(evidence, null, 2));
   await page.screenshot({ path: path.join(out, `exit-${viewport}-${locale}-${theme}.png`) });
@@ -122,18 +120,19 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       }));
       assert.equal(shared[key].state, "closed");
       assert.equal(shared[key].name, "exit");
-      assert.equal(shared[key].duration, "0.2s");
+      assert.equal(shared[key].duration, key === "popover" ? "0.15s" : "0.2s");
       if (key === "dialog") assert.equal(shared[key].search, "نورة", "picker preserves its search during exit");
       await locator.waitFor({ state: "hidden" });
     };
     await page.getByRole("button", { name: m.newEmail, exact: true }).click();
     await page.waitForTimeout(220);
-    await sheet.getByRole("button", { name: name(m.composer.to), exact: true }).click();
+    await sheet.getByRole("button", { name: name(m.composer.count), exact: true }).click();
     const popover = page.locator('[data-slot="popover-content"]');
     await popover.waitFor();
     await page.waitForTimeout(220);
     await page.keyboard.press("Escape");
     await inspectExit(popover, "popover");
+    await sheet.getByRole("button", { name: m.composer.addAlways, exact: true }).click();
     await sheet.getByRole("button", { name: m.recipients.pickMembers, exact: true }).first().click();
     const dialog = page.locator('[data-slot="dialog-content"]');
     await dialog.waitFor();
@@ -163,6 +162,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   await page.waitForTimeout(50);
   assert.equal(await page.getByRole("button", { name: m.newEmail, exact: true }).evaluate((node) => node === document.activeElement), true, "composer restores focus");
   await page.getByRole("button", { name: m.newEmail, exact: true }).click();
+  await sheet.getByRole("button", { name: m.composer.addAlways, exact: true }).click();
   await sheet.locator("#composer-always").fill("still-fixing@");
   await sheet.getByRole("button", { name: action.close, exact: true }).click();
   await page.getByRole("alertdialog").waitFor();

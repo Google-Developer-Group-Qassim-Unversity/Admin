@@ -8,10 +8,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Inbox, Plus, Sparkles, TrendingDown } from "lucide-react";
 
 import { FloodCard, LoopArt, LoopArtWide } from "@/components/flood-card";
-import { EmptyLine, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowChevron } from "@/components/list-card";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { FOCUS, FOCUS_INSIDE } from "@/components/ui/styles";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { usePointRequests } from "@/hooks/use-point-requests";
 import { useApi } from "@/lib/api/client";
@@ -69,17 +73,18 @@ export default function DepartmentPointsPage() {
   return (
     <div className="flex flex-col gap-5">
       {mine.length > 1 ? (
-        <SegmentedControl
+        <Toggle
           label={t("pick")}
           value={String(id)}
           onValueChange={(value) => setPicked(Number(value))}
           options={mine.map((d) => ({ value: String(d.id), label: locale === "ar" ? d.ar_name : d.name }))}
-          className="w-fit max-w-full overflow-x-auto [&_button]:whitespace-nowrap"
+          fit
         />
       ) : null}
 
       {failed ? (
-        <EmptyLine
+        <EmptyState
+          size="line"
           action={
             <Button variant="outline" size="sm" onClick={() => void Promise.all([totals.refetch(), history.refetch()])}>
               {t("retry")}
@@ -87,7 +92,7 @@ export default function DepartmentPointsPage() {
           }
         >
           {t("failed")}
-        </EmptyLine>
+        </EmptyState>
       ) : null}
 
       {totals.isPending ? (
@@ -119,19 +124,22 @@ export default function DepartmentPointsPage() {
           </div>
         </FloodCard>
       ) : !failed ? (
-        <EmptyLine>{t("unranked")}</EmptyLine>
+        <Card as="div" flush><EmptyState>{t("unranked")}</EmptyState></Card>
       ) : null}
 
       {waiting ? (
-        <Link href="/points/requests" className="panel flex items-center gap-3 p-4! font-bold outline-none hover:shadow-[var(--e2)] focus-visible:outline-2">
+        <Card as="div" link className="group flex items-center gap-3 p-4 font-bold sm:p-4">
           <IconTile tone="yellow" icon={Inbox} />
-          <span className="flex-1">{t("waiting", { count: waiting })}</span>
-          <span className="text-blue-ink text-[15px]">{t("review")}</span>
-        </Link>
+          <Link href="/points/requests" className={cn(FOCUS, "flex flex-1 items-center gap-3 after:absolute after:inset-0 after:rounded-xl")}>
+            <span className="flex-1">{t("waiting", { count: waiting })}</span>
+            <span className="text-blue-ink text-[15px]">{t("review")}</span>
+          </Link>
+          <RowChevron />
+        </Card>
       ) : null}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
-        <section aria-labelledby="points-from" className="panel min-w-0">
+        <Card aria-labelledby="points-from" className="min-w-0">
           <SectionHead id="points-from" title={t("from")} />
           {history.isPending ? (
             <RowsSkeleton rows={5} />
@@ -143,7 +151,7 @@ export default function DepartmentPointsPage() {
                   <>
                     <IconTile tone={loss ? "red" : line.kind === "event" ? "blue" : "green"} icon={loss ? TrendingDown : line.kind === "event" ? CalendarDays : Sparkles} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-bold"><bdi>{line.title}</bdi></span>
+                      <span className="cut-name block truncate text-[16px] font-bold"><bdi>{line.title}</bdi></span>
                       <span className="text-ink-2 block text-[14px]">{fmt.custom(line.occurred_at, { day: "numeric", month: "long" })}</span>
                     </span>
                     <span dir="ltr" className={cn("tabular text-[18px] font-black", loss && "text-destructive")}>
@@ -155,7 +163,7 @@ export default function DepartmentPointsPage() {
                 return (
                   <li key={line.id}>
                     {line.event_id ? (
-                      <Link href={`/events/${line.event_id}/points?from=points`} className={cn(shape, "rounded-xl outline-none hover:opacity-80 focus-visible:outline-2")}>{row}</Link>
+                      <Link href={`/events/${line.event_id}/points?from=points`} className={cn(shape, FOCUS_INSIDE, "hover:bg-surface-2 -mx-2.5 rounded-lg px-2.5 transition-colors")}>{row}</Link>
                     ) : (
                       <div className={shape}>{row}</div>
                     )}
@@ -164,15 +172,15 @@ export default function DepartmentPointsPage() {
               })}
             </ul>
           ) : !failed ? (
-            <EmptyLine>{t("noneYet")}</EmptyLine>
+            <EmptyState>{t("noneYet")}</EmptyState>
           ) : null}
           {!all && lines.length > FIRST ? (
             <Button variant="ghost" className="mt-2 w-full" onClick={() => setAll(true)}>{t("showAll", { count: lines.length })}</Button>
           ) : null}
-        </section>
+        </Card>
 
         {rows.length > 1 ? (
-          <section aria-labelledby="others" className="panel min-w-0">
+          <Card aria-labelledby="others" className="min-w-0">
             <SectionHead id="others" title={t(own?.department_type === "administrative" ? "administrative" : "practical")} />
             <ol className="flex flex-col gap-3.5">
               {rows.map((row) => {
@@ -184,9 +192,9 @@ export default function DepartmentPointsPage() {
                       <bdi className="truncate">{name(row)}</bdi>
                       <span className="tabular text-foreground font-bold">{fmt.number(row.total_points)}</span>
                     </span>
-                    <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
+                    <span aria-hidden="true" className="bg-rail h-2.5 overflow-hidden rounded-full">
                       <span
-                        className={cn("block h-full rounded-full", isOwn ? "[background:var(--pill)]" : "bg-blue opacity-45")}
+                        className={cn("block h-full rounded-full", "animate-bar", isOwn ? "bg-[var(--pill)]" : "bg-bar")}
                         style={{ width: `${(Math.max(row.total_points, 0) / top) * 100}%` }}
                       />
                     </span>
@@ -194,7 +202,7 @@ export default function DepartmentPointsPage() {
                 );
               })}
             </ol>
-          </section>
+          </Card>
         ) : null}
       </div>
     </div>

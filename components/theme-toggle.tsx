@@ -5,14 +5,14 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { IconButton } from "@/components/ui/icon-button";
+import { Toggle } from "@/components/ui/toggle";
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();
@@ -25,21 +25,19 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon">
+      <IconButton label={t("toggle")}>
         <Sun className="h-5 w-5" />
-        <span className="sr-only">{t("toggle")}</span>
-      </Button>
+      </IconButton>
     );
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
+        <IconButton label={t("toggle")}>
           <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">{t("toggle")}</span>
-        </Button>
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
@@ -67,7 +65,7 @@ export function ThemeSegmented() {
   }, []);
 
   return (
-    <SegmentedControl
+    <Toggle
       label={t("toggle")}
       value={mounted ? (theme ?? "system") : "system"}
       onValueChange={setTheme}

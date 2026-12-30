@@ -10,7 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface AcceptAllDialogProps {
@@ -51,17 +50,11 @@ export function AcceptAllDialog({
             {tc("cancel")}
           </AlertDialogCancel>
           <Button
+            loading={isLoading}
             onClick={onSubmit}
             disabled={isLoading}
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("processing")}
-              </>
-            ) : (
-              t("acceptAll")
-            )}
+            {isLoading ? t("processing") : t("acceptAll")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

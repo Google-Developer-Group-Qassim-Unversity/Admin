@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AccessDenied } from "@/components/ui/access-denied";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { DepartmentForm } from "@/components/club-structure/department-form";
 import { ClubLoading } from "@/components/club-structure/shared";
 import { useClubError } from "@/components/club-structure/use-club-error";
@@ -62,7 +62,6 @@ function CreateDepartment() {
         back={{ href: semesterId ? `/club-structure?semester=${semesterId}` : "/club-structure", label: common("actions.back") }}
       />
       <Card>
-        <CardContent>
           {overview.error && (
             <p role="alert" className="text-red-ink mb-6 text-sm">
               {describeError(overview.error)}
@@ -80,7 +79,6 @@ function CreateDepartment() {
             submitLabel={t("createDepartment")}
             onSubmit={create}
           />
-        </CardContent>
       </Card>
     </div>
   );

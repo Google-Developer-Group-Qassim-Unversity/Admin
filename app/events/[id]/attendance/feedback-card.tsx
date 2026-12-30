@@ -3,13 +3,17 @@
 import { AlertCircle, RefreshCw, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowsSkeleton, SectionHead } from "@/components/gdg";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useEventAttendanceFeedback } from "@/hooks/use-event";
 import { buildRatingBuckets } from "@/lib/attendance-feedback";
 import { useFormatters } from "@/lib/format";
+import { parseUtcDateTime } from "@/lib/utils";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -23,23 +27,20 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
   const buckets = data ? buildRatingBuckets(data) : [];
 
   return (
-    <section aria-labelledby="attendance-feedback" className="panel flex min-w-0 flex-col gap-4">
+    <Card aria-labelledby="attendance-feedback" className="flex min-w-0 flex-col gap-4">
       <SectionHead
         id="attendance-feedback"
         title={t("title")}
         count={data ? data.count : undefined}
         action={
-          <Button
-            type="button"
+          <IconButton
+            label={t("refresh")} size="sm"
             variant="outline"
-            size="icon-sm"
             onClick={() => void feedbackQuery.refetch()}
             disabled={feedbackQuery.isFetching}
-            title={t("refresh")}
-            aria-label={t("refresh")}
           >
             <RefreshCw className={`size-4 ${feedbackQuery.isFetching ? "animate-spin" : ""}`} />
-          </Button>
+          </IconButton>
         }
       />
 
@@ -58,12 +59,12 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
               onClick={() => void feedbackQuery.refetch()}
               disabled={feedbackQuery.isFetching}
             >
-              {tc("retry")}
+              {tc("actions.retry")}
             </Button>
           </AlertDescription>
         </Alert>
       ) : !data || data.count === 0 ? (
-        <EmptyLine>{t("empty")}</EmptyLine>
+        <EmptyState>{t("empty")}</EmptyState>
       ) : (
         <div className="flex flex-col gap-5">
           {/* Summary + 5->1 rating distribution */}
@@ -145,7 +146,7 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                     </span>
                   </div>
                   <span className="text-ink-2 tabular shrink-0 text-xs">
-                    {fmt.custom(item.updated_at, {
+                    {fmt.custom(parseUtcDateTime(item.updated_at), {
                       year: "numeric",
                       month: "short",
                       day: "numeric",
@@ -163,6 +164,6 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
           </ul>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

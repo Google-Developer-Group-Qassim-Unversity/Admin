@@ -15,13 +15,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ListCard, ListEmpty } from "@/components/list-card";
 import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/page-header";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { OPENS_ROW } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page-header";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowTitle } from "@/components/ui/table";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { SemesterDialog } from "@/components/manage-semesters/semester-dialog";
 import { useCreateSemester, useDeleteSemester, useSemesters, useUpdateSemester } from "@/hooks/use-semesters";
 import type { Semester, SemesterInput } from "@/lib/api-types";
@@ -90,41 +93,37 @@ export default function ManageSemestersPage() {
   const renderBadges = (semester: Semester) => (
     <div className="flex flex-wrap items-center gap-1.5">
       {semester.is_current && (
-        <Badge variant="green">
+        <Chip tone="green">
           <CheckCircle2 />
           {t("current")}
-        </Badge>
+        </Chip>
       )}
       {!semester.is_public && (
-        <Badge variant="outline">
+        <Chip tone="outline">
           <EyeOff />
           {t("private")}
-        </Badge>
+        </Chip>
       )}
     </div>
   );
 
   const renderActions = (semester: Semester) => (
-    <div className="flex items-center justify-end gap-1">
-      <Button variant="ghost" size="icon-sm" onClick={() => openEdit(semester)} title={t("edit")}>
+    <div className="relative z-1 flex items-center justify-end gap-1">
+      <IconButton label={t("editSr", { name: semester.name })} size="sm" className="text-ink-2" onClick={() => openEdit(semester)}>
         <Pencil className="h-4 w-4" />
-        <span className="sr-only">{t("editSr", { name: semester.name })}</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="text-red-ink hover:bg-red-soft"
+      </IconButton>
+      <IconButton
+        label={t("deleteSr", { name: semester.name })} size="sm"
+        className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
         onClick={() => { setPendingDelete(semester); setDeleteOpen(true); }}
-        title={t("delete")}
       >
         <Trash2 className="h-4 w-4" />
-        <span className="sr-only">{t("deleteSr", { name: semester.name })}</span>
-      </Button>
+      </IconButton>
     </div>
   );
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1200px] flex-col gap-6">
+    <Page>
       <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/settings", label: tn("settings") }}>
         <Button onClick={openAdd}>
           <CalendarPlus className="h-4 w-4" />
@@ -144,18 +143,20 @@ export default function ManageSemestersPage() {
 
       {!isLoading && !error && (
         <section aria-label={t("title")}>
-          <ListCard>
+          <Card as="div" flush>
             {rows.length === 0 ? (
-              <ListEmpty>{t("noneYet")}</ListEmpty>
+              <EmptyState>{t("noneYet")}</EmptyState>
             ) : (
               <>
               {/* Phones: one row per semester - name, codes and dates, badges, actions. */}
               <ul className="flex flex-col md:hidden">
                 {rows.map((semester) => (
-                  <li key={semester.id} className="border-line flex items-start gap-3 border-b py-3.5 ps-4 pe-2 last:border-b-0">
+                  <li key={semester.id} className="border-line has-[[data-open]:hover]:bg-surface-2 relative flex items-start gap-3 border-b py-3.5 ps-4 pe-2 transition-colors last:border-b-0">
                     <IconTile tone={semester.is_current ? "green" : "gray"} icon={CalendarRange} size="sm" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <bdi className="font-bold">{semester.name}</bdi>
+                      <button type="button" data-open="" aria-haspopup="dialog" onClick={() => openEdit(semester)} className={OPENS_ROW}>
+                        <bdi>{semester.name}</bdi>
+                      </button>
                       <span className="text-ink-2 tabular text-[13px]">
                         {semester.hijri_code} · {semester.gregorian_code}
                       </span>
@@ -183,8 +184,8 @@ export default function ManageSemestersPage() {
                   </TableHeader>
                   <TableBody>
                     {rows.map((semester) => (
-                      <TableRow key={semester.id}>
-                        <TableCell className="font-bold"><bdi>{semester.name}</bdi></TableCell>
+                      <TableRow key={semester.id} onOpen={() => openEdit(semester)}>
+                        <TableCell><TableRowTitle onClick={() => openEdit(semester)}><bdi>{semester.name}</bdi></TableRowTitle></TableCell>
                         <TableCell className="tabular">{semester.hijri_code}</TableCell>
                         <TableCell className="tabular">{semester.gregorian_code}</TableCell>
                         <TableCell className="tabular">{formatDate(semester.start_date)}</TableCell>
@@ -202,7 +203,7 @@ export default function ManageSemestersPage() {
               </div>
               </>
             )}
-          </ListCard>
+          </Card>
         </section>
       )}
 
@@ -232,6 +233,6 @@ export default function ManageSemestersPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </Page>
   );
 }

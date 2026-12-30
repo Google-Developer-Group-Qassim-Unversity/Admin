@@ -20,7 +20,7 @@ export function useUser() {
 }
 function Avatar() {
   return (
-    <span className="bg-yellow-soft text-yellow-ink grid size-10 place-items-center rounded-full text-[15px] font-extrabold">
+    <span className="bg-surface-3 text-foreground grid size-10 place-items-center rounded-full text-[15px] font-extrabold">
       IB
     </span>
   );

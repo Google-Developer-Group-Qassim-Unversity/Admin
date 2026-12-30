@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Info } from "lucide-react";
 
 import { useAutosavedDraft } from "@/components/pipeline/draft-autosave";
 import { Chips, ChoiceSelect, Field, FormSection, YesNo } from "@/components/pipeline/form-kit";
@@ -41,6 +40,7 @@ function LinksField({
   onChange: (links: string[]) => void;
   disabled: boolean;
 }) {
+  const t = useTranslations("pipeline.briefs");
   const joined = (value ?? []).join("\n");
   const [text, setText] = React.useState(joined);
   React.useEffect(() => {
@@ -52,6 +52,7 @@ function LinksField({
       rows={3}
       value={text}
       disabled={disabled}
+      placeholder={t("linksPlaceholder")}
       onChange={(e) => {
         setText(e.target.value);
         onChange(linesToList(e.target.value));
@@ -68,10 +69,6 @@ export function DesignBriefForm({ request }: { request: EventRequestDetail }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="bg-blue-soft text-blue-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        {t("rule")}
-      </p>
       <FormSection title={t("sections.what")}>
         <div className="grid gap-4 md:grid-cols-3">
           <Field label={t("designType")} name="design.design_type">
@@ -177,10 +174,10 @@ export function DesignBriefForm({ request }: { request: EventRequestDetail }) {
           />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={t("imageLinks")} hint={tb("linksHint")} optional>
+          <Field label={t("imageLinks")} optional>
             <LinksField value={brief.image_links} disabled={disabled} onChange={(v) => set("image_links", v)} />
           </Field>
-          <Field label={t("referenceLinks")} hint={tb("linksHint")} optional>
+          <Field label={t("referenceLinks")} optional>
             <LinksField value={brief.reference_links} disabled={disabled} onChange={(v) => set("reference_links", v)} />
           </Field>
         </div>

@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, Copy, ExternalLink, Loader2, Paperclip, RotateCw, Search, Shuffle, SquarePen } from "lucide-react";
+import { AlertCircle, Copy, ExternalLink, Paperclip, RotateCw, Shuffle, SquarePen } from "lucide-react";
 import { toast } from "sonner";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { Fact, IconTile, RowsSkeleton, SectionHead } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
@@ -20,7 +20,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
@@ -32,6 +31,7 @@ import { normalizeArabic } from "@/lib/search-utils";
 
 import { EmailPreview } from "./email-preview";
 import { KIND_ICON, displaySubject, recipientCount, SendProgress, SendStatusPill, canReuse, isCertificate, useKindLabel, useSendTitle } from "./send-bits";
+import { SearchField } from "@/components/ui/search-field";
 
 /** Recipients shown before "show all": a glance, so the list never buries the sections around it. */
 const FIRST_RECIPIENTS = 10;
@@ -55,8 +55,6 @@ export function SendDetailsSheet({
   onReuse: (send: SendDetail) => void;
 }) {
   const t = useTranslations("manageEmails.details");
-  const tc = useTranslations("common.actions");
-  const locale = useLocale();
   const query = useSend(sendId, open);
   const send = query.data;
   const title = useSendTitle();
@@ -68,9 +66,7 @@ export function SendDetailsSheet({
     <Sheet open={open} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         onCloseAutoFocus={onCloseAutoFocus}
-        side={locale === "ar" ? "left" : "right"}
         className="w-full! gap-0 sm:max-w-[560px]!"
-        closeLabel={tc("close")}
       >
         <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-14">
           <div className="flex items-start gap-3">
@@ -201,8 +197,8 @@ function Failures({ send }: { send: SendDetail }) {
         countTone="red"
         action={
           canRetry ? (
-            <Button size="sm" onClick={() => setConfirming(true)} disabled={retry.isPending}>
-              {retry.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <RotateCw />}
+            <Button loading={retry.isPending} size="sm" onClick={() => setConfirming(true)} disabled={retry.isPending}>
+              <RotateCw />
               {t("retry")}
             </Button>
           ) : send.failures.length > 0 ? (
@@ -269,19 +265,7 @@ function Recipients({ send }: { send: SendDetail }) {
         <p className="text-ink-2 py-2 text-sm">{t("noRecipients")}</p>
       ) : (
         <>
-          <div className="relative">
-            <Search className="text-ink-2 pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
-            <Input
-              type="search"
-              inputMode="search"
-              enterKeyHint="search"
-              aria-label={t("searchRecipients")}
-              placeholder={t("searchRecipients")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-9"
-            />
-          </div>
+          <SearchField value={search} onValueChange={setSearch} placeholder={t("searchRecipients")} />
           <ul className="flex flex-col">
             {shown.map((r, i) => (
               <li key={`${r.email}-${i}`} className="border-line flex min-h-12 items-center gap-3 border-b px-1 py-2">
@@ -422,8 +406,8 @@ function CertificateSample({ send }: { send: SendDetail }) {
 
   const data = sample.data;
   const another = (
-    <Button variant="outline" size="sm" onClick={() => void sample.refetch({ cancelRefetch: false })} disabled={sample.isFetching}>
-      {sample.isFetching ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Shuffle />}
+    <Button loading={sample.isFetching} variant="outline" size="sm" onClick={() => void sample.refetch({ cancelRefetch: false })} disabled={sample.isFetching}>
+      <Shuffle />
       {t("anotherName")}
     </Button>
   );

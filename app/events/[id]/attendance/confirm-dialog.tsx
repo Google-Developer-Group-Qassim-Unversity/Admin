@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 
 import {
   AlertDialog,
@@ -53,11 +52,12 @@ export function ConfirmDialog({ dialog, onOpenChange, isSubmitting }: ConfirmDia
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
+            loading={isSubmitting}
             onClick={dialog.onConfirm}
             disabled={isSubmitting}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {isSubmitting && <Loader2 className="animate-spin" />}
+
             {t("confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>

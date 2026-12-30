@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserPlus, UserMinus, Loader2 } from "lucide-react";
+import { UserPlus, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -289,29 +289,23 @@ export function ManageAttendanceDialog({
               </Button>
               {activeTab === "mark" && (
                 <Button
+                  loading={isSubmitting}
                   variant="default"
                   onClick={() => (isMultiDay ? setDaySelectDialogOpen(true) : handleMark([days[0].id]))}
                   disabled={selectedMemberIds.size === 0 || isSubmitting}
                 >
-                  {isSubmitting ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <UserPlus />
-                  )}
+                  <UserPlus />
                   {t("markButton", { count: selectedMemberIds.size })}
                 </Button>
               )}
               {activeTab === "remove" && (
                 <Button
+                  loading={isSubmitting}
                   variant="destructive"
                   onClick={handleRemove}
                   disabled={selectedMemberIds.size === 0 || isSubmitting}
                 >
-                  {isSubmitting ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <UserMinus />
-                  )}
+                  <UserMinus />
                   {t("removeButton", { count: selectedMemberIds.size })}
                 </Button>
               )}

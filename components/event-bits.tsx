@@ -81,16 +81,30 @@ const GHOSTS: { color: string; art: React.ReactNode }[] = [
   { color: "red", art: <path d="M100 52q9 66 78 78-69 12-78 78-9-66-78-78 69-12 78-78z" fill="currentColor" /> },
 ];
 
+/** The pale drawing that stands where a picture will be. The same number always gives the same one. In dark it keeps its full colour: a faded yellow is mud. */
+export function Ghost({ seed, lifted = false, className }: { seed?: number | null; /** Leaves the bottom free for a label. */ lifted?: boolean; className?: string }) {
+  const ghost = GHOSTS[Math.abs(seed ?? 0) % GHOSTS.length];
+  const color = `var(--st-${ghost.color})`;
+  return (
+    <span aria-hidden="true" className={cn("block overflow-hidden", className)} style={{ color, background: `color-mix(in srgb, ${color} var(--ghost-mix), var(--ghost))` }}>
+      <svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" className={cn("size-full dark:opacity-100", lifted ? "opacity-50" : "opacity-85")}>
+        <g transform={lifted ? "translate(22 -6) scale(.78)" : undefined}>{ghost.art}</g>
+      </svg>
+    </span>
+  );
+}
+
 /**
  * An event's picture, always in the 4:5 frame posters are made for. Another
  * shape is shown whole over a blurred copy of itself. With no picture, a pale
- * drawing in a dashed frame takes its place, so nobody reads it as a poster.
+ * drawing takes its place, so nobody reads it as a poster.
  */
 export function Poster({
   src,
   seed,
   sizes,
   label,
+  labelClassName,
   className,
 }: {
   src: string | null;
@@ -99,6 +113,7 @@ export function Poster({
   sizes: string;
   /** Written on the drawing at full size: who the poster is waiting for. */
   label?: React.ReactNode;
+  labelClassName?: string;
   className?: string;
 }) {
   if (src) {
@@ -109,27 +124,15 @@ export function Poster({
       </span>
     );
   }
-  const ghost = GHOSTS[(seed ?? 0) % GHOSTS.length];
-  const color = `var(--st-${ghost.color})`;
   return (
-    <span
-      className={cn("relative grid aspect-[4/5] shrink-0 place-items-center overflow-hidden", className)}
-      style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${color} var(--ghost-mix), var(--ghost-a)), color-mix(in srgb, ${color} calc(var(--ghost-mix) * 1.6), var(--ghost-a)))` }}
-    >
-      <svg viewBox="0 0 200 250" aria-hidden="true" className={cn("absolute inset-0 size-full", label ? "opacity-45" : "opacity-85")} style={{ color }}>
-        <g transform={label ? "translate(22 -6) scale(.78)" : undefined}>{ghost.art}</g>
-      </svg>
-      {label ? (
-        <>
-          <span className="absolute inset-0 rounded-[inherit] border-2 border-dashed" style={{ borderColor: color }} />
-          <span className="bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]">{label}</span>
-        </>
-      ) : null}
+    <span className={cn("relative block aspect-[4/5] shrink-0 overflow-hidden", className)}>
+      <Ghost seed={seed} lifted={Boolean(label)} className="absolute inset-0" />
+      {label ? <span className={cn("bg-card absolute inset-x-2 bottom-2 rounded-full px-1.5 py-1 text-center text-[12px] leading-4 font-bold text-balance shadow-[var(--e1)]", labelClassName)}>{label}</span> : null}
     </span>
   );
 }
 
-/** `Poster` for an event row. */
+/** `Poster` for an event. */
 export function EventPoster({
   event,
   sizes,

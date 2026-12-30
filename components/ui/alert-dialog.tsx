@@ -1,11 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { XIcon } from "lucide-react"
 
+import { focusCancel, returnFocus } from "@/lib/focus-window"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 
 function AlertDialog({
   ...props
@@ -47,9 +50,10 @@ function AlertDialogContent({
   children,
   size = "default",
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel: closeText,
   closeDisabled = false,
   onEscapeKeyDown,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
@@ -57,12 +61,19 @@ function AlertDialogContent({
   closeLabel?: string
   closeDisabled?: boolean
 }) {
+  const t = useTranslations("common.actions")
+  const closeLabel = closeText ?? t("close")
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
+        onOpenAutoFocus={focusCancel}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus(event)
+        }}
         onEscapeKeyDown={(event) => {
           if (closeDisabled) {
             event.preventDefault();
@@ -78,15 +89,9 @@ function AlertDialogContent({
         {children}
         {showCloseButton && (
           <AlertDialogPrimitive.Cancel data-slot="alert-dialog-close" asChild disabled={closeDisabled}>
-            <Button
-              variant="ghost"
-              className="absolute top-4 end-4 max-sm:top-3.5 max-sm:end-3.5"
-              size="icon-sm"
-              disabled={closeDisabled}
-            >
+            <IconButton label={closeLabel} tip={false} disabled={closeDisabled} className="text-ink-2 absolute end-3 top-3">
               <XIcon />
-              <span className="sr-only">{closeLabel}</span>
-            </Button>
+            </IconButton>
           </AlertDialogPrimitive.Cancel>
         )}
       </AlertDialogPrimitive.Content>
@@ -143,7 +148,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("text-lg leading-tight font-extrabold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)}
+      className={cn("text-[20px] leading-snug font-extrabold text-balance sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)}
       {...props}
     />
   )
@@ -156,7 +161,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)}
+      className={cn("text-ink-2 *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)}
       {...props}
     />
   )
@@ -167,16 +172,12 @@ function AlertDialogAction({
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Action>, "asChild"> &
+  Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "loading">) {
   return (
-    <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Action
-        data-slot="alert-dialog-action"
-        className={cn(className)}
-        {...props}
-      />
-    </Button>
+    <AlertDialogPrimitive.Action data-slot="alert-dialog-action" asChild>
+      <Button variant={variant} size={size} className={className} {...props} />
+    </AlertDialogPrimitive.Action>
   )
 }
 

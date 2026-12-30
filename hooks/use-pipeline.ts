@@ -121,8 +121,8 @@ export function useUpdateDetails(id: string) {
 
 export function useRedate(id: string) {
   const api = useApi();
-  return useRequestMutation(id, ({ start, end, bumps }: { start: string; end: string; bumps?: Record<string, BumpOutcome> }) =>
-    api.pipelineRequests.redate(id, start, end, bumps),
+  return useRequestMutation(id, ({ dates, bumps }: { dates: string[]; bumps?: Record<string, BumpOutcome> }) =>
+    api.pipelineRequests.redate(id, dates, bumps),
   );
 }
 
@@ -132,15 +132,13 @@ export function useBookRequest() {
   return useMutation({
     mutationFn: ({
       departmentId,
-      start,
-      end,
+      dates,
       bumps,
     }: {
       departmentId: number;
-      start: string;
-      end: string;
+      dates: string[];
       bumps?: Record<string, BumpOutcome>;
-    }) => api.pipelineRequests.book(departmentId, start, end, bumps),
+    }) => api.pipelineRequests.book(departmentId, dates, bumps),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: pipelineKeys.all }),
   });
 }

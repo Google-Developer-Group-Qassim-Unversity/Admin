@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Loader2, Star, Trash2, UserRound } from "lucide-react";
+import { Star, Trash2, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { MemberSelectDialog, type MemberOption } from "@/components/member-select-dialog";
+import { MemberPicker } from "@/components/member-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +18,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRecommendMember, useRemoveRecommendation } from "@/hooks/use-recommendations";
-import { useApi } from "@/lib/api/client";
 import { ApiRequestError, errorMessage } from "@/lib/api/errors";
 import type { EventRecommendation } from "@/lib/api-types";
 import { normalizeRecommendationNote } from "@/lib/recommendations";
@@ -46,49 +44,24 @@ export function RecommendMemberDialog({
 }: RecommendMemberDialogProps) {
   const t = useTranslations("recommendations");
   const tc = useTranslations("common.actions");
-  const api = useApi();
   const recommendMutation = useRecommendMember(eventId);
   const removeMutation = useRemoveRecommendation(eventId);
 
-  const [selectedId, setSelectedId] = React.useState<number | null>(null);
+  const [selected, setSelected] = React.useState<{ id: number; name: string } | null>(null);
   const [note, setNote] = React.useState("");
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [duplicateMember, setDuplicateMember] = React.useState<{ id: number; name: string } | null>(null);
 
-  const needsDirectory = open && !fixedMember;
-  const membersQuery = useQuery({
-    queryKey: ["members", "directory"],
-    queryFn: () => api.members.list(),
-    enabled: needsDirectory,
-  });
-
-  const memberOptions: MemberOption[] = React.useMemo(
-    () =>
-      (membersQuery.data ?? []).map((m) => ({
-        id: m.id,
-        label: m.name,
-        uni_id: m.uni_id,
-        email: m.email,
-      })),
-    [membersQuery.data],
-  );
-
   React.useEffect(() => {
     if (open) {
-      setSelectedId(fixedMember?.id ?? null);
+      setSelected(null);
       setNote("");
       setPickerOpen(false);
       setDuplicateMember(null);
     }
   }, [open, fixedMember]);
 
-  const activeMember = React.useMemo(() => {
-    if (fixedMember) return fixedMember;
-    if (selectedId == null) return null;
-    const found = memberOptions.find((m) => m.id === selectedId);
-    return found ? { id: found.id, name: found.label } : null;
-  }, [fixedMember, selectedId, memberOptions]);
-
+  const activeMember = fixedMember ?? selected;
   const isBusy = recommendMutation.isPending || removeMutation.isPending;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -168,17 +141,14 @@ export function RecommendMemberDialog({
               >
                 <span className="text-ink-2">{t("alreadyRecommended")}</span>
                 <Button
+                  loading={removeMutation.isPending}
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => void handleRemoveDuplicate()}
                   disabled={isBusy}
                 >
-                  {removeMutation.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Trash2 />
-                  )}
+                  <Trash2 />
                   {t("removeMyRecommendation")}
                 </Button>
               </div>
@@ -207,13 +177,8 @@ export function RecommendMemberDialog({
               >
                 {tc("cancel")}
               </Button>
-              <Button type="submit" disabled={!activeMember || isBusy}>
-                {recommendMutation.isPending ? (
-                  <>
-                    <Loader2 className="animate-spin" />
-                    {t("saving")}
-                  </>
-                ) : (
+              <Button loading={recommendMutation.isPending} type="submit" disabled={!activeMember || isBusy}>
+                {recommendMutation.isPending ? t("saving") : (
                   <>
                     <Star />
                     {t("submit")}
@@ -226,22 +191,14 @@ export function RecommendMemberDialog({
       </Dialog>
 
       {!fixedMember && (
-        <MemberSelectDialog
+        <MemberPicker
           open={pickerOpen}
           onOpenChange={setPickerOpen}
-          memberOptions={memberOptions}
-          selectedIds={selectedId != null ? [selectedId] : []}
-          onSelectionChange={(ids) => {
-            setSelectedId(ids[0] ?? null);
+          title={t("pickMemberTitle")}
+          onPick={([member]) => {
+            setSelected(member);
             setDuplicateMember(null);
           }}
-          maxSelections={1}
-          allowCreate={false}
-          title={t("pickMemberTitle")}
-          description={t("pickMemberDescription")}
-          isLoading={membersQuery.isPending}
-          error={membersQuery.isError ? errorMessage(membersQuery.error, t("loadMembersFailed")) : undefined}
-          onRetry={() => void membersQuery.refetch()}
         />
       )}
     </>

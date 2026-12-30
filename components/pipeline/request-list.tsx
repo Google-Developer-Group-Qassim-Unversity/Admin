@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Hourglass } from "lucide-react";
 
-import { LIST_ROW, ListCard, ListEmpty, RowChevron } from "@/components/list-card";
+import { LIST_ROW, RowChevron } from "@/components/list-card";
 import { IconTile, StepDots, INK } from "@/components/gdg";
 import { TeamsLine, isMyTurn, whoseTurn, type PipelineRole } from "@/components/pipeline/roles";
 import {
   STAGE_ICON,
   stepsFor,
   useDepartmentName,
-  useFormatDateRange,
+  useFormatDays,
   useStageWords,
 } from "@/components/pipeline/shared";
 import { StageBadge, STAGE_TONE, stageToneFor } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 import type { EventRequestSummary } from "@/lib/pipeline-types";
 
@@ -57,7 +59,7 @@ export function RequestRow({
 }) {
   const t = useTranslations("pipeline");
   const departmentName = useDepartmentName();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const stageWords = useStageWords();
   const holdLeft = useHoldLeft();
   const mine = role ? isMyTurn(role, request) : true;
@@ -78,7 +80,7 @@ export function RequestRow({
       <IconTile tone={tone} icon={STAGE_ICON[request.stage]} className="max-@xl:self-start max-@xl:mt-0.5" />
       <span className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <b className="line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
+          <b className="cut-name line-clamp-2 text-[15px] leading-snug font-bold"><bdi>{request.title || t("requests.untitled")}</bdi></b>
           <span className="text-ink-2 flex min-w-0 gap-1 text-[13px]">
             {showDepartment ? (
               <>
@@ -86,7 +88,7 @@ export function RequestRow({
                 <span aria-hidden="true">·</span>
               </>
             ) : null}
-            <span className="tabular shrink-0">{request.start_date ? formatRange(request.start_date, request.end_date) : t("requests.noDates")}</span>
+            <span className="tabular shrink-0">{request.dates ? formatDays(request.dates) : t("requests.noDates")}</span>
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] @xl:w-[240px] @xl:shrink-0">
@@ -103,7 +105,7 @@ export function RequestRow({
 
 export function RequestRowsSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <ListCard>
+    <Card as="div" flush>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="border-line flex min-h-16 items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
           <Skeleton className="size-10 rounded-[14px]" />
@@ -113,7 +115,7 @@ export function RequestRowsSkeleton({ rows = 3 }: { rows?: number }) {
           </div>
         </div>
       ))}
-    </ListCard>
+    </Card>
   );
 }
 
@@ -135,7 +137,7 @@ export function RequestList({
 }) {
   if (isPending) return <RequestRowsSkeleton />;
   return (
-    <ListCard>
+    <Card as="div" flush>
       {items?.length ? (
         <ul>
           {items.map((r) => (
@@ -145,8 +147,8 @@ export function RequestList({
           ))}
         </ul>
       ) : (
-        <ListEmpty>{empty}</ListEmpty>
+        <EmptyState>{empty}</EmptyState>
       )}
-    </ListCard>
+    </Card>
   );
 }

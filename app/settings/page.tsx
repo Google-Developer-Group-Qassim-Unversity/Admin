@@ -1,20 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, FileText, HardDrive, Link2, Loader2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
+import { ExternalLink, FileText, HardDrive, KeyRound, Link2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { FloodCard } from "@/components/flood-card";
 import { IconTile, type Tone } from "@/components/gdg";
 import { LanguageSegmented } from "@/components/language-toggle";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
 import { ThemeSegmented } from "@/components/theme-toggle";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useResetLeaderboardCache } from "@/hooks/use-cache";
 import { useNow } from "@/hooks/use-now";
@@ -64,8 +76,8 @@ function TemplateFormRow() {
           </a>
         </Button>
       ) : (
-        <Button variant="outline" disabled>
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("openTemplateForm")}
+        <Button loading={isLoading} variant="outline" disabled>
+          {t("openTemplateForm")}
         </Button>
       )}
     </SettingRow>
@@ -97,7 +109,7 @@ function DriveStorageRow() {
               : t("driveStorageUnlimited", { used: isolate(formatBytes(usage)) })}{" "}
             {nearlyFull ? t("driveStorageHint") : null}
             {percentage != null ? (
-              <span aria-hidden="true" className="bg-surface-3 mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
+              <span aria-hidden="true" className="bg-rail mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
                 <span className={cn("block h-full rounded-full", nearlyFull ? "bg-yellow" : "bg-blue")} style={{ width: `${Math.min(100, percentage)}%` }} />
               </span>
             ) : null}
@@ -198,35 +210,93 @@ function GoogleFormsConnectionRow() {
       }
     >
       <>
-        <Button
-          type="button"
+        <IconButton
+          label={t("googleFormsAuthRecheck")}
           variant="outline"
-          size="icon"
           onClick={() => recheck.mutate()}
           disabled={isLoading || isFetching || recheck.isPending || startAuth.isPending}
-          aria-label={t("googleFormsAuthRecheck")}
-          className="shrink-0 max-sm:flex-none!"
+          className="max-sm:flex-none!"
         >
           <RefreshCw className={`h-4 w-4 ${recheck.isPending || isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} />
-        </Button>
+        </IconButton>
         <Button
+          loading={startAuth.isPending}
           type="button"
           variant={data?.valid ? "outline" : "default"}
           onClick={() => startAuth.mutate()}
           disabled={isLoading || !data?.can_reconnect || startAuth.isPending}
         >
-          {startAuth.isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-              {t("googleFormsAuthConnecting")}
-            </>
-          ) : data?.valid ? (
+          {startAuth.isPending ? t("googleFormsAuthConnecting") : (data?.valid ? (
             t("googleFormsAuthReconnectButton")
           ) : (
             t("googleFormsAuthConnectButton")
-          )}
+          ))}
         </Button>
       </>
+    </SettingRow>
+  );
+}
+
+/** The switch for the account expiry reminder. Turning it on emails members, so it says how many first. */
+function ExpiryReminderRow() {
+  const t = useTranslations("settingsPage");
+  const tc = useTranslations("common.actions");
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = React.useState(false);
+
+  const queryKey = ["settings", "expiry-reminder"];
+  const { data, isPending, error } = useQuery({ queryKey, queryFn: () => api.expiryReminder.get(), staleTime: 30_000 });
+  const change = useMutation({
+    mutationFn: (enabled: boolean) => api.expiryReminder.set(enabled),
+    onSuccess: (state) => {
+      queryClient.setQueryData(queryKey, state);
+      toast.success(t(state.enabled ? "expiryReminderOn" : "expiryReminderOff"));
+    },
+    onError: (err) => toast.error(errorMessage(err, t("expiryReminderFailed"))),
+  });
+
+  const reach = data?.reach == null ? t("expiryReminderReachUnknown") : t("expiryReminderReach", { count: data.reach });
+
+  return (
+    <SettingRow
+      icon={KeyRound}
+      tone={data?.enabled ? "green" : "neutral"}
+      title={t("expiryReminderTitle")}
+      hint={
+        <>
+          {t("expiryReminderHint")}{" "}
+          {error ? (
+            <span className="text-red-ink">{t("expiryReminderLoadFailed")}</span>
+          ) : isPending ? (
+            "..."
+          ) : (
+            <b className="text-ink">{reach}</b>
+          )}
+        </>
+      }
+    >
+      <Switch
+        aria-label={t("expiryReminderTitle")}
+        checked={data?.enabled ?? false}
+        disabled={!data || change.isPending}
+        onCheckedChange={(checked) => (checked ? setConfirming(true) : change.mutate(false))}
+        className="max-sm:flex-none!"
+      />
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("expiryReminderConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {reach} {t("expiryReminderConfirmText")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => change.mutate(true)}>{t("expiryReminderConfirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </SettingRow>
   );
 }
@@ -247,7 +317,7 @@ function SemesterCard() {
   const days = current ? Math.ceil((Date.parse(`${current.end_date}T23:59:59+03:00`) - now) / 86_400_000) : 0;
 
   return (
-    <FloodCard tone="blue" aria-labelledby="semester" className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-7">
+    <Card lit aria-labelledby="semester" className="flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-7">
       <div className="min-w-0 flex-1 basis-60">
         <h2 id="semester" className="text-[26px] leading-tight font-black text-balance sm:text-[30px]">
           {current ? <bdi>{current.name}</bdi> : t("noSemester")}
@@ -260,11 +330,11 @@ function SemesterCard() {
         ) : null}
       </div>
       {can("semesters.manage") ? (
-        <Button asChild size="lg" className="max-sm:w-full">
+        <Button asChild variant="outline" className="max-sm:w-full">
           <Link href="/settings/semesters">{t("manageSemesters")}</Link>
         </Button>
       ) : null}
-    </FloodCard>
+    </Card>
   );
 }
 
@@ -285,25 +355,26 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1000px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")} />
       <SemesterCard />
 
-      <ul className="panel divide-line flex flex-col divide-y py-1!">
+      <Card as="ul" className="divide-line flex flex-col divide-y py-1!">
         {can("forms.admin") ? <GoogleFormsConnectionRow /> : null}
         <DriveStorageRow />
         {can("settings.template_form") ? <TemplateFormRow /> : null}
+        {can("settings.expiry_reminder") ? <ExpiryReminderRow /> : null}
         {can("cache.reset") ? (
           <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={t("cacheHint")}>
-            <Button onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">
-              {resetCache.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
+            <Button loading={resetCache.isPending} onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">
+
               {t("resetCacheButton")}
             </Button>
           </SettingRow>
         ) : null}
-      </ul>
+      </Card>
 
-      <ul className="panel divide-line flex flex-col divide-y py-1!">
+      <Card as="ul" className="divide-line flex flex-col divide-y py-1!">
         {[
           { key: "theme", label: tTheme("label"), control: <ThemeSegmented /> },
           { key: "language", label: tCommon("language"), control: <LanguageSegmented /> },
@@ -313,7 +384,7 @@ export default function SettingsPage() {
             <div className="w-full sm:w-[400px]">{row.control}</div>
           </li>
         ))}
-      </ul>
-    </div>
+      </Card>
+    </Page>
   );
 }

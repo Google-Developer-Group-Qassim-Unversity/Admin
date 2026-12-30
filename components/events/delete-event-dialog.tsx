@@ -29,6 +29,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { IconButton } from "@/components/ui/icon-button";
+import { parseUtcDateTime } from "@/lib/utils";
 
 const RESOURCE_ORDER = [
   "submissions",
@@ -91,16 +93,15 @@ function ResourceRow({
           </span>
         </button>
         {destination && count > 0 ? (
-          <Button asChild variant="ghost" size="icon" className="shrink-0">
+          <IconButton label={t("openResource", { resource: label })} asChild >
             <Link
               href={`/events/${eventId}/${destination}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("openResource", { resource: label })}
             >
               <ArrowUpRight className="rtl:-scale-x-100" />
             </Link>
-          </Button>
+          </IconButton>
         ) : (
           <span aria-hidden className="size-11" />
         )}
@@ -155,10 +156,10 @@ function ResourceRow({
                           ? t(`fields.${field}`)
                           : field}
                         :{" "}
-                        {["date", "submitted_at", "cancelled_at"].includes(
-                          field,
-                        ) ? (
+                        {field === "date" ? (
                           fmt.dateTime(value)
+                        ) : ["submitted_at", "cancelled_at"].includes(field) ? (
+                          fmt.dateTime(parseUtcDateTime(value))
                         ) : ["is_accepted", "is_invited"].includes(field) ? (
                           t(value === "1" ? "yes" : "no")
                         ) : t.has(`values.${value}`) ? (
@@ -268,7 +269,6 @@ export function DeleteEventDialog({ event }: { event: Event }) {
       </AlertDialogTrigger>
       <AlertDialogContent
         closeDisabled={deletion.isPending}
-        closeLabel={t("close")}
         className="data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-xl flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0"
       >
         <AlertDialogHeader className="border-line shrink-0 gap-2 border-b p-5 pe-14 text-start max-sm:place-items-start sm:p-6 sm:pe-14">

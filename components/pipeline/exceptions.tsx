@@ -3,22 +3,22 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Check, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { useJourneyWords } from "@/components/journey";
-import { ListCard } from "@/components/list-card";
 import { useDepartmentName } from "@/components/pipeline/shared";
 import { StatePill } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import { useAnswerException, useBookingExceptions, useWithdrawException } from "@/hooks/use-booking-exceptions";
 import { useTimeAgo } from "@/lib/format";
 import type { BookingException } from "@/lib/pipeline-types";
+import { cn } from "@/lib/utils";
 
 /**
  * Departments asking for a day that is too soon or closed. `answering`: the
@@ -29,45 +29,47 @@ export function ExceptionsList({ answering = false }: { answering?: boolean }) {
   const t = useTranslations("booking.exceptions");
   const { data } = useBookingExceptions({ pending: answering });
   const items = (data ?? []).filter((x) => x.can_answer === answering && (answering || x.status !== "withdrawn")).slice(0, answering ? undefined : 5);
+  const [shown, setShown] = React.useState(false);
   if (!items.length) return null;
 
   if (answering) {
+    const title = t("answerTitle", { count: items.length });
     return (
-      <FloodCard tone="blue" aria-labelledby="exceptions-answer" className="p-5 sm:p-6">
-        <h2 id="exceptions-answer" className="pb-3 text-[23px] leading-tight font-black">
-          {t("answerTitle", { count: items.length })}
+      <Card aria-labelledby="exceptions-answer" className="bg-blue-wash rounded-4xl border-transparent">
+        <h2 id="exceptions-answer" className="text-[19px] leading-tight font-extrabold max-lg:text-[17px]">
+          <span className="max-lg:hidden">{title}</span>
+          {/* On a phone one line, so the calendar stays in sight. */}
+          <button type="button" aria-expanded={shown} onClick={() => setShown((v) => !v)} className="focus-visible:outline-ring -my-2 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-start focus-visible:outline-2 lg:hidden">
+            {title}
+            <ChevronDown className={cn("size-5 shrink-0 transition-transform motion-reduce:transition-none", shown && "rotate-180")} aria-hidden="true" />
+          </button>
         </h2>
-        <ul className="flex flex-col gap-2.5">
+        <ul className={cn("flex flex-col gap-2.5 pt-3", !shown && "max-lg:hidden")}>
           {items.map((x) => (
             <Answer key={x.id} item={x} />
           ))}
         </ul>
-      </FloodCard>
+      </Card>
     );
   }
   return (
     <section aria-labelledby="exceptions-mine">
       <SectionHead id="exceptions-mine" title={t("mineTitle")} />
-      <ListCard>
+      <Card as="div" flush>
         <ul>
           {items.map((x) => (
             <Asked key={x.id} item={x} />
           ))}
         </ul>
-      </ListCard>
+      </Card>
     </section>
   );
-}
-
-function useDates() {
-  const words = useJourneyWords();
-  return (x: BookingException) => (x.start_date === x.end_date ? words.day(x.start_date) : `${words.day(x.start_date)} - ${words.day(x.end_date)}`);
 }
 
 function Answer({ item: x }: { item: BookingException }) {
   const t = useTranslations("booking.exceptions");
   const departmentName = useDepartmentName();
-  const dates = useDates();
+  const words = useJourneyWords();
   const timeAgo = useTimeAgo();
   const answer = useAnswerException();
   const [declining, setDeclining] = React.useState(false);
@@ -82,10 +84,10 @@ function Answer({ item: x }: { item: BookingException }) {
     }
   };
   return (
-    <li className="bg-surface flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[20px] p-4">
+    <li className="bg-surface flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl p-4">
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-[17px] leading-snug font-extrabold">
-          <bdi>{departmentName(x.department)}</bdi> {t("wants", { day: dates(x) })}
+          <bdi>{departmentName(x.department)}</bdi> {t("wants", { day: words.dates(x.dates, { weekdays: true }) })}
         </p>
         <p className="mt-0.5 text-[15px] leading-relaxed">
           <bdi>{x.reason}</bdi>
@@ -131,7 +133,7 @@ const TONE = { pending: "blue", approved: "green", declined: "red", withdrawn: "
 
 function Asked({ item: x }: { item: BookingException }) {
   const t = useTranslations("booking.exceptions");
-  const dates = useDates();
+  const words = useJourneyWords();
   const withdraw = useWithdrawException();
   const onWithdraw = async () => {
     try {
@@ -144,7 +146,7 @@ function Asked({ item: x }: { item: BookingException }) {
   return (
     <li className="border-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3.5 last:border-b-0 sm:px-5">
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-[16px] font-extrabold">{dates(x)}</p>
+        <p className="text-[16px] font-extrabold">{words.dates(x.dates, { weekdays: true })}</p>
         <p className="text-ink-2 text-[14px]">
           <bdi>{x.answer || x.reason}</bdi>
         </p>

@@ -1,12 +1,12 @@
 "use client";
 
+import { ByPointer } from "@/components/by-pointer";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import Image from "next/image";
-import { Loader2, Upload, X, ImageIcon } from "lucide-react";
+import { Upload, X, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   FileUpload,
@@ -17,8 +17,10 @@ import {
   FileUploadItemPreview,
   FileUploadList,
 } from "@/components/ui/file-upload";
+import { IconButton } from "@/components/ui/icon-button";
 import { useApi } from "@/lib/api/client";
 import { errorMessage, shouldContactSupport } from "@/lib/api/errors";
+import { Spinner } from "@/components/ui/spinner";
 
 interface EventImageUploadProps {
   onChange: (url: string | null) => void;
@@ -97,16 +99,13 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
                 {t("replaceHint")}
               </p>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 shrink-0 pointer-coarse:size-10"
+            <IconButton
+              label={t("remove")}
+              className="h-8 w-8"
               onClick={handleFileRemove}
-              aria-label={t("remove")}
             >
               <X className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </div>
         </div>
       )}
@@ -134,7 +133,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
           <FileUploadDropzone className="min-h-30 flex-col">
             {isUploading ? (
               <>
-                <Loader2 className="h-8 w-8 animate-spin text-ink-2" />
+                <Spinner className="size-8" />
                 <p className="mt-2 text-sm text-ink-2">
                   {t("uploading")}
                 </p>
@@ -143,7 +142,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
               <>
                 <Upload className="h-8 w-8 text-ink-2" />
                 <p className="mt-2 text-sm text-ink-2 text-center">
-                  {t("dropHint")}
+                  <ByPointer mouse={t("dropHint")} touch={t("dropHintTouch")} />
                 </p>
                 <p className="text-[13px] text-ink-2">
                   {t("sizeHint")}
@@ -152,13 +151,13 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
             )}
           </FileUploadDropzone>
         )}
-        
+
         {/* Show dropzone for replacement when existing image is present */}
         {existingImageUrl && !uploadedFile && (
           <FileUploadDropzone className="min-h-20 flex-col mt-2">
             {isUploading ? (
               <>
-                <Loader2 className="h-6 w-6 animate-spin text-ink-2" />
+                <Spinner className="size-6" />
                 <p className="mt-1 text-xs text-ink-2">
                   {t("uploadingShort")}
                 </p>
@@ -167,25 +166,22 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
               <>
                 <Upload className="h-6 w-6 text-ink-2" />
                 <p className="mt-1 text-[13px] text-ink-2 text-center">
-                  {t("dropReplaceHint")}
+                  <ByPointer mouse={t("dropReplaceHint")} touch={t("dropReplaceHintTouch")} />
                 </p>
               </>
             )}
           </FileUploadDropzone>
         )}
-        
+
         <FileUploadList>
           {uploadedFile && (
             <FileUploadItem value={uploadedFile}>
               <FileUploadItemPreview />
               <FileUploadItemMetadata />
               <FileUploadItemDelete asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0 pointer-coarse:size-10"
-                  aria-label={t("remove")}
+                <IconButton
+                  label={t("remove")}
+                  className="h-8 w-8"
                   onClick={() => {
                     setUploadedFile(null);
                     // Restore existing image if available
@@ -197,7 +193,7 @@ export function EventImageUpload({ onChange, error, initialValue }: EventImageUp
                   }}
                 >
                   <X className="h-4 w-4" />
-                </Button>
+                </IconButton>
               </FileUploadItemDelete>
             </FileUploadItem>
           )}

@@ -2,17 +2,20 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Copy, ExternalLink, Eye, Loader2, Trash2, Video } from "lucide-react";
+import { Copy, ExternalLink, Eye, Trash2, Video } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CopyLink } from "@/components/copy-link";
+import { IconButton } from "@/components/ui/icon-button";
+import { Toggle } from "@/components/ui/toggle";
 import { FieldHelp } from "@/components/field-help";
 import { IconTile } from "@/components/gdg";
 import { StatePill } from "@/components/status-badge";
 import { useUpdateEventMeetingUrl } from "@/hooks/use-event";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
+import { Spinner } from "@/components/ui/spinner";
 import type { Event, MeetingUrlVisibility } from "@/lib/api-types";
 
 interface MeetingUrlItemProps {
@@ -130,32 +133,16 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
-          <span dir="ltr" className="text-ink-2 truncate text-[13.5px] font-medium">
-            {savedUrl}
-          </span>
           {event.status === "published" && phase === "ended" ? (
             <StatePill tone="neutral">{t("keptForRecordings")}</StatePill>
           ) : null}
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={copyLink}
-            title={t("copyLink")}
-            aria-label={t("copyLink")}
-          >
-            <Copy />
-          </Button>
-          <Button variant="outline" size="icon-sm" asChild>
-            <a
-              href={savedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("openLink")}
-              aria-label={t("openLink")}
-            >
-              <ExternalLink />
-            </a>
-          </Button>
+          <CopyLink url={savedUrl} label={t("title")} copyLabel={t("copyLink")}>
+            <IconButton label={t("openLink")} size="sm" asChild>
+              <a href={savedUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink />
+              </a>
+            </IconButton>
+          </CopyLink>
         </div>
       </div>
     );
@@ -192,51 +179,39 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
             className="min-w-0 flex-1 text-ellipsis"
           />
           <Button
+            loading={updateMeetingUrl.isPending}
             size="sm"
             onClick={() => save(trimmed || null)}
             disabled={!isUrlDirty || updateMeetingUrl.isPending}
           >
-            {updateMeetingUrl.isPending ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {tc("saving")}
-              </>
-            ) : (
-              t("save")
-            )}
+            {updateMeetingUrl.isPending ? tc("saving") : t("save")}
           </Button>
           {savedUrl ? (
             <>
-              <Button
+              <IconButton
+                label={t("copyLink")} size="sm"
                 variant="outline"
-                size="icon-sm"
                 onClick={copyLink}
-                title={t("copyLink")}
-                aria-label={t("copyLink")}
               >
                 <Copy />
-              </Button>
-              <Button variant="outline" size="icon-sm" asChild>
+              </IconButton>
+              <IconButton label={t("openLink")} size="sm" variant="outline" asChild>
                 <a
                   href={savedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={t("openLink")}
-                  aria-label={t("openLink")}
                 >
                   <ExternalLink />
                 </a>
-              </Button>
-              <Button
+              </IconButton>
+              <IconButton
+                label={t("removeLink")} size="sm"
                 variant="outline"
-                size="icon-sm"
-                title={t("removeLink")}
-                aria-label={t("removeLink")}
                 onClick={() => save(null)}
                 disabled={updateMeetingUrl.isPending}
               >
                 <Trash2 />
-              </Button>
+              </IconButton>
             </>
           ) : null}
         </div>
@@ -250,12 +225,12 @@ export function MeetingUrlItem({ event, requiresRegistration, onEventChange }: M
             <span className="ms-1 text-[14.5px] font-bold">{t("visibilityLabel")}</span>
             <FieldHelp label={t("visibilityHelpLabel")}>{t("visibilityHelp")}</FieldHelp>
             {updateMeetingUrl.isPending ? (
-              <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             ) : null}
           </div>
 
           <div className="w-full sm:w-auto sm:min-w-72">
-            <SegmentedControl
+            <Toggle
               label={t("visibilityLabel")}
               value={visibility}
               onValueChange={handleVisibilitySelect}

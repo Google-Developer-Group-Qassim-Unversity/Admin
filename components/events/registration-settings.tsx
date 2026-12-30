@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, UserCheck, Users } from "lucide-react";
+import { UserCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -10,10 +10,12 @@ import { FormsCopyItem } from "@/components/forms-copy-item";
 import { MeetingUrlItem } from "@/components/meeting-url-item";
 import { IconTile, SectionHead } from "@/components/gdg";
 import { RegistrationBadge } from "@/components/status-badge";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useFormData, useUpdateFormType } from "@/hooks/use-form-data";
 import { useEventContext } from "@/contexts/event-context";
 import { resolveEventPhase } from "@/lib/event-lifecycle";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * How people get in: by registering or by just coming, the form they fill in,
@@ -73,7 +75,7 @@ export function RegistrationSettings() {
 
   return (
     <>
-        <section aria-labelledby="manage-registration" className="panel flex flex-col">
+        <Card aria-labelledby="manage-registration" className="flex flex-col">
           <SectionHead
             id="manage-registration"
             title={t("sections.registration")}
@@ -96,7 +98,7 @@ export function RegistrationSettings() {
               <span className="ms-1 text-[14.5px] font-bold">{t("modeLabel")}</span>
               <FieldHelp label={t("helpLabel", { field: t("modeLabel") })}>{t("modeHelp")}</FieldHelp>
               {updateFormType.isPending ? (
-                <Loader2 className="text-ink-2 size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
               ) : null}
             </div>
 
@@ -106,7 +108,7 @@ export function RegistrationSettings() {
               </span>
             ) : (
               <div className="w-full sm:w-auto sm:min-w-88">
-                <SegmentedControl
+                <Toggle
                   label={t("modeLabel")}
                   value={requiresRegistration ? "required" : "open"}
                   onValueChange={handleRegistrationMode}
@@ -131,18 +133,18 @@ export function RegistrationSettings() {
           ) : hasSavedGoogleForm && !isRegistrationLocked ? (
             <p className="text-ink-3 px-1 pt-2.5 text-[13px]">{t("savedGoogleFormPreserved")}</p>
           ) : null}
-        </section>
+        </Card>
 
       {/* Nothing to show once it is over and no link was ever saved. */}
       {event.location_type === "online" && (!isRegistrationLocked || Boolean(event.meeting_url)) ? (
-        <section aria-labelledby="manage-meeting" className="panel flex flex-col">
+        <Card aria-labelledby="manage-meeting" className="flex flex-col">
           <SectionHead id="manage-meeting" title={t("sections.meeting")} as="h2" />
           <MeetingUrlItem
             event={event}
             requiresRegistration={requiresRegistration}
             onEventChange={handleFormChange}
           />
-        </section>
+        </Card>
       ) : null}
     </>
   );

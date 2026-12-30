@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useEventContext } from "@/contexts/event-context";
 import { useAccess } from "@/hooks/use-access";
 import { useEventAttendance } from "@/hooks/use-event";
@@ -44,7 +45,7 @@ export default function EventAttendancePage() {
   return (
     <>
       {published ? null : (
-        <section className="panel flex flex-wrap items-center justify-between gap-4">
+        <Card className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1 basis-60">
             <h2 className="text-[19px] font-extrabold">{t(event.status === "cancelled" ? "cancelled.title" : "draft.title")}</h2>
             <p className="text-ink-2 text-[15px]">{t(event.status === "cancelled" ? "cancelled.body" : "draft.body")}</p>
@@ -52,14 +53,14 @@ export default function EventAttendancePage() {
           <Button asChild variant="outline">
             <Link href={event.status === "draft" && event.in_pipeline_request_id ? `/pipeline/requests/${event.in_pipeline_request_id}` : `/events/${event.id}`}>{t("toPrep")}</Link>
           </Button>
-        </section>
+        </Card>
       )}
 
       <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         {canTake || canImport ? (
           <div className="flex min-w-0 flex-col gap-6">
             {canTake ? <QRCodeCard eventId={event.id} days={event.days} /> : null}
-            <section aria-labelledby="attendance-other" className="panel">
+            <Card aria-labelledby="attendance-other" >
               <SectionHead id="attendance-other" title={t("other.title")} />
               <p className="text-ink-2 pb-4 text-[15px] text-pretty">{t("other.body")}</p>
               <div className="flex flex-wrap gap-2 max-sm:flex-col">
@@ -82,7 +83,7 @@ export default function EventAttendancePage() {
                   </Button>
                 ) : null}
               </div>
-            </section>
+            </Card>
           </div>
         ) : null}
 

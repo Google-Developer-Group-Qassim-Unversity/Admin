@@ -138,6 +138,8 @@ export default function EventEditPage() {
 
       if (error instanceof ApiRequestError && error.code === "day_has_attendance") {
         toast.error(t("dayHasAttendance"), { description: t("dayHasAttendanceBody"), duration: 10000 });
+      } else if (error instanceof ApiRequestError && error.code === "day_banned") {
+        toast.error(t("dayClosed"));
       } else if (shouldContactSupport(error)) {
         toast.error(t("updateFailedContactSupport"), {
           description: t("errorDetail", { message: errorMessage }),

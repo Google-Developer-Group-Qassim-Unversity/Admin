@@ -20,6 +20,16 @@ export function parseLocalDateTime(dateString: string): Date {
 }
 
 /**
+ * Parse one of the times the server's own clock writes (published, cancelled,
+ * reviewed): UTC, but some endpoints leave the zone out, and `new Date` would
+ * read that as the reader's own time, three hours early. Times people type (an
+ * event's start) are Riyadh time and go through `parseLocalDateTime`.
+ */
+export function parseUtcDateTime(dateString: string): Date {
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/i.test(dateString) ? dateString : `${dateString}Z`);
+}
+
+/**
  * Format Date object to naive ISO string (without timezone)
  * Treats the local browser time as Saudi Arabia time (UTC+3)
  * Example: Date object → "2026-02-01T18:00:00"
@@ -48,4 +58,10 @@ export function formatBytes(bytes: number, decimals: number = 1): string {
 /** Whether these `YYYY-MM-DD` days run one after another. Days that don't are listed one by one, never shown as a range. */
 export function inARow(dates: string[]): boolean {
   return dates.every((d, i) => i === 0 || Date.parse(`${d}T00:00:00Z`) - Date.parse(`${dates[i - 1]}T00:00:00Z`) === 86_400_000);
+}
+
+/** On a phone, scrolls what a tap just opened to the top of the screen, after it is drawn. */
+export function bringUp(element: HTMLElement | null) {
+  if (!element || !window.matchMedia("(width < 40rem)").matches) return;
+  requestAnimationFrame(() => element.scrollIntoView({ block: "start", behavior: "smooth" }));
 }

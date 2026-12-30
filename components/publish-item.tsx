@@ -7,13 +7,11 @@ import {
   AlertTriangle,
   Ban,
   Calendar,
-  Check,
   ClipboardCheck,
   Ellipsis,
   ExternalLink,
   Eye,
   Globe,
-  Loader2,
   Lock,
   RotateCcw,
   Route,
@@ -39,8 +37,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { RegistrationBadge, StatusBadge } from "@/components/status-badge";
-import { StateCard, IconTile, type StateTone } from "@/components/gdg";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
+import { EventAction } from "@/components/event-action";
+import type { StateTone } from "@/components/gdg";
 import {
   useCancelEvent,
   usePublishEvent,
@@ -51,8 +51,8 @@ import { useAccess } from "@/hooks/use-access";
 import { resolveEffectiveRegistration, resolveEventPhase } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { config } from "@/lib/config";
-import { cn } from "@/lib/utils";
 import type { Event, GoogleFormData, RegistrationStatus } from "@/lib/api-types";
+import { parseUtcDateTime } from "@/lib/utils";
 
 interface PublishItemProps {
   event: Event;
@@ -67,7 +67,6 @@ interface PublishItemProps {
  */
 export function PublishItem({ event, formData, onEventChange }: PublishItemProps) {
   const t = useTranslations("publishItem");
-  const tm = useTranslations("eventManage");
   const tr = useTranslations("eventManage.registration");
   const tc = useTranslations("common.actions");
   const fmt = useFormatters();
@@ -184,7 +183,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     stateTone = "gray";
     cardTitle = t("cancelledTitle");
     cardSubtitle = t("cancelledDescription");
-    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
+    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(parseUtcDateTime(event.cancelled_at)) }) : null;
   } else if (event.status === "draft") {
     stateTone = "yellow";
     cardTitle = t("draftTitle");
@@ -193,7 +192,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     stateTone = "gray";
     cardTitle = t("endedTitle");
     cardSubtitle = t("endedSubtitle");
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
   } else if (phase === "live") {
     stateTone = "green";
     cardTitle = t("liveTitle");
@@ -202,9 +201,9 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       : effectiveReg === "open"
         ? t("liveOpenSubtitle")
         : t("liveClosedSubtitle");
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
   } else {
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
     // Out and running by itself: nothing here asks for the reader.
     if (!requiresRegistration) {
       stateTone = "blue";
@@ -244,17 +243,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       return (
         <>
           <Button
+            loading={pendingAction === "restorePublish"}
             variant="default"
             className="flex-1 sm:flex-none"
             disabled={isBusy}
             onClick={() => handlePublish()}
           >
-            {pendingAction === "restorePublish" ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("restoring")}
-              </>
-            ) : (
+            {pendingAction === "restorePublish" ? t("restoring") : (
               <>
                 <RotateCcw />
                 {t("restoreAndPublish")}
@@ -262,17 +257,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
             )}
           </Button>
           <Button
+            loading={pendingAction === "restoreDraft"}
             variant="outline"
             className="bg-card flex-1 sm:flex-none"
             disabled={isBusy}
             onClick={handleUnpublish}
           >
-            {pendingAction === "restoreDraft" ? (
-              <>
-                <Loader2 className="animate-spin" />
-                {t("restoring")}
-              </>
-            ) : (
+            {pendingAction === "restoreDraft" ? t("restoring") : (
               <>
                 <Undo2 />
                 {t("restoreAsDraft")}
@@ -286,17 +277,13 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     if (event.status === "draft") {
       return (
         <Button
+          loading={pendingAction === "publishOpen" || pendingAction === "publishOnly"}
           variant="default"
           className="flex-1 sm:flex-none"
           disabled={isBusy}
           onClick={() => handlePublish(requiresRegistration ? true : undefined)}
         >
-          {pendingAction === "publishOpen" || pendingAction === "publishOnly" ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {t("publishing")}
-            </>
-          ) : (
+          {pendingAction === "publishOpen" || pendingAction === "publishOnly" ? t("publishing") : (
             <>
               <Globe />
               {requiresRegistration ? t("publishAndOpen") : t("publishEvent")}
@@ -342,16 +329,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     if (effectiveReg === "open") {
       return (
         <Button
+          loading={pendingAction === "reg"}
           className="flex-1 sm:flex-none"
           disabled={isBusy}
           onClick={() => handleRegistrationStatus("closed")}
         >
-          {pendingAction === "reg" ? (
-            <>
-              <Loader2 className="animate-spin" />
-              {tr("updating")}
-            </>
-          ) : (
+          {pendingAction === "reg" ? tr("updating") : (
             <>
               <Lock />
               {tr("closeNow")}
@@ -363,16 +346,12 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
 
     return (
       <Button
+        loading={pendingAction === "reg"}
         className="flex-1 sm:flex-none"
         disabled={isBusy}
         onClick={() => handleRegistrationStatus("open")}
       >
-        {pendingAction === "reg" ? (
-          <>
-            <Loader2 className="animate-spin" />
-            {tr("updating")}
-          </>
-        ) : (
+        {pendingAction === "reg" ? tr("updating") : (
           <>
             <Unlock />
             {effectiveReg === "not_open" ? tr("openRegistration") : tr("reopenRegistration")}
@@ -382,24 +361,10 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     );
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      {heldBy ? (
-        <InPipelineNotice requestId={heldBy} />
-      ) : (
-        // One card: status + one primary next move + overflow
-        <StateCard tone={stateTone} aria-labelledby="manage-publication">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex flex-col gap-0.5">
-              <h2 id="manage-publication" className={cn("leading-snug font-extrabold", phase === "live" ? "text-[25px] font-black sm:text-[30px]" : "text-xl")}>
-                {cardTitle}
-              </h2>
-              <p className="text-[15px] font-medium">{cardSubtitle}</p>
-            </div>
-            {cardStamp ? <span className="tabular text-xs font-medium">{cardStamp}</span> : null}
-          </div>
-  
-          <div className="flex flex-col gap-3">
+  // Waiting on someone or happening now goes in the event's header; the rest is a quiet card.
+  const asks = stateTone === "yellow" || stateTone === "green" ? stateTone : null;
+  const pastDate = (
+    <>
             {isDraftPastDate && canEdit ? (
               <div className="bg-red-soft text-red-ink flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2.5 text-sm">
@@ -411,24 +376,23 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                 </Button>
               </div>
             ) : null}
-  
-            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+    </>
+  );
+  const actions = (
+    <>
               {showPrimary ? renderPrimaryAction() : null}
-  
+
               {showOverflowMenu ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
+                    <IconButton
+                      label={t("moreActions")}
                       variant="outline"
-                      size="icon"
                       disabled={isBusy}
-                      aria-label={t("moreActions")}
-                      title={t("moreActions")}
-                      className="shrink-0"
+
                     >
                       <Ellipsis />
-                    </Button>
+                    </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     {event.status === "draft" && requiresRegistration ? (
@@ -437,7 +401,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                         {t("publishOnly")}
                       </DropdownMenuItem>
                     ) : null}
-  
+
                     {event.status === "published" && phase === "live" && requiresRegistration ? (
                       <DropdownMenuItem
                         onClick={() => handleRegistrationStatus(effectiveReg === "open" ? "closed" : "open")}
@@ -446,7 +410,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                         {effectiveReg === "open" ? tr("closeNow") : tr("openRegistration")}
                       </DropdownMenuItem>
                     ) : null}
-  
+
                     {event.status === "published" ? (
                       <>
                         <DropdownMenuItem onClick={() => setUnpublishDialogOpen(true)}>
@@ -463,9 +427,34 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-4 empty:hidden">
+      {heldBy ? (
+        <InPipelineNotice requestId={heldBy} />
+      ) : (
+        asks ? (
+          <EventAction id="manage-publication" tone={asks} title={cardTitle} hint={cardSubtitle} actions={actions}>
+            {pastDate}
+          </EventAction>
+        ) : (
+          <Card aria-labelledby="manage-publication" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="min-w-0 flex-1 basis-60">
+                <h2 id="manage-publication" className="text-[19px] leading-snug font-bold">
+                  {cardTitle}
+                </h2>
+                <p className="text-ink-2 text-[15px]">
+                  {cardSubtitle} {cardStamp ? <span className="tabular">{cardStamp}</span> : null}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 empty:hidden max-sm:w-full">{actions}</div>
             </div>
-          </div>
-        </StateCard>
+            {pastDate}
+          </Card>
+        )
       )}
 
       {/* Confirm unpublish (move back to draft) */}
@@ -482,13 +471,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={unpublishEvent.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button onClick={handleUnpublish} disabled={unpublishEvent.isPending}>
-              {unpublishEvent.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("unpublishing")}
-                </>
-              ) : (
+            <Button loading={unpublishEvent.isPending} onClick={handleUnpublish} disabled={unpublishEvent.isPending}>
+              {unpublishEvent.isPending ? t("unpublishing") : (
                 <>
                   <Undo2 />
                   {t("moveToDraft")}
@@ -522,13 +506,8 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelEvent.isPending}>{tc("cancel")}</AlertDialogCancel>
-            <Button variant="danger" onClick={handleCancel} disabled={cancelEvent.isPending}>
-              {cancelEvent.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("cancelling")}
-                </>
-              ) : (
+            <Button loading={cancelEvent.isPending} variant="danger" onClick={handleCancel} disabled={cancelEvent.isPending}>
+              {cancelEvent.isPending ? t("cancelling") : (
                 <>
                   <Ban />
                   {t("cancelConfirmButton")}

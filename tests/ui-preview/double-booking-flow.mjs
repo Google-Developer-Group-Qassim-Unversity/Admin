@@ -6,10 +6,10 @@ import path from "node:path";
 export default async function ({ page, locale, theme, viewport, out }) {
   const { booking, pipeline: { override: m } } = JSON.parse(await readFile(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8"));
   const now = new Date();
-  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 20)).toISOString().slice(0, 10);
+  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 8)).toISOString().slice(0, 10);
   const department = { id: 12, name: "Artificial Intelligence", ar_name: "الذكاء الاصطناعي" };
   const requests = ["draft", "published"].map((stage) => ({
-    request: { id: `existing-${stage}`, department, title: stage === "draft" ? "AI workshop" : "Published event", stage, start_date: date, end_date: date },
+    request: { id: `existing-${stage}`, department, title: stage === "draft" ? "AI workshop" : "Published event", stage, start_date: date, end_date: date, dates: [date] },
     recipients: [{ member_id: 2, name: "Noura" }],
   }));
   await page.route("**/pipeline/calendar?*", async (route) => {
@@ -30,8 +30,9 @@ export default async function ({ page, locale, theme, viewport, out }) {
   });
   await page.reload({ waitUntil: "networkidle" });
   const day = page.locator(`[data-date="${date}"]`);
-  assert.equal(await day.isEnabled(), true, "super admins can select published days");
   await day.click();
+  // The day shows what is on it first; booking over it is a super admin's own step.
+  await page.getByRole("button", { name: booking.no.anyway, exact: true }).click();
   await page.getByRole("button", { name: booking.book.button, exact: true }).click();
   const dialog = page.getByRole("alertdialog");
   await dialog.waitFor();
@@ -51,5 +52,6 @@ export default async function ({ page, locale, theme, viewport, out }) {
   await page.screenshot({ path: path.join(out, `double-booking-${viewport}-${locale}-${theme}.png`) });
   await confirm.click();
   await page.waitForURL("**/pipeline/requests/r1*");
+  assert.deepEqual(sent.dates, [date]);
   assert.deepEqual(sent.bumps, { "existing-draft": "keep", "existing-published": "keep" });
 }

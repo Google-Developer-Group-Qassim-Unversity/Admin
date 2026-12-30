@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Inbox, ListOrdered, Plus, ScrollText, Target, Award, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Count } from "@/components/gdg";
+import { LinkTabs } from "@/components/ui/tabs";
 import { usePointRequests } from "@/hooks/use-point-requests";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/hooks/use-access";
 import type { Perm } from "@/lib/access";
@@ -36,10 +36,6 @@ const TABS: readonly PointsTab[] = [
   { key: "targets", href: "/points/targets", icon: Target, match: ["/points/targets"], perms: ["kpi.targets"] },
 ];
 
-function scrollIntoViewOnMount(el: HTMLAnchorElement | null) {
-  el?.scrollIntoView({ block: "nearest", inline: "center" });
-}
-
 export default function PointsLayout({
   children,
 }: {
@@ -61,11 +57,11 @@ export default function PointsLayout({
   // to the list views.
   const isListView = TABS.some((tab) => tab.match.includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full lg:mx-0 max-w-[1100px]">{children}</div>;
+    return <Page>{children}</Page>;
   }
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1100px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")}>
         {onRequests && canRequest ? (
           <Button asChild>
@@ -92,35 +88,19 @@ export default function PointsLayout({
         ) : null}
       </PageHeader>
 
-      {/* Ink-underlined section tabs. On a phone they scroll sideways instead of squashing. */}
-      <nav
-        aria-label={t("sectionsLabel")}
-        className="border-line -mx-4 -mt-2 border-b px-2 sm:mx-0 sm:px-0"
-      >
-        <div className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain">
-          {tabs.map((tab) => {
-            const isActive = (tab.match as readonly string[]).includes(pathname);
-            return (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                ref={isActive ? scrollIntoViewOnMount : undefined}
-                className={`relative flex min-h-12 shrink-0 items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors ${
-                  isActive ? "text-foreground font-bold" : "text-ink-2 hover:text-foreground font-medium"
-                }`}
-              >
-                <tab.icon className="size-[18px] max-[400px]:hidden" strokeWidth={1.75} />
-                {t(`tabs.${tab.key}`)}
-                {tab.key === "requests" && waiting ? <Count tone="yellow">{waiting}</Count> : null}
-                {isActive && <span aria-hidden="true" className="bg-foreground absolute inset-x-2 -bottom-px h-[3px] rounded-t-full" />}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <LinkTabs
+        label={t("sectionsLabel")}
+        tabs={tabs.map((tab) => ({
+          href: tab.href,
+          label: t(`tabs.${tab.key}`),
+          icon: tab.icon,
+          active: tab.match.includes(pathname),
+          count: tab.key === "requests" ? waiting : undefined,
+          mine: true,
+        }))}
+      />
 
       {children}
-    </div>
+    </Page>
   );
 }

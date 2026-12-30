@@ -101,7 +101,12 @@ try {
   const region = (name) => page.getByRole("region", { name, exact: true });
   const click = (name) => page.getByRole("button", { name, exact: true }).click();
   const openCreate = async (ar = false) => {
-    await page.getByRole("link", { name: ar ? "قسم جديد" : "New Department", exact: true }).click();
+    // A plain link, or the first choice in "Add a department" when older departments can be brought back.
+    const link = page.getByRole("link", { name: ar ? "قسم جديد" : "New Department", exact: true });
+    const menu = page.getByRole("button", { name: ar ? "أضف قسم" : "Add a department", exact: true });
+    await expect(link.or(menu)).toBeVisible();
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole(await link.count() ? "link" : "menuitem", { name: ar ? "قسم جديد" : "New Department", exact: true }).click();
     await expect(page).toHaveURL(/\/club-structure\/create(?:\?|$)/);
     await expect(page.locator("form")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -111,29 +116,27 @@ try {
     await expect(page.getByRole("button", { name: ar ? "حدث" : "Refresh", exact: true })).toBeEnabled();
   };
   const tab = (name) => page.getByRole("tab", { name, exact: true }).click();
-  const settledTabs = async () => {
-    const triggers = page.getByRole("dialog").getByRole("tab");
-    for (const trigger of await triggers.all()) {
-      if ((await trigger.getAttribute("aria-selected")) === "false") {
-        await expect(trigger).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
-      }
-    }
-  };
+  // One underline slides between the tabs: wait until it has arrived.
+  const settledTabs = () =>
+    page
+      .getByRole("dialog")
+      .getByRole("tablist")
+      .evaluate((node) =>
+        Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => {}))),
+      );
   const checkDrawerTabAlignment = async () => {
     const list = page.getByRole("dialog").getByRole("tablist");
-    const bounds = await list.boundingBox();
-    const tabs = await list.getByRole("tab").all();
-    for (const item of tabs) {
-      const tabBounds = await item.boundingBox();
-      assert.ok(
-        Math.abs(tabBounds.y + tabBounds.height - bounds.y - bounds.height) <= 1,
-        "Underline aligns with the divider",
-      );
-      assert.ok(
-        Math.abs(tabBounds.width - bounds.width / tabs.length) <= 1,
-        "Each tab spans an equal share of the divider",
-      );
-    }
+    // Measured in one go: the sheet may still be sliding in.
+    const { underline, fits } = await list.evaluate((node) => {
+      const bounds = node.getBoundingClientRect();
+      const tabs = [...node.querySelectorAll('[role="tab"]')].map((item) => item.getBoundingClientRect());
+      return {
+        underline: tabs.every((item) => Math.abs(item.bottom - bounds.bottom) <= 1),
+        fits: tabs.every((item) => item.left >= bounds.left - 1 && item.right <= bounds.right + 1),
+      };
+    });
+    assert.ok(underline, "Underline aligns with the divider");
+    assert.ok(fits, "Every tab fits on the divider without scrolling");
   };
   const choose = async (name) => {
     const picker = page.getByRole("dialog").last();
@@ -141,11 +144,12 @@ try {
       .getByRole("button")
       .filter({ has: page.getByText(name, { exact: true }) })
       .click();
-    await picker.getByRole("button", { name: "Select member", exact: true }).click();
+    await picker.getByRole("button", { name: /^(Add|Choose|Assign)( \d+)?$/ }).click();
   };
   const confirm = async () => {
-    await click("Confirm");
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    // The button carries the change's own verb; Cancel is always first.
+    await page.locator('[data-slot="alert-dialog-footer"]').getByRole("button").last().click();
+    await expect(page.locator('[data-slot="alert-dialog-footer"]')).toHaveCount(0);
   };
   const open = async (query = "") => {
     await page.goto(baseURL + "/" + query);
@@ -321,6 +325,7 @@ try {
 
   for (const role of ["admin", "admin_points"]) {
     await open("?role=" + role);
+    await expect(page.getByRole("button", { name: "Add a department", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "New Department", exact: true })).toHaveCount(0);
     await click("View " + departmentName + " Updated");
     await tab("Settings");
@@ -343,7 +348,7 @@ try {
   await open("?locale=ar&theme=dark");
   await page.screenshot({ path: path.join(artifacts, "overview-ar-desktop.png"), fullPage: true });
   await openCreate(true);
-  const createCard = page.locator('[data-slot="card"]');
+  const createCard = page.locator('section[data-slot="card"]');
   const cardWidth = (await createCard.boundingBox()).width;
   assert.ok(cardWidth <= 672, `The create form stays a readable width, not ${cardWidth}px`);
   await expect(createCard).toHaveCSS("position", "static");
@@ -386,7 +391,7 @@ try {
       await page.keyboard.press("Space");
       await expect(practical).toBeChecked();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const createBounds = await page.locator('[data-slot="card"]').boundingBox();
+      const createBounds = await page.locator('section[data-slot="card"]').boundingBox();
       assert.ok(createBounds.x >= 0 && createBounds.x + createBounds.width <= 321);
       await page.screenshot({ path: path.join(artifacts, `create-${locale}-${theme}.png`), fullPage: true });
       const submitCreate = createForm.getByRole("button", { name: ar ? "أنشئ القسم" : "Create Department", exact: true });
@@ -408,7 +413,7 @@ try {
       ).toHaveAttribute("aria-pressed", "true");
       await page.screenshot({ path: path.join(artifacts, `settings-${locale}-${theme}.png`) });
       await tab(ar ? "الأعضاء" : "Roster");
-      await expect(page.locator('[data-slot="sheet-content"]')).toHaveAttribute("data-side", ar ? "left" : "right");
+      await expect(page.locator('[data-slot="sheet-content"]')).toHaveAttribute("data-side", "right");
       await click(ar ? "أضف عضو" : "Add member");
       await expect(page.getByRole("dialog").last().getByText(outsider.name, { exact: true })).toBeVisible();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

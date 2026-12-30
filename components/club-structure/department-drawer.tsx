@@ -4,27 +4,24 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Crown, Settings, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ClubTabsList, ClubTabsTrigger } from "@/components/club-structure/club-tabs";
-import { ConfirmChange } from "@/components/club-structure/confirm-change";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Chip } from "@/components/ui/chip";
+import { ConfirmChange } from "@/components/confirm-change";
 import { DepartmentForm } from "@/components/club-structure/department-form";
-import { ClubMemberPicker } from "@/components/club-structure/member-picker";
+import { MemberPicker } from "@/components/member-picker";
 import { RoleSeatCard } from "@/components/club-structure/seat-card";
 import {
   DepartmentIcon,
   ClubLoading,
-  ClubRefresh,
   DepartmentTypeBadge,
-  MemberAvatar,
   QueryError,
   RoleBadge,
   useDepartmentName,
   useRoleName,
 } from "@/components/club-structure/shared";
+import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { useClubDepartment, useClubMutation, useClubRoster } from "@/hooks/use-club-structure";
 import type {
@@ -38,6 +35,7 @@ import type {
 import { normalizeArabic } from "@/lib/search-utils";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { isolate } from "@/lib/format";
+import { SearchField } from "@/components/ui/search-field";
 
 function DepartmentRoster({
   semester,
@@ -93,16 +91,7 @@ function DepartmentRoster({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          inputMode="search"
-          enterKeyHint="search"
-          className="min-w-0 flex-1 basis-40"
-          aria-label={t("searchMembers")}
-          placeholder={t("searchMembers")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <SearchField value={search} onValueChange={setSearch} placeholder={t("searchMembers")} className="flex-1 basis-40" />
         {canEdit && (
           <Button
             size="sm"
@@ -131,12 +120,12 @@ function DepartmentRoster({
       {visible.length ? (
         <ul className="-mt-2 flex flex-col">
           {visible.map((entry) => (
-            <li key={entry.member.id} className="border-line flex min-h-14 items-center gap-3 border-b px-1 py-2">
+            <li key={entry.member.id} className="border-line flex min-h-14 items-center gap-3 border-b last:border-b-0 px-1 py-2">
               <MemberDetailsTrigger member={entry.member} className="flex min-w-0 flex-1 items-center gap-3">
                 <MemberAvatar name={entry.member.name} />
                 <span className="block min-w-0 flex-1">
-                  <span className="block text-sm font-bold wrap-anywhere underline-offset-2 group-hover/member:underline" dir="auto">
-                    {entry.member.name}
+                  <span className="block text-sm font-bold wrap-anywhere underline-offset-2 group-hover/member:underline">
+                    <bdi>{entry.member.name}</bdi>
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {entry.roles.map((role) => (
@@ -147,9 +136,9 @@ function DepartmentRoster({
               </MemberDetailsTrigger>
               {canEdit && (
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="sm"
-                  className="shrink-0"
+                  className="text-ink-2 hover:bg-red-soft hover:text-red-ink shrink-0"
                   disabled={disabled || remove.isPending || add.isPending}
                   aria-label={t("removeMemberNamed", { name: entry.member.name })}
                   onClick={() => {
@@ -173,18 +162,20 @@ function DepartmentRoster({
           )}
         </div>
       )}
-      {picker && canEdit && (
-        <ClubMemberPicker
-          title={t("addMember")}
-          excludedIds={entries.map((entry) => entry.member.id)}
-          onClose={() => setPicker(false)}
-          onSelect={(member) => void addMember(member.id)}
-        />
-      )}
+      <MemberPicker
+        open={picker && canEdit}
+        onOpenChange={setPicker}
+        title={t("addMember")}
+        excludedIds={entries.map((entry) => entry.member.id)}
+        confirmLabel={t("add")}
+        onPick={([member]) => void addMember(member.id)}
+      />
       {removing && canEdit && (
         <ConfirmChange
           title={t("removeConfirm", { name: isolate(removing.member.name) })}
           description={t("removeHint")}
+          action={t("remove")}
+          danger
           pending={remove.isPending}
           disabled={disabled}
           error={remove.error ? `${describeError(remove.error, true)} ${t("reviewBeforeRetry")}` : undefined}
@@ -283,7 +274,7 @@ function DepartmentSettingsPanel({
           >
             {t(department.active ? "archiveDepartment" : "restoreDepartment")}
           </Button>
-          <p className="text-ink-2 text-[13px] leading-relaxed">{t("archiveHint")}</p>
+          <p className="text-ink-2 text-[13px] leading-relaxed">{t(department.active ? "archiveHint" : "restoreHint")}</p>
           {inSemester && (
             <>
               <Button
@@ -306,6 +297,7 @@ function DepartmentSettingsPanel({
         <ConfirmChange
           title={t(nextActive ? "restoreDepartment" : "archiveDepartment")}
           description={t(nextActive ? "restoreHint" : "archiveHint")}
+          action={t(nextActive ? "restoreDepartment" : "archiveDepartment")}
           pending={status.isPending}
           disabled={disabled}
           error={describeError(status.error, true)}
@@ -320,6 +312,8 @@ function DepartmentSettingsPanel({
         <ConfirmChange
           title={t("removeFromSemester", { semester: semester.name })}
           description={t("removeFromSemesterHint")}
+          action={t("remove")}
+          danger
           pending={leave.isPending}
           disabled={disabled}
           error={describeError(leave.error, true)}
@@ -357,7 +351,6 @@ export function DepartmentDrawer({
   onClose: () => void;
 }) {
   const t = useTranslations("clubStructure");
-  const common = useTranslations("common");
   const [tab, setTab] = useState(card ? "roster" : "settings");
   const locale = useLocale();
   const name = useDepartmentName();
@@ -377,9 +370,7 @@ export function DepartmentDrawer({
       }}
     >
       <SheetContent
-        side={locale === "ar" ? "left" : "right"}
         className="w-full! sm:max-w-[480px]! gap-0"
-        closeLabel={common("actions.close")}
       >
         <SheetHeader className="border-line border-b p-4 pe-12 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-12">
           <div className="flex items-center gap-3">
@@ -392,13 +383,10 @@ export function DepartmentDrawer({
               {current && (
                 <div className="flex flex-wrap gap-2">
                   <DepartmentTypeBadge type={current.type} />
-                  {!current.active && <Badge variant="secondary">{t("archived")}</Badge>}
+                  {!current.active && <Chip>{t("archived")}</Chip>}
                 </div>
               )}
             </div>
-          </div>
-          <div className="mt-3">
-            <ClubRefresh />
           </div>
         </SheetHeader>
         {department.isPending && (
@@ -418,26 +406,23 @@ export function DepartmentDrawer({
             className="min-h-0 flex-1 gap-0"
             dir={locale === "ar" ? "rtl" : "ltr"}
           >
-            <ClubTabsList className="shrink-0 gap-0">
+            <TabsList className="shrink-0">
               {card && (
-                <ClubTabsTrigger value="roster" className="min-w-0 flex-1 basis-0">
-                  <Users aria-hidden="true" />
+                <TabsTrigger value="roster" icon={Users}>
                   {t("roster")}
-                </ClubTabsTrigger>
+                </TabsTrigger>
               )}
               {card && card.roles.length > 0 && (
-                <ClubTabsTrigger value="leadership" className="min-w-0 flex-1 basis-0">
-                  <Crown aria-hidden="true" />
+                <TabsTrigger value="leadership" icon={Crown}>
                   {t("leadership")}
-                </ClubTabsTrigger>
+                </TabsTrigger>
               )}
-              <ClubTabsTrigger value="settings" className="min-w-0 flex-1 basis-0">
-                <Settings aria-hidden="true" />
+              <TabsTrigger value="settings" icon={Settings}>
                 {t("settings")}
-              </ClubTabsTrigger>
-            </ClubTabsList>
+              </TabsTrigger>
+            </TabsList>
             {!card && (
-              <p className="bg-blue-soft text-blue-ink border-line border-b px-4 py-3 text-[13px] sm:px-6">
+              <p className="bg-blue-wash text-blue-ink border-line border-b px-4 py-3 text-[13px] sm:px-6">
                 {t("notInSemesterHint", { semester: semester.name })}
               </p>
             )}

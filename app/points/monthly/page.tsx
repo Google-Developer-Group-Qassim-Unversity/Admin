@@ -5,10 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
-import { ListCard } from "@/components/list-card";
+import { RowsSkeleton, SectionHead } from "@/components/gdg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -17,6 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useApi } from "@/lib/api/client";
 import type { Member, MonthlyBestDepartment, MonthlyBestMember } from "@/lib/api-types";
@@ -31,11 +32,11 @@ function currentRiyadhMonth(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }).slice(0, 7);
 }
 
-/** The first three places wear the medal colours, as on the members' leaderboard. */
+/** The first three places stand out from the rest. */
 const MEDALS: Record<number, string> = {
-  1: "bg-[var(--gold)] text-pill-ink",
-  2: "bg-[var(--silver)] text-pill-ink",
-  3: "bg-[var(--bronze)] text-pill-ink",
+  1: "bg-yellow text-pill-ink",
+  2: "bg-surface-3 text-foreground",
+  3: "bg-red-soft text-red-ink",
 };
 
 function RankListRow({
@@ -60,7 +61,7 @@ function RankListRow({
         {rank}
       </span>
       <div className="min-w-0 flex-1 text-start">
-        <p className="truncate text-[15px] font-bold">
+        <p className="cut-name truncate text-[15px] font-bold">
           <bdi>{primary}</bdi>
         </p>
         {secondaryParts && secondaryParts.length > 0 ? (
@@ -168,66 +169,62 @@ export default function MonthlyBestPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-ink-2 max-w-[60ch] text-[15px]">{t("hint")}</p>
-
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          {visibleSemesters.length > 0 && activeSemester != null && (
-            <Select
-              value={String(activeSemester)}
-              onValueChange={(value) => {
-                setSemesterOverride(Number(value));
-                setMonthOverride(null);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-[155px]" aria-label={t("semester")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {visibleSemesters.map((sem) => (
-                  <SelectItem key={sem.id} value={String(sem.hijri_code)}>
-                    <span className="flex items-center gap-2">
-                      <span>{sem.name}</span>
-                      {sem.is_current && (
-                        <Badge variant="outline" className="text-ink-2 px-1.5 py-0 text-[11px]">
-                          {t("current")}
-                        </Badge>
-                      )}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {monthsDesc.length > 0 && selectedMonth && (
-            <Select value={selectedMonth} onValueChange={setMonthOverride}>
-              <SelectTrigger className="w-full sm:w-[190px]" aria-label={t("month")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {monthsDesc.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {formatMonth(m)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          <Select value={String(top)} onValueChange={(value) => setTop(Number(value))}>
-            <SelectTrigger className="col-span-2 w-full sm:w-[125px]" aria-label={t("showTop")}>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {visibleSemesters.length > 0 && activeSemester != null && (
+          <Select
+            value={String(activeSemester)}
+            onValueChange={(value) => {
+              setSemesterOverride(Number(value));
+              setMonthOverride(null);
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[155px]" aria-label={t("semester")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TOP_OPTIONS.map((n) => (
-                <SelectItem key={n} value={String(n)}>
-                  {t("topOption", { count: n })}
+              {visibleSemesters.map((sem) => (
+                <SelectItem key={sem.id} value={String(sem.hijri_code)}>
+                  <span className="flex items-center gap-2">
+                    <span>{sem.name}</span>
+                    {sem.is_current && (
+                      <Chip tone="outline" className="text-ink-2 px-1.5 py-0 text-xs [[data-slot=select-trigger]_&]:hidden">
+                        {t("current")}
+                      </Chip>
+                    )}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </div>
+        )}
+
+        {monthsDesc.length > 0 && selectedMonth && (
+          <Select value={selectedMonth} onValueChange={setMonthOverride}>
+            <SelectTrigger className="w-full sm:w-[190px]" aria-label={t("month")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {monthsDesc.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {formatMonth(m)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+
+        <Select value={String(top)} onValueChange={(value) => setTop(Number(value))}>
+          <SelectTrigger className="col-span-2 w-full sm:w-[125px]" aria-label={t("showTop")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TOP_OPTIONS.map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {t("topOption", { count: n })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {monthlyQuery.isPending ? (
@@ -250,15 +247,15 @@ export default function MonthlyBestPage() {
           </AlertDescription>
         </Alert>
       ) : months.length === 0 || !entry ? (
-        <EmptyLine>{t("noMonths")}</EmptyLine>
+        <Card as="div" flush><EmptyState>{t("noMonths")}</EmptyState></Card>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className="flex flex-col gap-3">
             <SectionHead title={t("topMembers")} count={rankedMembers.length} />
             {rankedMembers.length === 0 ? (
-              <EmptyLine>{t("noMemberPoints")}</EmptyLine>
+              <Card as="div" flush><EmptyState>{t("noMemberPoints")}</EmptyState></Card>
             ) : (
-              <ListCard>
+              <Card as="div" flush>
                 <ol>
                 {rankedMembers.map((row) => {
                   const fullMember = memberById.get(row.member_id);
@@ -281,7 +278,7 @@ export default function MonthlyBestPage() {
                   );
                 })}
               </ol>
-              </ListCard>
+              </Card>
             )}
           </section>
 
@@ -289,9 +286,9 @@ export default function MonthlyBestPage() {
             <section className="flex flex-col gap-3">
               <SectionHead title={t("practicalDepartments")} count={rankedPractical.length} />
               {rankedPractical.length === 0 ? (
-                <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
+                <Card as="div" flush><EmptyState size="line">{t("noDepartmentPoints")}</EmptyState></Card>
               ) : (
-                <ListCard>
+                <Card as="div" flush>
                 <ol>
                   {rankedPractical.map((dept) => {
                     const primary =
@@ -317,7 +314,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
-              </ListCard>
+              </Card>
               )}
             </section>
 
@@ -327,9 +324,9 @@ export default function MonthlyBestPage() {
                 count={rankedAdministrative.length}
               />
               {rankedAdministrative.length === 0 ? (
-                <EmptyLine>{t("noDepartmentPoints")}</EmptyLine>
+                <Card as="div" flush><EmptyState size="line">{t("noDepartmentPoints")}</EmptyState></Card>
               ) : (
-                <ListCard>
+                <Card as="div" flush>
                 <ol>
                   {rankedAdministrative.map((dept) => {
                     const primary =
@@ -355,7 +352,7 @@ export default function MonthlyBestPage() {
                     );
                   })}
                 </ol>
-              </ListCard>
+              </Card>
               )}
             </section>
           </div>

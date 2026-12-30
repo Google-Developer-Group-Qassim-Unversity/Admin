@@ -24,7 +24,7 @@ export function SignInShell({ children }: { children: React.ReactNode }) {
         <LoopArt className="absolute end-0 top-0 h-[44svh] w-full md:inset-y-0 md:h-full md:w-[56%]" />
         <Toggles />
       </div>
-      <section className="bg-card relative m-3 mt-[30svh] w-full min-w-0 rounded-[28px] pt-8 shadow-[var(--e3)] md:m-0 md:ms-[max(2rem,10vw)] md:w-[420px] md:rounded-4xl">
+      <section className="bg-card relative m-3 mt-[30svh] w-full min-w-0 rounded-4xl pt-8 shadow-[var(--e3)] md:m-0 md:ms-[max(2rem,10vw)] md:w-[420px] md:rounded-4xl">
         <GdgLogo height={34} priority className="ms-6 sm:ms-10" />
         {children}
       </section>

@@ -2,15 +2,16 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, Download, ExternalLink, Info, Loader2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 
 import { Fact } from "@/components/gdg";
-import { useDepartmentName, useFormatDateRange, useFormatTimeRange } from "@/components/pipeline/shared";
+import { useDepartmentName, useFormatDays, useFormatTimeRange } from "@/components/pipeline/shared";
+import { CopyLink } from "@/components/copy-link";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { intlLocale } from "@/lib/format";
@@ -23,16 +24,6 @@ import type { DesignBrief, EventRequestDetail, LogisticsBrief } from "@/lib/pipe
  * request is sent nobody can change it, so the teams get facts and text they
  * can copy, not a form with every control greyed out.
  */
-
-
-function daysOf(start: string | null, end: string | null): string[] {
-  if (!start || !end || end < start) return [];
-  const days = [];
-  for (let d = parseISO(start); format(d, "yyyy-MM-dd") <= end && days.length < 14; d = addDays(d, 1)) {
-    days.push(format(d, "yyyy-MM-dd"));
-  }
-  return days;
-}
 
 /** A term and its value; an unanswered one says so quietly instead of leaving a gap. */
 function Row({ term, value }: { term: string; value: React.ReactNode }) {
@@ -113,7 +104,7 @@ function DayModes({ request }: { request: EventRequestDetail }) {
   const td = useTranslations("pipeline.details");
   const locale = useLocale();
   const label = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
-  const days = daysOf(request.start_date, request.end_date);
+  const days = request.dates ?? [];
   if (!days.length) return null;
   return (
     <span className="flex flex-col gap-0.5">
@@ -139,7 +130,7 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
   const t = useTranslations("pipeline.details");
   const ts = useTranslations("pipeline.stations");
   const locale = useLocale();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
   const formatTimes = useFormatTimeRange();
   const departmentName = useDepartmentName();
   const api = useApi();
@@ -167,9 +158,9 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
         <Row
           term={ts("perDay")}
           value={
-            request.start_date ? (
+            request.dates ? (
               <span className="flex flex-col gap-1">
-                <span className="tabular font-bold">{formatRange(request.start_date, request.end_date)}</span>
+                <span className="tabular font-bold">{formatDays(request.dates)}</span>
                 <DayModes request={request} />
               </span>
             ) : null
@@ -211,12 +202,6 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
           </>
         ) : null}
       </Facts>
-      {request.within_official_hours === false ? (
-        <p className="bg-yellow-soft text-yellow-ink flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
-          <Info className="size-3.5" aria-hidden="true" />
-          {t("officialHoursOutside")}
-        </p>
-      ) : null}
       <TextBlock label={t("description")} text={d.description} copy={full} />
       {full ? <TextBlock label={t("helpNeeded")} text={d.help_needed} /> : null}
     </div>
@@ -225,23 +210,12 @@ export function EventFacts({ request, full = false }: { request: EventRequestDet
 
 function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
   const t = useTranslations("pipeline.briefs.design");
-  const ts = useTranslations("pipeline.stations");
+  const tp = useTranslations("pipeline.publish");
   const api = useApi();
-  const [copied, setCopied] = React.useState(false);
   const [downloading, setDownloading] = React.useState<EventQrFormat | null>(null);
 
   const eventUrl = getRequestEventUrl(request);
   if (!eventUrl) return null;
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(eventUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard blocked: the link stays selectable.
-    }
-  };
 
   const onDownload = async (format: EventQrFormat) => {
     setDownloading(format);
@@ -279,40 +253,35 @@ function EventLinkAndQrBlock({ request }: { request: EventRequestDetail }) {
         </div>
       </div>
 
-      <a
-        href={eventUrl}
-        target="_blank"
-        rel="noreferrer"
-        dir="ltr"
-        className="text-blue-ink inline-flex items-center gap-1.5 text-[13px] font-medium break-all underline-offset-3 hover:underline"
-      >
-        <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-        {eventUrl}
-      </a>
+      <CopyLink url={eventUrl} label={t("eventLinkQrTitle")}>
+        <IconButton label={tp("open")} size="sm" asChild>
+          <a href={eventUrl} target="_blank" rel="noreferrer">
+            <ExternalLink />
+          </a>
+        </IconButton>
+      </CopyLink>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button type="button" variant="outline" size="sm" onClick={onCopy}>
-          {copied ? <Check className="text-green-ink" /> : <Copy />}
-          {copied ? ts("copied") : ts("copy")}
-        </Button>
         <Button
+          loading={downloading === "png"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("png")}
           disabled={downloading !== null}
         >
-          {downloading === "png" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadPng")}
         </Button>
         <Button
+          loading={downloading === "svg"}
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void onDownload("svg")}
           disabled={downloading !== null}
         >
-          {downloading === "svg" ? <Loader2 className="animate-spin" /> : <Download />}
+          <Download />
           {t("downloadSvg")}
         </Button>
       </div>
@@ -329,10 +298,6 @@ export function DesignBriefSummary({ request }: { request: EventRequestDetail })
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="bg-blue-soft text-blue-ink flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm font-bold">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t("rule")}
-      </p>
       <EventLinkAndQrBlock request={request} />
       <Facts>
         <Row term={t("designType")} value={other(brief.design_type, brief.design_type_other, (v) => t(`designTypes.${v}`))} />

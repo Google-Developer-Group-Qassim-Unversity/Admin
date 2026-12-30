@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
 
+import { daysText, isApart } from "@/lib/days";
+
 /**
  * The Intl locale for the reader's language. Western digits and the Gregorian
  * calendar in both languages, spelled out so they do not depend on the ICU
@@ -29,6 +31,7 @@ export function useFormatters() {
     const dateTime = make({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
     const time = make({ hour: "numeric", minute: "2-digit" });
     const number = new Intl.NumberFormat(loc);
+    const percent = new Intl.NumberFormat(loc, { style: "percent" });
     return {
       locale: loc,
       /** "9 Oct 2026" / "9 أكتوبر 2026" */
@@ -39,8 +42,15 @@ export function useFormatters() {
       time: (value: DateInput) => time.format(toDate(value)),
       /** "9–12 Oct 2026", collapsed the way the language writes ranges. */
       range: (from: DateInput, to: DateInput) => date.formatRange(toDate(from), toDate(to)),
+      /** An event's days: "9–12 Oct 2026", or "9 and 12 Oct" when there are free days between them. */
+      eventDays: (event: { start_datetime: string; end_datetime: string; days?: { date: string }[] | null }) => {
+        const days = (event.days ?? []).map((day) => day.date);
+        return isApart(days) ? daysText(days, loc) : date.formatRange(toDate(event.start_datetime), toDate(event.end_datetime));
+      },
       /** "1,284" */
       number: (value: number) => number.format(value),
+      /** "14%", from 0.14 */
+      percent: (value: number) => percent.format(value),
       /** Any other shape of date. */
       custom: (value: DateInput, options: Intl.DateTimeFormatOptions) => make(options).format(toDate(value)),
     };

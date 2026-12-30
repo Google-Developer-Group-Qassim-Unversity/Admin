@@ -271,6 +271,14 @@ export type MagazineFile = Schema<"MagazineFileResponse">;
 export type CreateMagazinePayload = Schema<"CreateMagazineRequest">;
 export type UpdateMagazinePayload = Schema<"UpdateMagazineRequest">;
 
+// Project gallery
+export type AdminProject = Schema<"AdminProject">;
+export type AdminProjectRow = Schema<"AdminProjectRow">;
+export type AdminProjectList = Schema<"AdminProjectList">;
+export type ProjectStatus = Schema<"ProjectStatus">;
+export type ProjectEventRow = Schema<"ProjectEventRow">;
+export type ProjectStats = Schema<"ProjectStats">;
+
 export type PointRequest = Schema<"PointRequestResponse">;
 export type PointRequestStatus = PointRequest["status"];
 export type CreatePointRequestPayload = Schema<"CreatePointRequestBody">;
@@ -490,3 +498,11 @@ export type DeletionResourcePage = Schema<"DeletionResourcePage">;
 export type GoogleFormsAuthSource = Schema<"GoogleFormsAuthStatusResponse">["source"];
 export type GoogleFormsAuthStatus = Required<Schema<"GoogleFormsAuthStatusResponse">>;
 export type GoogleFormsAuthStartResponse = Schema<"GoogleFormsAuthStartResponse">;
+
+/** The emails that ask members to connect a personal account before their university email ends. */
+export interface ExpiryReminder {
+  enabled: boolean;
+  changed_at: string | null;
+  /** How many members would get one today; null when it couldn't be counted. */
+  reach: number | null;
+}

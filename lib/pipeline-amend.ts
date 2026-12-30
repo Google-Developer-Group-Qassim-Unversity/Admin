@@ -10,25 +10,10 @@ import type {
 } from "./pipeline-types";
 
 const ACTION_RANK: Record<TeamAction, number> = { none: 0, notify: 1, reopen: 2 };
-const MAX_DAY_ROWS = 14;
 
 const higherAction = (a: TeamAction, b: TeamAction): TeamAction => (ACTION_RANK[a] >= ACTION_RANK[b] ? a : b);
 
 export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
-
-export function daysBetween(start: string | null, end: string | null): string[] {
-  if (!start || !end || end < start) return [];
-  const days: string[] = [];
-  const cursor = new Date(`${start}T00:00:00Z`);
-  if (Number.isNaN(cursor.getTime())) return [];
-  while (days.length < MAX_DAY_ROWS) {
-    const iso = cursor.toISOString().slice(0, 10);
-    if (iso > end) break;
-    days.push(iso);
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-  return days;
-}
 
 export function isWebLink(value: string): boolean {
   const trimmed = value.trim();
@@ -47,8 +32,7 @@ export interface AmendDraft {
   event_type: EventType | null;
   presenter_name: string;
   presenter_email: string;
-  start_date: string | null;
-  end_date: string | null;
+  dates: string[];
   day_modes: Record<string, DayMode>;
   daily_start_time: string;
   daily_end_time: string;
@@ -75,9 +59,7 @@ export function initialAmendDraft(request: EventRequestDetail): AmendDraft {
   const conf = (hasConfirmedLogistics ? logTask?.deliverable : null) as Partial<LogisticsConfirmation> | null;
   const brief = (logTask?.brief ?? null) as { venue?: string | null; room?: string | null } | null;
 
-  const start = conf?.start_date ?? request.start_date;
-  const end = conf?.end_date ?? request.end_date;
-  const days = daysBetween(start, end);
+  const days = conf?.dates ?? request.dates ?? [];
   const rawModes = conf?.day_modes ?? request.details.day_modes ?? {};
   const fallbackMode: DayMode = (Object.values(rawModes)[0] as DayMode | undefined) ?? "on_site";
   const modes: Record<string, DayMode> = {};
@@ -91,8 +73,7 @@ export function initialAmendDraft(request: EventRequestDetail): AmendDraft {
     event_type: conf?.event_type ?? request.details.event_type ?? null,
     presenter_name: request.details.presenter_name ?? "",
     presenter_email: request.details.presenter_email ?? "",
-    start_date: start,
-    end_date: end,
+    dates: days,
     day_modes: modes,
     daily_start_time: hhmm(conf?.daily_start_time ?? request.details.daily_start_time),
     daily_end_time: hhmm(conf?.daily_end_time ?? request.details.daily_end_time),
@@ -117,9 +98,7 @@ export function withLiveEvent(
   rawModes: Record<string, DayMode | string>,
 ): AmendDraft {
   // Wall-clock Riyadh times, "YYYY-MM-DDTHH:MM:SS".
-  const start = event.start_datetime.slice(0, 10);
-  const end = event.end_datetime.slice(0, 10);
-  const days = daysBetween(start, end);
+  const days = event.days.map((day) => day.date);
   const online = event.location_type === "online";
   const modes: Record<string, DayMode> = {};
   for (const day of days) modes[day] = online ? "online" : ((rawModes[day] as DayMode | undefined) ?? "on_site");
@@ -129,8 +108,7 @@ export function withLiveEvent(
     ...draft,
     title: event.name,
     description: event.description ?? "",
-    start_date: start,
-    end_date: end,
+    dates: days,
     day_modes: modes,
     daily_start_time: hhmm(event.start_datetime.slice(11)),
     daily_end_time: hhmm(event.end_datetime.slice(11)),
@@ -157,7 +135,7 @@ export function computeSmartImpact(
     result[team] = higherAction(result[team], action);
   };
 
-  if (["start_date", "end_date", "daily_start_time", "daily_end_time"].some((f) => changedFields.has(f))) {
+  if (["dates", "daily_start_time", "daily_end_time"].some((f) => changedFields.has(f))) {
     suggest("design", "reopen", "notify");
     suggest("logistics", actorIsLogistics ? "notify" : "reopen", "notify");
     suggest("media", "reopen", "notify");
@@ -208,7 +186,7 @@ export function computeSmartImpact(
  */
 export function amendConfirmationMissing(params: {
   request: EventRequestDetail;
-  form: Pick<AmendDraft, "start_date" | "end_date" | "day_modes" | "venue" | "meet_link">;
+  form: Pick<AmendDraft, "dates" | "day_modes" | "venue" | "meet_link">;
   changedFields: ReadonlySet<string>;
   logisticsAction: TeamAction;
 }): { venue: boolean; meet_link: boolean } {
@@ -218,8 +196,7 @@ export function amendConfirmationMissing(params: {
     isPublished || (logTask?.status === "done" && params.logisticsAction !== "reopen");
   if (!logisticsStaysConfirmed) return { venue: false, meet_link: false };
 
-  const days = daysBetween(params.form.start_date, params.form.end_date);
-  const activeModes = new Set(days.map((d) => params.form.day_modes[d]).filter(Boolean));
+  const activeModes = new Set(params.form.dates.map((d) => params.form.day_modes[d]).filter(Boolean));
   const modeOrVenueChanged = params.changedFields.has("day_modes") || params.changedFields.has("venue");
   const modeOrLinkChanged = params.changedFields.has("day_modes") || params.changedFields.has("meet_link");
 

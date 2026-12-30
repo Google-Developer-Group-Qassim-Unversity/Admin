@@ -11,7 +11,6 @@ import {
   Eye,
   EyeOff,
   FileText,
-  Loader2,
   Pencil,
   Trash2,
   Upload,
@@ -19,9 +18,10 @@ import {
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { EmptyLine, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowsSkeleton } from "@/components/gdg";
 import { MagazineDialog, MagazineDropOverlay, MAGAZINES_QUERY_KEY } from "@/components/magazine-dialog";
-import { PageHeader } from "@/components/page-header";
+import { OPENS_ROW } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -33,7 +33,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,6 +41,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
+import { Card } from "@/components/ui/card";
 import { useMagazineUpload } from "@/hooks/use-magazine-upload";
 import { useApi } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -163,7 +166,7 @@ export default function MagazinesPage() {
 
   return (
     // The height makes the empty space under a short list take a dropped file too.
-    <div className="mx-auto flex min-h-[70dvh] w-full max-w-[1100px] flex-col gap-5" {...dropHandlers}>
+    <Page className="min-h-[70dvh]" {...dropHandlers}>
       {dragging ? <MagazineDropOverlay /> : null}
       <input
         ref={fileInputRef}
@@ -178,21 +181,16 @@ export default function MagazinesPage() {
           takeFile(file);
         }}
       />
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader title={t("title")}>
         <Button onClick={pickFile}>
           <Upload />
           {t("addMagazine")}
         </Button>
       </PageHeader>
 
-      <section className="flex flex-col gap-3">
-        <SectionHead
-          title={t("issuesTitle")}
-          count={magazinesQuery.isPending ? undefined : magazines.length}
-        />
-
+      <section aria-label={t("title")}>
         {magazinesQuery.isPending ? (
-          <RowsSkeleton rows={4} />
+          <Card as="div" flush className="px-4" aria-busy="true"><RowsSkeleton rows={4} /></Card>
         ) : magazinesQuery.isError ? (
           <Alert variant="destructive">
             <AlertCircle />
@@ -211,9 +209,9 @@ export default function MagazinesPage() {
             </AlertDescription>
           </Alert>
         ) : magazines.length === 0 ? (
-          <EmptyLine>{t("empty")}</EmptyLine>
+          <Card as="div" flush><EmptyState size="page">{t("empty")}</EmptyState></Card>
         ) : (
-          <ul className="bg-card border-line divide-line divide-y overflow-hidden rounded-xl border">
+          <Card as="ul" flush className="divide-line divide-y">
             {magazines.map((mag) => {
               const formattedDate = fmt.custom(`${mag.publish_date}T12:00:00`, {
                 year: "numeric",
@@ -224,30 +222,30 @@ export default function MagazinesPage() {
               return (
                 <li
                   key={mag.id}
-                  className="flex items-start gap-3.5 px-4 py-3.5 sm:items-center"
+                  className="has-[[data-open]:hover]:bg-surface-2 relative flex items-start gap-3.5 px-4 py-3.5 transition-colors sm:items-center sm:px-5"
                 >
                   <CoverThumb src={magazineCoverUrl(mag, config.memberAppUrl)} alt="" />
 
                   <div className="min-w-0 flex-1 space-y-1 text-start">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="line-clamp-2 text-[15px] leading-snug font-bold">
-                        <bdi>{mag.title}</bdi>
-                      </p>
+                      <button type="button" data-open="" aria-haspopup="dialog" onClick={() => openEdit(mag)} className={OPENS_ROW}>
+                        <bdi className="line-clamp-2">{mag.title}</bdi>
+                      </button>
                       {mag.is_hidden && (
-                        <Badge variant="secondary">
+                        <Chip>
                           <EyeOff />
                           {t("hidden")}
-                        </Badge>
+                        </Chip>
                       )}
                     </div>
 
                     {mag.description ? (
-                      <p className="text-ink-2 line-clamp-2 text-sm">
+                      <p className="text-ink-2 cut-name line-clamp-2 text-sm">
                         <bdi>{mag.description}</bdi>
                       </p>
                     ) : null}
 
-                    <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                       <span className="inline-flex items-center gap-1 tabular">
                         <Calendar className="size-3.5" aria-hidden="true" />
                         {formattedDate}
@@ -260,59 +258,45 @@ export default function MagazinesPage() {
                   </div>
 
                   {/* Desktop inline row actions */}
-                  <div className="hidden shrink-0 items-center gap-1 sm:flex">
+                  <div className="relative z-1 hidden shrink-0 items-center gap-1 sm:flex">
                     {!mag.is_hidden ? (
-                      <Button
+                      <IconButton
+                        label={t("openPublicAria", { title: mag.title })} size="sm"
                         asChild
-                        variant="ghost"
-                        size="icon-sm"
-                        title={t("openPublic")}
-                        aria-label={t("openPublicAria", { title: mag.title })}
                       >
                         <a href={publicHref} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="size-4" />
                         </a>
-                      </Button>
+                      </IconButton>
                     ) : null}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
+                    <IconButton
+                      label={mag.is_hidden ? t("showIssue") : t("hideIssue")} size="sm"
                       onClick={() => toggleHiddenMutation.mutate(mag)}
                       disabled={toggleHiddenMutation.isPending}
-                      title={mag.is_hidden ? t("showIssue") : t("hideIssue")}
-                      aria-label={mag.is_hidden ? t("showIssue") : t("hideIssue")}
                     >
                       {mag.is_hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </Button>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => openEdit(mag)}>
+                    </IconButton>
+                    <IconButton label={tc("edit")} size="sm" onClick={() => openEdit(mag)}>
                       <Pencil />
-                      {tc("edit")}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
+                    </IconButton>
+                    <IconButton
+                      label={tc("delete")} size="sm"
                       onClick={() => setDeleting(mag)}
-                      aria-label={tc("delete")}
                       className="text-ink-2 hover:text-destructive"
                     >
                       <Trash2 className="size-4" />
-                    </Button>
+                    </IconButton>
                   </div>
 
                   {/* Phone menu */}
-                  <div className="shrink-0 sm:hidden">
+                  <div className="relative z-1 shrink-0 sm:hidden">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t("moreActions", { title: mag.title })}
+                        <IconButton
+                        label={t("moreActions", { title: mag.title })}
                         >
                           <EllipsisVertical className="size-4" />
-                        </Button>
+                        </IconButton>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-44">
                         {!mag.is_hidden ? (
@@ -342,7 +326,7 @@ export default function MagazinesPage() {
                 </li>
               );
             })}
-          </ul>
+          </Card>
         )}
       </section>
 
@@ -371,24 +355,19 @@ export default function MagazinesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
+              variant="danger"
+              loading={deleteMutation.isPending}
               onClick={(e) => {
                 e.preventDefault();
                 if (deleting) deleteMutation.mutate(deleting.id);
               }}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("deleting")}
-                </>
-              ) : (
-                tc("delete")
-              )}
+              {deleteMutation.isPending ? t("deleting") : tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </Page>
   );
 }

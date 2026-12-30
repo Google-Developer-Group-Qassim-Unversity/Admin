@@ -3,28 +3,28 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarPlus, Search, X } from "lucide-react";
+import { CalendarPlus, FilePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EventPoster } from "@/components/event-bits";
-import { Faces } from "@/components/flood-card";
 import { Count } from "@/components/gdg";
 import { JourneyHead, JourneyRow, useJourneyWords } from "@/components/journey";
-import { ListCard } from "@/components/list-card";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useEvents } from "@/hooks/use-event";
 import { useJourneys } from "@/hooks/use-journeys";
 import { useSemesters } from "@/hooks/use-semesters";
 import type { Event } from "@/lib/api-types";
-import { FINISHED, byDate, byUrgency, type Journey } from "@/lib/journey";
+import { byDate, byUrgency, type Journey } from "@/lib/journey";
 import { parseLocalDateTime } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/ui/search-field";
 
 /** `current` is everything not closed yet, booked or out; the rest are the event's three ways of being over. */
 const STATES = ["current", "finished", "cancelled", "old"] as const;
@@ -50,7 +50,7 @@ export function EventsContent() {
 
   const state = STATES.find((s) => s === params.get("view")) ?? "current";
   // Opens on the reader's departments, or on the whole club when they run nothing now (the teams rarely do).
-  const runsSome = isPending || journeys.some((j) => j.at < FINISHED && j.departmentId != null && own.has(j.departmentId));
+  const runsSome = isPending || journeys.some((j) => !j.over && j.departmentId != null && own.has(j.departmentId));
   const of = params.get("of") ?? (runsSome ? "mine" : "club");
   const club = !own.size || of === "club";
   const go = (next: { of?: "mine" | "club"; view?: State }) => {
@@ -65,10 +65,11 @@ export function EventsContent() {
   return (
     <div className="flex w-full max-w-[1280px] flex-col gap-5">
       <PageHeader title={t("title")}>
-        {can("events.create_direct") ? (
+        {/* It lives with the calendar; this is for someone who may create and can't book. */}
+        {can("events.create_direct") && !can("pipeline.request") ? (
           <Button asChild variant="outline">
-            <Link href="/pipeline?mode=direct">
-              <CalendarPlus />
+            <Link href="/events/create">
+              <FilePlus />
               {t("createDirect")}
             </Link>
           </Button>
@@ -77,7 +78,7 @@ export function EventsContent() {
 
       <div className="flex flex-wrap items-center gap-2.5">
         {own.size ? (
-          <SegmentedControl
+          <Toggle
             label={t("of.label")}
             value={club ? "club" : "mine"}
             onValueChange={(of) => go({ of: of as "mine" | "club" })}
@@ -100,23 +101,7 @@ export function EventsContent() {
             ))}
           </SelectContent>
         </Select>
-        <div className="relative min-w-0 max-sm:flex-[2] sm:ms-auto sm:w-72">
-          <Search className="text-ink-3 pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2" aria-hidden="true" />
-          <Input
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t("searchName")}
-            placeholder={t("searchName")}
-            className="bg-card ps-10 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query ? (
-            <button type="button" onClick={() => setQuery("")} aria-label={t("clearSearch")} className="text-ink-3 hover:text-foreground absolute inset-y-0 end-0 grid w-11 place-items-center">
-              <X className="size-4" />
-            </button>
-          ) : null}
-        </div>
+        <SearchField value={query} onValueChange={setQuery} placeholder={t("searchName")} className="max-sm:flex-[2] sm:ms-auto sm:w-72" />
       </div>
 
       {error ? (
@@ -128,7 +113,7 @@ export function EventsContent() {
         <Skeleton className="h-[420px] w-full rounded-xl" />
       ) : state === "current" ? (
         <Current
-          journeys={journeys.filter((j) => j.at < FINISHED && mine(j.departmentId) && matches(needle, j.title, j.departmentName, j.departmentArName))}
+          journeys={journeys.filter((j) => !j.over && mine(j.departmentId) && matches(needle, j.title, j.departmentName, j.departmentArName))}
           showDepartment={club || own.size > 1}
           canBook={pipeline && !needle}
         />
@@ -148,7 +133,7 @@ function Current({ journeys, showDepartment, canBook }: { journeys: Journey[]; s
       <Nothing title={t("noneFound")}>
         {canBook ? (
           <Button asChild size="xl">
-            <Link href="/pipeline?book=1">
+            <Link href="/pipeline">
               <CalendarPlus />
               {t("bookFirst")}
             </Link>
@@ -157,26 +142,32 @@ function Current({ journeys, showDepartment, canBook }: { journeys: Journey[]; s
       </Nothing>
     );
   }
-  const group = (key: "yours" | "others", list: Journey[]) =>
-    list.length ? (
-      <section aria-labelledby={`events-${key}`} className="border-line not-first:border-t">
-        <JourneyHead />
-        <h2 id={`events-${key}`} className="flex items-center gap-2.5 px-4 pt-4 pb-1 text-[18px] font-extrabold sm:px-5">
-          {t(key)}
-          <Count tone={key === "yours" ? "yellow" : undefined}>{list.length}</Count>
-        </h2>
-        <ul>
-          {list.map((j) => (
-            <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} />
-          ))}
-        </ul>
-      </section>
-    ) : null;
+  const head = (key: "yours" | "others", count: number) => (
+    <h2 id={`events-${key}`} className="flex items-center gap-2.5 pb-3 text-[21px] leading-snug font-bold">
+      {t(key)}
+      <Count tone={key === "yours" ? "yellow" : undefined}>{count}</Count>
+    </h2>
+  );
+  const row = (j: Journey) => <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} />;
   return (
-    <ListCard>
-      {group("yours", yours)}
-      {group("others", others)}
-    </ListCard>
+    <div className="flex flex-col gap-9">
+      {yours.length ? (
+        <section aria-labelledby="events-yours" className="@container">
+          {head("yours", yours.length)}
+          <JourneyHead className="pt-0! pb-2" />
+          <ul className="flex flex-col gap-2.5">{yours.map(row)}</ul>
+        </section>
+      ) : null}
+      {others.length ? (
+        <section aria-labelledby="events-others">
+          {head("others", others.length)}
+          <Card as="div" flush>
+            <JourneyHead />
+            <ul>{others.map(row)}</ul>
+          </Card>
+        </section>
+      ) : null}
+    </div>
   );
 }
 
@@ -223,9 +214,9 @@ function Over({ state, filter }: { state: Exclude<State, "current">; filter: (ev
               <EventPoster
                 event={e}
                 sizes="(max-width: 640px) 45vw, 230px"
-                className="w-full rounded-[20px] shadow-[var(--e2)] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transform-none"
+                className="w-full rounded-[20px]"
               />
-              <h2 className="mt-3 line-clamp-2 text-[16px] leading-snug font-extrabold">
+              <h2 className="cut-name mt-3 line-clamp-2 text-[16px] leading-snug font-extrabold">
                 <Link
                   href={`/events/${e.id}`}
                   className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
@@ -252,10 +243,8 @@ function Over({ state, filter }: { state: Exclude<State, "current">; filter: (ev
 
 function Nothing({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="bg-card border-line flex flex-col items-center gap-5 rounded-xl border px-6 py-14 text-center shadow-[var(--e1)] [background-image:var(--card-light)]">
-      <Faces mood="sleep" className="w-52" />
-      <h2 className="text-[21px] font-extrabold">{title}</h2>
-      {children}
-    </div>
+    <Card as="div" flush>
+      <EmptyState size="page" title={title} action={children} />
+    </Card>
   );
 }

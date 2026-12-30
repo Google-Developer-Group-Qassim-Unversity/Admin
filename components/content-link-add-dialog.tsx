@@ -148,7 +148,7 @@ export function ContentLinkAddDialog({
               autoComplete="url"
               autoCapitalize="none"
               spellCheck={false}
-              dir="ltr"
+              dir="auto"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder={t('urlPlaceholder')}

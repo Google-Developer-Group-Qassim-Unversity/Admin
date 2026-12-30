@@ -4,9 +4,11 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 
-import { useFormatDateRange } from "@/components/pipeline/shared";
+import { useFormatDays } from "@/components/pipeline/shared";
+import { daysBetween } from "@/lib/days";
 import { isolate, useTimeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/chip";
 import type { DayMode, EventType, FieldDiff, TaskChange } from "@/lib/pipeline-types";
 
 const DAY_MODE_KEYS: Record<DayMode, string> = {
@@ -14,18 +16,33 @@ const DAY_MODE_KEYS: Record<DayMode, string> = {
   online: "online",
 };
 
+/**
+ * The days moving is one change. The backend lists every day when some are apart, and otherwise only names
+ * whichever of the first and last day moved.
+ */
+function shownChanges(changes: FieldDiff[]): FieldDiff[] {
+  const of = (field: string) => changes.find((c) => c.field === field);
+  const [first, last] = [of("start_date"), of("end_date")];
+  const between = (from: unknown, to: unknown) => (typeof from === "string" && typeof to === "string" ? daysBetween(from, to) : null);
+  const days =
+    of("dates") ?? (first && last ? { field: "dates", from: between(first.from, last.from), to: between(first.to, last.to) } : undefined);
+  if (!days) return changes;
+  return [days, ...changes.filter((c) => !["dates", "start_date", "end_date"].includes(c.field))];
+}
+
 /** Format a single amendment diff value into localized, human-readable text. */
 export function useFormatDiffValue() {
   const td = useTranslations("pipeline.details");
   const ta = useTranslations("pipeline.amend");
   const locale = useLocale();
-  const formatRange = useFormatDateRange();
+  const formatDays = useFormatDays();
 
   return React.useCallback(
     (field: string, value: unknown): string => {
       if (value === null || value === undefined || value === "") return ta("emptyValue");
+      if (field === "dates" && Array.isArray(value)) return value.length ? formatDays(value) : ta("emptyValue");
       if (field === "start_date" || field === "end_date") {
-        return typeof value === "string" ? formatRange(value, value) : String(value);
+        return typeof value === "string" ? formatDays([value]) : String(value);
       }
       if (field === "daily_start_time" || field === "daily_end_time") {
         return typeof value === "string" ? value.slice(0, 5) : String(value);
@@ -55,13 +72,13 @@ export function useFormatDiffValue() {
           return td(`modes.${entries[0][1] as DayMode}`);
         }
         return entries
-          .map(([day, m]) => `${formatRange(day, day)}: ${td(`modes.${m as DayMode}`)}`)
+          .map(([day, m]) => `${formatDays([day])}: ${td(`modes.${m as DayMode}`)}`)
           .join(locale === "ar" ? " · " : " · ");
       }
       if (Array.isArray(value)) return value.join(locale === "ar" ? "، " : ", ");
       return String(value);
     },
-    [td, ta, locale, formatRange],
+    [td, ta, locale, formatDays],
   );
 }
 
@@ -84,7 +101,7 @@ export function useAmendFieldLabel() {
  * Displays what changed in an amendment and why.
  *
  * Inside a reopened team's `<StateCard>`, render inside `<CardPanel>` so there is
- * still one dark card per region (`DESIGN.md` §1 & §4). Outside a card
+ * still one dark card per region (`DESIGN.md` §5). Outside a card
  * (e.g. a notified team that stays done), pass `quiet` for a neutral card.
  */
 export function TaskChangeDiff({
@@ -118,7 +135,7 @@ export function TaskChangeDiff({
 
       {change.changes.length > 0 ? (
         <ul className="border-line divide-line flex flex-col divide-y rounded-lg border">
-          {change.changes.map((diff: FieldDiff) => (
+          {shownChanges(change.changes).map((diff: FieldDiff) => (
             <li
               key={diff.field}
               className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-[13px]"
@@ -148,7 +165,7 @@ export function TaskChangeDiff({
   );
 
   if (quiet) {
-    return <div className="bg-surface-2 ring-line rounded-xl p-4 ring-1">{content}</div>;
+    return <div className="bg-surface-2 rounded-lg p-4">{content}</div>;
   }
   return content;
 }
@@ -167,12 +184,12 @@ export function FieldChangedTag({
   const t = useTranslations("pipeline.amend");
   const formatValue = useFormatDiffValue();
   if (!change?.changes?.length) return null;
-  const hit = change.changes.find((c) => c.field === field);
+  const hit = shownChanges(change.changes).find((c) => c.field === field);
   if (!hit) return null;
 
   return (
-    <span className="bg-yellow-soft text-yellow-ink tabular inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold">
+    <Chip size="sm" tone="yellow" className="tabular">
       {t("changedFrom", { before: isolate(formatValue(hit.field, hit.from)) })}
-    </span>
+    </Chip>
   );
 }

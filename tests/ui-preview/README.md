@@ -11,7 +11,8 @@ node tests/ui-preview/shoot.mjs --routes /,/pipeline,/events/209 \
 ```
 
 Every capture checks for horizontal page overflow and exits non-zero on failure.
-Use `--viewports phone-small` to check 360px screens as well.
+Use `--viewports phone-small` to check 360px screens as well, and `phone-large`
+for 430px ones.
 
 Options: `--out dir` (default `.preview-shots/`, git-ignored), `--full` for a
 full-page capture, `--scroll 600` to capture lower down. It uses
@@ -47,6 +48,8 @@ fixtures, checks 44px targets on phones, and captures the open composer and draw
 ```bash
 node tests/ui-preview/shoot.mjs --routes /manage-emails --viewports phone,phone-small,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/mail-flow.mjs --out .preview-shots/mail/flow
 ```
+
+`--rows 0` (or 1, 2) cuts every list to its first rows, to see a page that is empty or nearly so.
 
 `--exercise <module>` runs that module's default export with
 `{ page, locale, theme, viewport, out }` before the final screenshot.
@@ -87,7 +90,7 @@ published bookings, verifies the available choices and email notice, and confirm
 that both bookings are kept:
 
 ```bash
-node tests/ui-preview/shoot.mjs --routes '/pipeline?book=1' --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
+node tests/ui-preview/shoot.mjs --routes /pipeline --viewports phone,desktop --locales ar,en --themes light,dark --exercise tests/ui-preview/double-booking-flow.mjs --out .preview-shots/double-booking
 ```
 
 The event points check verifies the steps, typing (Arabic digits too), one save for both numbers, a failed

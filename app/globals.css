@@ -106,6 +106,10 @@
   --color-blue: var(--blue);
   --color-blue-soft: var(--blue-soft);
   --color-blue-ink: var(--blue-ink);
+  --color-blue-wash: var(--blue-wash);
+  --color-picked: var(--picked);
+  --color-rail: var(--rail);
+  --color-bar: var(--bar);
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
   --color-green-ink: var(--green-ink);
@@ -118,254 +122,297 @@
   --color-pill-ink: var(--pill-ink);
   --color-track: var(--track);
 
+  /* md is a small control, lg a button or a field, xl a card, 4xl a painted card or a dialog. */
   --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-2xl: 20px;
   --radius-3xl: 24px;
-  --radius-4xl: 28px;
+  --radius-4xl: 24px;
 }
 
+/* The day: a pale blue canvas, white cards on it, Google's four colours for what matters. */
 :root {
-  --bg: #f1f5fd;
+  /* What a drawing sits on. A card or a painted card sets it to its own ground. */
+  --under: var(--bg);
+  --bg: #f3f6fd;
   --surface: #ffffff;
-  --surface-2: #f0f4fd;
-  --surface-3: #e2eafa;
-  --ink: #101114;
+  --surface-2: #f0f4fc;
+  --surface-3: #e1e9f8;
+  /* The sidebar is its own place: a deeper ground, with a line where the page starts. */
+  --side: #e8effc;
+  --side-line: #d3def2;
+  --ink: #14151a;
   --ink-2: #414a5e;
   --ink-3: #586379;
-  --line: #e2e9f6;
+  --line: #e2e9f5;
   --line-strong: #c3cfe6;
-  --inverse: #101114;
+  --inverse: #14151a;
   --on-inverse: #ffffff;
   --blue: #1a66e0;
-  --blue-brand: #4285f4;
   --blue-soft: #dde9ff;
   --blue-ink: #1350b4;
+  /* blue-soft for a whole block: a card, a camera's place. */
+  --blue-wash: #dde9ff;
+  /* The chosen line of a list. */
+  --picked: #dde9ff;
   --red: #cf2a20;
-  --red-brand: #ea4335;
   --red-soft: #ffe0dc;
   --red-ink: #ad1710;
   --yellow: #ffb700;
   /* Yellow text is always ink: a yellow dark enough to read on white is brown. */
-  --yellow-soft: #ffe794;
-  --yellow-ink: #101114;
+  --yellow-soft: #ffeba6;
+  --yellow-ink: #14151a;
   --green: #128541;
-  --green-brand: #34a853;
-  --green-soft: #d3f5de;
+  --green-soft: #d5f3df;
   --green-ink: #0a6631;
-  --pill: linear-gradient(180deg, #ffdd66 0%, #ffbe1f 100%);
-  --pill-glow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 6px 16px -6px rgba(255, 176, 0, .75);
-  --pill-ink: #101114;
-  --gold: #ffb700;
+  /* The spot of yellow that says "here": the open page, a count, the next step. */
+  --pill: #ffc62e;
+  --pill-ink: #14151a;
+  --gold: #ffc62e;
   --silver: #c9d3e4;
-  --bronze: #ff9d76;
-  --scrim: rgba(18, 28, 58, .5);
+  --bronze: #ffa583;
+  --scrim: rgba(18, 28, 58, .42);
   /* Shadows are the canvas's own blue, darker. Grey ones look like dust on it. */
-  --e1: 0 1px 2px rgba(38, 66, 134, .06), 0 4px 14px -4px rgba(38, 66, 134, .1);
-  --e2: 0 1px 2px rgba(38, 66, 134, .06), 0 14px 34px -10px rgba(38, 66, 134, .18);
-  --e3: 0 2px 8px rgba(38, 66, 134, .08), 0 26px 56px -12px rgba(38, 66, 134, .32);
-  --r1: #4285f4;
-  --r2: #8ab4f8;
-  --r3: #ea4335;
-  --r4: #ff8a7d;
-  --r5: #ffb700;
-  --r6: #ffe07a;
-  /* The event ribbon: flat Google colours, one per finished stretch. */
+  --e1: 0 1px 2px rgba(38, 66, 134, .05), 0 3px 12px -4px rgba(38, 66, 134, .09);
+  --e2: 0 1px 2px rgba(38, 66, 134, .06), 0 10px 26px -10px rgba(38, 66, 134, .2);
+  --e3: 0 2px 8px rgba(38, 66, 134, .08), 0 22px 48px -14px rgba(38, 66, 134, .3);
+  /* Google's four, flat: the line of an event, the drawings, the faces. */
   --st-blue: #4285f4;
   --st-red: #ea4335;
   --st-yellow: #fbb400;
   --st-green: #34a853;
-  --track: #bccdf0;
-  /* Under the drawing that stands in for a poster. At night it stays navy: a colour mixed into it goes brown. */
-  --ghost-a: #ffffff;
+  /* How much of its colour the event's line drops as a shadow. */
+  --st-glow: 34%;
+  --track: #b1c4ee;
+  /* The empty part of a bar or a slider: seen on a card, quieter than what fills it. */
+  --rail: #ced8ec;
+  /* A bar beside the reader's own yellow one. */
+  --bar: color-mix(in oklab, var(--st-blue) 45%, transparent);
+  /* The main button is barely lit from above. */
+  --btn: linear-gradient(180deg, #2a2d38 0%, #14151a 85%);
+  --btn-hover: linear-gradient(180deg, #3b404f 0%, #262933 85%);
+  --btn-glow: 0 3px 8px -4px rgba(16, 17, 20, .5);
+  /* One soft light on the canvas, from above. */
+  --glow: rgba(120, 170, 255, .2);
+  /* Where a poster will be: a pale drawing on this, a little in its own colour. */
+  --ghost: #ffffff;
   --ghost-mix: 16%;
-  --card-light: linear-gradient(180deg, #ffffff, #fbfcff);
-  --btn: linear-gradient(180deg, #343947 0%, #101114 70%);
-  --btn-glow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 18px -8px rgba(16, 17, 20, .55);
-  /* The canvas's own light: sky from the start, sun from the end. */
-  --glow-a: rgba(120, 170, 255, .38);
-  --glow-b: rgba(150, 214, 255, .3);
-  --hdr: linear-gradient(180deg, #dce8ff 0%, #eef4ff 58%, #ffffff 100%);
+  /* The tile behind a department's icon. */
+  --dept-ground: transparent;
+  --dept-mix: 16%;
+  /* The ground of an event's header. */
+  --hdr: linear-gradient(180deg, #e6eeff 0%, #ffffff 78%);
   /* Web only: a control needs a 3:1 edge on a white card (WCAG 1.4.11). The app draws fields as filled wells. */
-  --field-line: #8390ad;
+  --field-line: #8b97b2;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* Night, not grey: the same blue as the day's canvas with the light turned down. */
+/*
+ * Night: the iOS app's dark (gdg-app src/theme/tokens.ts). The ground is a neutral near-black and colour
+ * appears only where it means something. Yellow is the exception to the app's values: a yellow, gold or
+ * orange dimmed into a dark ground is brown, so here it stays bright and its ground is plain graphite.
+ */
 .dark {
-  --bg: #0b1126;
-  --surface: #1a2446;
-  --surface-2: #243159;
-  --surface-3: #31406f;
-  --ink: #f4f7ff;
-  --ink-2: #c0cae0;
-  --ink-3: #a3b1d2;
-  --line: #2f3e6c;
-  --line-strong: #4a5c92;
-  --inverse: #f4f7ff;
+  --bg: #0e1014;
+  --surface: #171a20;
+  --surface-2: #1f232b;
+  --surface-3: #2a2f39;
+  --side: #0a0c0f;
+  --side-line: #1f232b;
+  --ink: #f4f6fa;
+  --ink-2: #c2c9d4;
+  --ink-3: #9aa3b2;
+  --line: #2a2f38;
+  --line-strong: #444c5a;
+  --inverse: #f4f6fa;
   --on-inverse: #101114;
-  --blue: #8ab8ff;
-  --blue-brand: #6ea6ff;
-  --blue-soft: #1f4185;
-  --blue-ink: #b3d1ff;
-  --red: #ff8b80;
-  --red-brand: #ff6f61;
-  --red-soft: #6a2348;
-  --red-ink: #ffb8b2;
-  --yellow: #ffd24d;
-  /* Yellow on the night is gold on blue, never a dimmed yellow: that is brown. */
-  --yellow-soft: #33426f;
-  --yellow-ink: #ffdc70;
-  --green: #6fdc98;
-  --green-brand: #4fc97c;
-  --green-soft: #11554b;
-  --green-ink: #97efb6;
-  --gold: #ffd24d;
-  --silver: #b9c5dc;
+  --blue: #8ab4f8;
+  --blue-soft: #1b2a44;
+  --blue-ink: #aecbfa;
+  /* A chip can be deep blue; a whole block of it is navy again. */
+  --blue-wash: #1f232b;
+  --picked: #333945;
+  --red: #f28b82;
+  /* Towards rose: a dark red leaning to orange is brown too. */
+  --red-soft: #451c28;
+  --red-ink: #f9b4b0;
+  --yellow: #fdd663;
+  --yellow-soft: #2d323c;
+  --yellow-ink: #fdd663;
+  --green: #81c995;
+  --green-soft: #173626;
+  --green-ink: #a8dab5;
+  --gold: #fdd663;
+  --silver: #aeb7c4;
   --bronze: #ffb08e;
-  --scrim: rgba(3, 6, 16, .68);
-  --e1: inset 0 1px 0 rgba(255, 255, 255, .05), 0 2px 8px rgba(0, 0, 0, .3);
-  --e2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 16px 36px -10px rgba(0, 0, 0, .6);
-  --e3: inset 0 1px 0 rgba(255, 255, 255, .08), 0 28px 60px -12px rgba(0, 0, 0, .8);
-  --r1: #6ea6ff;
-  --r2: #a8caff;
-  --r3: #ff6f61;
-  --r4: #ffa79e;
-  --r5: #ffd24d;
-  --r6: #ffecae;
+  --scrim: rgba(0, 0, 0, .66);
+  --e1: 0 1px 2px rgba(0, 0, 0, .4);
+  --e2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
+  --e3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 56px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .06);
   --st-blue: #5c9bff;
   --st-red: #ff6455;
   --st-yellow: #ffca38;
   --st-green: #45c873;
-  --track: #42568f;
-  --ghost-a: #263c78;
+  --st-glow: 0%;
+  --track: #454d5b;
+  --rail: #3f4653;
+  --bar: #6f9be3;
+  --btn: #f4f6fa;
+  --btn-hover: #d3d9e3;
+  --btn-glow: none;
+  --glow: transparent;
+  /* Whatever colour a poster's or a department's drawing has, its ground stays graphite. */
+  --ghost: #2a2f39;
   --ghost-mix: 0%;
-  --card-light: linear-gradient(180deg, #202d55 0%, #182242 100%);
-  --btn: linear-gradient(180deg, #ffffff 0%, #dfe7fa 100%);
-  --btn-glow: inset 0 1px 0 #ffffff, 0 8px 20px -8px rgba(150, 185, 255, .45);
-  --glow-a: rgba(56, 112, 240, .42);
-  --glow-b: rgba(120, 86, 255, .2);
-  --hdr: linear-gradient(180deg, #24407f 0%, #1d2d5a 58%, #1a2446 100%);
-  --field-line: #7585b4;
+  --dept-ground: #2a2f39;
+  --dept-mix: 0%;
+  --hdr: linear-gradient(180deg, #1f232b 0%, #171a20 78%);
+  --field-line: #6f788a;
 }
 
 /*
- * A flooded card: the one thing on the page that asks for something, painted in
- * its state's colour. Everything inside reads the same tokens as anywhere else,
- * so a button or a chip needs nothing special to sit on one. Yellow carries
- * ink, the other three carry white, and both hold in either theme.
+ * A painted card: the one thing on the page that asks for something, in its
+ * state's colour. Everything inside reads the same tokens as anywhere else, so
+ * a button or a chip needs nothing special to sit on one. Yellow carries ink,
+ * the other three carry white, and both hold in either theme. The paint turns
+ * only a little from corner to corner: enough not to look printed flat.
  */
 .flood {
+  --under: transparent;
   --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, .9);
-  --ink-3: rgba(255, 255, 255, .82);
+  --ink-2: rgba(255, 255, 255, .92);
+  --ink-3: rgba(255, 255, 255, .86);
   --surface: rgba(255, 255, 255, .16);
   --surface-2: rgba(255, 255, 255, .15);
-  --surface-3: rgba(255, 255, 255, .24);
+  --surface-3: rgba(255, 255, 255, .26);
   --line: rgba(255, 255, 255, .22);
   --line-strong: rgba(255, 255, 255, .5);
   --field-line: rgba(255, 255, 255, .7);
   --inverse: #ffffff;
-  --on-inverse: #101114;
-  --btn: linear-gradient(180deg, #ffffff, #eaf0ff);
-  --btn-glow: 0 10px 22px -10px rgba(0, 0, 0, .5);
-  --track: rgba(255, 255, 255, .28);
+  --on-inverse: #14151a;
+  --btn: #ffffff;
+  --btn-hover: #e9effb;
+  --btn-glow: none;
+  --track: rgba(255, 255, 255, .3);
+  --rail: rgba(255, 255, 255, .3);
   --blue-ink: #ffffff;
   --green-ink: #ffffff;
   --red-ink: #ffffff;
   --yellow-ink: #ffffff;
   --blue-soft: rgba(255, 255, 255, .2);
+  --blue-wash: rgba(255, 255, 255, .2);
+  --picked: rgba(255, 255, 255, .2);
   --green-soft: rgba(255, 255, 255, .2);
   --red-soft: rgba(255, 255, 255, .2);
   --yellow-soft: rgba(255, 255, 255, .2);
   --blue: #ffffff;
-  --card-light: none;
   color: var(--ink);
   background: var(--flood);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(255, 255, 255, .1), var(--flood-glow);
+  box-shadow: 0 12px 26px -18px var(--flood-glow);
 }
 .flood[data-tone="blue"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #78abff 0%, transparent 60%), linear-gradient(200deg, #3576f0 0%, #1c56d2 55%, #1746b4 100%);
-  --flood-glow: 0 20px 40px -18px rgba(28, 86, 210, .7);
+  --ground: #2866e0;
+  --flood: linear-gradient(200deg, #2f71ec 0%, #1f5ad3 100%);
+  --flood-glow: rgba(28, 86, 210, .7);
 }
 .flood[data-tone="green"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #4fc97c 0%, transparent 58%), linear-gradient(200deg, #198a48 0%, #0d7038 55%, #075a37 100%);
-  --flood-glow: 0 20px 40px -18px rgba(13, 112, 56, .65);
+  --ground: #127b43;
+  --flood: linear-gradient(200deg, #16864a 0%, #0e6f3b 100%);
+  --flood-glow: rgba(13, 112, 56, .65);
 }
 .flood[data-tone="red"] {
-  --flood: radial-gradient(90% 130% at 85% -20%, #f0524a 0%, transparent 58%), linear-gradient(200deg, #e03a33 0%, #cc2436 55%, #b5174a 100%);
-  --flood-glow: 0 20px 40px -18px rgba(195, 42, 44, .65);
+  --ground: #d13134;
+  --flood: linear-gradient(200deg, #dc3a32 0%, #c52736 100%);
+  --flood-glow: rgba(195, 42, 44, .65);
 }
 .flood[data-tone="yellow"] {
-  --flood: radial-gradient(80% 120% at 85% -15%, #fff3b0 0%, transparent 62%), linear-gradient(200deg, #ffdc5c 0%, #ffc629 52%, #ffb20f 100%);
-  --flood-glow: 0 16px 30px -16px rgba(255, 176, 0, .8);
-  --ink: #101114;
+  --ground: #ffc93b;
+  --flood: linear-gradient(200deg, #ffd34f 0%, #ffbe27 100%);
+  --flood-glow: rgba(214, 146, 0, .7);
+  --ink: #14151a;
   --ink-2: #2c2a22;
   --ink-3: #35322a;
   --surface: rgba(255, 255, 255, .62);
   --surface-2: rgba(255, 255, 255, .48);
-  --surface-3: rgba(255, 255, 255, .7);
+  --surface-3: rgba(255, 255, 255, .74);
   --line: rgba(16, 17, 20, .13);
-  --line-strong: rgba(16, 17, 20, .55);
+  --line-strong: rgba(16, 17, 20, .5);
   --field-line: rgba(16, 17, 20, .6);
-  --inverse: #101114;
+  --inverse: #14151a;
   --on-inverse: #ffffff;
-  --btn: linear-gradient(180deg, #343947 0%, #101114 70%);
-  --btn-glow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 20px -10px rgba(110, 60, 0, .6);
+  --btn: #14151a;
+  --btn-hover: #2f323d;
   --track: rgba(16, 17, 20, .16);
-  --blue: #101114;
+  --rail: rgba(16, 17, 20, .16);
+  --blue: #14151a;
   --blue-ink: #0d3f94;
   --green-ink: #07522a;
   --red-ink: #8c0f0a;
-  --yellow-ink: #101114;
+  --yellow-ink: #14151a;
   --blue-soft: rgba(255, 255, 255, .55);
+  --blue-wash: rgba(255, 255, 255, .55);
+  --picked: rgba(255, 255, 255, .55);
   --green-soft: rgba(255, 255, 255, .55);
   --red-soft: rgba(255, 255, 255, .55);
   --yellow-soft: rgba(255, 255, 255, .55);
+  --pill: #ffffff;
 }
-.dark .flood[data-tone="yellow"] {
-  --flood-glow: 0 0 0 1px rgba(255, 220, 112, .25), 0 18px 40px -20px rgba(0, 0, 0, .8);
+/* At night the paint is a shade deeper, so white text holds 4.5:1 on it, and a coloured shadow would be a glow. */
+.dark .flood {
+  box-shadow: none;
+}
+.dark .flood:not([data-tone="yellow"]) {
+  --surface: rgba(0, 0, 0, .18);
+}
+.dark .flood[data-tone="blue"] {
+  --ground: #2459c6;
+  --flood: linear-gradient(200deg, #2a62d4 0%, #1d4fb8 100%);
+}
+.dark .flood[data-tone="green"] {
+  --ground: #10693a;
+  --flood: linear-gradient(200deg, #137541 0%, #0c5d32 100%);
+}
+.dark .flood[data-tone="red"] {
+  --ground: #b9292f;
+  --flood: linear-gradient(200deg, #c6302d 0%, #ab2231 100%);
+}
+/* A painted row's line is drawn in the row's own ink: its colour is already the ground. */
+.flood .row-line {
+  --st-blue: var(--ink);
+  --st-red: var(--ink);
+  --st-yellow: var(--ink);
+  --st-green: var(--ink);
+  --track: color-mix(in srgb, var(--ink) 26%, var(--ground));
 }
 
-/* An event's header is lit from the stop the event is at (--at, set where the ribbon is drawn). */
+/*
+ * An event's header: a little of its poster's colour (--tint), falling from the top,
+ * and brightest behind the step the event is at (--at, set where the line is drawn).
+ * At night it is plain graphite: on a dark ground a blue poster's tint is navy and a warm one's is brown.
+ */
 .event-sky {
-  background:
-    radial-gradient(420px 260px at var(--at, 80%) 78%, color-mix(in srgb, var(--sky, var(--st-blue)) 34%, transparent) 0%, transparent 100%),
-    var(--hdr);
-}
-.event-sky[data-tone="yellow"] {
-  /* Yellow over blue is beige: its light stays close and clean, and the blue ends before it. */
-  background:
-    radial-gradient(250px 150px at var(--at, 80%) 74%, #ffe27a 0%, rgba(255, 236, 170, .55) 45%, transparent 100%),
-    linear-gradient(180deg, #dce8ff 0%, #ffffff 46%);
-}
-.event-sky[data-tone="red"] {
-  --sky: var(--st-red);
-}
-.event-sky[data-tone="green"] {
-  --sky: var(--st-green);
-}
-/* Yellow light on navy goes brown, and red goes maroon, so at night both are lit blue and only the loop carries the colour. */
-.dark .event-sky:is([data-tone="yellow"], [data-tone="red"]) {
-  --sky: var(--st-blue);
+  background-image:
+    radial-gradient(440px 260px at var(--at, 80% 76%), color-mix(in oklab, var(--tint, var(--st-blue)) 26%, transparent) 0%, transparent 100%),
+    linear-gradient(180deg, color-mix(in oklab, var(--tint, var(--st-blue)) 15%, var(--surface)) 0%, var(--surface) 78%);
 }
 .dark .event-sky {
-  background:
-    radial-gradient(420px 260px at var(--at, 80%) 78%, color-mix(in srgb, var(--sky, var(--st-blue)) 26%, transparent) 0%, transparent 100%),
-    var(--hdr);
+  background-image: var(--hdr);
 }
 
+.bg-card {
+  --under: var(--surface);
+}
 /* shadcn's variables, on top of the palette. */
 :root,
 .dark,
 .flood {
   --font-ui: "Google Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-ui);
-  --radius: 12px;
+  --radius: 14px;
 
   --background: var(--bg);
   --foreground: var(--ink);
@@ -390,17 +437,46 @@
   --chart-3: var(--yellow);
   --chart-4: var(--red);
   --chart-5: var(--ink-3);
-  --sidebar: var(--surface);
+  --sidebar: var(--side);
   --sidebar-foreground: var(--ink-2);
   --sidebar-primary: var(--inverse);
   --sidebar-primary-foreground: var(--on-inverse);
-  --sidebar-accent: var(--surface-2);
+  --sidebar-accent: var(--surface);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--line);
+  --sidebar-border: var(--side-line);
   --sidebar-ring: var(--blue);
 
   --shadow-lift: var(--e2);
   --shadow-float: var(--e3);
+}
+
+/* The dots under a final ي hang low: a cut line has to leave room for them, or the ي reads as ى.
+   A clamped block can't take padding (the next line would show in it), so it gets taller lines. */
+.truncate {
+  padding-bottom: .3em;
+  margin-bottom: -.3em;
+}
+[class*="line-clamp-"] {
+  line-height: 1.6;
+}
+
+/* A cut line that holds one name. The name reads in its own direction and lines up with the page, so an
+   English name on an Arabic page loses its end to the dots, not its beginning. */
+@utility cut-name {
+  unicode-bidi: plaintext;
+  text-align: left;
+  [dir="rtl"] & {
+    text-align: right;
+  }
+  & bdi,
+  & [dir="auto"] {
+    unicode-bidi: normal;
+  }
+  /* A clamp's dots hang past the line's end: leave them room, or they get cut off. */
+  &[class*="line-clamp-"] {
+    margin-inline: -.6em;
+    padding-inline: .6em;
+  }
 }
 
 /* "Opens elsewhere" points away from the text, so it turns with the direction. */
@@ -418,15 +494,28 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Browsers keep a fieldset as wide as its widest content, which pushes a phone sideways. */
+  fieldset {
+    min-width: 0;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* What is scrolled to, or reached with Tab, stops clear of the top bar and of a bar at the bottom. */
+    scroll-padding-block: 5.5rem 6.5rem;
   }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-ui);
     line-height: 1.65;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Anything that answers a click says so before it. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input, button, select),
+  summary {
+    cursor: pointer;
   }
   /* No 300ms double-tap-zoom wait on anything tappable. */
   a,
@@ -437,21 +526,18 @@
   summary {
     touch-action: manipulation;
   }
-  /* The canvas is lit, softly, from its corners. */
+  /* The canvas is lit, softly, from above. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(900px 520px at 100% -8%, var(--glow-a), transparent 70%),
-      radial-gradient(760px 420px at 0% -10%, var(--glow-b), transparent 70%),
-      radial-gradient(900px 480px at 100% 112%, var(--glow-b), transparent 70%);
+    background: radial-gradient(1100px 420px at 50% -12%, var(--glow), transparent 72%);
   }
   ::selection {
-    background-color: var(--yellow-soft);
-    color: var(--foreground);
+    background-color: #ffd766;
+    color: #14151a;
   }
   :focus-visible {
     outline-color: var(--ring);
@@ -537,15 +623,8 @@
   }
 }
 
-/* Raised regions share spacing so forms, settings and lists read consistently. */
-@utility panel {
-  @apply bg-card [background-image:var(--card-light)] ring-line rounded-xl p-4 shadow-[var(--e1)] ring-1;
-  @media (width >= 40rem) {
-    padding: 1.5rem;
-  }
-}
-
-/* The ribbon draws itself once when a page opens, up to where the event is. */
+/* A line draws itself once when it first shows: the loop on a painted card, the
+   event's line, the bars that compare. Each path carries pathLength={1}. */
 @keyframes ribbon-draw {
   from {
     stroke-dashoffset: 1;
@@ -556,6 +635,21 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: ribbon-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
     animation-delay: var(--delay, 0ms);
+  }
+}
+/* A bar that compares grows to its length once, from where the reading starts. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility animate-bar {
+  transform-origin: left;
+  &:where([dir="rtl"] *) {
+    transform-origin: right;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bar-grow 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
   }
 }
 /* The coin answers a tap on the points stepper. */
@@ -570,23 +664,35 @@
   }
 }
 
-/* The top bar has no edge: what scrolls under it blurs and fades out. */
-@utility top-fade {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
-    backdrop-filter: blur(18px);
-    mask-image: linear-gradient(#000 60%, transparent);
-  }
-}
-
 /* A page's own sticky action bar takes the tab bar's place on phones. */
 @media (width < 48rem) {
   body:has([data-action-bar]) [data-tab-bar] {
     display: none;
+  }
+}
+
+/* A control drawn smaller than a finger keeps its size and takes taps from 44px around it. */
+@utility tap-area {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}
+
+/* A month is taller than the room above or below its field on a phone, so it sits at the bottom edge there. */
+@media (width < 40rem) {
+  [data-radix-popper-content-wrapper]:has(> [data-slot="popover-content"] [data-slot="calendar"]) {
+    top: auto !important;
+    bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
   }
 }

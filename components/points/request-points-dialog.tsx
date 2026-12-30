@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Loader2, User } from "lucide-react";
+import { Building2, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { ReasonPicker } from "@/components/points/reason-picker";
 import { RecipientPicker, type RecipientOption } from "@/components/points/recipient-picker";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { useCreatePointRequest } from "@/hooks/use-point-requests";
 import { errorMessage } from "@/lib/api/errors";
 import type { ActionWithUsage, Department, Member } from "@/lib/api-types";
@@ -178,29 +180,17 @@ export function RequestPointsDialog({
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           <div className="space-y-2">
-            <Label>{t("dialog.recipientType")}</Label>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("dialog.recipientType")}>
-              <Button
-                type="button"
-                variant={form.recipient_type === "member" ? "default" : "outline"}
-                disabled={isSaving || !canViewMembers}
-                onClick={() => handleRecipientTypeChange("member")}
-                aria-pressed={form.recipient_type === "member"}
-              >
-                <User />
-                {t("recipientTypes.member")}
-              </Button>
-              <Button
-                type="button"
-                variant={form.recipient_type === "department" ? "default" : "outline"}
-                disabled={isSaving}
-                onClick={() => handleRecipientTypeChange("department")}
-                aria-pressed={form.recipient_type === "department"}
-              >
-                <Building2 />
-                {t("recipientTypes.department")}
-              </Button>
-            </div>
+            <span className="text-[14px] leading-relaxed font-bold">{t("dialog.recipientType")}</span>
+            <Toggle
+              label={t("dialog.recipientType")}
+              value={form.recipient_type}
+              onValueChange={handleRecipientTypeChange}
+              options={[
+                { value: "member", label: t("recipientTypes.member"), icon: User, disabled: !canViewMembers },
+                { value: "department", label: t("recipientTypes.department"), icon: Building2 },
+              ]}
+              disabled={isSaving}
+            />
             {!canViewMembers ? (
               <p className="text-ink-2 text-xs">{t("dialog.membersPermissionHint")}</p>
             ) : null}
@@ -317,13 +307,11 @@ export function RequestPointsDialog({
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               id="pr-public"
               checked={form.is_public}
-              onChange={(e) => setForm((prev) => ({ ...prev, is_public: e.target.checked }))}
+              onCheckedChange={(checked) => setForm((prev) => ({ ...prev, is_public: checked === true }))}
               disabled={isSaving}
-              className="size-5 accent-[var(--foreground)]"
             />
             <label htmlFor="pr-public" className="text-sm font-medium">
               {t("dialog.isPublic")}
@@ -334,15 +322,8 @@ export function RequestPointsDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  <Loader2 className="animate-spin" />
-                  {t("dialog.submitting")}
-                </>
-              ) : (
-                t("dialog.submit")
-              )}
+            <Button loading={isSaving} type="submit" disabled={isSaving}>
+              {isSaving ? t("dialog.submitting") : t("dialog.submit")}
             </Button>
           </DialogFooter>
         </form>

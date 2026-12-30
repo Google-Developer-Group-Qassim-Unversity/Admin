@@ -13,6 +13,11 @@ import type {
 } from "@/lib/permissions-types";
 import type {
   AcceptanceBlastResponse,
+  AdminProject,
+  AdminProjectList,
+  ProjectEventRow,
+  ProjectStats,
+  ProjectStatus,
   Action,
   ActionsResponse,
   ActionWithUsage,
@@ -27,6 +32,7 @@ import type {
   CustomEmailTestResponse,
   EmailDashboardStats,
   EmailJobModel,
+  ExpiryReminder,
   GoogleFormSchema,
   ManualCertificateRequest,
   ManualCertificateResponse,
@@ -595,8 +601,8 @@ export function createApi(request: Requester) {
       request.json<{ count: number }>(`/pipeline/notifications/${id}/read`, { method: "POST" }),
     readAllNotifications: (scope: NotificationScope = "mine") =>
       request.json<{ count: number }>("/pipeline/notifications/read-all", { method: "POST", query: { scope } }),
-    overlaps: (from: string, to: string, ignore?: string) =>
-      request.json<PipelineOverlaps>("/pipeline/overlaps", { query: { from, to, ignore } }),
+    overlaps: (dates: string[], ignore?: string) =>
+      request.json<PipelineOverlaps>("/pipeline/overlaps", { query: { dates, ignore } }),
   };
 
   const pipelineRequests = {
@@ -619,13 +625,13 @@ export function createApi(request: Requester) {
     get: (id: string) => request.json<EventRequestDetail>(`/pipeline/requests/${id}`),
     qr: (id: string, format: "png" | "svg" = "png") =>
       request.blob(`/pipeline/requests/${id}/qr`, { query: { format } }),
-    book: (departmentId: number, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
+    book: (departmentId: number, dates: string[], bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>("/pipeline/requests", {
-        method: "POST", body: { department_id: departmentId, start_date: startDate, end_date: endDate, bumps },
+        method: "POST", body: { department_id: departmentId, dates, bumps },
       }),
-    redate: (id: string, startDate: string, endDate: string, bumps: Record<string, BumpOutcome> = {}) =>
+    redate: (id: string, dates: string[], bumps: Record<string, BumpOutcome> = {}) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/dates`, {
-        method: "PUT", body: { start_date: startDate, end_date: endDate, bumps },
+        method: "PUT", body: { dates, bumps },
       }),
     updateDetails: (id: string, body: UpdateDetailsInput) =>
       request.json<EventRequestDetail>(`/pipeline/requests/${id}/details`, { method: "PUT", body }),
@@ -776,6 +782,11 @@ export function createApi(request: Requester) {
     resetLeaderboard: () => request.json<CacheResetResponse>("/cache/reset", { method: "POST" }),
   };
 
+  const expiryReminder = {
+    get: () => request.json<ExpiryReminder>("/expiry-reminder"),
+    set: (enabled: boolean) => request.json<ExpiryReminder>("/expiry-reminder", { method: "PUT", body: { enabled } }),
+  };
+
   const points = {
     monthly: (params?: { semester?: number; month?: string; top?: number }) =>
       request.json<MonthlyBestResponse>("/points/monthly", {
@@ -806,6 +817,26 @@ export function createApi(request: Requester) {
       request.json<{ message: string }>(`/magazines/${id}`, { method: "DELETE" }),
   };
 
+  const projects = {
+    list: (query: { status?: ProjectStatus; hidden?: boolean; event_id?: number; search?: string; page?: number; page_size?: number }) =>
+      request.json<AdminProjectList>("/projects/admin", { query }),
+    get: (id: string) => request.json<AdminProject>(`/projects/admin/${id}`),
+    stats: () => request.json<ProjectStats>("/projects/admin/stats"),
+    events: (search?: string) => request.json<ProjectEventRow[]>("/projects/admin/events", { query: { search } }),
+    setIntake: (eventId: number, accepts_projects: boolean) =>
+      request.json<{ message: string }>(`/projects/admin/events/${eventId}`, { method: "PUT", body: { accepts_projects } }),
+    /** `version` is the one that was read: the backend refuses when the owner saved since. */
+    approve: (id: string, version: number) =>
+      request.json<AdminProject>(`/projects/admin/${id}/approve`, { method: "POST", body: { version } }),
+    reject: (id: string, version: number, reason: string) =>
+      request.json<AdminProject>(`/projects/admin/${id}/reject`, { method: "POST", body: { version, reason } }),
+    setHidden: (id: string, hidden: boolean) =>
+      request.json<AdminProject>(`/projects/admin/${id}/hidden`, { method: "PUT", body: { hidden } }),
+    setFeatured: (id: string, featured: boolean) =>
+      request.json<AdminProject>(`/projects/admin/${id}/featured`, { method: "PUT", body: { featured } }),
+    remove: (id: string) => request.json<{ message: string }>(`/projects/admin/${id}`, { method: "DELETE" }),
+  };
+
   const pointRequests = {
     list: (params?: { status?: PointRequestStatus; semester?: number; mine?: boolean }) =>
       request.json<PointRequest[]>("/point-requests", {
@@ -833,8 +864,8 @@ export function createApi(request: Requester) {
   };
 
   return {
-    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, pointRequests, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache,
+    submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, projects, pointRequests, departments, forms, members, clubStructure,
+    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache, expiryReminder,
   };
 }
 

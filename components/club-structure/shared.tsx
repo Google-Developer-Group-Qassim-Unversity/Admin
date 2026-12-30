@@ -1,15 +1,15 @@
 "use client";
 
-import { Building2, Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ClubDepartment, ClubRole, ClubRoleKey } from "@/lib/club-structure-types";
 import { cn } from "@/lib/utils";
-import { memberInitials } from "@/components/member-details";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
 import { useClubError } from "@/components/club-structure/use-club-error";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { clubStructureKeys, useRefreshClubStructure } from "@/hooks/use-club-structure";
@@ -25,14 +25,6 @@ export const DEPARTMENT_COLORS = [
   "#06b6d4",
   "#14b8a6",
 ];
-export function DepartmentPlusIcon({ className }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative inline-flex size-4 shrink-0", className)}>
-      <Building2 className="size-full" />
-      <Plus className="absolute -bottom-1 -end-1 size-2.5 rounded-sm bg-inherit" strokeWidth={3} />
-    </span>
-  );
-}
 
 type NamedDepartment = Pick<ClubDepartment, "name" | "ar_name"> & {
   semester_name?: string | null;
@@ -74,7 +66,7 @@ export function DepartmentIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_16%,transparent)]",
+        "grid shrink-0 place-items-center text-[color-mix(in_srgb,var(--dept)_78%,var(--ink))] bg-[color-mix(in_srgb,var(--dept)_var(--dept-mix),var(--dept-ground))]",
         size === "sm" && "size-9 rounded-[12px] [&_svg]:size-4",
         size === "md" && "size-10 rounded-[14px] [&_svg]:size-[18px]",
         size === "lg" && "size-14 rounded-[16px] [&_svg]:size-6",
@@ -86,33 +78,16 @@ export function DepartmentIcon({
   );
 }
 
-/** A member's initials in a circle. */
-export function MemberAvatar({ name, small = false, className }: { name: string; small?: boolean; className?: string }) {
-  const initials = memberInitials(name);
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "bg-surface-2 text-ink-2 flex shrink-0 items-center justify-center rounded-full font-bold",
-        small ? "size-6 text-[10px]" : "size-9 text-xs",
-        className,
-      )}
-    >
-      {initials}
-    </span>
-  );
-}
-
 export function DepartmentTypeBadge({ type }: Pick<ClubDepartment, "type">) {
   const t = useTranslations("clubStructure");
   // Type is information, not state: specialised is informational blue,
   // administrative stays neutral.
-  return <Badge variant={type === "administrative" ? "secondary" : "blue"}>{t(`types.${type}`)}</Badge>;
+  return <Chip tone={type === "administrative" ? "neutral" : "blue"}>{t(`types.${type}`)}</Chip>;
 }
 
 /** Officer seats are ranks, not states: ink for the leader, an outline for a VP. */
 export function RoleBadge({ role, label }: { role: ClubRoleKey; label: string }) {
-  return <Badge variant={role === "leader" ? "default" : role === "vp" ? "outline" : "secondary"}>{label}</Badge>;
+  return <Chip tone={role === "leader" ? "ink" : role === "vp" ? "outline" : "neutral"}>{label}</Chip>;
 }
 
 export function QueryError({ error, retry, stale = false }: { error: Error; retry: () => void; stale?: boolean }) {
@@ -160,15 +135,14 @@ export function ClubRefresh() {
   const saving = useIsMutating({ mutationKey: clubStructureKeys.all }) > 0;
   const refresh = useRefreshClubStructure();
   return (
-    <Button
+    <IconButton
+      label={t(fetching ? "refreshing" : "refresh")}
       variant="outline"
-      size="icon"
-      aria-label={t(fetching ? "refreshing" : "refresh")}
       disabled={fetching || saving}
       onClick={() => void refresh()}
     >
       <RefreshCw aria-hidden="true" className={cn("size-4", fetching && "animate-spin motion-reduce:animate-none")} />
       <span role="status" className="sr-only">{t(fetching ? "refreshing" : "refresh")}</span>
-    </Button>
+    </IconButton>
   );
 }

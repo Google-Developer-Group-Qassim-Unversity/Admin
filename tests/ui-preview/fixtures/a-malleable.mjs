@@ -19,7 +19,8 @@ const SAMPLE_CHANGE = {
   action: "reopen",
   changes: [
     { field: "start_date", from: iso(14), to: iso(17) },
-    { field: "end_date", from: iso(15), to: iso(18) },
+    { field: "end_date", from: iso(15), to: iso(19) },
+    { field: "dates", from: [iso(14), iso(15)], to: [iso(17), iso(19)] },
     { field: "venue", from: "التيك فالي (60)", to: "مسرح شطر الطلاب (180)" },
   ],
 };
@@ -54,6 +55,7 @@ function buildR20() {
       deliverable: {
         start_date: start,
         end_date: end,
+        dates: [start, end],
         day_modes: { [start]: "on_site", [end]: "on_site" },
         daily_start_time: "18:00:00",
         daily_end_time: "20:00:00",
@@ -94,6 +96,7 @@ function buildR20() {
     title: "ورشة بناء واجهات Next.js",
     start_date: start,
     end_date: end,
+    dates: [start, end],
     details: {
       ...d.details,
       title: "ورشة بناء واجهات Next.js",
@@ -153,13 +156,15 @@ function buildR21(as) {
         ...base.tasks[1].deliverable,
         start_date: start,
         end_date: end,
+        dates: [start, end],
         day_modes: { [start]: "on_site", [end]: "on_site" },
         venue: "مسرح شطر الطلاب (180)",
       },
     },
     {
       ...base.tasks[2],
-      status: "open",
+      // Media waits for the poster and the place.
+      status: "brief",
       last_change: { ...SAMPLE_CHANGE, action: "notify" },
     },
   ];
@@ -169,6 +174,7 @@ function buildR21(as) {
     stage: "in_review",
     start_date: start,
     end_date: end,
+    dates: [start, end],
     details: {
       ...base.details,
       day_modes: { [start]: "on_site", [end]: "on_site" },

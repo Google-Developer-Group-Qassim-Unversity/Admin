@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
 import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Autosave for a draft request's three forms (event details, Design brief,
@@ -189,7 +190,7 @@ export function DraftSaveStatus() {
   if (state === "saving" || state === "dirty") {
     return (
       <span className="text-ink-2 flex items-center gap-1.5 text-xs font-medium">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        <Spinner className="size-3.5" />
         {t("saving")}
       </span>
     );

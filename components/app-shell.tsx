@@ -10,6 +10,7 @@ import {
   CalendarPlus,
   CalendarRange,
   ChevronRight,
+  FolderHeart,
   KeyRound,
   House,
   LifeBuoy,
@@ -31,12 +32,13 @@ import { AuthButton } from "@/components/auth-button";
 import { GdgLogo } from "@/components/brand-mark";
 import { IdentityBadge } from "@/components/identity-badge";
 import { Count } from "@/components/gdg";
-import { TitleSlotContext } from "@/components/page-title";
 import { CommandPalette } from "@/components/command-palette";
 import { LanguageSegmented, LanguageToggle } from "@/components/language-toggle";
 import { NotificationBell } from "@/components/pipeline/notification-bell";
 import { ThemeSegmented, ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { FOCUS } from "@/components/ui/styles";
 import {
   Sheet,
   SheetContent,
@@ -49,6 +51,7 @@ import { AccessDenied } from "@/components/ui/access-denied";
 import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import { useInbox, usePipelineOverview } from "@/hooks/use-pipeline";
+import { useWaitingProjects } from "@/hooks/use-projects";
 import type { Perm } from "@/lib/access";
 import { isAbandoned, journeyOfRequest } from "@/lib/journey";
 import type { PipelineTeam } from "@/lib/pipeline-types";
@@ -67,6 +70,8 @@ type NavItem = {
   team?: PipelineTeam;
   /** Any one of these, where the page itself also opens for others. */
   needs?: Perm[];
+  /** Whoever has this one gets there another way: the booking button is above the menu. */
+  unless?: Perm;
 };
 type NavGroup = { key: string; items: NavItem[] };
 
@@ -84,7 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/pipeline/logistics", key: "tasks.logistics", icon: Truck, team: "logistics" },
       { href: "/pipeline/media", key: "tasks.media", icon: Megaphone, team: "media" },
       { href: "/events", key: "events", icon: CalendarDays },
-      { href: "/pipeline", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"] },
+      { href: "/pipeline", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"], unless: "pipeline.request" },
     ],
   },
   {
@@ -99,6 +104,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "engage",
     items: [
       { href: "/points", key: "points", icon: Trophy },
+      { href: "/projects", key: "projects", icon: FolderHeart },
       { href: "/points/manage", key: "managePoints", icon: ListOrdered, tabOf: "/points" },
       { href: "/manage-emails", key: "emails", icon: Mail },
       { href: "/magazines", key: "magazines", icon: BookOpen },
@@ -122,7 +128,7 @@ export function useNavGroups(): NavGroup[] {
       NAV_GROUPS.map((g) => ({
         ...g,
         items: g.items.filter(
-          (i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (!i.needs || i.needs.some((perm) => can(perm))),
+          (i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (!i.needs || i.needs.some((perm) => can(perm))) && !(i.unless && can(i.unless)),
         ),
       })).filter((g) => g.items.length > 0),
     // canOpen and can change identity every render; access is what they read.
@@ -172,11 +178,11 @@ function NavLinks() {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-[16px] px-1.5 text-[16px] transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                  active ? "bg-card text-foreground font-extrabold shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground hover:bg-surface-3/60 font-bold",
+                  "focus-visible:outline-ring flex min-h-11 items-center gap-2 rounded-lg px-1.5 text-[16px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  active ? "bg-sidebar-accent text-foreground font-bold shadow-[var(--e1)]" : "text-ink-2 hover:text-foreground hover:bg-surface-3 font-medium",
                 )}
               >
-                <span className={cn("grid h-[30px] w-11 shrink-0 place-items-center rounded-full", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+                <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center rounded-full", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
                   <Icon className="size-[19px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{t(item.key)}</span>
@@ -192,16 +198,18 @@ function NavLinks() {
 
 /**
  * What waits on the signed-in person, by the menu entry that shows it: each of
- * their teams' open tasks, and their own departments' requests. A super admin
- * counts only their own: other teams' lists are not their chores.
+ * their teams' open tasks, their own departments' requests, and the projects
+ * they review. A super admin counts only their own tasks and requests: other
+ * teams' lists are not their chores.
  */
 function useWaiting(): Record<string, number> {
   const { reader, role, pipeline } = useReader();
   const inbox = useInbox(pipeline && role.ownTeams.length > 0);
   const overview = usePipelineOverview(pipeline);
+  const projects = useWaitingProjects();
   const [now] = React.useState(() => Date.now());
   return React.useMemo(() => {
-    const out: Record<string, number> = {};
+    const out: Record<string, number> = { "/projects": projects };
     for (const item of inbox.data ?? []) {
       if (item.status === "open" && role.ownsTeam(item.team)) out[`/pipeline/${item.team}`] = (out[`/pipeline/${item.team}`] ?? 0) + 1;
     }
@@ -209,37 +217,41 @@ function useWaiting(): Record<string, number> {
       (r) => !isAbandoned(r, now) && reader.ownsDepartment(r.department.id) && journeyOfRequest(r, { ...reader, ownsTeam: () => false }, now)?.action,
     ).length;
     return out;
-  }, [inbox.data, overview.data, reader, role, now]);
+  }, [inbox.data, overview.data, projects, reader, role, now]);
 }
 
-/** What starts every event: the booking calendar, in booking mode. */
-const BOOK_HREF = "/pipeline?book=1";
+/** What starts every event: the booking calendar. */
+const BOOK_HREF = "/pipeline";
 
-function BrandBlock({ size = "md" }: { size?: "md" | "lg" }) {
+const BRAND_LINK =
+  "hover:bg-surface-3 focus-visible:outline-ring rounded-lg transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2";
+
+/** The logo and the club's name: one link home. */
+function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigate?: () => void }) {
   const t = useTranslations("nav");
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <Link href="/" onClick={onNavigate} aria-label={t("goHome")} className={cn(BRAND_LINK, "flex w-fit max-w-full min-w-0 items-center gap-3 px-2 py-1.5 text-start")}>
       <GdgLogo height={size === "lg" ? 26 : 22} priority />
-      <div className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-col">
         <span className="truncate text-lg leading-[22px] font-extrabold">{t("brand")}</span>
         <span className="text-ink-3 truncate text-[13px] leading-4 font-medium">{t("consoleLabel")}</span>
-      </div>
-    </div>
+      </span>
+    </Link>
   );
 }
 
 function Sidebar() {
+  const pathname = usePathname();
   const t = useTranslations("nav");
   const { can } = useAccess();
 
   return (
-    <aside className="border-line/70 sticky top-0 z-[41] hidden h-svh w-[256px] shrink-0 flex-col gap-5 self-start border-e px-4 pt-6 pb-4 lg:flex">
-      <div className="px-2">
-        <BrandBlock size="lg" />
-      </div>
+    <aside className="bg-sidebar border-sidebar-border z-[41] w-[256px] shrink-0 border-e max-lg:hidden">
+      <div className="sticky top-0 flex h-svh flex-col gap-5 px-4 pt-6 pb-4">
+      <BrandBlock size="lg" />
       {can("pipeline.request") ? (
         <Button asChild size="lg" className="w-full">
-          <Link href={BOOK_HREF} prefetch>
+          <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined}>
             <CalendarPlus />
             {t("book")}
           </Link>
@@ -248,6 +260,7 @@ function Sidebar() {
       <nav aria-label={t("menu")} className="no-scrollbar -mx-2 flex-1 overflow-y-auto px-2 pb-3">
         <NavLinks />
       </nav>
+      </div>
     </aside>
   );
 }
@@ -282,7 +295,7 @@ function useMobileNav(slots: number) {
 function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; label: string; active: boolean; count?: number }) {
   return (
     <>
-      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+      <span className={cn("relative grid h-[30px] w-11 place-items-center rounded-full transition-colors", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
         <Icon className="size-5" strokeWidth={2.1} />
         {count > 0 ? (
           <Count tone="yellow" className="ring-card absolute -top-1 -end-0.5 h-[18px] min-w-[18px] px-1 ring-2">
@@ -296,7 +309,7 @@ function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; l
 }
 
 const TAB_CLASS =
-  "flex h-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-2xl outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring active:opacity-70";
+  "flex h-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-2xl select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring active:opacity-70";
 
 function BottomNav() {
   const t = useTranslations("nav");
@@ -331,15 +344,15 @@ function BottomNav() {
     <nav
       aria-label={t("menu")}
       data-tab-bar=""
-      className="bg-card/90 border-line fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-4xl border px-1.5 shadow-[var(--e3)] backdrop-blur-xl lg:hidden"
+      className="bg-card border-line fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-4xl border px-1.5 shadow-[var(--shadow-float)] lg:hidden"
     >
       <ul className="grid h-[70px] auto-cols-fr grid-flow-col">
         {canBook ? (
           <>
             {tabs.slice(0, 2)}
             <li className="min-w-0">
-              <Link href={BOOK_HREF} prefetch className={TAB_CLASS}>
-                <TabLink icon={CalendarPlus} label={t("bookShort")} active={false} />
+              <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined} className={TAB_CLASS}>
+                <TabLink icon={CalendarPlus} label={t("bookShort")} active={pathname === BOOK_HREF} />
               </Link>
             </li>
             {tabs.slice(2)}
@@ -371,13 +384,11 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
   return (
     <SheetContent
       side="bottom"
-      closeLabel={tc("actions.close")}
       className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-4xl border-t-0 p-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      <SheetHeader className="px-5 pt-3 pb-4">
-        <SheetTitle>
-          <BrandBlock />
-        </SheetTitle>
+      <SheetHeader className="px-3 pt-3 pb-4">
+        <SheetTitle className="sr-only">{t("more")}</SheetTitle>
+        <BrandBlock onNavigate={onNavigate} />
         <SheetDescription className="sr-only">{t("more")}</SheetDescription>
       </SheetHeader>
 
@@ -395,10 +406,10 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "active:bg-surface-2 flex min-h-13 items-center gap-2 rounded-2xl px-1.5 text-[15px] transition-colors",
-                    active ? "bg-surface-2 text-foreground font-extrabold" : "text-ink-2 font-bold",
+                    active ? "bg-surface-2 text-foreground font-bold" : "text-ink-2 font-bold",
                   )}
                 >
-                  <span className={cn("grid h-[30px] w-11 shrink-0 place-items-center rounded-full", active ? "text-pill-ink [background:var(--pill)] shadow-[var(--pill-glow)]" : "text-ink-3")}>
+                  <span className={cn("grid h-[30px] w-10 shrink-0 place-items-center rounded-full", active ? "bg-(--pill) text-pill-ink" : "text-ink-3")}>
                     <Icon className="size-[19px]" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">{t(item.key)}</span>
@@ -424,44 +435,33 @@ function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
   );
 }
 
-function Topbar({ onOpenSearch, titleRef }: { onOpenSearch: () => void; titleRef: React.Ref<HTMLDivElement> }) {
+/** Only what is the same on every page. A page's title and its actions are on the page. */
+function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
   const t = useTranslations("nav");
-  const pathname = usePathname();
-
-  const current = activeNavItem(pathname);
 
   return (
-    <header className="top-fade sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-20 lg:ps-7 lg:pe-7">
-        <Link href="/" className="-ms-1 flex shrink-0 rounded-lg p-1 lg:hidden" aria-label={t("brand")}>
+    <header className="bg-background sticky top-0 z-40 shrink-0 pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex h-15 w-full max-w-[1480px] items-center gap-1 ps-4 pe-2 sm:px-6 lg:h-18 lg:px-7">
+        <Link href="/" className={cn(BRAND_LINK, "grid h-11 min-w-11 shrink-0 place-items-center lg:hidden")} aria-label={t("goHome")}>
           <GdgLogo height={24} priority />
         </Link>
-
-        {/* Filled by the page's `PageTitle`. Until then, the section's name. */}
-        <div ref={titleRef} className="peer min-w-0 flex-1 empty:hidden max-lg:not-has-[a:only-child]:hidden" />
-        <span className="min-w-0 flex-1 truncate text-[25px] font-extrabold peer-[:not(:empty)]:hidden max-lg:hidden">
-          {current ? t(current.key) : t("brand")}
-        </span>
-        <span className="flex-1 lg:hidden" aria-hidden="true" />
 
         <button
           type="button"
           onClick={onOpenSearch}
-          className="bg-card border-line text-ink-3 hover:border-line-strong border shadow-[var(--e1)] focus-visible:outline-ring me-1.5 hidden h-10 w-52 shrink-0 items-center gap-2 rounded-lg px-3.5 text-start text-[15px] font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 xl:flex"
+          className={cn(FOCUS, "bg-card border-line text-ink-3 hover:border-line-strong hover:text-ink-2 hidden h-11 w-full max-w-[360px] cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-start text-[15px] font-medium transition-colors md:flex")}
         >
-          <Search className="size-[17px] shrink-0" />
-          <span className="flex-1 truncate">{t("searchShort")}</span>
-          <kbd dir="ltr" className="font-sans text-xs font-medium">
+          <Search className="size-[18px] shrink-0" aria-hidden="true" />
+          <span className="flex-1 truncate">{t("searchPlaceholder")}</span>
+          <kbd dir="ltr" aria-hidden="true" className="bg-surface-2 text-ink-2 rounded-sm px-1.5 py-0.5 font-sans text-xs leading-4 font-medium">
             ⌘K
           </kbd>
-          <span className="sr-only">{t("searchPlaceholder")}</span>
         </button>
+        <span className="flex-1" aria-hidden="true" />
 
-        {/* Until the bar is wide enough, search is a button so the title keeps its room. */}
-        <Button variant="ghost" size="icon" className="xl:hidden" onClick={onOpenSearch}>
+        <IconButton label={t("searchPlaceholder")} className="md:hidden" onClick={onOpenSearch}>
           <Search className="size-5" />
-          <span className="sr-only">{t("searchPlaceholder")}</span>
-        </Button>
+        </IconButton>
         <div className="hidden items-center gap-1 md:flex">
           <LanguageToggle />
           <ThemeToggle />
@@ -494,7 +494,6 @@ function PageAccess({ pathname, children }: { pathname: string; children: React.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = React.useState(false);
-  const [titleSlot, setTitleSlot] = React.useState<HTMLDivElement | null>(null);
 
   const minimal = MINIMAL_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
@@ -521,11 +520,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar onOpenSearch={() => setSearchOpen(true)} titleRef={setTitleSlot} />
-          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-1 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pb-12">
-            <TitleSlotContext value={titleSlot}>
-              <PageAccess pathname={pathname}>{children}</PageAccess>
-            </TitleSlotContext>
+          <Topbar onOpenSearch={() => setSearchOpen(true)} />
+          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-7 lg:pb-12">
+            <PageAccess pathname={pathname}>{children}</PageAccess>
           </main>
         </div>
       </div>

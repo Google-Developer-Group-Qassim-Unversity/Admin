@@ -169,7 +169,7 @@ export default [
   { path: /^\/pipeline\/me$/, body: ({ as }) => pipelineMe(as) },
   { path: /^\/pipeline\/requests$/, body: requests },
   // Only the requesting department (or a super admin) sets up and publishes the request's event.
-  { path: /^\/pipeline\/requests\/[\w-]+$/, body: ({ pathname, as }) => {
+  { path: /^\/pipeline\/requests\/(?!r1[12]$)[\w-]+$/, body: ({ pathname, as }) => {
     const p = who(as);
     const body = withDeliveryPoints(detail(pathname.split("/").pop()), p);
     if (p.super || DEPARTMENTS[p.dept]?.id === body.department.id) return body;

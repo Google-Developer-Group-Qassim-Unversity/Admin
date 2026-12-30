@@ -1,23 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard } from "@/components/flood-card";
-import { EmptyLine, SectionHead } from "@/components/gdg";
+import { SectionHead } from "@/components/gdg";
+import { ConfirmChange } from "@/components/confirm-change";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Combobox } from "@/components/ui/combobox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAssignments, useDepartmentGrants, useGrant, usePermissionLabel, useRevoke } from "@/hooks/use-permissions";
 import type { Perm } from "@/lib/access";
 import type { GrantEntry } from "@/lib/permissions-types";
-import { isolate } from "@/lib/format";
+import { isolate, useFormatters } from "@/lib/format";
 
 type DepartmentOption = { id: number; name: string; ar_name: string };
 
@@ -80,6 +82,7 @@ function DepartmentGrantsView({
   const revoke = useRevoke();
   const [memberId, setMemberId] = React.useState("");
   const [perm, setPerm] = React.useState("");
+  const [revoking, setRevoking] = React.useState<GrantEntry | null>(null);
 
   if (isPending || !data) return <Skeleton className="h-40 w-full" />;
 
@@ -93,9 +96,11 @@ function DepartmentGrantsView({
     }
   };
 
-  const onRevoke = async (row: GrantEntry) => {
+  const onRevoke = async () => {
+    if (!revoking) return;
     try {
-      await revoke.mutateAsync({ departmentId, grantId: row.id });
+      await revoke.mutateAsync({ departmentId, grantId: revoking.id });
+      setRevoking(null);
       toast.success(t("revoked"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("failed"));
@@ -104,7 +109,7 @@ function DepartmentGrantsView({
 
   return (
     <>
-      <FloodCard tone="blue" aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
+      <Card lit aria-labelledby="give-permission" className="flex flex-col gap-4 p-5 sm:p-7">
         <div>
           <h2 id="give-permission" className="text-[22px] leading-tight font-black sm:text-[26px]">{t("title")}</h2>
           <p className="text-ink-2 mt-1 text-[16px] font-medium">{t("hint")}</p>
@@ -113,8 +118,7 @@ function DepartmentGrantsView({
           <p className="text-[16px]">{t("noMembers")}</p>
         ) : (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <Combobox
-              label={t("pickMember")}
+            <Combobox label={t("pickMember")}
               placeholder={t("pickMember")}
               searchPlaceholder={t("searchMember")}
               emptyMessage={t("noMatch")}
@@ -123,8 +127,7 @@ function DepartmentGrantsView({
               onChange={setMemberId}
               className="sm:flex-1"
             />
-            <Combobox
-              label={t("pickPermission")}
+            <Combobox label={t("pickPermission")}
               placeholder={t("pickPermission")}
               searchPlaceholder={t("searchPermission")}
               emptyMessage={t("noMatch")}
@@ -139,16 +142,16 @@ function DepartmentGrantsView({
             </Button>
           </div>
         )}
-      </FloodCard>
+      </Card>
 
-      <section aria-labelledby="have-extras" className="panel">
+      <Card aria-labelledby="have-extras" >
         <SectionHead id="have-extras" title={t("listTitle")} />
         {data.grants.length === 0 ? (
-          <EmptyLine>{t("noGrants")}</EmptyLine>
+          <EmptyState>{t("noGrants")}</EmptyState>
         ) : (
           <ul className="flex flex-col">
             {data.grants.map((row) => (
-              <GrantRow key={row.id} row={row} onRevoke={() => onRevoke(row)} pending={revoke.isPending} />
+              <GrantRow key={row.id} row={row} onRevoke={() => setRevoking(row)} />
             ))}
           </ul>
         )}
@@ -156,34 +159,44 @@ function DepartmentGrantsView({
           <Switch checked={history} onCheckedChange={onHistory} />
           {t("showHistory")}
         </label>
-      </section>
+      </Card>
+      {revoking ? (
+        <ConfirmChange
+          title={t("revokeConfirm", { permission: label(revoking.permission), name: isolate(revoking.member.name) })}
+          description={t("revokeHint")}
+          action={t("revoke")}
+          danger
+          pending={revoke.isPending}
+          onConfirm={() => void onRevoke()}
+          onClose={() => setRevoking(null)}
+        />
+      ) : null}
     </>
   );
 }
 
-function GrantRow({ row, onRevoke, pending }: { row: GrantEntry; onRevoke: () => void; pending: boolean }) {
+function GrantRow({ row, onRevoke }: { row: GrantEntry; onRevoke: () => void }) {
   const t = useTranslations("permissions.grants");
   const label = usePermissionLabel();
-  const format = useFormatter();
-  const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
+  const fmt = useFormatters();
   const revoked = row.revoked_at !== null;
 
   return (
-    <li className="border-line flex min-h-18 items-center justify-between gap-4 border-b px-1 py-3">
+    <li className="border-line flex min-h-18 items-center justify-between gap-4 border-b last:border-b-0 px-1 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className={`text-[16px] leading-relaxed font-bold ${revoked ? "text-ink-2 font-medium line-through" : ""}`}>
           <MemberDetailsTrigger member={{ id: row.member.member_id, name: row.member.name }} />
         </span>
         <span className="text-[15px] font-medium">{label(row.permission)}</span>
         <span className="text-ink-2 text-[14px] leading-relaxed">
-          {t("grantedBy", { name: isolate(row.granted_by.name), date: when(row.granted_at) })}
+          {t("grantedBy", { name: isolate(row.granted_by.name), date: fmt.date(row.granted_at) })}
           {revoked && row.revoked_by
-            ? ` · ${t("revokedBy", { name: isolate(row.revoked_by.name), date: when(row.revoked_at as string) })}`
+            ? ` · ${t("revokedBy", { name: isolate(row.revoked_by.name), date: fmt.date(row.revoked_at as string) })}`
             : null}
         </span>
       </div>
       {!revoked ? (
-        <Button size="sm" variant="outline" onClick={onRevoke} disabled={pending}>
+        <Button size="sm" variant="ghost" className="text-ink-2 hover:bg-red-soft hover:text-red-ink" onClick={onRevoke}>
           <UserMinus />
           {t("revoke")}
         </Button>

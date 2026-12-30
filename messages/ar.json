@@ -36,7 +36,6 @@
     "settings": "الإعدادات",
     "addMember": "أضف عضو",
     "addingMember": "نضيفه...",
-    "chooseMember": "لازم يكون عنده حساب. ابحث بالاسم أو الرقم الجامعي أو البريد.",
     "memberAdded": "انضاف العضو",
     "memberRemoved": "انشال العضو",
     "remove": "شيله",
@@ -72,8 +71,6 @@
     "reloadSettings": "حمل آخر نسخة",
     "nameRequired": "اكتب الاسم بالإنجليزي",
     "arabicNameRequired": "اكتب الاسم بالعربي",
-    "noEligibleMembers": "ما فيه أعضاء تقدر تختارهم.",
-    "selectMember": "اختره",
     "errors": {
       "unauthenticated": "انتهت جلستك. سجل دخولك من جديد.",
       "forbidden": "ما عندك صلاحية تسوي هذا.",
@@ -151,11 +148,14 @@
     "noArchivedDepartments": "ما فيه أقسام مؤرشفة.",
     "statusCount": "{status} ({count, number})",
     "openOwn": "افتح القسم",
-    "moreMembers": "{count, plural, one {و1 غيرهم} other {و# غيرهم}}"
+    "moreMembers": "{count, plural, one {و1 غيرهم} other {و# غيرهم}}",
+    "fromBefore": "من أقسام النادي"
   },
   "common": {
     "language": "اللغة",
     "switchLanguage": "تغيير اللغة",
+    "copied": "انتسخ",
+    "copyFailed": "ما قدرنا ننسخ. حاول مرة ثانية.",
     "actions": {
       "cancel": "إلغاء",
       "save": "حفظ",
@@ -168,6 +168,7 @@
       "search": "بحث",
       "preview": "معاينة",
       "back": "رجوع",
+      "clear": "مسح",
       "clearAll": "مسح الكل",
       "manage": "إدارة",
       "confirm": "تأكيد",
@@ -239,6 +240,7 @@
     }
   },
   "nav": {
+    "goHome": "GDG القصيم، روح للرئيسية",
     "bookShort": "احجز",
     "searchShort": "ابحث",
     "clubStructure": "هيكلة النادي",
@@ -266,7 +268,7 @@
     "brand": "GDG القصيم",
     "waitingCount": "{count, plural, one {واحد ينتظرك} two {اثنان ينتظرانك} few {# تنتظرك} other {# تنتظرك}}",
     "book": "احجز فعالية",
-    "calendar": "أيام الحجز",
+    "calendar": "تقويم الفعاليات",
     "guide": "كيف يمشي النادي",
     "tasks": {
       "design": "مهام التصميم",
@@ -274,7 +276,8 @@
       "media": "مهام الإعلام"
     },
     "tasksShort": "المهام",
-    "clubShort": "الهيكلة"
+    "clubShort": "الهيكلة",
+    "projects": "المشاريع"
   },
   "theme": {
     "toggle": "تغيير المظهر",
@@ -345,7 +348,7 @@
     "pointRequestsHint": "وافق عليها أو ارفضها",
     "failedEmails": "{count, plural, one {رسالة ما وصلت} two {رسالتين ما وصلت} few {# رسائل ما وصلت} other {# رسالة ما وصلت}}",
     "failedEmailsHint": "شف السبب وأرسلها من جديد",
-    "exceptions": "{count, plural, one {طلب استثناء واحد} two {طلبين استثناء} few {# طلبات استثناء} other {# طلب استثناء}}",
+    "exceptions": "{count, plural, one {طلب يوم واحد} two {طلبين لأيام} few {# طلبات لأيام} other {# طلب لأيام}}",
     "exceptionsHint": "أقسام تبي يوم بعد ما قفل حجزه",
     "totals": "النادي بالأرقام",
     "stats": {
@@ -413,7 +416,7 @@
       "open": "التسجيل مفتوح",
       "not_open": "لم يُفتح التسجيل",
       "opensSoon": "يُفتح قريبًا",
-      "closed": "التسجيل مغلق",
+      "closed": "التسجيل مقفل",
       "none": "بدون تسجيل"
     },
     "views": {
@@ -490,7 +493,7 @@
       "starts": "تاريخ البداية:"
     },
     "subtitle": "أنشئ الفعاليات وانشرها وتابعها.",
-    "createDirect": "فعالية بدون تجهيز",
+    "createDirect": "أنشئ فعالية بدون حجز",
     "bookFirst": "احجز فعالية",
     "yours": "دورك",
     "others": "عند غيرك",
@@ -575,6 +578,7 @@
       "locationType": "حضوري أو عن بعد؟",
       "location": "المكان",
       "locationPlaceholder": "اختر المكان أو اكتبه",
+      "locationCreate": "استخدم \"{name}\"",
       "locationEmpty": "ما فيه مكان بهذا الاسم",
       "dateTime": "الأيام والوقت",
       "official": "فعالية رسمية",
@@ -587,8 +591,7 @@
       "departmentAction": "نوع الفعالية",
       "departmentActionPlaceholder": "اختر النوع",
       "attendanceAccess": "مين يقدر يحضر؟",
-      "level": "المستوى",
-      "departmentActionHint": "النوع يحدد نقاط الحاضرين والقسم، وتقدر تغيرها بعدين من محطة النقاط."
+      "level": "المستوى"
     },
     "registration": {
       "requiredHint": "يسجل أول، وبعد ما تقبله يقدر يحضر وياخذ نقاطه.",
@@ -601,7 +604,8 @@
       "to": "إلى",
       "add": "أضف يوم",
       "remove": "احذف اليوم {number}",
-      "overnight": "تنتهي بعد منتصف الليل، ونحسبها يوم واحد."
+      "overnight": "تنتهي بعد منتصف الليل، ونحسبها يوم واحد.",
+      "closed": "{count, plural, one {فيه يوم مقفل بهالشهر، ما ينختار.} two {فيه يومين مقفلة بهالشهر، ما تنختار.} few {فيه # أيام مقفلة بهالشهر، ما تنختار.} other {فيه # يوم مقفل بهالشهر، ما تنختار.}}"
     }
   },
   "eventImage": {
@@ -613,16 +617,17 @@
     "replaceHint": "ارفع صورة جديدة عشان تستبدلها",
     "uploading": "جاري رفع الصورة...",
     "dropHint": "اسحب صورة وأفلتها هنا، أو اضغط عشان تختار",
+    "dropHintTouch": "اختر صورة",
     "sizeHint": "بحد أقصى 5 ميجا، صور فقط",
     "uploadingShort": "جاري الرفع...",
     "dropReplaceHint": "أفلت الصورة الجديدة هنا أو اضغط عشان تختار",
+    "dropReplaceHintTouch": "اختر صورة ثانية",
     "remove": "إزالة الصورة"
   },
   "manageEmails": {
     "title": "البريد",
     "newEmail": "رسالة جديدة",
     "issueCertificate": "أصدر شهادة",
-    "issueCertificateHint": "شهادات حضور لأشخاص تختارهم، أو لدفعة كاملة من ملف CSV.",
     "noLogAccess": "تحتاج صلاحية سجل البريد عشان تشوف الرسائل.",
     "lookup": {
       "label": "ابحث عن شخص",
@@ -721,22 +726,20 @@
     },
     "composer": {
       "title": "رسالة جديدة",
-      "description": "لأعضاء النادي، أو لأشخاص تحددهم.",
       "to": "إلى",
       "audience": {
         "members": "أعضاء النادي",
-        "people": "أشخاص محددون"
+        "people": "أشخاص تحددهم"
       },
       "count": "العدد",
-      "countHint": "من {eligible} عضو تقدر ترسل لهم.",
       "order": "الترتيب",
       "orderActivity": "آخر نشاط",
       "orderName": "حسب الاسم",
-      "always": "مستلمون إضافيون",
-      "alwaysHint": "نرسل لهم الرسالة زيادة على العدد اللي فوق.",
-      "people": "المستلمون",
-      "capacity": "باقي اليوم {remaining} رسالة على عنواني الإرسال.",
-      "capped": "نرسل لـ {total} من الأعضاء كحد أقصى، غير الأشخاص اللي أضفتهم.",
+      "always": "أشخاص غيرهم",
+      "alwaysHint": "توصلهم الرسالة زيادة على العدد اللي فوق.",
+      "people": "المستلمين",
+      "capacity": "نقدر نرسل {remaining} رسالة اليوم.",
+      "capped": "اليوم نقدر نرسل لـ {total} منهم بس.",
       "message": "الرسالة",
       "subject": "الموضوع",
       "previewText": "نص المعاينة",
@@ -778,74 +781,60 @@
       "uploadFailed": "ما قدرنا نرفع {filename}. احذف الملف وجرب ترفعه مرة ثانية.",
       "fileRejected": "الملف لازم يكون صورة أو PDF. الحد {max} ملفات، و{size} لكل ملف.",
       "attachmentFailed": "ما انرفع",
-      "guaranteedCapacity": "الأشخاص اللي أضفتهم ما يشملهم الحد. أي زيادة نرسلها عبر Kerneltics.",
       "confirmMembersTitle": "ترسل الرسالة لحد {count} شخص؟",
       "helpLabel": "معلومات عن {field}",
       "everyone": "الكل",
       "outOf": "من {total}",
-      "exactCount": "عدد الأعضاء المحدد",
-      "capacityLabel": "سعة الإرسال",
+      "most": "أكثر عدد",
+      "addAlways": "أضف أشخاص غيرهم",
       "help": {
-        "audience": "نختار أعضاء النادي من الأعضاء اللي عندهم بريد. وللأشخاص المحددين، نرسل للقائمة اللي تضيفها.",
-        "count": "نختار الأعضاء حسب الترتيب والعدد اللي تحدده، بحد المتبقي في Gmail للحسابين. خيار الكل يختار عدد الأعضاء أو السعة المتبقية، أيهم أقل.",
-        "order": "آخر نشاط يرتب حسب أحدث نشاط مسجل للعضو، مو مجموع نقاطه. وحسب الاسم يرتب الأعضاء أبجديا.",
-        "always": "نضيف هالأشخاص فوق عدد الأعضاء، حتى لو بريدهم من خارج النادي. الأعضاء اللي تختارهم هنا ما يدخلون في العدد، ولكل بريد نسخة وحدة. هالقائمة ما يشملها حد السعة.",
-        "capacity": "هذا المتبقي في Gmail لحسابي الإرسال مع بعض، وينحسب خلال آخر 24 ساعة. السعة ترجع بالتدريج مع خروج الرسائل القديمة من هالفترة. العلامة الصفراء توضح الحد على شريط العدد.",
-        "previewText": "هذا السطر الرمادي اللي بعض تطبيقات البريد تعرضه بعد الموضوع. ينرسل مع رسائل أعضاء النادي والرسالة التجريبية.",
-        "attachments": "نرفع الملفات قبل الإرسال، ونرسلها مع الرسالة والتجربة. انتظر لين يكتمل الرفع. إذا ما اكتمل رفع ملف، تقدر تحذفه أو تضيفه من جديد.",
-        "test": "نرسل الموضوع والرسالة والمرفقات الجاهزة لبريد الحساب اللي دخلت منه. ما نرسل للأشخاص اللي اخترتهم."
-      }
+        "count": "نرسل للي عندهم بريد من الأعضاء، ونبدأ حسب الترتيب اللي تختاره. لنا حد يومي في الإرسال، ويرجع شوي شوي خلال 24 ساعة. العلامة الصفراء على الشريط هي الحد. الأشخاص اللي تضيفهم بنفسك ما ينحسبون منه."
+      },
+      "unadded": "فيه عناوين كتبتها وما أضفتها. أضفها أو امسحها أول."
     },
     "recipients": {
       "add": "أضف",
       "pastePlaceholder": "الصق عناوين بريد، أو أسماء معها بريد، أو صفوف من جدول",
       "pickMembers": "اختر من الأعضاء",
-      "skipped": "{count, plural, one {ما قدرنا نضيف عنوان واحد. البريد لازم يكون كامل.} two {ما قدرنا نضيف عنوانين. البريد لازم يكون كامل.} few {ما قدرنا نضيف # عناوين. البريد لازم يكون كامل.} many {ما قدرنا نضيف # عنوان. البريد لازم يكون كامل.} other {ما قدرنا نضيف # عنوان. البريد لازم يكون كامل.}}",
-      "summary": "{addresses}، {duplicates}، {invalid}",
       "invalidHint": "هالعناوين تحتاج مراجعة. تبقى هنا بعد ما تضيف العناوين الصحيحة.",
       "parsedAddresses": "{count, plural, =0 {0 عناوين جديدة} one {عنوان جديد} two {عنوانين جديدين} few {{total} عناوين جديدة} other {{total} عنوان جديد}}",
       "parsedDuplicates": "{count, plural, =0 {0 مكرر} one {عنوان مكرر} two {عنوانين مكررين} few {{total} عناوين مكررة} other {{total} عنوان مكرر}}",
-      "parsedInvalid": "{count, plural, =0 {0 غير صحيح} one {عنوان غير صحيح} two {عنوانين غير صحيحين} few {{total} عناوين غير صحيحة} other {{total} عنوان غير صحيح}}"
+      "parsedInvalid": "{count, plural, =0 {0 غير صحيح} one {عنوان غير صحيح} two {عنوانين غير صحيحين} few {{total} عناوين غير صحيحة} other {{total} عنوان غير صحيح}}",
+      "comma": "، "
     },
     "sendCertificates": {
-      "individual": "فردي",
-      "batchCsv": "دفعة (CSV)",
+      "individual": "أشخاص تختارهم",
+      "batchCsv": "من ملف CSV",
       "errorLoadingEvents": "تعذر تحميل الفعاليات",
       "fillEventDetails": "أكمل بيانات الفعالية",
       "noValidRecipients": "ما فيه مستلمين صالحين للإرسال",
-      "addedMembers": "{count, plural, =0 {ما تم إضافة أحد} one {تمت إضافة عضو وحد} two {تمت إضافة عضوين} few {تمت إضافة # أعضاء} many {تمت إضافة # عضو} other {تمت إضافة # عضو}}",
       "event": "الفعالية",
-      "eventHint": "اختر من الفعاليات الموجودة أو عبّي البيانات يدويًا.",
-      "searchAndSelect": "ابحث واختر...",
-      "searchEvents": "ابحث في الفعاليات...",
-      "noEventsFound": "لا توجد فعاليات مطابقة.",
+      "searchAndSelect": "اختر الفعالية",
+      "searchEvents": "ابحث عن فعالية",
+      "noEventsFound": "ما لقينا فعالية بهذا الاسم.",
       "eventName": "اسم الفعالية",
-      "eventNamePlaceholder": "اكتب اسم الفعالية",
       "type": "النوع",
       "official": "رسمية",
       "unofficial": "غير رسمية",
       "language": "اللغة",
       "english": "إنجليزي",
       "arabic": "عربي",
-      "recipients": "المستلمون",
-      "recipientsHint": "عبّي البيانات يدويًا أو استخدم \"اختيار الأعضاء\" عشان تبحث وتعبّي البيانات تلقائيًا من الأعضاء الموجودين.",
-      "addRow": "إضافة صف",
       "fullNamePlaceholder": "الاسم الكامل",
-      "sendCertificatesButton": "{count, plural, =0 {إرسال الشهادات} one {إرسال الشهادات (#)} two {إرسال الشهادات (#)} few {إرسال الشهادات (#)} many {إرسال الشهادات (#)} other {إرسال الشهادات (#)}}"
+      "send": "{count, plural, =0 {ارسل الشهادات} one {ارسل شهادة} two {ارسل شهادتين} few {ارسل # شهادات} many {ارسل # شهادة} other {ارسل # شهادة}}"
     },
     "directEmail": {
       "emailPlaceholder": "email@example.com",
-      "pickMembers": "اختيار الأعضاء",
       "emailContent": "محتوى البريد",
       "subject": "الموضوع",
       "subjectPlaceholder": "اكتب موضوع البريد...",
       "dropzoneHint": "اسحب وأفلت صور أو ملفات PDF، أو اضغط للاستعراض",
+      "dropzoneHintTouch": "اختر صور أو ملفات PDF",
       "dropzoneLimits": "حتى {max} ملفات، بحد أقصى {size} لكل ملف"
     },
     "csvBatch": {
       "verificationFailed": "تعذر التحقق من الحضور. راح تظهر كل الصفوف.",
       "csvEmpty": "ملف CSV فارغ أو غير صالح",
-      "missingColumns": "الأعمدة المطلوبة (الاسم، البريد) ما وجدناها في الملف. جرب تستخدم أعمدة مخصصة.",
+      "missingColumns": "ما لقينا عمود الاسم أو البريد في الملف. إذا أسماؤها غير، اكتبها تحت الملف.",
       "parsed": "{count, plural, =0 {ما انقرأ أي عضو من الملف} one {تمت قراءة عضو وحد من الملف} two {تمت قراءة عضوين من الملف} few {تمت قراءة # أعضاء من الملف} many {تمت قراءة # عضو من الملف} other {تمت قراءة # عضو من الملف}}",
       "parseFailed": "تعذر قراءة ملف CSV",
       "discarded": "تم تجاهل: {name}",
@@ -854,32 +843,24 @@
       "unmappedRows": "{count, plural, =0 {} one {صف واحد محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.} two {صفان محددان ما لهما فعالية مطابقة. صححهما أو ألغِ تحديدهما.} few {# صفوف محددة ما لها فعالية مطابقة. صححها أو ألغِ تحديدها.} many {# صف محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.} other {# صف محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.}}",
       "sentAll": "{count, plural, =0 {} one {تم إرسال شهادة وحدة!} two {تم إرسال شهادتين!} few {تم إرسال # شهادات!} many {تم إرسال # شهادة!} other {تم إرسال # شهادة!}}",
       "sentPartial": "بدأ إرسال {ok} شهادة، وما قدرنا نبدأ إرسال {fail}.",
-      "columnSettings": "إعدادات الأعمدة",
-      "columnSettingsHint": "اضبط عناوين أعمدة CSV غير القياسية قبل الرفع.",
-      "nameColumnHeader": "عنوان عمود الاسم",
-      "emailColumnHeader": "عنوان عمود البريد",
-      "eventSelection": "اختيار الفعالية",
-      "eventsAutoAssigned": "الفعاليات تتحدد تلقائيًا من أعمدة الملف.",
-      "selectEventHint": "اختر فعالية تُنسب لها هذي الدفعة.",
-      "selectEventPlaceholder": "اختر فعالية للدفعة...",
-      "searchEvents": "ابحث في الفعاليات...",
-      "noEventsFound": "لا توجد فعاليات مطابقة.",
+      "nameColumnHeader": "عمود الاسم",
+      "emailColumnHeader": "عمود البريد",
+      "eventsAutoAssigned": "الفعالية ماخوذة من عمودها في الملف.",
       "verifyingAttendance": "جاري التحقق من الحضور...",
-      "batchImport": "استيراد دفعة (CSV)",
-      "selectedOfTotal": "محدد من {total} مستلم",
-      "uploadYourCsv": "ارفع ملف CSV",
-      "addRow": "إضافة صف",
-      "clear": "مسح",
-      "dispatchAll": "إرسال الكل",
-      "uploadCsvFile": "رفع ملف CSV",
-      "uploadHint": "اضبط عناوين الأعمدة يسار الصفحة قبل الرفع إذا كان ملفك يستخدم عناوين غير قياسية.",
+      "selectedOfTotal": "{count, number} من {total, number}",
+      "addRow": "أضف صف",
+      "clear": "امسح الكل",
+      "uploadCsvFile": "ارفع ملف CSV",
       "selectAll": "تحديد الكل",
       "columnName": "الاسم",
       "columnEmail": "البريد",
       "columnEvent": "الفعالية",
       "matched": "مطابقة",
       "unmatched": "غير مطابقة",
-      "failedToQueue": "{count, plural, one {فشلت إضافة # للطابور} two {فشلت إضافة # للطابور} few {فشلت إضافة # للطابور} many {فشلت إضافة # للطابور} other {فشلت إضافة # للطابور}}"
+      "failedToQueue": "{count, plural, one {فشلت إضافة # للطابور} two {فشلت إضافة # للطابور} few {فشلت إضافة # للطابور} many {فشلت إضافة # للطابور} other {فشلت إضافة # للطابور}}",
+      "file": "الملف",
+      "eventHint": "إذا الملف فيه عمود للفعالية، ناخذها منه.",
+      "customColumns": "أسماء الأعمدة عندي غير"
     },
     "attendanceVerify": {
       "title": "التحقق من الحضور",
@@ -903,23 +884,6 @@
       "open": "شف العناوين"
     }
   },
-  "memberSearch": {
-    "title": "اختيار الأعضاء",
-    "description": "ابحث عن الأعضاء وأضفهم كمستلمين للشهادة. بياناتهم راح تعبّي حقول النموذج.",
-    "loadFailed": "تعذر تحميل الأعضاء: {error}",
-    "searchPlaceholder": "ابحث بالاسم أو الرقم الجامعي أو البريد...",
-    "membersHeading": "الأعضاء",
-    "limitHint": "يظهر {max} نتيجة. استخدم البحث عشان تلقى أكثر.",
-    "noneFound": "ما فيه أعضاء مطابقين.",
-    "allSelected": "كل الأعضاء متحددين.",
-    "add": "إضافة",
-    "selectedHeading": "المحددين ({count})",
-    "confirm": "{count, plural, =0 {إضافة أعضاء} one {إضافة عضو} two {إضافة عضوين} few {إضافة # أعضاء} many {إضافة # عضو} other {إضافة # عضو}}",
-    "prev": "السابق",
-    "next": "التالي",
-    "pageOf": "صفحة {page} من {total}",
-    "searchAllHint": "ابحث في كل الأعضاء"
-  },
   "jobStatus": {
     "nouns": {
       "certificate": "{count, plural, zero {شهادة} one {شهادة} two {شهادتين} few {شهادات} many {شهادة} other {شهادة}}",
@@ -933,9 +897,6 @@
     "sendFailed": "فشل الإرسال",
     "viewLogs": "عرض سجل البريد",
     "sendingDescription": "جاري الإرسال في الخلفية. راح يظهر سجل في سجل البريد كل ما اكتمل واحد."
-  },
-  "recipientList": {
-    "addedMembers": "{count, plural, =0 {ما تم إضافة أحد} one {تمت إضافة عضو وحد} two {تمت إضافة عضوين} few {تمت إضافة # أعضاء} many {تمت إضافة # عضو} other {تمت إضافة # عضو}}"
   },
   "attendance": {
     "qrDisplay": {
@@ -952,7 +913,8 @@
       "title": "أي يوم حضروا؟",
       "description": "{count, plural, one {تختار لشخص واحد.} two {تختار لشخصين.} few {تختار لـ # أشخاص.} other {تختار لـ # شخص.}}",
       "allDays": "كل الأيام ({count})",
-      "markAttendance": "سجل حضورهم"
+      "markAttendance": "سجل حضورهم",
+      "oneDay": "يوم واحد"
     },
     "memberSelection": {
       "selectDay": "اختر اليوم",
@@ -1072,7 +1034,7 @@
       "hint": "وجه الكاميرا على رمز بطاقة العضو",
       "startCamera": "شغل الكاميرا",
       "stopCamera": "وقف الكاميرا",
-      "cameraStartFailed": "تعذر تشغيل الكاميرا: {error}",
+      "cameraStartFailed": "ما قدرنا نشغل الكاميرا. اسمح للمتصفح يستخدمها، أو سجل الحضور بالاسم.",
       "notFound": "الرمز غير صحيح",
       "mute": "اكتم الصوت",
       "unmute": "شغل الصوت",
@@ -1235,9 +1197,7 @@
     "errorPrefix": "خطأ: {message}",
     "openPoster": "افتح الملصق كامل",
     "edit": "عدل البيانات",
-    "cancelled": "ملغاة",
-    "attended": "{count, plural, one {حضر واحد} two {حضر اثنين} few {حضر #} other {حضر #}}",
-    "certificatesLeft": "{count, plural, one {باقي شهادة} two {باقي شهادتين} few {باقي # شهادات} other {باقي # شهادة}}"
+    "cancelled": "ملغاة"
   },
   "editEvent": {
     "editHeading": "عدل البيانات",
@@ -1260,7 +1220,8 @@
     "pipelineSyncNote": "التعديل يوصل الأقسام و Notion وأيام الحجز. لو تبي قسم يعيد شغله عليها، افتح طلبها.",
     "openPipelineRequest": "افتح الطلب",
     "dayHasAttendance": "فيه ناس حضروا اليوم اللي حذفته",
-    "dayHasAttendanceBody": "احذف حضورهم أول، أو غير تاريخ اليوم بدل ما تحذفه."
+    "dayHasAttendanceBody": "احذف حضورهم أول، أو غير تاريخ اليوم بدل ما تحذفه.",
+    "dayClosed": "فيه يوم مقفل من الأيام اللي اخترتها. اختر غيره، أو افتحه من أيام الحجز."
   },
   "pointsLayout": {
     "title": "النقاط",
@@ -1355,7 +1316,6 @@
     }
   },
   "monthlyBest": {
-    "hint": "أعلى الأعضاء والأقسام في كل شهر من الفصل.",
     "semester": "الفصل",
     "month": "الشهر",
     "showTop": "عدد الأوائل",
@@ -1396,11 +1356,9 @@
     "updatedSuccess": "تم تحديث الإجراء.",
     "actionsTitle": "الإجراءات",
     "addAction": "إضافة إجراء",
-    "filter": "تصفية:",
     "allTypes": "كل الأنواع",
     "noneFound": "ما فيه إجراءات",
     "noneMatchFilter": "ما فيه إجراءات تطابق الفلتر",
-    "columnId": "المعرف",
     "columnName": "الاسم",
     "columnPoints": "النقاط",
     "columnType": "النوع",
@@ -1440,7 +1398,8 @@
       "points-asc": "الأقل نقاطًا",
       "used-desc": "الأكثر استخدامًا",
       "used-asc": "الأقل استخدامًا"
-    }
+    },
+    "columnOrder": "الترتيب"
   },
   "createMember": {
     "nameRequired": "اكتب الاسم",
@@ -1484,27 +1443,25 @@
       "gender": "الجنس",
       "phone": "الجوال",
       "status": "الحالة",
-      "lastActivity": "آخر نشاط",
-      "actions": "صفحته"
+      "lastActivity": "آخر نشاط"
     },
     "authenticated": "عنده حساب",
     "manual": "بدون حساب",
     "noActivity": "ما فيه نشاط",
-    "viewMemberPage": "افتح صفحته",
     "stats": {
-      "summary": "{total, plural, few {# أعضاء} other {# عضو}}، منهم {manual, number} ما فتحوا حسابهم. الذكور {male} والإناث {female}."
+      "total": "كل الأعضاء",
+      "manual": "بدون حساب",
+      "male": "ذكور",
+      "female": "إناث"
     },
     "searchPlaceholder": "ابحث بالاسم أو البريد أو الرقم الجامعي",
     "memberCount": "{count, plural, =0 {ما فيه أحد} one {عضو واحد} two {عضوين} few {# أعضاء} other {# عضو}}",
-    "filteredFromTotal": " من {total}",
     "noneMatchSearch": "ما لقينا أحد بهذا البحث",
     "noneFound": "ما فيه أعضاء للحين",
     "showingRange": "{from} إلى {to} من {count}",
     "rows": "الصفوف:",
     "page": "صفحة {current} من {total}",
     "columnsMenu": "الأعمدة",
-    "rowActions": "خيارات {name}",
-    "emailMember": "راسله",
     "sort": {
       "label": "الترتيب",
       "default": "الترتيب المعتاد",
@@ -1514,6 +1471,17 @@
   },
   "settingsPage": {
     "title": "الإعدادات",
+    "expiryReminderTitle": "تذكير انتهاء الحساب",
+    "expiryReminderHint": "يذكر اللي قرب تخرجهم وما عندهم إلا البريد الجامعي يربطون حساب Google شخصي، بإيميل وتنبيه في الموقع.",
+    "expiryReminderReach": "{count, plural, =0 {ما ينطبق على أحد اليوم.} one {اليوم ينطبق على عضو واحد.} two {اليوم ينطبق على عضوين.} few {اليوم ينطبق على # أعضاء.} many {اليوم ينطبق على # عضو.} other {اليوم ينطبق على # عضو.}}",
+    "expiryReminderReachUnknown": "ما قدرنا نحسب كم عضو يوصله.",
+    "expiryReminderLoadFailed": "ما قدرنا نجيب هذا الإعداد.",
+    "expiryReminderOn": "التذكير شغال.",
+    "expiryReminderOff": "التذكير متوقف.",
+    "expiryReminderFailed": "ما قدرنا نغيره. حاول مرة ثانية.",
+    "expiryReminderConfirmTitle": "تشغل التذكير؟",
+    "expiryReminderConfirmText": "الإيميلات تنرسل كل يوم بين 4 و10 مساءً، وبحد أقصى 100 في اليوم. كل عضو يوصله ثلاثة بالكثير، بينها حوالي أربعة شهور، وتوقف عنه إذا ربط حسابه الشخصي.",
+    "expiryReminderConfirm": "شغله",
     "cacheTitle": "أرقام المتصدرين قديمة؟",
     "resetCacheButton": "حدثها",
     "resetSuccess": "أرقام المتصدرين تحدثت.",
@@ -1567,7 +1535,7 @@
   "semestersPage": {
     "title": "الفصول",
     "subtitle": "كل فعالية تتبع فصل واحد. الفصل الحالي هو آخر فصل بدأ.",
-    "addSemester": "إضافة",
+    "addSemester": "أضف فصل",
     "loadFailed": "تعذر تحميل الفصول الدراسية",
     "semesterUpdated": "تم تحديث {name}.",
     "semesterAdded": "تمت إضافة {name}.",
@@ -1703,7 +1671,7 @@
     "publishedOpenSubtitle": "الأعضاء يقدرون يسجلون الحين.",
     "publishedNotOpenTitle": "منشورة، لم يُفتح التسجيل",
     "publishedNotOpenSubtitle": "الأعضاء يشوفون الفعالية، بس التسجيل ما انفتح للحين.",
-    "publishedClosedTitle": "منشورة والتسجيل مغلق",
+    "publishedClosedTitle": "منشورة والتسجيل مقفل",
     "publishedClosedSubtitle": "التسجيل مقفول، وما عاد يستقبل تسجيلات جديدة.",
     "publishedFreeTitle": "منشورة بحضور مفتوح",
     "publishedFreeSubtitle": "أي عضو يقدر يحضر مباشرة بدون تسجيل.",
@@ -1730,7 +1698,7 @@
     "cancelConfirmButton": "إلغاء الفعالية",
     "cancelling": "جاري الإلغاء...",
     "cancelledTitle": "الفعالية ملغاة",
-    "cancelledDescription": "التسجيل مغلق والفعالية متوقفة.",
+    "cancelledDescription": "التسجيل مقفل والفعالية متوقفة.",
     "cancelledAt": "أُلغيت {date}",
     "restoreAndPublish": "استعادة ونشر",
     "restoreAsDraft": "استعادة كمسودة",
@@ -1764,21 +1732,6 @@
     "inPipelineTitle": "للحين تتجهز",
     "inPipelineDescription": "تتجهّز وتنزل من طلبها، وبعد ما تنزل تعدّلها من هنا.",
     "openRequest": "افتح الطلب"
-  },
-  "memberSelectDialog": {
-    "loading": "نحمل الأعضاء...",
-    "title": "اختيار الأعضاء",
-    "description": "ابحث واختر الأعضاء اللي تبي تعطيهم نقاط",
-    "available": "المتاحين ({count, number})",
-    "create": "إنشاء",
-    "searchPlaceholder": "ابحث بالاسم أو الرقم الجامعي...",
-    "showingLimit": "معروض {limit, number} من أصل {total, number}. ضيّق البحث عشان تلقى أكثر.",
-    "noneFound": "ما فيه أعضاء مطابقين",
-    "allSelected": "كل الأعضاء متحددين",
-    "selected": "المحددين ({count, number})",
-    "noneSelected": "ما فيه أعضاء محددين",
-    "apply": "تطبيق ({count, number})",
-    "noneAvailable": "ما فيه أعضاء تقدر تختارهم"
   },
   "locationToggle": {
     "onsite": "حضوري",
@@ -1844,6 +1797,7 @@
     "privateRecordingHint": "الملف خاص في Google Drive. خله متاح للكل عشان يشوفه الحضور.",
     "retry": "حاول مرة ثانية",
     "dropzoneTitle": "اسحب الشرائح أو الملفات هنا، أو اختر ملف",
+    "dropzoneTitleTouch": "اختر الشرائح أو الملفات",
     "dropzoneHint": "PDF أو PPTX أو Keynote (حتى 100 ميقا)",
     "uploadModalTitle": "ارفع الملفات",
     "uploadModalDescription": "راجع الملفات قبل ما تنرفع وتظهر في صفحة الفعالية.",
@@ -1882,8 +1836,10 @@
     "addMediaLink": "أضف رابط",
     "mediaKindSwitchAria": "نوع الملف",
     "mediaReportDropzoneTitle": "اسحب تقارير الفعالية هنا، أو اختر ملف",
+    "mediaReportDropzoneTitleTouch": "اختر تقارير الفعالية",
     "mediaReportDropzoneHint": "PDF أو DOCX أو DOC أو PPTX أو PPT أو XLSX (حتى 25 ميقا)",
     "mediaPhotoDropzoneTitle": "اسحب صور الفعالية هنا، أو اختر صور",
+    "mediaPhotoDropzoneTitleTouch": "اختر صور الفعالية",
     "mediaPhotoDropzoneHint": "PNG أو JPG أو JPEG أو WebP (حتى 15 ميقا)",
     "mediaReportSizeLimit": "الحد الأعلى للتقرير 25 ميقا.",
     "mediaPhotoSizeLimit": "الحد الأعلى للصورة 15 ميقا.",
@@ -1936,20 +1892,13 @@
     "actions": "إجراءات",
     "goTo": "انتقل إلى",
     "events": "الفعاليات",
-    "bookDates": "احجز موعد لفعالية",
-    "newEvent": "إنشاء فعالية",
-    "grantPoints": "منح نقاط",
+    "bookDates": "احجز فعالية",
+    "newEvent": "أنشئ فعالية بدون حجز",
+    "grantPoints": "أعط نقاط",
     "addMember": "إضافة عضو",
     "resetCache": "إعادة بناء لوحة الصدارة"
   },
   "pipeline": {
-    "stepNames": {
-      "draft": "مسودة",
-      "in_review": "التصميم واللوجستيات",
-      "media": "الإعلام",
-      "ready": "جاهز للنشر",
-      "published": "منشور"
-    },
     "teams": {
       "design": "التصميم",
       "logistics": "اللوجستيات",
@@ -1960,38 +1909,27 @@
       "description": "إذا تبي تحجز، كلم قائد قسمك."
     },
     "calendar": {
-      "title": "تقويم الحجوزات",
-      "previous": "الشهر السابق",
-      "next": "الشهر التالي",
-      "firstBookable": "أول يوم يمكنك حجزه هو {date}.",
-      "yourPick": "اختيارك",
+      "previous": "الأسابيع اللي قبل",
+      "next": "الأسابيع الجاية",
       "status": {
         "locked": "قريب",
-        "banned": "مغلق من اللوجستيات",
+        "banned": "مقفل",
         "open": "متاح",
         "held": "محجوز مؤقت",
         "booked": "محجوز",
-        "published": "فعالية منشورة"
+        "published": "فعالية منشورة",
+        "past": "فات"
       },
-      "closedBy": "أغلقها {name}",
+      "closedBy": "قفله {name}",
       "look": {
         "open": "متاح",
         "mine": "فعاليات قسمك",
-        "taken": "فيه فعالية",
-        "banned": "مقفل"
-      }
-    },
-    "bans": {
-      "edit": "إغلاق أو فتح أيام",
-      "hint": "اختر الأيام، واكتب السبب، وأغلقها معًا كمجموعة واحدة. الطلبات التي تقع في يوم مغلق تفقد تواريخها.",
-      "selected": "{count, plural, =0 {لم تختر أي يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
-      "reasonPlaceholder": "السبب، مثل: الاختبارات النصفية، إجازة الربيع",
-      "ban": "إغلاق الأيام",
-      "unban": "فتح الأيام",
-      "done": "تم",
-      "banned": "{count, plural, one {تم إغلاق يوم} other {تم إغلاق # أيام}}",
-      "failed": "تعذر تحديث الأيام",
-      "reasonSaved": "عُدّل السبب"
+        "taken": "محجوز لقسم ثاني",
+        "banned": "مقفل",
+        "locked": "ما يمدي نجهز له"
+      },
+      "asked": "عليه طلب ينتظر الرد",
+      "today": "اليوم"
     },
     "stage": {
       "draft": "مسودة",
@@ -2009,9 +1947,8 @@
     },
     "book": {
       "start": "احجز موعد",
-      "hint": "اضغط على كل يوم تريده، حتى {max} أيام متتالية؛ واضغط يومًا مختارًا لإلغائه. نحجزها لك 24 ساعة حتى تُكمل الطلب.",
-      "hintSuperAdmin": "اضغط على كل يوم تريده، حتى {max} أيام متتالية؛ واضغط يومًا مختارًا لإلغائه. بصفتك سوبر ادمن تقدر تحجز أيام مغلقة أو محجوزة، حتى لو فيها فعالية منشورة. وتختار إبقاء الحجوزات الحالية أو تغييرها.",
-      "limit": "وصلت للحد: الحجز {max} أيام متتالية كحد أقصى",
+      "hint": "اختر الأيام الجديدة من التقويم.",
+      "limit": "أكثر شيء {max} أيام للفعالية",
       "range": "{start} ← {end}",
       "pickDepartment": "أي قسم؟",
       "book": "احجز",
@@ -2026,19 +1963,19 @@
       "mine": "طلبات قسمك",
       "none": "ما فيه فعاليات للحين. احجز يوم وابدأ.",
       "untitled": "فعالية بدون عنوان",
-      "noDates": "بلا تواريخ",
-      "tab": "طلباتك",
+      "noDates": "بدون موعد",
       "title": "الطلبات"
     },
     "request": {
       "notFound": "ما لقينا الفعالية",
+      "notYours": "هالفعالية مو عند فريقك",
       "back": "الفعاليات",
-      "untitled": "فعالية بلا عنوان",
-      "noDates": "بلا تواريخ",
+      "untitled": "فعالية بدون عنوان",
+      "noDates": "بدون موعد",
       "cancel": "ألغ الفعالية",
       "cancelConfirm": "ترجع أيامها متاحة للأقسام الثانية. ما تقدر ترجعها بعدين.",
       "cancelled": "انلغت الفعالية",
-      "failed": "حدث خطأ",
+      "failed": "ما ضبطت. حاول مرة ثانية.",
       "lostDatesExpired": "خلصت الـ24 ساعة وراحت الأيام",
       "lostDatesBanned": "اللوجستيات قفلوا يوم من أيامك، وراح الحجز",
       "lostDatesOverridden": "سوبر ادمن حجز أيامك لفعالية ثانية",
@@ -2046,29 +1983,25 @@
       "redate": "اختر أيام جديدة",
       "redateSave": "احجز هالأيام",
       "redateCancel": "مو الحين",
-      "redated": "تم حجز الأيام الجديدة",
-      "tabs": {
-        "details": "بيانات الفعالية",
-        "design": "للتصميم",
-        "logistics": "للوجستيات"
-      },
+      "redated": "انحجزت الأيام الجديدة",
       "cancelTitle": "تلغي الفعالية؟",
-      "moreActions": "إجراءات أخرى",
+      "moreActions": "خيارات أكثر",
       "keep": "خلها",
       "lostDatesBodyFor": "كل اللي كتبوه محفوظ. باقي عليهم يختارون أيام جديدة، ووصلهم إشعار.",
       "redateFor": "اختر لهم أيام جديدة",
       "cancelConfirmSubmitted": "توقف الأقسام شغلها ونبلغهم، وترجع أيامها متاحة. ما تقدر ترجعها بعدين.",
       "cancelledTitle": "هذي الفعالية ملغية",
-      "cancelledBy": "ألغاه {name} في {when}.",
+      "cancelledBy": "ألغاها {name} في {when}.",
       "cancelledBody": "ما عليها أيام ولا شغل لأحد. احذفها نهائي إذا ما عاد تحتاجها.",
-      "delete": "حذف نهائي",
+      "delete": "احذفها نهائي",
       "deleteTitle": "تحذفها نهائي؟",
       "deleteConfirm": "تنحذف الفعالية وكل اللي انكتب فيها، وتروح بطاقتها في Notion لسلة المهملات. ما تقدر ترجعها.",
       "deleted": "انحذفت الفعالية",
       "holdLine": "أيامك محجوزة. أرسل البيانات قبل ما يخلص الحجز:",
       "holdLineFor": "أيام {department} محجوزة. ينتهي الحجز بعد",
-      "amend": "تعديل بيانات الفعالية",
-      "cancelledShort": "ملغاة"
+      "amend": "عدل بيانات الفعالية",
+      "cancelledShort": "ملغاة",
+      "more": "خيارات أكثر"
     },
     "details": {
       "title": "عنوان الفعالية",
@@ -2076,19 +2009,15 @@
       "description": "وصف الفعالية",
       "presenterName": "اسم مقدم الفعالية",
       "presenterEmail": "ايميل مقدم الفعالية",
-      "presenterEmailHint": "مطلوب إذا كان أي يوم عن بعد.",
       "dayModes": "كل يوم: حضوري أو عن بعد",
       "noDaysYet": "احجز الأيام أول.",
       "modes": {
         "on_site": "حضوري",
         "online": "عن بعد"
       },
-      "startTime": "يبدأ الساعة (كل يوم)",
-      "endTime": "ينتهي الساعة (كل يوم)",
-      "officialHoursInside": "خلال أوقات الدوام (الأحد–الخميس، 8:00–15:00)",
-      "officialHoursOutside": "خارج أوقات الدوام",
+      "startTime": "تبدأ الساعة",
+      "endTime": "تخلص الساعة",
       "locationScope": "داخل أو خارج الجامعة",
-      "locationScopeHint": "الفعالية خارج الجامعة غير رسمية.",
       "locationScopes": {
         "inside": "داخل الجامعة",
         "outside": "خارج الجامعة"
@@ -2106,14 +2035,13 @@
         "open": "تسجيل فقط",
         "none": "بدون تسجيل"
       },
-      "isOfficial": "رسمي / غير رسمي",
-      "isOfficialHint": "متاحة للفعاليات الحضورية داخل الجامعة (ويشمل الهجينة).",
-      "officialBlockedOutside": "الفعاليات خارج الجامعة ما تقدر تكون رسمية.",
-      "officialBlockedOnline": "الفعاليات عن بُعد بالكامل ما تقدر تكون رسمية. خلّ يوم واحد على الأقل حضوري عشان تصير رسمية.",
-      "officialNeedsOnSiteDay": "الفعالية رسمية، فلازم يوم واحد على الأقل حضوري داخل الجامعة.",
-      "expectedAccepted": "كم طالب بتقبلون؟",
-      "partners": "شراكة مع قسم آخر",
-      "helpNeeded": "هل تحتاجون مساعدة من أقسام أخرى؟",
+      "isOfficial": "رسمية أو لا",
+      "officialBlockedOutside": "ما تصير رسمية لأنها خارج الجامعة.",
+      "officialBlockedOnline": "ما تصير رسمية لأن كل أيامها عن بعد.",
+      "officialNeedsOnSiteDay": "الفعالية رسمية، فلازم يوم واحد على الأقل حضوري.",
+      "expectedAccepted": "كم واحد بتقبلون؟",
+      "partners": "شراكة مع قسم ثاني",
+      "helpNeeded": "تحتاجون مساعدة من أقسام ثانية؟",
       "eventTypes": {
         "course": "دورة",
         "bootcamp": "معسكر",
@@ -2126,7 +2054,7 @@
         "basics": "الفعالية",
         "schedule": "الأيام والأوقات",
         "audience": "الفئة المستهدفة",
-        "collaboration": "التعاون مع الأقسام"
+        "collaboration": "مع الأقسام الثانية"
       },
       "titlePlaceholder": "مثال: مقدمة في Flutter",
       "descriptionPlaceholder": "وش بيسوون الحضور ووش بيتعلمون؟",
@@ -2135,31 +2063,33 @@
         "no": "غير رسمية"
       },
       "pointsTier": "فئة النقاط",
-      "pointsTierHint": "نوع الفعالية من ناحية النقاط: ما يكسبه القسم وكل حاضر.",
       "pointsTierOption": "{name} · {points} نقاط لكل حاضر",
       "time": "الوقت"
     },
     "submit": {
-      "title": "الإرسال للتصميم واللوجستيات",
-      "ready": "كل شيء جاهز. توصل للقسمين مع بعض.",
-      "button": "إرسال",
-      "complete": "كل شيء جاهز. أرسلها متى ما تبي.",
-      "sent": "تم الإرسال للتصميم واللوجستيات",
-      "failed": "تعذر الإرسال",
-      "finishLater": "أكملها بعدين",
+      "button": "أرسل الطلب",
+      "complete": "عبيت كل شيء. أرسلها متى ما تبي.",
+      "sent": "وصلت التصميم واللوجستيات",
+      "failed": "تعذر الإرسال. حاول مرة ثانية.",
+      "finishLater": "كمّلها بعدين",
       "finishLaterSaved": "انحفظت. تلقى كل اللي كتبته لما ترجع.",
       "finishLaterSavedHold": "انحفظت. ارجع وأرسلها قبل ما تخلص الـ24 ساعة.",
       "finishLaterFailed": "بعض التعديلات ما انحفظت. راجعها وحاول مرة ثانية.",
       "stillMissing": "{count, plural, one {باقي شيء واحد قبل الإرسال} two {باقي شيئين قبل الإرسال} few {باقي # أشياء قبل الإرسال} other {باقي # شيء قبل الإرسال}}",
-      "leftShort": "بقي {count}",
-      "readyShort": "جاهز",
+      "leftShort": "باقي {count}",
       "incomplete": "{count, plural, one {باقي خانة وحدة} two {باقي خانتين} few {باقي # خانات} other {باقي # خانة}}",
-      "more": "+{count} أخرى",
-      "forDepartment": "ترسل نيابة عن {name} بصفتك سوبر ادمن",
+      "forDepartment": "ترسلها بدال {name} لأنك سوبر أدمن",
       "next": "التالي: {station}",
       "nextShort": "التالي",
       "returnedShort": "عدل ثم أرسلها",
-      "returnedReady": "عدل اللي في الملاحظات ثم أرسلها"
+      "returnedReady": "عدل اللي في الملاحظات ثم أرسلها",
+      "allFilled": "عبيت كل شيء",
+      "allFilledBody": "أرسلها، وتوصل التصميم واللوجستيات مع بعض.",
+      "partFilled": "كملت {part}",
+      "partFilledBody": "باقي {left}، وبعدها ترسل الطلب.",
+      "partFilledGo": "عبّ {next}",
+      "partFilledDates": "باقي بس تختار أيام للفعالية.",
+      "partFilledPick": "اختر الأيام"
     },
     "fields": {
       "dates": "التواريخ",
@@ -2187,7 +2117,7 @@
       "logistics_venue": "اللوجستيات: المكان",
       "logistics_buses_needed": "اللوجستيات: الباصات",
       "details_points_tier": "فئة النقاط",
-      "confirm_start_date": "التأكيد: اليوم الأول",
+      "confirm_start_date": "التأكيد: أيام الفعالية",
       "confirm_end_date": "التأكيد: اليوم الأخير",
       "confirm_day_modes": "التأكيد: نوع كل يوم",
       "confirm_daily_start_time": "التأكيد: وقت البداية",
@@ -2202,27 +2132,25 @@
     "briefs": {
       "choose": "اختر",
       "optional": "اختياري",
-      "other": "أخرى",
+      "other": "شيء ثاني",
       "otherPlaceholder": "اكتبه هنا",
       "yes": "نعم",
       "no": "لا",
-      "linksHint": "رابط في كل سطر (Google Drive وغيره).",
       "design": {
-        "rule": "التصميم ما يبدأ إلا بمحتوى واضح.",
         "designType": "نوع التصميم",
         "size": "المقاس",
         "fileType": "صيغة الملف النهائي",
         "idea": "فكرة التصميم",
         "contentStatus": "حالة المحتوى",
-        "content": "المحتوى (النص داخل التصميم)",
-        "instructions": "معلومات أو تعليمات خاصة",
-        "imageLinks": "إرفاق صور / شعار (روابط)",
-        "referenceLinks": "صورة لتصميم مشابه (روابط)",
+        "content": "النص اللي ينكتب في التصميم",
+        "instructions": "شيء ثاني يعرفه المصمم؟",
+        "imageLinks": "روابط الصور والشعارات",
+        "referenceLinks": "روابط تصاميم تعجبك",
         "eventLinkQrTitle": "رابط الفعالية ورمز QR",
         "eventLinkQrHint": "استخدموا هذا الرابط ورمز QR على البوستر.",
         "qrAlt": "رمز QR لصفحة الفعالية",
-        "downloadPng": "تحميل PNG",
-        "downloadSvg": "تحميل SVG",
+        "downloadPng": "نزل PNG",
+        "downloadSvg": "نزل SVG",
         "downloadFailed": "ما قدرنا نحمل رمز QR.",
         "designTypes": {
           "poster": "صورة إعلانية",
@@ -2230,46 +2158,46 @@
           "posts": "منشورات",
           "reports": "تقارير",
           "prints": "مطبوعات",
-          "other": "أخرى"
+          "other": "شيء ثاني"
         },
         "sizes": {
           "square": "مربع",
           "landscape": "بالعرض",
           "portrait": "بالطول",
-          "other": "أخرى"
+          "other": "مقاس ثاني"
         },
         "fileTypes": {
           "png": "PNG",
           "jpeg": "JPEG",
           "pdf": "PDF",
           "powerpoint": "PowerPoint",
-          "other": "أخرى"
+          "other": "صيغة ثانية"
         },
         "contentStatuses": {
           "final": "المحتوى كامل ونهائي",
-          "needs_wording": "المعلومات جاهزة وأحتاج صياغة"
+          "needs_wording": "المعلومات جاهزة، وتحتاج صياغة"
         },
         "sections": {
           "what": "المطلوب تصميمه",
           "content": "المحتوى",
           "extras": "إضافات"
         },
-        "designTypeOther": "ما نوع التصميم؟",
-        "sizeOther": "ما المقاس؟",
-        "fileTypeOther": "ما نوع الملف؟",
+        "designTypeOther": "وش نوع التصميم؟",
+        "sizeOther": "كم المقاس؟",
+        "fileTypeOther": "وش صيغة الملف؟",
         "ideaPlaceholder": "الجو والفكرة اللي في بالك"
       },
       "logistics": {
-        "pickModesFirst": "اختر أول كل يوم حضوري أو عن بعد في بيانات الفعالية. الأسئلة هنا تعتمد عليه.",
+        "pickModesFirst": "حدد أول أي يوم حضوري وأي يوم عن بعد، وبعدها تطلع لك الأسئلة.",
         "onlineSection": "الأيام عن بعد",
-        "meetLink": "هل تنشئ اللوجستيات رابط Google Meet؟",
+        "meetLink": "تبون اللوجستيات تسوي رابط Google Meet؟",
         "onSiteSection": "الأيام الحضورية",
         "venue": "المكان",
         "room": "رقم القاعة",
-        "services": "الخدمات المطلوبة",
-        "venueNeeds": "احتياجات القاعة",
-        "buses": "هل تحتاجون باصات (للطالبات)؟",
-        "notes": "ملاحظات / معلومات إضافية",
+        "services": "وش تحتاجون من اللوجستيات؟",
+        "venueNeeds": "وش تحتاجون بالقاعة؟",
+        "buses": "تحتاجون باصات للطالبات؟",
+        "notes": "ملاحظات",
         "serviceOptions": {
           "sponsorship": "رعاية",
           "organizing": "تنظيم",
@@ -2280,14 +2208,15 @@
           "internet": "إنترنت",
           "audio": "صوتيات"
         },
-        "goToDetails": "اذهب لبيانات الفعالية",
-        "notesSection": "أي شيء آخر"
-      }
+        "goToDetails": "روح لبيانات الفعالية",
+        "notesSection": "شيء ثاني"
+      },
+      "linksPlaceholder": "https://..."
     },
     "notifications": {
       "title": "الإشعارات",
-      "readAll": "تعليم الكل كمقروء",
-      "none": "لا جديد.",
+      "readAll": "علمها كلها مقروءة",
+      "none": "ما فيه جديد.",
       "kinds": {
         "request_received": "وصلتكم فعالية جديدة: {title}",
         "dates_banned": "اللوجستيات قفلوا يوم من {title}. اختر أيام ثانية",
@@ -2312,7 +2241,7 @@
         "clubHint": "أخبار كل الأقسام. ما ينعد عليها رقم الجرس."
       },
       "failed": "ما قدرنا نحمل الإشعارات.",
-      "noneMine": "لا جديد لأقسامك. أخبار بقية النادي في «النادي كله».",
+      "noneMine": "ما فيه جديد لأقسامك. أخبار بقية النادي في «النادي كله».",
       "forDepartment": "لقسم {name}",
       "kindsClub": {
         "request_received": "وصلت فعالية جديدة لقسم: {title}",
@@ -2331,41 +2260,34 @@
         "overridden": "سوبر ادمن أخذ أيام {title}"
       }
     },
-    "inbox": {
-      "title": "بانتظار قسمك",
-      "none": "لا شيء بانتظار قسمك.",
-      "tab": "بانتظارك"
-    },
     "review": {
       "title": "مراجعة التصميم",
-      "failed": "حدث خطأ",
+      "failed": "ما ضبطت. حاول مرة ثانية.",
       "status": {
-        "brief": "قيد الكتابة",
-        "open": "قيد العمل",
+        "brief": "ينكتب",
+        "open": "شغالين عليه",
         "returned": "رجعت",
         "done": "تم"
       },
-      "doneBy": "أنهاه {name}",
-      "marked": "تم التعليم كمنجز",
-      "return": "إعادة مع ملاحظات",
+      "marked": "خلصت المهمة",
+      "return": "رجعها بملاحظات",
       "returnTitle": "رجعها للقسم",
-      "returnHint": "التصميم يقدر يرجعها مرة وحدة، خلال يومين من ما وصلتهم. بعدها عند القسم 12 ساعة يعدل، وإلا تنخصم عليه نقاط عن كل يوم تأخير.",
+      "returnHint": "عندهم 12 ساعة يعدلون ويرسلونها. ترجعها مرة وحدة بس.",
       "notesPlaceholder": "وش يحتاج تعديل؟",
-      "cancel": "إلغاء",
+      "cancel": "مو الحين",
       "returned": "رجعت للقسم",
       "returnUntil": "تقدر ترجعها لين {date}",
       "returnedTitle": "التصميم رجعوها لك",
       "fixWithin": "عدلها وأرسلها خلال:",
-      "resubmit": "إعادة الإرسال للتصميم",
+      "resubmit": "أرسلها للتصميم",
       "resubmitted": "رجعت للتصميم",
-      "penalty": "تعديل متأخر: خصم {points, plural, one {نقطة واحدة} two {نقطتين} few {# نقاط} other {# نقطة}} عن {days, plural, one {يوم تأخير واحد} two {يومي تأخير} few {# أيام تأخير} other {# يوم تأخير}}، يُطبق عند نشر الفعالية.",
-      "markTeamDone": "إنهاء مهمة {team}",
+      "penalty": "تعديل متأخر: ينخصم {points, plural, one {نقطة وحدة} two {نقطتين} few {# نقاط} other {# نقطة}} عن {days, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يوم}} لما تنزل الفعالية.",
+      "markTeamDone": "خلصت مهمة {team}",
       "returnConfirm": "رجعها",
-      "returnedHint": "عدل اللي طلبوه، ثم أرسلها مرة ثانية.",
       "teamTurn": "دور {team}",
       "teamTurnFor": "الدور على {team}، ووصلهم إشعار.",
-      "returnedTitleFor": "أعاده التصميم مع ملاحظات",
-      "fixWithinFor": "عليهم تعديله وإعادة إرساله خلال",
+      "returnedTitleFor": "التصميم رجعوها ومعها ملاحظات",
+      "fixWithinFor": "باقي لهم يعدلونها ويرسلونها:",
       "returnFor": "ترجعها بدال التصميم، وتنحسب المرة الوحيدة اللي لهم."
     },
     "publish": {
@@ -2385,7 +2307,7 @@
       "hintEarly": "تنزل باللي تأكد للحين.",
       "titleFor": "جاهزة لينشرها القسم",
       "hintFor": "وصلهم إشعار، والنشر عليهم.",
-      "buttonFor": "انشرها نيابة عنهم",
+      "buttonFor": "انشرها بدالهم",
       "confirmEarly": "بتنشرها عن {name} قبل ما يخلص الإعلام.",
       "confirmFor": "بتنشرها عن {name}.",
       "buttonOpen": "انشر وافتح التسجيل",
@@ -2399,11 +2321,11 @@
       "liveTitle": "نزلت في الموقع",
       "liveHint": "الأعضاء يشوفونها الحين. انسخ الرابط وأرسله للناس.",
       "copyLink": "انسخ الرابط",
-      "linkCopied": "تم نسخ رابط الفعالية."
+      "linkCopied": "انتسخ رابط الفعالية."
     },
     "autosave": {
       "saving": "نحفظ...",
-      "saved": "تم حفظ كل التعديلات",
+      "saved": "كل شيء محفوظ",
       "error": "ما انحفظ. نحاول مرة ثانية مع تعديلك الجاي",
       "failed": "ما قدرنا نحفظ تعديلاتك"
     },
@@ -2415,39 +2337,36 @@
       "step": "الخطوة {current} من {total}"
     },
     "confirm": {
-      "title": "تأكيد الفعالية",
-      "hint": "هذي بيانات القسم. عدلوا اللي اختلف في الحجز الفعلي وأكدوا. الفعالية تنزل بهالبيانات زي ما هي.",
+      "title": "أكد الفعالية",
+      "hint": "عدلوا اللي اختلف في الحجز وأكدوا. تنزل للأعضاء بهالبيانات.",
       "sections": {
         "when": "متى",
-        "where": "أين",
-        "what": "ماذا"
+        "where": "وين",
+        "what": "وش"
       },
-      "startDate": "اليوم الأول",
-      "endDate": "اليوم الأخير",
       "datesMoved": "القسم طلب {requested}. لو أكدت أيام ثانية تنتقل الفعالية في التقويم ويوصل القسم بريد.",
       "requestedTime": "المطلوب: {time}",
       "meetLink": "رابط Google Meet",
-      "meetLinkHint": "يدخل منه الأعضاء في الأيام اللي عن بعد.",
-      "pickModes": "اختاروا نوع كل يوم في الأعلى.",
-      "button": "تأكيد",
-      "confirmed": "تم التأكيد. انتهى دور اللوجستيات.",
+      "pickModes": "حددوا فوق أي يوم حضوري وأي يوم عن بعد.",
+      "button": "أكدها",
+      "confirmed": "تأكدت، وخلص دور اللوجستيات.",
       "incomplete": "{count, plural, one {باقي شيء واحد} two {باقي شيئين} few {باقي # أشياء} other {باقي # شيء}}",
       "failed": "ما قدرنا نأكد الحجز",
       "summary": {
         "title": "أكدتها اللوجستيات",
         "by": "أكدها {name}",
         "dates": "التواريخ",
-        "time": "الوقت (كل يوم)",
+        "time": "الوقت",
         "mode": "النوع",
         "place": "المكان",
         "meet": "Google Meet",
         "type": "نوع الفعالية",
         "reason": "سبب الاختلاف"
       },
-      "pickDates": "حدد أول وآخر يوم.",
+      "pickDates": "حدد أيام الفعالية.",
       "titleFor": "دور اللوجستيات: تأكيد الفعالية",
       "hintFor": "اللوجستيات يأكدون اللي انحجز فعلا. تقدر تعبيها وتأكد بدالهم.",
-      "asSuperAdmin": "تؤكد نيابة عن اللوجستيات بصفتك سوبر ادمن",
+      "asSuperAdmin": "تأكدها بدال اللوجستيات لأنك سوبر أدمن",
       "buttonFor": "أكد بدال اللوجستيات",
       "reasonTitle": "سبب الاختلاف",
       "reasonHint": "اللي أكدتوه يختلف عن اللي طلبه القسم. اكتبوا السبب، ويوصلهم بالبريد.",
@@ -2455,8 +2374,7 @@
       "reason": "سبب التغيير",
       "reasonPlaceholder": "القاعة محجوزة ذاك اليوم، والجامعة عرضت...",
       "fields": {
-        "start_date": "اليوم الأول",
-        "end_date": "اليوم الأخير",
+        "dates": "الأيام",
         "day_modes": "نوع كل يوم",
         "daily_start_time": "وقت البداية",
         "daily_end_time": "وقت النهاية",
@@ -2465,57 +2383,55 @@
         "event_type": "نوع الفعالية",
         "description": "الوصف"
       },
-      "generateMeet": "إنشاء رابط",
-      "regenerateMeet": "إنشاء رابط جديد",
-      "generateMeetHint": "ينشأ في تقويم النادي بنفس الأيام والأوقات، ويدخله أي أحد معه الرابط.",
+      "generateMeet": "سو رابط",
+      "regenerateMeet": "سو رابط جديد",
       "generateMeetNeeds": "حددوا الأيام والأوقات أول.",
       "meetGenerated": "صار الرابط جاهز.",
       "meetGenerateFailed": "ما قدرنا نسوي الرابط",
       "meetOnCalendar": "في تقويم النادي",
-      "reopenedTitle": "تعديل على الفعالية: راجع التأكيد",
-      "reopenedTitleFor": "أعيد فتح مهمة اللوجستيات",
-      "reopenedHint": "تعدلت بيانات الفعالية بعد تأكيد اللوجستيات. راجع الحقول المحددة وأكد التحديث."
+      "reopenedTitle": "تغيرت الفعالية، راجع التأكيد",
+      "reopenedTitleFor": "رجعت المهمة للوجستيات",
+      "reopenedHint": "راجعوا اللي تغير وأكدوا مرة ثانية."
     },
     "notion": {
-      "open": "فتح في Notion",
+      "open": "افتحها في Notion",
       "openHint": "بطاقة الفعالية في لوحة التصميم",
-      "pending": "بطاقة Notion قيد الإنشاء",
+      "pending": "بطاقة Notion تنكتب",
       "pendingHint": "نكتب البطاقة الحين. لو تأخرت نحاول كل كم دقيقة.",
       "error": "ما قدرنا نكتب بطاقة Notion: {error}"
     },
     "poster": {
       "title": "البوستر",
-      "hint": "ارفعوا البوستر النهائي. يصير صورة الفعالية لما تنزل، وتقدرون تبدلونه لين وقتها.",
-      "viewHint": "قسم التصميم يعمل عليه.",
+      "hint": "يصير صورة الفعالية أول ما تنزل، وتقدرون تبدلونه لين وقتها.",
+      "viewHint": "التصميم شغالين عليه.",
       "by": "صممه {name}",
       "alt": "بوستر {title}",
-      "openFull": "فتح بالحجم الكامل",
-      "pick": "رفع البوستر",
+      "openFull": "افتحه كامل",
+      "pick": "ارفع البوستر",
       "formats": "PNG أو JPEG أو WebP، حتى 10 ميجابايت",
-      "replace": "استبدال البوستر",
+      "replace": "بدل البوستر",
       "needsPoster": "ارفعوا البوستر أول.",
-      "finish": "إنهاء التصميم",
-      "finished": "خلص التصميم، والدور على الإعلام.",
-      "uploaded": "تم رفع البوستر",
-      "wrongType": "يجب أن يكون البوستر صورة PNG أو JPEG أو WebP.",
-      "tooLarge": "الحد الأعلى للبوستر 10 ميقا.",
-      "failed": "حدث خطأ",
+      "finish": "خلصنا التصميم",
+      "finished": "خلص التصميم.",
+      "uploaded": "انرفع البوستر",
+      "wrongType": "البوستر لازم يكون PNG أو JPEG أو WebP.",
+      "tooLarge": "البوستر لازم يكون 10 ميجابايت أو أقل.",
+      "failed": "ما ضبطت. حاول مرة ثانية.",
       "titleFor": "دور التصميم: البوستر",
       "finishFor": "خلص التصميم بدالهم",
-      "reopenedTitle": "تغيرت الفعالية: حدثوا التصميم",
-      "reopenedTitleFor": "أعيد فتح مهمة التصميم",
-      "reopenedHint": "تعدلت بيانات الفعالية بعد اعتماد التصميم. راجع التغييرات وارفع التصميم المحدث ثم أكد الانتهاء.",
-      "finishReopened": "تأكيد تحديث التصميم",
-      "finishReopenedFor": "تأكيد تحديث التصميم نيابة عن التصميم"
+      "reopenedTitle": "تغيرت الفعالية، راجعوا البوستر",
+      "reopenedTitleFor": "رجعت المهمة للتصميم",
+      "reopenedHint": "شوفوا اللي تغير، وارفعوا بوستر جديد لو يحتاج.",
+      "finishReopened": "البوستر جاهز",
+      "finishReopenedFor": "البوستر جاهز، بدالهم"
     },
     "history": {
       "title": "مين سوى وش",
-      "hint": "كل خطوة وتعديل على الفعالية. الأحدث أول.",
       "automatic": "من النظام",
-      "showAll": "عرض الكل ({count})",
+      "showAll": "اعرض الكل ({count})",
       "actions": {
         "booked": "حجز {dates}",
-        "redated": "اختار تواريخ جديدة: {dates}",
+        "redated": "اختار أيام جديدة: {dates}",
         "detailsEdited": "عدل بيانات الفعالية",
         "detailsEditedAfterSubmit": "عدل بيانات الفعالية بعد الإرسال",
         "briefEdited": "عدل المطلوب من {team}",
@@ -2525,14 +2441,14 @@
         "late": "تأخير {days} يوم: خصم {points} نقطة عند النشر",
         "cancelled": "ألغى الفعالية",
         "confirmation_edited": "عدل تأكيد اللوجستيات",
-        "datesMoved": "نقل التواريخ من {from} إلى {to}",
+        "datesMoved": "نقلها من {from} إلى {to}",
         "posterUploaded": "رفع البوستر",
-        "posterReplaced": "استبدل البوستر",
-        "taskDone": "أنهى دور {team}",
+        "posterReplaced": "بدل البوستر",
+        "taskDone": "خلص دور {team}",
         "published": "نشر الفعالية (رقم {id})",
-        "holdExpired": "ألغى حجز التواريخ: انتهت مهلة الـ24 ساعة",
+        "holdExpired": "ألغى حجز الأيام: خلصت الـ24 ساعة",
         "datesBanned": "قفل يوم من {dates}، وراح الحجز",
-        "penaltyGrown": "زاد خصم التأخير إلى {points} نقطة (تأخير {days} يوم)",
+        "penaltyGrown": "زاد خصم التأخير إلى {points} نقطة ({days} يوم)",
         "eventDeleted": "حذف الفعالية المنشورة (رقم {id})",
         "briefEditedAfterSubmit": "عدل المطلوب من {team} بعد الإرسال",
         "overriddenRescheduled": "حجز {dates} لفعالية ثانية، ورجعت هذي مسودة بدون أيام",
@@ -2542,23 +2458,17 @@
         "eventLink": {
           "accepted": "خلّى رابط اللقاء للمقبولين بس",
           "public": "خلّى رابط اللقاء للجميع",
-          "hidden": "خفى رابط اللقاء عن الأعضاء"
+          "hidden": "أخفى رابط اللقاء عن الأعضاء"
         },
         "eventSettings": "عدل إعدادات الفعالية",
         "amended": "عدل بيانات الفعالية",
         "amendedCount": "{count, plural, one {عدّل حقل واحد في الفعالية} two {عدّل حقلين في الفعالية} few {عدّل # حقول في الفعالية} other {عدّل # حقل في الفعالية}}",
-        "taskReopened": "أعاد فتح مهمة {team}",
+        "taskReopened": "رجع مهمة {team}",
         "eventSyncedBack": "عدلها من صفحة الفعالية"
       }
     },
     "views": {
-      "label": "طلبات من",
-      "tabs": {
-        "department": "قسمي",
-        "club": "النادي كله"
-      },
       "showMore": "{count, plural, one {اعرض وحدة ثانية} two {اعرض ثنتين} other {اعرض # غيرها}}",
-      "past": "السابقة",
       "arrived": "وصل {ago}"
     },
     "override": {
@@ -2581,155 +2491,145 @@
       "publishedBody": "هذي الفعالية منشورة. تبقى على حجزها، وتقدر تحجز معها."
     },
     "stations": {
-      "label": "خطوات التجهيز",
-      "names": {
-        "event": "الفعالية",
-        "design": "التصميم",
-        "logistics": "اللوجستيات",
-        "media": "الإعلام",
-        "publish": "النشر"
-      },
-      "status": {
-        "filling": "قيد التعبئة",
-        "yourTurn": "دورك",
-        "fixIt": "عدلها",
-        "sent": "انرسلت",
-        "notSent": "ما وصلتهم للحين",
-        "working": "قيد العمل",
-        "sentBack": "رجعت",
-        "done": "تم",
-        "later": "بعدين",
-        "waiting": "بانتظار القسم",
-        "published": "منشورة",
-        "cancelled": "ملغى",
-        "left": "بقي {count}",
-        "reopened": "أعيد فتحها"
-      },
-      "you": "أنت هنا",
-      "owner": {
-        "yours": "مهمتك",
-        "yourTeam": "مهمة فريقك",
-        "theirs": "مهمة {name}"
-      },
       "head": {
         "event": {
           "filling": "وش الفعالية، ومتى، ولمين. تنحفظ وأنت تكتب.",
-          "fillingFor": "{department} يعبون هالبيانات. تنحفظ وهم يكتبون.",
-          "returned": "عدل اللي طلبه التصميم، ثم أرسلها مرة ثانية.",
+          "fillingFor": "{department} يعبون هالبيانات.",
+          "returned": "تقدر تعدلها قبل ما ترجع ترسلها.",
           "returnedFor": "{department} يعدلون اللي طلبه التصميم.",
-          "sent": "أرسله {name} {ago}. البيانات ثابتة الآن: تعمل الأقسام عليها كما هي.",
+          "sent": "أرسلها {name} {ago}. الفرق تشتغل عليها زي ما هي.",
           "cancelled": "هذي الفعالية ملغية."
         },
+        "design_brief": {
+          "filling": "اكتب اللي تبيه بالبوستر. فريق التصميم يستلمه بعد الإرسال ويسويه.",
+          "fillingFor": "{department} يكتبون اللي يبونه بالبوستر. يوصل التصميم بعد الإرسال.",
+          "returned": "عدل اللي طلبه التصميم، ثم أرسلها مرة ثانية.",
+          "returnedFor": "{department} يعدلون اللي طلبه التصميم.",
+          "sent": "كتبه {name}، ووصل التصميم {ago}."
+        },
+        "logistics_brief": {
+          "filling": "اكتب وش تحتاج في المكان. فريق اللوجستيات يستلمه بعد الإرسال ويحجز.",
+          "fillingFor": "{department} يكتبون اللي يحتاجونه في المكان. يوصل اللوجستيات بعد الإرسال.",
+          "sent": "كتبه {name}، ووصل اللوجستيات {ago}."
+        },
+        "send": {
+          "yours": "توصل التصميم واللوجستيات مع بعض، ويبدون شغلهم.",
+          "theirs": "{department} يرسلونها أول ما يخلصون تعبئتها.",
+          "sent": "أرسلها {name} {ago} للتصميم واللوجستيات."
+        },
         "design": {
-          "brief": "اللي يحتاجه التصميم عشان يسوي البوستر. يوصلهم أول ما ترسل.",
-          "briefFor": "{department} يكتبون اللي يبونه من التصميم. يوصل التصميم أول ما يرسلون.",
-          "notSent": "توصل للتصميم أول ما يرسلها {department}.",
-          "yours": "سووا البوستر، ارفعوه، ثم خلصوا المهمة.",
-          "working": "عند التصميم، وصلهم {ago}. يرفعون البوستر ثم ينهون مهمتهم.",
-          "sentBack": "التصميم رجعوها ومعها ملاحظات. ترجع لهم بعد ما يعدلها القسم.",
-          "done": "أنهاه {name} {ago}."
+          "yours": "سووا البوستر وارفعوه، ثم خلصوا المهمة.",
+          "working": "وصلهم الطلب {ago}. يرفعون البوستر هنا.",
+          "sentBack": "التصميم رجعها ومعها ملاحظات. ترجع لهم بعد ما يعدلها القسم.",
+          "done": "خلصه {name} {ago}.",
+          "later": "يبدأ التصميم أول ما يوصلهم الطلب من {department}."
         },
         "logistics": {
-          "brief": "وين وكيف تصير الفعالية. اللوجستيات يحجزون ويأكدون اللي أعطته الجامعة.",
-          "briefFor": "{department} يكتبون اللي يحتاجونه من اللوجستيات.",
-          "notSent": "توصل للوجستيات أول ما يرسلها {department}.",
           "yours": "أكدوا الفعالية زي ما انحجزت فعلا. النموذج يبدأ باللي طلبه القسم.",
-          "working": "عند اللوجستيات، وصلهم {ago}. يؤكدون اليوم والوقت والمكان.",
-          "done": "أكدها {name} {ago}."
+          "working": "وصلهم الطلب {ago}. يحجزون ويأكدون اليوم والوقت والمكان.",
+          "done": "أكدها {name} {ago}.",
+          "later": "تبدأ اللوجستيات أول ما يوصلهم الطلب من {department}."
         },
         "media": {
-          "later": "يستلمها الإعلام بعد ما يخلص التصميم واللوجستيات.",
-          "yours": "أعلنوا عن الفعالية من البوستر والبيانات المؤكدة، ثم أنهوا مهمة الإعلام.",
-          "working": "عند الإعلام، وصلهم {ago}.",
-          "done": "أنهاه {name} {ago}."
+          "yours": "أعلنوا عن الفعالية، ثم خلصوا المهمة.",
+          "working": "وصلهم الشغل {ago}.",
+          "done": "خلصه {name} {ago}.",
+          "later": "يستلمها الإعلام بعد ما يخلص البوستر ويتأكد المكان."
         },
         "publish": {
-          "later": "بعد ما يخلص الإعلام، ينشرها {department}.",
-          "laterYours": "بعد ما يخلص الإعلام، تنشرها أنت. تنزل باللي أكدته الأقسام.",
-          "ready": "خلصت كل الأقسام. النشر خطوة {department}.",
-          "readyYours": "خلصت كل الأقسام. النشر عليك.",
+          "later": "ينشرها {department} بعد ما تخلص الفرق.",
+          "laterYours": "تنشرها أنت بعد ما تخلص الفرق.",
+          "ready": "خلصت كل الفرق. باقي ينشرها {department}.",
+          "readyYours": "خلصت كل الفرق. باقي تنشرها.",
           "published": "نشرها {name} {ago}.",
           "cancelled": "الفعالية الملغية ما تنزل.",
-          "prepareYours": "تقدر تجهزها من الحين، ويوصلك إشعار إذا صارت جاهزة."
+          "prepareYours": "تقدر تجهزها من الحين، ويوصلك إشعار إذا خلصت الفرق."
         }
       },
       "receives": {
-        "title": "ما يعمل عليه الإعلام",
+        "title": "اللي يشتغل عليه الإعلام",
         "poster": "البوستر",
         "posterFrom": "من التصميم",
         "confirmed": "الفعالية المؤكدة",
         "confirmedFrom": "من اللوجستيات",
         "arrived": "وصل",
-        "notYet": "ما وصل للحين",
-        "open": "فتح"
+        "notYet": "ما وصل للحين"
       },
       "media": {
         "title": "مهمة الإعلام",
-        "intro": "البوستر وبيانات الفعالية المؤكدة تحت. بعد ما تعلنون عنها، علموا وين نشرتوها (واتساب وتيليجرام لازم) وخلصوا المهمة، عشان يقدر القسم ينشرها."
+        "intro": "أعلنوا عنها، وعلموا وين نشرتوها."
       },
       "context": {
         "asked": "اللي طلبه {department}",
         "event": "الفعالية",
         "brief": "المطلوب",
-        "show": "اعرض ما طلبوه"
+        "show": "شوف وش طلبوا"
       },
       "handoff": {
         "sent": "وصلت التصميم واللوجستيات",
-        "sentBody": "وصل للقسمين الآن ويعملان عليه في نفس الوقت. يصلك إشعار كلما أنهى أحدهما.",
+        "sentBody": "يشتغلون عليها مع بعض الحين. يوصلك إشعار كل ما خلص واحد منهم.",
         "sentFor": "انرسلت بدال {department}",
-        "sentForBody": "وصل للتصميم واللوجستيات الآن. يصل {department} إشعار كلما أنهى أحدهما.",
+        "sentForBody": "عند التصميم واللوجستيات الحين. يوصل {department} إشعار كل ما خلص واحد منهم.",
         "resent": "رجعت للتصميم",
-        "resentBody": "يكمل التصميم عمله عليه من هنا.",
+        "resentBody": "يكملون البوستر من هنا.",
         "returned": "رجعت ومعها ملاحظات",
-        "returnedBody": "لدى {department} 12 ساعة لتعديله وإعادة إرساله.",
-        "designDone": "انتهى التصميم",
-        "designDoneBody": "اللوجستيات ما زالت تؤكد الفعالية.",
-        "logisticsDone": "أكدت اللوجستيات الفعالية",
-        "logisticsDoneBody": "التصميم ما زال يعمل على البوستر.",
-        "toMedia": "انتهى التصميم واللوجستيات",
-        "toMediaBody": "انتقل إلى الإعلام، ومعه البوستر والفعالية المؤكدة.",
-        "mediaDone": "انتهى الإعلام",
-        "mediaDoneBody": "الفعالية جاهزة لينشرها {department}.",
-        "mediaDoneBodyYours": "الفعالية جاهزة لتنشرها.",
-        "dismiss": "إخفاء"
+        "returnedBody": "عند {department} 12 ساعة يعدلونها ويرسلونها مرة ثانية.",
+        "designDone": "خلص البوستر",
+        "designDoneBody": "باقي اللوجستيات تأكد المكان.",
+        "logisticsDone": "اللوجستيات أكدت المكان",
+        "logisticsDoneBody": "باقي التصميم يخلص البوستر.",
+        "toMedia": "خلص البوستر والمكان، ووصلت الإعلام",
+        "toMediaBody": "يعلنون عن الفعالية، ثم تنزل.",
+        "mediaDone": "خلص الإعلام",
+        "mediaDoneBody": "الفعالية جاهزة، باقي ينشرها {department}.",
+        "mediaDoneBodyYours": "الفعالية جاهزة، باقي تنشرها.",
+        "dismiss": "أخفها"
       },
       "next": {
-        "title": "انتهت مهمتك",
+        "title": "خلصت مهمتك",
         "body": "اللي بعدها عندكم، الأقدم أول:",
         "open": "افتحه",
-        "clear": "مكتبكم فاضي: لا شيء آخر ينتظر {team}.",
-        "desk": "العودة للمكتب"
+        "clear": "ما عندكم شيء ثاني ينتظر {team}.",
+        "desk": "ارجع لمهام الفريق"
       },
       "nav": {
         "prev": "السابق: {station}",
         "next": "التالي: {station}"
       },
-      "copy": "نسخ",
-      "copied": "تم النسخ",
+      "copy": "انسخ",
+      "copied": "انتسخ",
       "notAnswered": "ما تحدد",
-      "none": "لا شيء",
-      "partnersNone": "بلا شراكات",
+      "none": "ما فيه",
+      "partnersNone": "بدون شراكات",
       "links": "{count, plural, one {رابط واحد} two {رابطين} few {# روابط} other {# رابط}}",
       "perDay": "الأيام",
-      "missingHere": "بقي هنا:",
+      "missingHere": "باقي هنا:",
       "checklist": {
         "title": "وش بينزل للأعضاء",
         "poster": "البوستر",
         "whenWhere": "الموعد والمكان",
         "whenWhereLink": "الموعد والمكان ورابط اللقاء",
-        "media": "مهمة الإعلام",
+        "media": "الإعلان",
         "posterBy": "رفعه {name} من {team} {ago}",
         "confirmedBy": "أكدها {name} من {team} {ago}",
         "mediaBy": "خلّصها {name} {ago}",
         "with": "عند {team}",
         "ready": "جاهز",
-        "waiting": "بالانتظار"
+        "waiting": "ما جهز للحين"
       },
-      "points": "نقاط التسليم"
+      "points": "نقاط التسليم",
+      "turn": {
+        "yours": "دورك الحين",
+        "yourTeam": "دور فريقك الحين",
+        "theirs": "عند {name} الحين",
+        "done": "تم",
+        "later": "بعدين عند {name}",
+        "laterYours": "يجيك بعدين",
+        "cancelled": "ملغية"
+      }
     },
     "share": {
-      "title": "وين انتشرت الفعالية",
-      "hint": "علموا كل مكان نشرتوا فيه الفعالية. واتساب وتيليجرام لازم، والباقي اختياري.",
+      "title": "وين انتشرت",
       "platforms": {
         "whatsapp_telegram": "واتساب وتيليجرام",
         "x": "إكس",
@@ -2737,26 +2637,25 @@
         "tiktok": "تيك توك",
         "other": "مكان آخر"
       },
-      "otherName": "أين",
+      "otherName": "وين؟",
       "otherPlaceholder": "مثل: لينكدإن",
       "link": "رابط المنشور",
       "notALink": "الصق الرابط كامل، يبدأ بـ ⁦https://⁩",
       "incomplete": "{count, plural, one {باقي شيء واحد يحتاج تصحيح} two {باقي شيئين تحتاج تصحيح} few {باقي # أشياء تحتاج تصحيح} other {باقي # شيء يحتاج تصحيح}} قبل ما تخلصون",
-      "button": "إنهاء مهمة الإعلام",
-      "buttonFor": "إنهاء نيابة عن الإعلام",
+      "button": "خلصنا الإعلان",
+      "buttonFor": "خلص الإعلان بدالهم",
       "asSuperAdmin": "تخلصها بدال الإعلام",
       "summaryTitle": "انتشرت في",
-      "by": "بواسطة {name}",
+      "by": "من {name}",
       "nowhere": "الإعلام ما حددوا وين نشروها.",
-      "noLink": "بلا رابط",
-      "reopenedTitle": "تغيرت الفعالية: حدثوا المنشورات",
-      "reopenedHint": "تعدلت بيانات الفعالية بعد النشر الإعلامي. راجع التغييرات وحدث الروابط إذا لزم ثم أكد الانتهاء.",
+      "noLink": "بدون رابط",
+      "reopenedTitle": "تغيرت الفعالية، راجعوا المنشورات",
+      "reopenedHint": "شوفوا اللي تغير، وعدلوا المنشورات والروابط لو تحتاج.",
       "required": "مطلوب",
-      "requiredHint": "مطلوب قبل إنهاء مهمة الإعلام."
+      "requiredHint": "لازم تنشرونها في واتساب وتيليجرام قبل ما تخلصون."
     },
     "event": {
       "settings": "إعدادات الفعالية",
-      "autosaves": "تنحفظ لحالها",
       "saving": "نحفظ...",
       "saveFailed": "ما انحفظ التعديل",
       "readOnly": "هذي إعدادات القسم، تشوفها بس.",
@@ -2764,10 +2663,8 @@
       "levelHelpLabel": "معلومات عن مستوى الفعالية",
       "levelHelp": "يظهر على بطاقة الفعالية في الموقع والتطبيق، عشان يعرف العضو هل تناسبه.",
       "linkFromLogistics": "رابط اللقاء من اللوجستيات.",
-      "linkNotYet": "اللوجستيات تضيف رابط اللقاء إذا أكّدت.",
-      "previewTitle": "كما يشوفها الأعضاء",
-      "statusDraft": "مسودة",
-      "statusPublished": "منشورة",
+      "linkNotYet": "اللوجستيات تضيف رابط اللقاء لما تأكد.",
+      "previewTitle": "معاينة الفعالية",
       "noPoster": "البوستر يوصل من التصميم",
       "factWhen": "متى",
       "factTime": "الوقت",
@@ -2775,59 +2672,58 @@
       "online": "عن بعد",
       "linkHidden": "الرابط مخفي عن الأعضاء",
       "linkAccepted": "الرابط يظهر للمقبولين",
-      "linkAll": "الرابط يظهر للجميع",
-      "draftNote": "المسودة ما تظهر في الموقع ولا التطبيق، وما تنحسب لها نقاط قبل النشر."
+      "linkAll": "الرابط يظهر للجميع"
     },
     "amend": {
-      "title": "تعديل بيانات الفعالية",
-      "subtitle": "عدل أي حقل مسموح لك دفعة واحدة، والنظام يحدث الفعالية والتقويم والفرق تلقائيا.",
-      "close": "إغلاق",
-      "cancel": "إلغاء",
-      "save": "حفظ التعديل",
-      "savedSuccess": "انحفظ التعديل وتحدثت البيانات المرتبطة.",
-      "reopenedSuccess": "أعيد فتح المهمة وأرسلنا إشعار للفريق.",
+      "title": "عدل بيانات الفعالية",
+      "subtitle": "عدل اللي تبيه، ويوصل التعديل لكل مكان فيه الفعالية.",
+      "close": "سكر",
+      "cancel": "مو الحين",
+      "save": "احفظ التعديل",
+      "savedSuccess": "انحفظ التعديل.",
+      "reopenedSuccess": "انحفظ التعديل، ورجعت المهمة للفريق.",
       "failed": "ما قدرنا نحفظ التعديل.",
-      "publishedBanner": "الفعالية منشورة حاليا. أي تعديل هنا يتحدث مباشرة في الموقع وتطبيق iOS والتقويم و Notion.",
-      "datesLabel": "تاريخ الفعالية",
-      "pickDates": "تغيير التواريخ",
-      "hideCalendar": "إخفاء التقويم",
-      "lockoutOverrideNote": "اخترت أيام ضمن فترة القفل، وهذا مسموح بصلاحيتك الحالية.",
+      "publishedBanner": "الفعالية نازلة. الأعضاء يشوفون تعديلك أول ما تحفظ.",
+      "datesLabel": "الأيام",
+      "pickDates": "غير الأيام",
+      "hideCalendar": "أخف التقويم",
+      "lockoutOverrideNote": "اخترت يوم قريب. تأكد إن الفرق يمديها تجهز.",
       "meetLink": "رابط Google Meet",
-      "venueRequired": "لازم تختار المكان ما دام فيه يوم حضوري.",
-      "meetLinkRequired": "لازم تحط رابط Google Meet صحيح ما دام فيه يوم عن بعد.",
-      "impactHint": "حسب اللي تغير، هذا اللي بيصير لكل قسم وصلته الفعالية.",
-      "teamDone": "أنهى مهمته",
-      "teamWorking": "شغال حاليا",
-      "reasonField": "سبب التعديل",
-      "reasonHint": "يظهر للقسم مع التغييرات وفي السجل.",
+      "venueRequired": "نحتاج المكان ما دام فيه يوم حضوري.",
+      "meetLinkRequired": "نحتاج رابط Google Meet ما دام فيه يوم عن بعد.",
+      "teamDone": "خلصوا",
+      "teamWorking": "شغالين عليها",
+      "reasonField": "ليش التعديل؟",
+      "reasonHint": "يوصل للفرق مع التعديل.",
       "reasonPlaceholder": "مثال: القاعة انحجزت لفعالية ثانية ونقلنا الموعد.",
-      "whatChangedReopened": "التغييرات اللي أعيد فتح المهمة بسببها",
-      "whatChangedNotified": "تحديث على بيانات الفعالية",
+      "whatChangedReopened": "اللي تغير ورجعت المهمة عشانه",
+      "whatChangedNotified": "تعدلت بيانات الفعالية",
       "reasonLabel": "السبب",
-      "changedFrom": "تغير من {before}",
-      "emptyValue": "فارغ",
+      "changedFrom": "كان {before}",
+      "emptyValue": "فاضي",
       "yes": "نعم",
       "no": "لا",
       "sections": {
         "basics": "بيانات الفعالية",
-        "schedule": "التاريخ والوقت والنمط",
+        "schedule": "الأيام والأوقات",
         "where": "المكان والرابط",
-        "impact": "أثر التعديل على الفرق",
-        "reason": "سبب التعديل"
+        "impact": "وش يصير للفرق",
+        "reason": "السبب"
       },
       "actions": {
-        "reopen": "إعادة فتح",
-        "notify": "إشعار فقط",
-        "none": "لا شيء"
+        "reopen": "ترجع لهم المهمة",
+        "notify": "يوصلهم إشعار",
+        "none": "ما يتغير شيء"
       },
       "fields": {
+        "dates": "الأيام",
+        "start_date": "تاريخ البداية",
+        "end_date": "تاريخ النهاية",
         "title": "اسم الفعالية",
         "description": "الوصف",
         "event_type": "نوع الفعالية",
         "presenter_name": "اسم المقدم",
         "presenter_email": "بريد المقدم",
-        "start_date": "تاريخ البداية",
-        "end_date": "تاريخ النهاية",
         "day_modes": "نمط الحضور",
         "daily_start_time": "وقت البداية",
         "daily_end_time": "وقت النهاية",
@@ -2845,7 +2741,7 @@
       "title": "نقاط {team} من هالفعالية",
       "onlyYou": "ما يشوفها الفريق",
       "of": "من {max}",
-      "meter": "النقاط المكتسبة",
+      "meter": "النقاط اللي كسبوها",
       "required": "مطلوب",
       "auto": "تلقائي",
       "state": {
@@ -2855,7 +2751,7 @@
         "by": "علّمه {name}"
       },
       "stateName": {
-        "on": "محسوب",
+        "on": "محسوبة",
         "open": "متاح",
         "waiting": "يتحدد بعدين",
         "later": "يفتح بعد الفعالية",
@@ -2863,13 +2759,13 @@
         "na": "ما ينطبق"
       },
       "onTime": {
-        "design": "يتحدد أول ما ينهي التصميم مهمته",
-        "logistics": "يتحدد أول ما تؤكد اللوجستيات",
-        "media": "يتحدد أول ما ينهي الإعلام مهمته"
+        "design": "يتحدد أول ما يخلص التصميم",
+        "logistics": "يتحدد أول ما تأكد اللوجستيات",
+        "media": "يتحدد أول ما يخلص الإعلام"
       },
       "note": {
         "later": "تنحسب لقسم {team} لما تنزل الفعالية. يقدرون يعدلونها لين {date}.",
-        "counted": "محسوبة في مجموع قسم {team}. أي تعديل من الفريق لين {date} ينعكس مباشرة.",
+        "counted": "محسوبة لقسم {team}. يقدرون يعدلونها لين {date}.",
         "cancelled": "الفعالية ملغية، فما تنحسب لها نقاط."
       },
       "items": {
@@ -2911,7 +2807,7 @@
       "locked": "ما عاد يتعدل شيء هنا.",
       "opensOn": "تقدرون تعلمونه من {date}.",
       "doneBy": "علمه {name}.",
-      "busHint": "للأيام الحضورية فقط.",
+      "busHint": "للأيام الحضورية بس.",
       "failed": "ما قدرنا نحفظ التعديل. حاول مرة ثانية.",
       "notYet": "ما انعلم للحين",
       "opensOnRead": "يفتح من {date}."
@@ -2926,13 +2822,13 @@
       "pasteLink": "الصق رابط",
       "linkLabel": "رابط القالب",
       "addLink": "أضف الرابط",
-      "cancel": "إلغاء",
+      "cancel": "مو الحين",
       "openFile": "افتح الملف",
       "openLink": "افتح الرابط",
-      "remove": "إزالة",
-      "uploaded": "رفعت القالب.",
-      "linked": "أضفت رابط القالب.",
-      "removed": "أزلت القالب.",
+      "remove": "شيله",
+      "uploaded": "انرفع القالب.",
+      "linked": "انضاف الرابط.",
+      "removed": "انشال القالب.",
       "wrongType": "القالب لازم يكون PDF أو PowerPoint.",
       "tooLarge": "القالب لازم يكون 30 ميجابايت أو أقل.",
       "notALink": "الصق الرابط كامل، يبدأ بـ ⁦https://⁩",
@@ -2984,15 +2880,14 @@
       "searchMember": "ابحث بالاسم",
       "searchPermission": "ابحث عن صلاحية",
       "noMatch": "ما لقينا شيء بهذا الاسم",
-      "listTitle": "عندهم صلاحيات زيادة"
+      "listTitle": "عندهم صلاحيات زيادة",
+      "revokeConfirm": "تسحب «{permission}» من {name}؟",
+      "revokeHint": "توقف من الحين. تقدر ترجعها بعدين."
     },
     "leaders": {
       "title": "وش يقدر يسوي كل قائد ونائب؟",
-      "hint": "اختر كل الأقسام، أو قسم واحد عشان تزيد لقادته.",
       "pickTarget": "صلاحيات مين؟",
       "everyDepartment": "كل الأقسام",
-      "sharedSummary": "كل قائد ونائب عنده هذي الصلاحيات ({count}).",
-      "departmentSummary": "قادة {department} عندهم صلاحيات كل القادة ({shared}، مقفلة تحت)، وزيادة عليها {extra}.",
       "groups": {
         "basics": "الأساسيات",
         "events": "الفعاليات والحضور",
@@ -3000,7 +2895,8 @@
         "points": "النقاط",
         "people": "الأشخاص والأقسام",
         "pipeline": "حجز الفعاليات وتجهيزها",
-        "system": "النظام"
+        "system": "النظام",
+        "projects": "المشاريع"
       },
       "lockedStaff": "عند كل الفريق",
       "lockedShared": "عند كل القادة",
@@ -3054,7 +2950,8 @@
         "points": "النقاط",
         "people": "الأشخاص والأقسام",
         "pipeline": "حجز الفعاليات وتجهيزها",
-        "system": "النظام"
+        "system": "النظام",
+        "projects": "المشاريع"
       },
       "heldLabel": "كم صلاحية عنده؟",
       "heldValue": "{held} من {total}",
@@ -3104,7 +3001,7 @@
   },
   "eventHistory": {
     "title": "سجل الفعالية",
-    "hint": "كل ما غيّره المسؤولون في هذه الفعالية، ومن قام به ومتى. الأحدث أولًا.",
+    "hint": "كل تعديل على الفعالية. الأحدث أول.",
     "unknown": "شخص ما",
     "showAll": "عرض الكل ({count})",
     "pipeline": "خطواتها قبل النشر",
@@ -3116,12 +3013,12 @@
       "cancelled": "ملغاة",
       "open": "مفتوحة",
       "active": "جارية",
-      "closed": "مغلقة"
+      "closed": "مقفلة"
     },
     "registrationStatuses": {
       "not_open": "لم يُفتح",
       "open": "مفتوح",
-      "closed": "مغلق"
+      "closed": "مقفل"
     },
     "fields": {
       "student_adjustment": "مكافأة أو خصم الطالب",
@@ -3160,10 +3057,10 @@
       "meetChanged": "غيّر رابط Meet",
       "meetCleared": "حذف رابط Meet",
       "deleted": "حذف الفعالية",
-      "attendanceMarked": "سجّل حضور {count} شخص",
-      "attendanceScanned": "مسح بطاقة: سجّل حضور {count} شخص",
-      "attendanceBackfilled": "أضاف حضورًا سابقًا لـ{count} شخص",
-      "attendanceRemoved": "ألغى حضور {count} شخص",
+      "attendanceMarked": "سجّل حضور {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} other {# شخص}}",
+      "attendanceScanned": "مسح بطاقة: سجّل حضور {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} other {# شخص}}",
+      "attendanceBackfilled": "أضاف حضور سابق لـ{count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} other {# شخص}}",
+      "attendanceRemoved": "ألغى حضور {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} other {# شخص}}",
       "submissionsReviewed": "راجع {count} تسجيل",
       "form_updated": "غيّر نموذج التسجيل",
       "formAttached": "ربط نموذج Google",
@@ -3199,17 +3096,17 @@
     },
     "access": {
       "title": "صلاحياتك",
-      "semester": "هذا الفصل: {semester}",
+      "semester": "فصل {semester}",
       "superAdminTitle": "أنت سوبر ادمن",
-      "superAdminBody": "تستطيع فعل أي شيء في أي قسم، وتتجاوز كل قيود الوقت. لكن العمل يبقى لأقسامه: هم من تصلهم الإشعارات ويرون «دورك الآن». وإذا تدخلت نيابة عنهم يُسجَّل ذلك باسمك.",
+      "superAdminBody": "تقدر تسوي أي شيء في أي قسم، حتى بعد ما يفوت وقته. بس الشغل يبقى لأهله، وإذا سويته بدالهم ينكتب باسمك.",
       "departments": "أقسامك",
-      "noDepartments": "لست في قائمة أي قسم هذا الفصل.",
-      "permissions": "ما تستطيع فعله",
-      "ownPermissions": "ما تمنحك إياه أقسامك",
-      "ownPermissionsHint": "ما كنت ستملكه لو لم تكن سوبر ادمن. وكل ما عداه تفعله بصفتك سوبر ادمن.",
+      "noDepartments": "ما أنت في أي قسم هالفصل.",
+      "permissions": "وش تقدر تسوي",
+      "ownPermissions": "اللي يجيك من قسمك",
+      "ownPermissionsHint": "هذا اللي تقدر عليه بدون السوبر ادمن.",
       "failed": "ما قدرنا نحمل صلاحياتك.",
       "manage": "إدارة الصلاحيات",
-      "none": "لا شيء غير دخول لوحة الإدارة.",
+      "none": "ما عندك غير دخول اللوحة.",
       "basics": "كل أعضاء الفريق"
     }
   },
@@ -3303,9 +3200,9 @@
     "advanced": "متقدم"
   },
   "givePoints": {
-    "title": "منح نقاط",
+    "title": "أعط نقاط",
     "editTitle": "تعديل النقاط",
-    "eventTitle": "منح نقاط · {event}",
+    "eventTitle": "أعط نقاط · {event}",
     "description": "عنوان، ومستلمين، ونقاط. الفعالية اختيارية.",
     "what": "وش صار؟",
     "titlePlaceholder": "مثلا: مقال قسم الروبوتات",
@@ -3332,7 +3229,7 @@
     "each": "لكل واحد",
     "fewer": "أقل",
     "more": "أكثر",
-    "amountFromReason": "القيمة من السبب، وتقدر تغيرها لهذا المنح بس.",
+    "amountFromReason": "القيمة من السبب، وتقدر تغيرها لهالمرة بس.",
     "amountLocked": "القيمة من السبب. تغييرها للمشرف العام بس.",
     "minus": "خصم بدل مكافأة",
     "group": "المجموعة {number}",
@@ -3361,14 +3258,14 @@
     "noEventShort": "بدون فعالية",
     "atEvent": "في {event}",
     "saveAnother": "احفظ وأضف ثاني",
-    "give": "امنح",
+    "give": "أعط",
     "save": "احفظ التعديل",
     "saving": "جاري الحفظ...",
     "delete": "احذف",
     "deleteTitle": "تحذف هذي النقاط؟",
     "deleteBody": "تنشال من كل المستلمين ومن الترتيب.",
     "cancel": "إلغاء",
-    "given": "تم منح النقاط",
+    "given": "انعطت النقاط",
     "saved": "تم حفظ التعديل",
     "deleted": "تم حذف النقاط",
     "failed": "ما قدرنا نحفظ النقاط. حاول مرة ثانية.",
@@ -3397,7 +3294,6 @@
     "each": "لكل واحد",
     "total": "المجموع",
     "emptyTitle": "ما انعطت نقاط للحين",
-    "emptyAction": "أعط أول نقاط",
     "noMatch": "ما فيه نقاط بهذا البحث",
     "loadFailed": "تعذر تحميل النقاط",
     "retry": "حاول مرة ثانية",
@@ -3414,13 +3310,14 @@
   },
   "createCustomEvent": {
     "errorDetail": "خطأ: {message}",
-    "unexpectedError": "صار خطأ من عندنا. حاول مرة ثانية."
+    "unexpectedError": "صار خطأ من عندنا. حاول مرة ثانية.",
+    "dayClosed": "فيه يوم مقفل من الأيام اللي اخترتها. اختر غيره، أو افتحه من أيام الحجز."
   },
   "monthlyTargets": {
     "title": "الهدف الشهري",
     "notSet": "ما اعتُمد بعد",
     "setBy": "اعتمده {name} {when}",
-    "hint": "من 0 إلى 50 لكل قسم، مرة في الشهر، فوق نقاط التسليمات. تنحسب في مجموع القسم بدون ما تظهر في سجله العام.",
+    "hint": "من 0 إلى 50 لكل قسم، فوق نقاط التسليمات. تدخل في مجموع القسم وما تظهر في سجله العام.",
     "delivery": "نقاط التسليم هذا الشهر: {points}",
     "noDelivery": "ما عنده نقاط تسليم هذا الشهر.",
     "input": "الهدف الشهري لـ{name}",
@@ -3428,7 +3325,6 @@
     "saved": "اعتمدت نقاط {month}.",
     "failed": "ما قدرنا نحفظ النقاط. حاول مرة ثانية.",
     "outOfRange": "النقاط لازم تكون من 0 إلى 50.",
-    "saveHint": "بعد الاعتماد تدخل مجموع كل قسم في ترتيب الأقسام.",
     "previous": "الشهر السابق",
     "next": "الشهر التالي",
     "noSemester": "ما فيه فصل بدأ في هذا الشهر.",
@@ -3436,14 +3332,11 @@
     "rowError": "من 0 إلى 50",
     "unsaved": "احفظ التعديلات أو ألغها قبل تغيير الشهر.",
     "reset": "ألغ التعديلات",
-    "outOf": "من {max}",
     "unsavedShort": "احفظ أو ألغ التعديلات قبل تغيير الشهر."
   },
   "magazinesPage": {
     "title": "المجلات",
-    "subtitle": "ارفع ملف PDF ويصير مجلة تتصفحها بالموقع.",
     "addMagazine": "ارفع عدد جديد",
-    "issuesTitle": "الأعداد",
     "hidden": "مخفي",
     "pagesCount": "{count, plural, one {صفحة وحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
     "openPublic": "افتحها في الموقع",
@@ -3523,8 +3416,6 @@
     "memberLabel": "العضو",
     "chooseMember": "اختر عضو...",
     "pickMemberTitle": "اختر العضو للتوصية",
-    "pickMemberDescription": "ابحث بالاسم أو الرقم الجامعي أو البريد.",
-    "loadMembersFailed": "تعذر تحميل الأعضاء.",
     "noteLabel": "ملاحظة (اختياري)",
     "notePlaceholder": "ليش توصي بهذا العضو؟",
     "saving": "جاري الحفظ...",
@@ -3540,28 +3431,18 @@
     "notApplied": "موصى بهم وما سجلوا"
   },
   "journey": {
-    "label": "وين وصلت الفعالية",
-    "stops": {
-      "prep": "التجهيز",
-      "applicants": "المتقدمين",
-      "attendance": "الحضور",
-      "points": "النقاط",
-      "wrap": "الختام"
-    },
+    "label": "خطوات الفعالية",
     "notYet": "بعد ما تنزل",
     "finished": "خلصت",
-    "here": "الفعالية هنا",
-    "progress": "{stop}، المحطة {n} من 5",
     "noTitle": "فعالية بدون عنوان",
     "noDates": "بدون موعد",
     "noPoster": "ما له بوستر للحين",
     "club": "النادي كله",
-    "until": "لين {when}",
     "since": "من {ago}",
     "expected": "متوقع تخلص {day}",
     "late": "تأخرت عن {day}",
     "say": {
-      "held": "محجوزة لك، كمل بياناتها",
+      "held": "محجوزة لك، كمّل بياناتها",
       "heldUntil": "محجوزة لك لين {when}",
       "lost": "راح موعدها، اختر أيام جديدة",
       "lostTheirs": "راح موعدها، وما اختاروا غيره",
@@ -3587,29 +3468,78 @@
       "registrationOpen": "التسجيل مفتوح",
       "openDoor": "نزلت، والحضور مفتوح للكل",
       "registrationClosed": "التسجيل مقفل، تنتظر يومها",
-      "registrationSoon": "قرب يومها، باقي تراجع المتقدمين"
+      "registrationSoon": "قرب يومها، باقي تراجع المتقدمين",
+      "filled": "عبيت كل شيء، باقي ترسلها",
+      "filledTheirs": "عبوا كل شيء، باقي يرسلونها"
     },
     "do": {
-      "complete": "كمل البيانات",
+      "complete": "كمّل البيانات",
       "redate": "اختر أيام",
       "fix": "عدلها",
       "publish": "انشرها",
       "design": "ارفع البوستر",
       "logistics": "أكد المكان",
       "media": "سلم الإعلان",
-      "finishDraft": "كملها وانشرها",
+      "finishDraft": "كمّلها وانشرها",
       "attend": "سجل الحضور",
       "wrap": "أرسل الشهادات",
       "openRegistration": "افتح التسجيل",
-      "review": "راجع المتقدمين"
+      "review": "راجع المتقدمين",
+      "send": "أرسل الطلب"
     },
     "today": "اليوم",
-    "tomorrow": "بكرة"
+    "tomorrow": "بكرة",
+    "chapters": {
+      "request": "الحجز",
+      "teams": "التجهيز",
+      "prep": "التجهيز",
+      "event": "الفعالية"
+    },
+    "steps": {
+      "event": "بيانات الفعالية",
+      "design_brief": "المطلوب من التصميم",
+      "logistics_brief": "المطلوب من اللوجستيات",
+      "send": "الإرسال",
+      "design": "البوستر",
+      "logistics": "تأكيد المكان",
+      "media": "الإعلان",
+      "publish": "النشر",
+      "applicants": "المتقدمين",
+      "attendance": "الحضور",
+      "points": "النقاط",
+      "wrap": "الختام"
+    },
+    "word": {
+      "done": "تم",
+      "later": "بعدين",
+      "here": "الفعالية هنا",
+      "mine": "دورك",
+      "back": "رجعت للتعديل",
+      "live": "شغالة الحين",
+      "theirs": "عند غيرك"
+    },
+    "nowAt": "الحين: {steps}",
+    "notMoving": "متوقفة",
+    "line": {
+      "event": "البيانات",
+      "design_brief": "طلب التصميم",
+      "design_brief_short": "التصميم",
+      "logistics_brief": "طلب اللوجستيات",
+      "logistics_brief_short": "اللوجستيات",
+      "send": "الإرسال",
+      "design": "البوستر",
+      "logistics": "المكان",
+      "media": "الإعلان",
+      "publish": "النشر",
+      "applicants": "المتقدمين",
+      "attendance": "الحضور",
+      "points": "النقاط",
+      "wrap": "الختام"
+    },
+    "stepOf": "{step}، من {stage}"
   },
   "booking": {
     "title": "احجز فعالية",
-    "titleClose": "قفل أيام",
-    "titleDays": "أيام الحجز",
     "department": "لأي قسم؟",
     "departmentPick": "اختر القسم",
     "departments": {
@@ -3617,18 +3547,14 @@
       "others": "أقسام ثانية"
     },
     "failed": "تعذر الحفظ. حاول مرة ثانية.",
-    "modes": {
-      "label": "وش تبي تسوي",
-      "book": "بتجهيز الفرق",
-      "direct": "بدون تجهيز",
-      "close": "قفل أيام"
-    },
     "days": "{count, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يوم}}",
+    "daysApart": "{count, plural, two {يومين متفرقين} few {# أيام متفرقة} other {# يوم متفرقة}}",
     "book": {
       "start": "متى الفعالية؟",
-      "hint": "اضغط يوم متاح، ولو هي أكثر من يوم كمل على الأيام اللي بعده، لين {max} أيام. أقرب يوم تقدر تحجزه بعد {lockout} أيام.",
       "means": "نحجزها لك لين <b>{when}</b>. أرسل بيانات الفعالية قبلها، ولو ما أرسلتها ترجع الأيام متاحة لغيرك.",
-      "button": "احجزها وكمل البيانات",
+      "meansOne": "نحجزه لك لين <b>{when}</b>. أرسل بيانات الفعالية قبلها، ولو ما أرسلتها يرجع اليوم متاح لغيرك.",
+      "button": "احجز وكمل البيانات",
+      "more": "أكثر من يوم؟ اضغط باقي الأيام.",
       "done": "انحجزت. كمل البيانات الحين"
     },
     "look": {
@@ -3637,56 +3563,61 @@
     },
     "no": {
       "untitled": "فعالية بدون عنوان",
-      "taken": "{department} حاجزين {day}. اختر يوم ثاني.",
+      "taken": "{day} محجوز لقسم {department}.",
       "held": "{department} حاجزين {day} مؤقت لين يكملون بياناتهم. لو ما كملوا يرجع متاح.",
-      "open": "افتحها",
-      "past": "{day} راح",
-      "closed": "{day} مقفل",
-      "closedWhy": "قفله {name}: {reason}",
+      "open": "افتح الفعالية",
+      "openNamed": "افتح {name}",
+      "past": "{day} فات",
+      "pastWhy": "ما ينحجز يوم فات. تقدر تضيف فعالية صارت فيه.",
       "soon": "{day} قريب",
       "soonWhy": "التصميم واللوجستيات يحتاجون {lockout} أيام على الأقل عشان يجهزون.",
-      "askHint": "لو ما ينفع إلا هذا اليوم، اطلبه من اللوجستيات. لو وافقوا ينحجز لكم.",
-      "ask": "اطلب استثناء"
+      "free": "اليوم متاح.",
+      "anyway": "احجزه على أي حال",
+      "today": "ما يمدي نجهز فعالية اليوم"
     },
     "ask": {
-      "title": "استثناء ليوم {day}",
+      "button": "تحتاج هاليوم؟ اطلبه",
+      "title": "تبي {day}؟",
+      "titleDays": "{count, plural, two {تبي هاليومين؟} other {تبي هالأيام؟}}",
       "why": "ليش ما ينفع يوم ثاني؟",
       "placeholder": "مثال: المتحدث موجود بالقصيم هاليومين بس",
       "send": "أرسل الطلب",
-      "back": "رجوع",
       "sent": "وصل طلبك اللوجستيات. يجيك الرد بالبريد وهنا.",
+      "arrived": "طلبك وصل، وبانتظار الرد.",
+      "waiting": "بانتظار الرد",
       "failed": "تعذر إرسال الطلب. حاول مرة ثانية.",
       "already": "لقسمك طلب ينتظر الرد. تقدر تطلب يوم ثاني بعد ما يردون عليه."
     },
-    "direct": {
-      "start": "أي يوم؟",
-      "hint": "اختر أي أيام تبيها، حتى اللي راحت أو المقفلة أو فيها فعالية، ولو كانت متفرقة.",
-      "means": "ما تمر على التصميم ولا اللوجستيات ولا الإعلام. تكتب بياناتها وتنشرها بنفسك.",
-      "button": "كمل البيانات"
-    },
     "close": {
-      "start": "وش الأيام؟",
-      "hint": "اضغط أول يوم وآخر يوم. ولو تبي تفتح يوم مقفل أو تعدل سببه، اضغط عليه.",
+      "start": "أيام النادي",
+      "hint": "اضغط اليوم اللي تبي تقفله أو تفتحه.",
+      "day": "اقفل اليوم",
+      "days": "اقفل الأيام",
+      "titleDay": "تقفل {day}؟",
+      "titleDays": "تقفل {days}؟",
+      "last": "لين أي يوم؟",
       "why": "السبب",
       "placeholder": "مثال: اختبارات نهائية",
-      "button": "اقفلها",
+      "button": "اقفل",
       "done": "{count, plural, one {انقفل يوم واحد} two {انقفلوا يومين} few {انقفلت # أيام} other {انقفل # يوم}}",
       "hits": "{count, plural, one {فيها يوم محجوز، والفعالية اللي ما انتشرت فيه يروح موعدها.} other {فيها # أيام محجوزة، والفعاليات اللي ما انتشرت فيها يروح موعدها.}}"
     },
     "open": {
       "title": "{day} مقفل",
-      "by": "قفله {name}",
+      "why": "قفله {name}: {reason}",
       "reason": "السبب",
+      "edit": "عدل السبب",
       "save": "احفظ",
-      "day": "افتح هذا اليوم",
+      "day": "افتح اليوم",
       "all": "افتح كل الأيام اللي انقفلت معه",
       "opened": "انفتح اليوم",
       "openedAll": "انفتحت الأيام",
       "reasonSaved": "تعدل السبب",
-      "failed": "تعذر الحفظ. حاول مرة ثانية."
+      "failed": "تعذر الحفظ. حاول مرة ثانية.",
+      "also": "واليوم مقفل: {reason}"
     },
     "exceptions": {
-      "answerTitle": "{count, plural, one {طلب استثناء ينتظر ردك} two {طلبين استثناء تنتظر ردك} few {# طلبات استثناء تنتظر ردك} other {# طلب استثناء ينتظر ردك}}",
+      "answerTitle": "{count, plural, one {طلب يوم ينتظر ردك} two {طلبين لأيام تنتظر ردك} few {# طلبات لأيام تنتظر ردك} other {# طلب لأيام ينتظر ردك}}",
       "wants": "يبي {day}",
       "approve": "وافق",
       "decline": "اعتذر",
@@ -3698,7 +3629,7 @@
       "approved": "وافقت، وانحجز اليوم لهم",
       "declined": "وصلهم اعتذارك",
       "failed": "تعذر إرسال الرد. حاول مرة ثانية.",
-      "mineTitle": "استثناءات طلبتوها",
+      "mineTitle": "أيام طلبتوها",
       "withdraw": "اسحب الطلب",
       "withdrawn": "انسحب الطلب",
       "open": "كمل البيانات",
@@ -3708,6 +3639,19 @@
         "declined": "اعتذروا",
         "withdrawn": "مسحوب"
       }
+    },
+    "titleLook": "تقويم الفعاليات",
+    "make": "أنشئ فعالية بدون حجز",
+    "or": "أو",
+    "closePanel": "سكر",
+    "near": "أقرب يوم متاح: {day}",
+    "limit": "أكثر شيء {max} أيام للفعالية",
+    "kept": "{count, plural, one {{days} باقي مختار. <back>ارجع له</back>} other {{days} باقية مختارة. <back>ارجع لها</back>}}",
+    "how": {
+      "book": "تحجز اليوم، ويبقى لك {hours} ساعة",
+      "write": "تكمل بيانات الفعالية وترسلها قبل ما تخلص",
+      "prepare": "التصميم واللوجستيات يجهزون، وبعدهم الإعلام",
+      "publish": "تنشرها للأعضاء"
     }
   },
   "tasks": {
@@ -3757,12 +3701,12 @@
   },
   "guide": {
     "title": "كيف يمشي النادي",
-    "intro": "كل فعالية تمر بست خطوات من أول الحجز لين توصل الشهادات. الشريط في صفحة الفعالية يقول لك وصلت وين ودور مين.",
+    "intro": "الفعالية تمر بثلاث مراحل: الحجز، ثم التجهيز، ثم الفعالية وبعدها. خط الفعالية فوق صفحتها يوريك كل خطوة، ودور مين الحين.",
     "book": "احجز فعالية",
     "steps": {
       "book": {
         "title": "القسم يحجز",
-        "body": "يختار الأيام من التقويم ويكتب بيانات الفعالية. الأيام تنحجز له {hold} ساعة لين يرسلها."
+        "body": "يختار أيامها من التقويم، ويعبي ثلاثة أجزاء: بيانات الفعالية، والمطلوب من التصميم، والمطلوب من اللوجستيات. الأيام محجوزة له {hold} ساعة لين يرسلها."
       },
       "prepare": {
         "title": "التصميم واللوجستيات يجهزون",
@@ -3770,7 +3714,7 @@
       },
       "publish": {
         "title": "الإعلام يعلن، والقسم ينشر",
-        "body": "بعد ما يخلصون الثلاثة، القسم يضغط انشرها وتطلع في الموقع والتطبيق ويفتح التسجيل."
+        "body": "الإعلام يستلمها إذا خلص البوستر وتأكد المكان. وبعد ما يعلن، القسم يضغط انشرها وتطلع في الموقع والتطبيق ويفتح التسجيل."
       },
       "accept": {
         "title": "القسم يقبل المتقدمين",
@@ -3789,11 +3733,11 @@
       "title": "أسئلة تتكرر",
       "tomorrow": {
         "q": "ليش ما أقدر أحجز بكرة؟",
-        "a": "الفرق تحتاج وقت تجهز، فأقرب يوم بعد {lockout} أيام. لو ما ينفع إلا يوم أقرب، اضغط عليه في التقويم واطلب استثناء من اللوجستيات."
+        "a": "الفرق تحتاج وقت تجهز، فأقرب يوم بعد {lockout} أيام. لو ما ينفع إلا يوم أقرب، اضغط عليه في التقويم واطلبه من اللوجستيات."
       },
       "late": {
         "q": "كم يوم أقدر أحجز؟",
-        "a": "لين {max} أيام ورا بعض للفعالية. وكل قسم يحجز مسودة وحدة في المرة، أرسلها أو ألغها قبل اللي بعدها."
+        "a": "لين {max} أيام للفعالية، ورا بعض أو متفرقة. وكل قسم يحجز مسودة وحدة في المرة، أرسلها أو ألغها قبل اللي بعدها."
       },
       "hold": {
         "q": "راح موعد فعاليتي، وش أسوي؟",
@@ -3801,7 +3745,7 @@
       },
       "closed": {
         "q": "ليش فيه أيام مقفلة؟",
-        "a": "اللوجستيات تقفل الأيام اللي ما ينفع فيها شيء، مثل الاختبارات والإجازات. اضغط اليوم وتشوف السبب ومين قفله."
+        "a": "اللوجستيات تقفل الأيام اللي ما ينفع فيها شيء، مثل الاختبارات والإجازات، من نفس صفحة الحجز. اليوم المقفل ما ينحجز لأحد لين ينفتح. اضغط عليه وتشوف السبب، وتقدر تطلبه."
       },
       "returned": {
         "q": "التصميم رجع لي الفعالية",
@@ -3809,7 +3753,7 @@
       },
       "change": {
         "q": "أبي أغير شيء بعد ما أرسلت",
-        "a": "افتح الفعالية واضغط عدل الطلب. الفرق توصلهم التعديلات. ولو نزلت الفعالية، عدلها من نفس صفحتها."
+        "a": "افتح الفعالية واضغط «عدل بيانات الفعالية». الفرق توصلهم التعديلات. ولو نزلت الفعالية، عدلها من نفس صفحتها."
       },
       "access": {
         "q": "مين يقدر يدخل اللوحة؟",
@@ -3819,9 +3763,13 @@
         "q": "كيف تنحسب النقاط؟",
         "a": "كل فعالية لها قيمة للحاضر وقيمة للقسم. تنزل أول ما يتسجل الحضور، وتقدر تعدلها من محطة النقاط في صفحة الفعالية."
       },
+      "projects": {
+        "q": "كيف تنزل مشاريع الأعضاء في المعرض؟",
+        "a": "العضو يرسل مشروعه من صفحة الدورة أو المعسكر في الموقع، ويطلع لقسم الفعالية في صفحة المشاريع. اقرأه وانشره، أو رجعه لصاحبه مع السبب. وتقدر تخفي أي مشروع نزل من صفحته."
+      },
       "direct": {
         "q": "الفعالية صارت خلاص، كيف أسجلها؟",
-        "a": "السوبر أدمن، أو أي أحد عنده صلاحية بدون تجهيز، يقدر يسويها في أي يوم حتى لو راح. بعدها تسجل حضورها ونقاطها عادي."
+        "a": "في صفحة الحجز اضغط «أنشئ فعالية بدون حجز»، وتقدر تختار يوم راح. تطلع للسوبر أدمن ولمن عنده صلاحية بدون تجهيز. بعدها تسجل حضورها ونقاطها عادي."
       }
     }
   },
@@ -3958,5 +3906,190 @@
     "showAll": "كل السجل ({count})",
     "practical": "الأقسام التخصصية",
     "administrative": "الأقسام الإدارية"
+  },
+  "projects": {
+    "title": "المشاريع",
+    "comma": "، ",
+    "views": {
+      "label": "وش تبي تشوف؟",
+      "projects": "المشاريع",
+      "events": "الفعاليات",
+      "numbers": "الأرقام"
+    },
+    "filterLabel": "حالة المشاريع",
+    "filters": {
+      "pending": "تنتظر المراجعة",
+      "approved": "في المعرض",
+      "hidden": "مخفية",
+      "rejected": "رجعت لأصحابها"
+    },
+    "empty": {
+      "pending": "ما فيه مشروع ينتظر المراجعة.",
+      "approved": "ما فيه مشاريع في المعرض للحين.",
+      "hidden": "ما فيه مشاريع مخفية.",
+      "rejected": "ما فيه مشاريع راجعة لأصحابها."
+    },
+    "noMatch": "ما فيه مشروع يطابق البحث.",
+    "search": "ابحث باسم المشروع أو صاحبه",
+    "event": "الفعالية",
+    "allEvents": "كل الفعاليات",
+    "sentAgo": "انرسل {ago}",
+    "publishedAgo": "نزل {ago}",
+    "round": "المحاولة {round}",
+    "featured": "مميز",
+    "editedSince": "تعدل بعد النشر",
+    "editedAgo": "صاحبه عدله {ago}",
+    "loadFailed": "تعذر تحميل المشاريع",
+    "projectLoadFailed": "تعذر تحميل المشروع",
+    "notFound": "ما لقينا المشروع. يمكن صاحبه حذفه.",
+    "checkConnection": "تأكد من اتصالك وحاول مرة ثانية.",
+    "saveFailed": "ما انحفظ التغيير. حاول مرة ثانية.",
+    "refused": {
+      "project_changed": "صاحب المشروع عدله وأنت تقرأ. هذي النسخة الجديدة.",
+      "project_not_pending": "فيه أحد راجع المشروع قبلك.",
+      "own_project": "هذا مشروعك، فلازم يراجعه شخص ثاني.",
+      "project_not_published": "المشروع مو في المعرض الحين."
+    },
+    "backToList": "كل المشاريع",
+    "approve": "انشره",
+    "reject": "رجعه لصاحبه",
+    "approved": "نزل المشروع في المعرض",
+    "rejected": "رجع المشروع لصاحبه",
+    "state": {
+      "yours": "ينتظر قرارك",
+      "sent": "انرسل {ago}",
+      "sentAgain": "المحاولة {round}، انرسل {ago}"
+    },
+    "status": {
+      "draft": "مسودة",
+      "pending": "ينتظر المراجعة",
+      "approved": "في المعرض",
+      "rejected": "رجع لصاحبه",
+      "hidden": "مخفي"
+    },
+    "openPublic": "افتحه في الموقع",
+    "imageAlt": "صورة {number} من المشروع",
+    "links": "الروابط",
+    "code": "الكود في GitHub",
+    "facts": {
+      "owner": "صاحبه",
+      "teammates": "الفريق",
+      "event": "الفعالية",
+      "department": "القسم",
+      "type": "النوع",
+      "sent": "انرسل"
+    },
+    "types": {
+      "software": "برمجة",
+      "ai": "ذكاء اصطناعي",
+      "hardware": "أجهزة وإلكترونيات",
+      "design": "تصميم",
+      "research": "بحث",
+      "other": "ثاني"
+    },
+    "controls": "خيارات المشروع",
+    "visible": "يظهر في المعرض",
+    "feature": "مميز في أعلى المعرض",
+    "shown": "صار ظاهر في المعرض",
+    "hidden": "صار مخفي عن المعرض",
+    "nowFeatured": "صار مميز في أعلى المعرض",
+    "notFeatured": "ما عاد مميز",
+    "saving": "نحفظ...",
+    "delete": "احذف المشروع",
+    "deleted": "انحذف المشروع",
+    "approveDialog": {
+      "title": "تنشر المشروع؟",
+      "body": "{team, plural, =0 {«{name}» ينزل في المعرض، ويوصل إيميل لصاحبه.} other {«{name}» ينزل في المعرض، ويوصل إيميل لصاحبه ولفريقه.}}"
+    },
+    "rejectDialog": {
+      "title": "وش يحتاج المشروع؟",
+      "body": "يوصل ردك لـ{owner} بالإيميل، ويقدر يعدل ويرسله مرة ثانية.",
+      "reason": "السبب",
+      "placeholder": "مثلا: أضف صورة للمشروع وهو شغال، واشرح كيف نشغله."
+    },
+    "deleteDialog": {
+      "title": "تحذف المشروع؟",
+      "body": "«{name}» ينحذف نهائي مع صوره، وما نقدر نرجعه."
+    },
+    "history": {
+      "title": "وش صار عليه",
+      "showAll": "اعرض الكل ({count})",
+      "sent": "أرسل المشروع",
+      "sentAgain": "أرسله مرة ثانية",
+      "approved": "نشر المشروع",
+      "rejected": "رجع المشروع لصاحبه",
+      "unknown": "شخص ما"
+    },
+    "events": {
+      "intro": "الدورات والمعسكرات تستقبل مشاريع لحالها. شغل الخيار لأي فعالية ثانية، أو طفه عشان توقف الاستقبال.",
+      "search": "ابحث عن فعالية",
+      "loadFailed": "تعذر تحميل الفعاليات",
+      "empty": "ما فيه فعاليات منشورة.",
+      "noMatch": "ما فيه فعالية بهذا الاسم.",
+      "count": "{count, plural, one {مشروع واحد} two {مشروعين} few {# مشاريع} many {# مشروع} other {# مشروع}}",
+      "opened": "صارت تستقبل مشاريع",
+      "closed": "وقف استقبال المشاريع"
+    },
+    "numbers": {
+      "loadFailed": "تعذر تحميل الأرقام",
+      "none": "ما فيه للحين",
+      "of": "{part} من {whole}",
+      "underHour": "أقل من ساعة",
+      "hours": "{count, plural, one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "days": "{count, plural, one {يوم} two {يومين} few {# أيام} many {# يوم} other {# يوم}}",
+      "reviewTime": {
+        "title": "المدة لين القرار",
+        "empty": "تطلع بعد أول قرار.",
+        "context": "في الوسط، من {decided, plural, one {قرار واحد} two {قرارين} few {# قرارات} many {# قرار} other {# قرار}}. الأطول {longest}."
+      },
+      "waiting": {
+        "title": "تنتظر المراجعة الحين",
+        "empty": "ما فيه شيء ينتظر.",
+        "context": "أقدمها من {oldest}."
+      },
+      "resubmitted": {
+        "title": "رجعت ثم انقبلت",
+        "empty": "ما رجع أي مشروع لصاحبه.",
+        "context": "{again, plural, =0 {ما انرسل منها شيء مرة ثانية.} one {انرسل منها مشروع واحد مرة ثانية.} two {انرسل منها مشروعين مرة ثانية.} few {انرسل منها # مشاريع مرة ثانية.} many {انرسل منها # مشروع مرة ثانية.} other {انرسل منها # مشروع مرة ثانية.}}"
+      },
+      "visits": {
+        "title": "زيارات المعرض",
+        "context": "آخر {days} يوم، ومعها {projects, plural, =0 {ولا زيارة} one {زيارة وحدة} two {زيارتين} few {# زيارات} many {# زيارة} other {# زيارة}} لصفحات المشاريع."
+      },
+      "rate": {
+        "title": "كم واحد شارك مشروعه؟",
+        "empty": "تطلع هنا الفعاليات اللي تستقبل مشاريع بعد ما تبدأ.",
+        "context": "أرسل {submitted} من {registered} مسجل، ونزل منها {published}."
+      },
+      "months": {
+        "title": "المشاريع المنشورة كل شهر",
+        "context": "{count, plural, =0 {ما نزل شيء في آخر 12 شهر.} one {مشروع واحد في آخر 12 شهر.} two {مشروعين في آخر 12 شهر.} few {# مشاريع في آخر 12 شهر.} many {# مشروع في آخر 12 شهر.} other {# مشروع في آخر 12 شهر.}}"
+      },
+      "top": {
+        "title": "أكثر المشاريع زيارة",
+        "empty": "ما فيه زيارات للحين.",
+        "visits": "{count, plural, one {زيارة} two {زيارتين} few {# زيارات} many {# زيارة} other {# زيارة}}",
+        "context": "آخر {days} يوم. الشخص ينحسب مرة وحدة في كل جلسة تصفح."
+      }
+    }
+  },
+  "memberPicker": {
+    "search": "ابحث بالاسم أو الرقم الجامعي أو البريد",
+    "picked": "اللي اخترتهم",
+    "unpick": "شيل {name}",
+    "loading": "نحمل الأعضاء...",
+    "loadFailed": "تعذر تحميل الأعضاء.",
+    "noneFound": "ما لقينا أحد. لازم يكون عنده حساب في النادي.",
+    "nobody": "ما بقى أحد تختاره.",
+    "more": "اعرض أكثر",
+    "choose": "اختره",
+    "add": "{count, plural, =0 {أضف} one {أضف عضو} two {أضف عضوين} few {أضف # أعضاء} many {أضف # عضو} other {أضف # عضو}}"
+  },
+  "recipientRows": {
+    "title": "المستلمين",
+    "byHand": "اكتبه بنفسك",
+    "fromMembers": "اختر من الأعضاء",
+    "empty": "ما أضفت أحد للحين.",
+    "remove": "شيل {name}"
   }
 }

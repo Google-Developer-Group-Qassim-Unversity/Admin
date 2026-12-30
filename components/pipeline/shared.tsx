@@ -6,7 +6,6 @@ import {
   Check,
   CornerUpLeft,
   DoorOpen,
-  Lock,
   Megaphone,
   Palette,
   PencilLine,
@@ -17,11 +16,13 @@ import {
 } from "lucide-react";
 
 import { STAGE_STEP, STAGE_TONE } from "@/components/status-badge";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePipelineMe } from "@/hooks/use-pipeline";
+import { daysText } from "@/lib/days";
 import type { CalendarDay, EventRequestStage, PipelineDepartment, PipelineMe, PipelineTeam } from "@/lib/pipeline-types";
 import { intlLocale } from "@/lib/format";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** A department's name in the reader's language. */
 export function useDepartmentName() {
@@ -47,31 +48,23 @@ export function PipelineGate({ children }: { children: (me: PipelineMe) => React
   }
   if (error || !me?.has_access) {
     return (
-      <Empty className="bg-card ring-line rounded-xl border-0 ring-1">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Lock />
-          </EmptyMedia>
-          <EmptyTitle>{t("noAccess.title")}</EmptyTitle>
-          <EmptyDescription>{error ? error.message : t("noAccess.description")}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <Card>
+        <EmptyState size="page" mood="lost" title={t("noAccess.title")}>
+          {error ? error.message : t("noAccess.description")}
+        </EmptyState>
+      </Card>
     );
   }
   return <>{children(me)}</>;
 }
 
-/** "5–7 Oct" for a range of ISO days, in the reader's language. */
-export function useFormatDateRange() {
+/** "5–7 Oct" or "5 and 7 Oct" for an event's days, in the reader's language. A dash without any. */
+export function useFormatDays() {
   const locale = useLocale();
-  return React.useMemo(() => {
-    const formatter = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" });
-    return (start: string, end?: string | null) => {
-      const from = new Date(`${start}T00:00:00Z`);
-      if (!end || end === start) return formatter.format(from);
-      return formatter.formatRange(from, new Date(`${end}T00:00:00Z`));
-    };
-  }, [locale]);
+  return React.useCallback(
+    (days: readonly string[] | null | undefined) => (days?.length ? daysText(days, intlLocale(locale)) : "-"),
+    [locale],
+  );
 }
 
 /** "6:00 – 8:00 pm" from two "HH:MM[:SS]" times, in the reader's language. A dash for a missing one. */
@@ -86,9 +79,10 @@ export function useFormatTimeRange() {
 }
 
 /**
- * Whether the caller can pick this day to book: an open one, their own request's
- * existing days when redating/amending, a locked day with `pipeline.override_lockout`,
- * or an occupied/banned day with `pipeline.override_bookings` (or super admin).
+ * Whether the caller can pick this day to book: an open one, the days their own
+ * request already has when it moves, a locked day with `pipeline.override_lockout`,
+ * or a taken one with `pipeline.override_bookings`. A closed day is closed for
+ * everyone, super admins too, until someone with `pipeline.bans` opens it.
  */
 export function isBookable(
   day: CalendarDay,
@@ -99,12 +93,12 @@ export function isBookable(
   if (
     options?.ownRequestId &&
     day.status !== "locked" &&
-    day.status !== "banned" &&
     day.requests?.length &&
     day.requests.every((r) => r.id === options.ownRequestId)
   ) {
     return true;
   }
+  if (day.status === "banned") return false;
   if (day.status === "locked") return Boolean(options?.overrideLockout);
   return Boolean(options?.overrideBookings ?? me.is_super_admin);
 }

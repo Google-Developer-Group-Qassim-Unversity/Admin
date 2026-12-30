@@ -8,14 +8,17 @@ import { useTranslations } from "next-intl";
 import { CalendarClock, CalendarPlus, MailWarning, Trophy, type LucideIcon } from "lucide-react";
 
 import { EventPoster, useEventDates } from "@/components/event-bits";
-import { FloodCard, Faces, type FloodTone } from "@/components/flood-card";
+import { Faces, FloodCard, type FloodTone } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { JourneyChip, JourneyHead, JourneyHero, JourneyRow } from "@/components/journey";
-import { ListCard, ListEmpty, RowChevron, SectionLink } from "@/components/list-card";
+import { RowChevron, SectionLink } from "@/components/list-card";
 import { PageTitle } from "@/components/page-title";
+import { Stats } from "@/components/stats";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useBookingExceptions } from "@/hooks/use-booking-exceptions";
 import { useFailedEmails } from "@/hooks/use-failed-emails";
@@ -28,7 +31,7 @@ import { isEventLive, isEventUpcoming } from "@/lib/event-lifecycle";
 import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { recipientsMissed } from "@/lib/failed-sends";
-import { FINISHED, byDate, byUrgency, byWait, isAbandoned, type Journey } from "@/lib/journey";
+import { byDate, byUrgency, byWait, isAbandoned, type Journey } from "@/lib/journey";
 
 /**
  * Home, by what the person opening it needs: what waits on them, then their
@@ -40,16 +43,16 @@ export default function HomePage() {
   const { user } = useUser();
   const { isSuperAdmin, can } = useAccess();
   const canBook = can("pipeline.request");
-  const { journeys: all, own, pipeline, now, isPending } = useJourneys();
+  const { journeys: all, own, now, isPending } = useJourneys();
   const journeys = React.useMemo(() => all.filter((j) => !j.request || !isAbandoned(j.request, now)), [all, now]);
 
   const waiting = React.useMemo(() => journeys.filter((j) => j.action).sort(byUrgency), [journeys]);
   const mine = React.useMemo(
-    () => journeys.filter((j) => j.departmentId != null && own.has(j.departmentId) && j.at < FINISHED).sort(byDate),
+    () => journeys.filter((j) => j.departmentId != null && own.has(j.departmentId) && !j.over).sort(byDate),
     [journeys, own],
   );
   const stuck = React.useMemo(
-    () => journeys.filter((j) => !j.action && j.at === 0 && !(j.departmentId != null && own.has(j.departmentId))).sort(byWait),
+    () => journeys.filter((j) => !j.action && !j.over && (j.request || j.event?.status === "draft") && !(j.departmentId != null && own.has(j.departmentId))).sort(byWait),
     [journeys, own],
   );
   const soon = React.useMemo(
@@ -119,25 +122,20 @@ export default function HomePage() {
 function JourneyList({ journeys, empty, isPending, showDepartment }: { journeys: Journey[]; empty: string; isPending: boolean; showDepartment?: boolean }) {
   if (isPending) return <Skeleton className="h-56 w-full rounded-xl" />;
   return (
-    <ListCard>
+    <Card as="div" flush>
       {journeys.length ? (
         <>
           <JourneyHead />
           <ul>
             {journeys.map((j) => (
-              <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} />
+              <JourneyRow key={j.id} journey={j} showDepartment={showDepartment} plain />
             ))}
           </ul>
         </>
       ) : (
-        <ListEmpty>
-          <span className="flex flex-wrap items-center gap-4">
-            <Faces mood="sleep" className="w-28 shrink-0" />
-            {empty}
-          </span>
-        </ListEmpty>
+        <EmptyState size="line">{empty}</EmptyState>
       )}
-    </ListCard>
+    </Card>
   );
 }
 
@@ -145,13 +143,13 @@ function JourneyList({ journeys, empty, isPending, showDepartment }: { journeys:
 function AllClear({ canBook }: { canBook: boolean }) {
   const t = useTranslations("home");
   return (
-    <section className="event-sky border-line flex items-center gap-8 rounded-4xl border px-6 py-7 shadow-[var(--e1)] max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9">
+    <Card as="div" lit className="flex items-center gap-8 px-6 py-7 max-sm:flex-col-reverse max-sm:items-start max-sm:gap-4 sm:px-9 sm:py-7">
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <h2 className="text-[27px] leading-tight font-black text-balance sm:text-[32px]">{t("clear.title")}</h2>
         <p className="text-ink-2 mt-2 text-[16px] text-pretty">{t(canBook ? "clear.body" : "clear.bodyRest")}</p>
         {canBook ? (
           <Button asChild size="xl" className="mt-5">
-            <Link href="/pipeline?book=1">
+            <Link href="/pipeline">
               <CalendarPlus />
               {t("book")}
             </Link>
@@ -159,7 +157,7 @@ function AllClear({ canBook }: { canBook: boolean }) {
         ) : null}
       </div>
       <Faces mood="happy" className="w-32 shrink-0 sm:w-48" />
-    </section>
+    </Card>
   );
 }
 
@@ -183,8 +181,8 @@ function Desk() {
       <SectionHead id="desk" title={t("desk")} />
       <ul className="grid gap-3 @min-[620px]:auto-cols-fr @min-[620px]:grid-flow-col">
         {items.map(({ icon: Icon, ...item }) => (
-          <li key={item.key} className="bg-card border-line [background-image:var(--card-light)] has-[a:hover]:border-line-strong relative flex items-center gap-3.5 rounded-xl border p-4 shadow-[var(--e1)] transition-colors">
-            <FloodCard as="div" tone={item.tone} aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-[16px]">
+          <Card as="li" link key={item.key} className="flex items-center gap-3.5 p-4">
+            <FloodCard as="div" tone={item.tone} aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-lg">
               <Icon className="size-[22px]" />
             </FloodCard>
             <span className="flex min-w-0 flex-1 flex-col">
@@ -194,7 +192,7 @@ function Desk() {
               <span className="text-ink-2 text-[14px]">{t(item.hint)}</span>
             </span>
             <RowChevron />
-          </li>
+          </Card>
         ))}
       </ul>
     </section>
@@ -211,9 +209,9 @@ function SoonStrip({ events, now }: { events: Event[]; now: number }) {
       <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6">
         {events.map((e) => (
           <li key={e.id} className="group relative w-[148px] shrink-0 snap-start sm:w-[168px]">
-            <EventPoster event={e} sizes="168px" className="w-full rounded-[18px] shadow-[var(--e2)] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transform-none" />
-            <h3 className="mt-2.5 line-clamp-2 text-[15px] leading-snug font-extrabold">
-              <Link href={`/events/${e.id}`} className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2">
+            <EventPoster event={e} sizes="168px" className="w-full rounded-xl shadow-[var(--e2)] transition-transform duration-200 ease-out group-has-[a:hover]:-translate-y-1 motion-reduce:transform-none" />
+            <h3 className="cut-name mt-2.5 line-clamp-2 text-[15px] leading-snug font-extrabold">
+              <Link href={`/events/${e.id}`} className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2">
                 <bdi>{e.name}</bdi>
               </Link>
             </h3>
@@ -240,24 +238,16 @@ function Totals({ events, now }: { events: Event[]; now: number }) {
   const members = useQuery({ ...memberStatsQuery(api), enabled: can("members.view") });
   const emails = useQuery({ queryKey: ["emails", "stats", "dashboard", 1], queryFn: () => api.emails.dashboardStats(1) });
   const pending = members.data ? members.data.total - members.data.authenticated : 0;
-  const stats = [
-    ...(members.data ? [{ key: "members", color: "blue", value: members.data.total, note: pending > 0 ? t("stats.pending", { count: fmt.number(pending) }) : null }] : []),
-    { key: "open", color: "green", value: events.filter((e) => e.is_registration_open).length, note: null },
-    { key: "live", color: "red", value: events.filter((e) => isEventLive(e, now)).length, note: null },
-    { key: "emails", color: "yellow", value: emails.data?.total_24h ?? 0, note: null },
+  const stats: { key: string; tone: FloodTone; value: number; note: string | null }[] = [
+    ...(members.data ? [{ key: "members", tone: "blue" as const, value: members.data.total, note: pending > 0 ? t("stats.pending", { count: fmt.number(pending) }) : null }] : []),
+    { key: "open", tone: "green", value: events.filter((e) => e.is_registration_open).length, note: null },
+    { key: "live", tone: "red", value: events.filter((e) => isEventLive(e, now)).length, note: null },
+    { key: "emails", tone: "yellow", value: emails.data?.total_24h ?? 0, note: null },
   ];
   return (
     <section aria-labelledby="totals">
       <SectionHead id="totals" title={t("totals")} />
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 @min-[760px]:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.key} className="flex flex-col-reverse justify-end border-s-4 ps-4" style={{ borderColor: `var(--st-${s.color})` }}>
-            {s.note ? <dd className="text-ink-3 text-[13px]">{s.note}</dd> : null}
-            <dt className="text-ink-2 text-[14px]">{t(`stats.${s.key}`)}</dt>
-            <dd className="tabular text-[34px] leading-tight font-bold">{fmt.number(s.value)}</dd>
-          </div>
-        ))}
-      </dl>
+      <Stats items={stats.map((s) => ({ ...s, label: t(`stats.${s.key}`), value: fmt.number(s.value) }))} />
     </section>
   );
 }

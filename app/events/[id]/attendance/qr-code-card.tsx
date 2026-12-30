@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { QRCodeSVG } from 'qrcode.react';
 import { Camera, Check, ChevronDown, Copy, Maximize, QrCode, RefreshCw, Timer } from 'lucide-react';
@@ -22,10 +22,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Toggle } from '@/components/ui/toggle';
+import { Card } from '@/components/ui/card';
 import { useEventContext } from '@/contexts/event-context';
 import type { EventDay } from '@/lib/api-types';
-import { cn } from '@/lib/utils';
+import { bringUp, cn } from '@/lib/utils';
 
 import { CameraScanPanel } from './camera-scan-panel';
 import { currentDay } from './day-labels';
@@ -83,6 +84,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const { event } = useEventContext();
   const t = useTranslations("attendance.qrCode");
   const { getToken } = useAuth();
+  const sectionRef = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<'qr' | 'camera'>('qr');
   const [scanDay, setScanDay] = useState(() => currentDay(days, Date.now()));
   const [expirationMinutes, setExpirationMinutes] = useState('15');
@@ -165,6 +167,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
       setTokenData(data);
       saveToken(eventId, data);
       toast.success(t('tokenGenerated'));
+      bringUp(sectionRef.current);
 
       window.open(qrDisplayUrl(data.attendanceUrl, event?.name), '_blank');
     } catch (error) {
@@ -202,9 +205,9 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
   const live = tokenData && !isExpired;
 
   return (
-    <section aria-labelledby="attendance-take" className="panel flex min-w-0 flex-col gap-5">
+    <Card ref={sectionRef} aria-labelledby="attendance-take" className="flex min-w-0 flex-col gap-5">
       <h2 id="attendance-take" className="sr-only">{t('title')}</h2>
-      <SegmentedControl
+      <Toggle
         label={t('modeLabel')}
         value={mode}
         onValueChange={(value) => setMode(value as 'qr' | 'camera')}
@@ -225,7 +228,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
                   type="button"
                   onClick={handleOpenFullscreen}
                   aria-label={t('openBig')}
-                  className="ring-line focus-visible:outline-ring w-full max-w-[18rem] rounded-3xl bg-white p-3 shadow-[var(--e2)] ring-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="ring-line focus-visible:outline-ring w-full max-w-[18rem] rounded-3xl bg-white p-3 ring-1 focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <QRCodeSVG
                     value={tokenData.attendanceUrl}
@@ -237,7 +240,7 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
                   />
                 </button>
               ) : (
-                <div className="bg-blue-soft text-blue-ink grid aspect-square w-full max-w-[18rem] place-items-center rounded-3xl max-sm:hidden">
+                <div className="bg-blue-wash text-blue-ink grid aspect-square w-full max-w-[18rem] place-items-center rounded-3xl max-sm:hidden">
                   <QrCode className="size-24" strokeWidth={1.25} aria-hidden="true" />
                 </div>
               )}
@@ -320,6 +323,6 @@ export function QRCodeCard({ eventId, days }: QRCodeCardProps) {
           </>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

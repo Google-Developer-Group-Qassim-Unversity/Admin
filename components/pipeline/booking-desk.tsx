@@ -4,135 +4,349 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Ban, CalendarCheck, CalendarX2, Hand, Loader2, Send } from "lucide-react";
+import { addDays, format, parseISO } from "date-fns";
+import { CalendarPlus, CalendarX2, FilePlus, Hand, Lock, LockOpen, Pencil, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { FloodCard, type FloodTone } from "@/components/flood-card";
 import { useJourneyWords } from "@/components/journey";
 import { BookingCalendar } from "@/components/pipeline/booking-calendar";
 import { useBookOver } from "@/components/pipeline/override-dialog";
-import { isBookable, useDepartmentName } from "@/components/pipeline/shared";
+import { useDepartmentName } from "@/components/pipeline/shared";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DateField } from "@/components/ui/date-field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAccess } from "@/hooks/use-access";
 import { useAskException, useBookingExceptions } from "@/hooks/use-booking-exceptions";
+import { useDayPicker } from "@/hooks/use-day-picker";
 import { useNow } from "@/hooks/use-now";
-import { useBanDays, useBlockMutation, useBookRequest } from "@/hooks/use-pipeline";
-import { useRangePicker } from "@/hooks/use-range-picker";
+import { useBanDays, useBlockMutation, useBookRequest, usePipelineCalendar } from "@/hooks/use-pipeline";
+import { daysBetween, isApart } from "@/lib/days";
 import { isolate, useFormatters } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import type { CalendarDay, PipelineMe } from "@/lib/pipeline-types";
+import { cn } from "@/lib/utils";
 
-/** The calendar and, beside it (under it on a phone), the one panel that answers whatever was tapped. */
-function Desk({ calendar, panel, answered }: { calendar: React.ReactNode; panel: React.ReactNode; answered: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
+const DAY = 86_400_000;
+const message = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+const isFree = (day: CalendarDay) => day.status === "open";
+const GROUND = { yellow: "bg-yellow-soft", blue: "bg-blue-wash", red: "bg-red-soft" } as const;
+
+/** What the panel is asking for, over the days it is about. */
+type Act = "close" | "ask" | "reason" | null;
+
+/**
+ * Booking days for an event, and everything else a day can need, on one page. A
+ * tap on a free day picks it (again drops it); a tap on any other day tells about
+ * it and leaves the pick alone. The panel says what can be done, so a tap never
+ * means one thing here and another there.
+ */
+export function BookingDesk({ me, ownIds }: { me: PipelineMe; ownIds: ReadonlySet<number> }) {
+  const t = useTranslations("booking");
+  const words = useJourneyWords();
+  const { can } = useAccess();
+  const canBook = can("pipeline.request");
+  const canClose = can("pipeline.bans");
+  const canMake = can("events.create_direct");
+  const { max_booking_days: max, lockout_days: lockout } = me.rules;
+
+  // Closing takes as many days as it needs; only booking has a limit.
+  const cap = canClose ? null : max;
+  const picker = useDayPicker(cap);
+  const [looked, setLook] = React.useState<CalendarDay | null>(null);
+  const [act, setAct] = React.useState<Act>(null);
+  const [show, setShow] = React.useState<string>();
+  const days = picker.days;
+
+  const now = useNow();
+  const [start, until] = [format(now, "yyyy-MM-dd"), format(now + 100 * DAY, "yyyy-MM-dd")];
+  const calendar = usePipelineCalendar(start, until).data;
+  const from = calendar?.today ?? start;
+  const ahead = calendar?.days ?? [];
+  // The day as it is now: an answer or a booking can change it while it is open.
+  const look = looked && (ahead.find((d) => d.date === looked.date) ?? looked);
+  /** The first free day from the one being looked at. */
+  const near = ahead.find((d) => isFree(d) && !picker.selected.has(d.date) && (!look || d.date > look.date))?.date;
+
+  const pending = useBookingExceptions({ pending: true }).data ?? [];
+  const asked = new Set(pending.filter((x) => x.can_answer).flatMap((x) => x.dates));
+  const waiting = new Map(pending.filter((x) => !x.can_answer).flatMap((x) => x.dates.map((date) => [date, t("ask.waiting")] as const)));
+  // A department asks for one thing at a time. With several to pick from, the form says it.
+  const askedAlready = ownIds.size === 1 && me.departments.length === 1 && pending.some((x) => ownIds.has(x.department.id));
+
+  const onDayClick = (day: CalendarDay) => {
+    setAct(null);
+    if (picker.selected.has(day.date) || (isFree(day) && (canBook || canClose))) {
+      setLook(null);
+      picker.onDayClick(day);
+    } else setLook(look?.date === day.date ? null : day);
+  };
+  const add = (date: string) => {
+    if (cap !== null && days.length >= cap) return void toast.error(t("limit", { max }), { id: "booking-limit" });
+    picker.pick([...days, date].sort());
+    setLook(null);
+    setAct(null);
+    setShow(date);
+  };
+  const close = () => {
+    if (act && (look || canBook)) return setAct(null);
+    if (!look) picker.reset();
+    setLook(null);
+    setAct(null);
+  };
+  const done = () => {
+    if (!look) picker.reset();
+    setLook(null);
+    setAct(null);
+  };
+
+  const make = (main = false) =>
+    canMake ? (
+      <Button asChild size={main ? "xl" : "lg"} variant={main ? "default" : "outline"} className="w-full">
+        <Link href={look ? `/events/create?days=${look.date}` : days.length ? `/events/create?days=${days.join(",")}` : "/events/create"}>
+          <FilePlus />
+          {t("make")}
+        </Link>
+      </Button>
+    ) : null;
+  const lock = canClose ? (
+    <Button size="lg" variant="outline" className="w-full" onClick={() => setAct("close")}>
+      <Lock />
+      {t(!look && days.length > 1 ? "close.days" : "close.day")}
+    </Button>
+  ) : null;
+  const nearest =
+    near && canBook && days.length < max ? (
+      <Button size="lg" variant="outline" className="w-full" onClick={() => add(near)}>
+        {t("near", { day: words.day(near) })}
+      </Button>
+    ) : null;
+  const open = <OpenDay key="open" date={look?.date ?? ""} onDone={done} />;
+  const askFor = (day: CalendarDay) =>
+    waiting.has(day.date) ? (
+      <p className="font-bold">{t("ask.arrived")}</p>
+    ) : askedAlready ? (
+      <p>{t("ask.already")}</p>
+    ) : (
+      <Button size="lg" variant="outline" className="w-full" onClick={() => setAct("ask")}>
+        <Hand />
+        {t("ask.button")}
+      </Button>
+    );
+  // Looking at another day never costs the ones already picked.
+  const kept =
+    look && days.length ? (
+      <p className="text-[15px]">
+        {t.rich("kept", {
+          count: days.length,
+          days: days.length === 1 ? words.day(days[0]) : t("days", { count: days.length }),
+          back: (c) => (
+            <button type="button" onClick={() => setLook(null)} className="focus-visible:outline-ring cursor-pointer font-bold underline underline-offset-4 focus-visible:outline-2">
+              {c}
+            </button>
+          ),
+        })}
+      </p>
+    ) : null;
+
+  const panel = (() => {
+    const target = look ? [look.date] : days;
+    if (canClose && (act === "close" || (!look && days.length && !canBook))) return <CloseForm key={target.join()} days={target} onClose={close} onDone={done} />;
+    if (look && act === "ask") return <AskForm me={me} ownIds={ownIds} dates={days.length < max ? [...days, look.date].sort() : [look.date]} onClose={close} onDone={() => {
+      picker.reset();
+      done();
+    }} />;
+    if (look) {
+      const past = look.date < from;
+      const event = look.requests?.[0];
+      const day = words.day(look.date);
+      if (event) {
+        const closed = look.status === "banned";
+        const over = can("pipeline.override_bookings") && canBook && !past && !closed;
+        return <Taken day={look} onClose={close} actions={nearest} others={[over ? <Anyway key="anyway" onClick={() => add(look.date)} /> : null, past || !canClose ? null : closed ? open : lock, make()]} footer={kept} />;
+      }
+      if (past)
+        return (
+          <Panel tone="blue" title={t("no.past", { day })} onClose={close}>
+            <p>{t("no.pastWhy")}</p>
+            {make(true)}
+            {kept}
+          </Panel>
+        );
+      if (look.status === "banned") return <Closed day={look} editing={act === "reason"} onEdit={() => setAct("reason")} onClose={close} onDone={done} others={[make()]} footer={kept}>{nearest}{canBook ? askFor(look) : null}</Closed>;
+      if (isFree(look))
+        return (
+          <Panel title={day} onClose={close}>
+            <p>{t("no.free")}</p>
+            {make()}
+          </Panel>
+        );
+      const anyway = can("pipeline.override_lockout") && canBook;
+      return (
+        <Panel tone="blue" title={look.date === from ? t("no.today") : t("no.soon", { day })} onClose={close}>
+          <p>{t("no.soonWhy", { lockout })}</p>
+          {anyway ? <Anyway main onClick={() => add(look.date)} /> : nearest}
+          {canBook && !anyway ? askFor(look) : null}
+          <Others>{[lock, make()]}</Others>
+          {kept}
+        </Panel>
+      );
+    }
+    if (days.length) return <BookForm me={me} ownIds={ownIds} days={days} onClose={close} others={[lock, make()]} />;
+    return (
+      <Panel title={t(canBook ? "book.start" : canClose ? "close.start" : "look.start")}>
+        {canBook ? null : <p>{t(canClose ? "close.hint" : "look.hint")}</p>}
+        <div className="max-lg:hidden empty:hidden">{nearest}</div>
+        {canBook ? <HowItGoes hours={me.rules.hold_hours} /> : null}
+        <Others>{[make()]}</Others>
+      </Panel>
+    );
+  })();
+  const about = Boolean(look || days.length);
+
+  const foot = React.useRef<HTMLDivElement>(null);
+  const subject = `${act}|${look?.date}|${days.join()}`;
+  const last = React.useRef(subject);
   React.useEffect(() => {
-    if (answered) ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [answered]);
+    if (last.current === subject) return;
+    last.current = subject;
+    const panel = foot.current;
+    if (!panel) return;
+    // A button that leaves with its panel would take the keyboard's place on the page with it.
+    if (document.activeElement === document.body) panel.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    // Over a phone's calendar, the panel never hides the day it is about.
+    const date = look?.date ?? days[days.length - 1];
+    if (!date || getComputedStyle(panel).position !== "fixed") return;
+    const cell = document.querySelector(`[data-date="${date}"]`)?.getBoundingClientRect();
+    const hidden = cell ? cell.bottom + 12 - panel.getBoundingClientRect().top : 0;
+    if (hidden > 0) window.scrollBy({ top: hidden, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="panel p-3! sm:p-5!">{calendar}</section>
-      <div ref={ref} aria-live="polite" className="scroll-mb-28 lg:sticky lg:top-24">
+      <div className="flex min-w-0 flex-col gap-3">
+      {/* Keeps its place while a day is open, so the calendar never moves under the thumb. */}
+      {canBook ? <div className={cn("min-h-11 lg:hidden", about && "invisible")}>{nearest}</div> : null}
+      <Card className="p-3! sm:p-5!">
+        <BookingCalendar
+          selected={picker.selected}
+          looking={look?.date}
+          flash={picker.flash}
+          onDayClick={onDayClick}
+          isSelectable={(day) => day.date >= from || canMake || !!day.requests?.length}
+          notes={waiting}
+          asked={asked}
+          ownIds={ownIds}
+          openOn={show}
+          past={canMake}
+        />
+      </Card>
+      </div>
+      {/* On a phone what a day can do sits over the foot of the page, so the calendar stays in sight. */}
+      <div
+        ref={foot}
+        aria-live="polite"
+        data-action-bar={about ? "" : undefined}
+        className={cn(
+          "lg:sticky lg:top-24",
+          about &&
+            "max-lg:fixed max-lg:inset-x-2.5 max-lg:bottom-2.5 max-lg:z-40 max-lg:mx-auto max-lg:max-h-[72svh] max-lg:max-w-lg max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-4xl max-lg:shadow-[var(--shadow-float)] md:max-lg:bottom-24",
+        )}
+      >
         {panel}
       </div>
+      {about ? <div aria-hidden="true" className="h-[56svh] lg:hidden" /> : null}
     </div>
   );
 }
 
-function Panel({ tone, title, children }: { tone?: FloodTone; title: React.ReactNode; children: React.ReactNode }) {
-  const body = (
-    <div className="flex flex-col gap-4 p-5 sm:p-6">
-      <h2 className="text-[25px] leading-tight font-black text-balance">{title}</h2>
-      {children}
-    </div>
+function Panel({ tone, title, onClose, children }: { tone?: keyof typeof GROUND; title: React.ReactNode; onClose?: () => void; children: React.ReactNode }) {
+  const t = useTranslations("booking");
+  return (
+    <Card className={cn("rounded-4xl p-4! sm:p-6!", tone && cn(GROUND[tone], "border-transparent"))}>
+      <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-pretty sm:gap-4 sm:text-[16px]">
+        <div className="flex items-start gap-2">
+          <h2 tabIndex={-1} className="min-w-0 flex-1 text-[21px] outline-none leading-tight font-black text-balance sm:text-[25px]">{title}</h2>
+          {onClose ? (
+            <IconButton label={t("closePanel")} onClick={onClose} className="-my-1.5 -me-2">
+              <X className="size-5" />
+            </IconButton>
+          ) : null}
+        </div>
+        {children}
+      </div>
+    </Card>
   );
-  return tone ? <FloodCard tone={tone}>{body}</FloodCard> : <section className="bg-card border-line rounded-4xl border shadow-[var(--e1)] [background-image:var(--card-light)]">{body}</section>;
+}
+
+/** What else the day can be used for, for the few who may. Nothing when they may not. */
+function Others({ children }: { children: React.ReactNode[] }) {
+  const t = useTranslations("booking");
+  const items = children.filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <>
+      <div className="text-ink-2 before:bg-line-strong after:bg-line-strong flex items-center gap-3.5 text-[15px] font-bold before:h-px before:flex-1 after:h-px after:flex-1">{t("or")}</div>
+      <div className="flex flex-col gap-2">
+        {items.map((item, i) => (
+          <React.Fragment key={i}>{item}</React.Fragment>
+        ))}
+      </div>
+    </>
+  );
 }
 
 /** The picked days as they'd be torn off a wall calendar. */
-function DayTiles({ days }: { days: string[] }) {
+function DayTiles({ days }: { days: readonly string[] }) {
   const fmt = useFormatters();
   const part = (date: string, options: Intl.DateTimeFormatOptions) => fmt.custom(new Date(`${date}T12:00:00`), options);
   return (
     <ul className="flex flex-wrap gap-2">
       {days.map((date) => (
-        <li key={date} className="bg-primary text-primary-foreground tabular flex min-w-[68px] flex-col items-center rounded-[18px] px-3 py-2 leading-tight">
-          <span className="text-[13px] font-bold">{part(date, { weekday: "long" })}</span>
-          <b className="text-[27px] leading-none">{part(date, { day: "numeric" })}</b>
-          <span className="text-[13px] font-bold">{part(date, { month: "long" })}</span>
+        <li key={date} className="bg-primary text-primary-foreground tabular flex min-w-[62px] flex-col items-center rounded-[16px] px-2.5 py-1.5 leading-tight sm:min-w-[70px] sm:px-3 sm:py-2">
+          <span className="text-[12.5px] font-bold sm:text-[13px]">{part(date, { weekday: "long" })}</span>
+          <b className="text-[21px] leading-none sm:text-[27px]">{part(date, { day: "numeric" })}</b>
+          <span className="text-[12.5px] font-bold sm:text-[13px]">{part(date, { month: "long" })}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-const message = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+/** What booking starts, for someone who has never done it. */
+function HowItGoes({ hours }: { hours: number }) {
+  const t = useTranslations("booking.how");
+  const steps = ["book", "write", "prepare", "publish"] as const;
+  return (
+    <ol className="flex flex-col">
+      {steps.map((step, i) => (
+        <li key={step} className="relative flex gap-3 pb-4 leading-normal last:pb-0">
+          {i < steps.length - 1 ? <span aria-hidden="true" className="bg-blue-soft absolute start-[11px] top-6 bottom-0 w-[3px]" /> : null}
+          <span className="bg-blue-soft text-blue-ink relative grid size-6 shrink-0 place-items-center rounded-full text-[13px] font-bold">{i + 1}</span>
+          <span>{t(step, { hours })}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
-/**
- * A department books days for an event. Every tap gets an answer: the days it
- * picked and what holding them means, or why that day can't be booked and what
- * to do about it.
- */
-export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: ReadonlySet<number>; canBook: boolean }) {
+/** Which department it is for. Someone else's is always a deliberate pick, only for whoever may book for the whole club. */
+function useBookingDepartment(me: PipelineMe, ownIds: ReadonlySet<number>) {
   const t = useTranslations("booking");
-  const now = useNow();
-  const words = useJourneyWords();
-  const router = useRouter();
   const departmentName = useDepartmentName();
-  const { can } = useAccess();
-  const { max_booking_days: max, hold_hours: hours, lockout_days: lockout } = me.rules;
-  const options = { overrideLockout: can("pipeline.override_lockout"), overrideBookings: can("pipeline.override_bookings") };
-  const bookable = (day: CalendarDay) => canBook && isBookable(day, me, options);
-  const range = useRangePicker(max, bookable);
-  const [refused, setRefused] = React.useState<CalendarDay | null>(null);
-  const [asking, setAsking] = React.useState(false);
-  const book = useBookRequest();
-  const over = useBookOver(me);
-
-  // Someone else's department is always a deliberate pick, only for whoever may book for the whole club.
   const own = me.departments.filter((d) => ownIds.has(d.id));
-  const others = me.is_super_admin ? me.departments.filter((d) => !ownIds.has(d.id)) : [];
-  const [departmentId, setDepartmentId] = React.useState(() => (own[0] ? String(own[0].id) : ""));
-  const days = [...range.selected].sort();
-
-  const onDayClick = (day: CalendarDay, all: ReadonlyMap<string, CalendarDay>) => {
-    setAsking(false);
-    if (bookable(day)) {
-      setRefused(null);
-      range.onDayClick(day, all);
-    } else {
-      range.reset();
-      setRefused(day);
-    }
-  };
-
-  const onBook = async () => {
-    if (!range.start || !range.end || !departmentId) return;
-    const [start, end] = [range.start, range.end];
-    try {
-      await over.guard(start, end, undefined, async (bumps) => {
-        try {
-          const request = await book.mutateAsync({ departmentId: Number(departmentId), start, end, bumps });
-          toast.success(t("book.done"));
-          router.push(`/pipeline/requests/${request.id}`);
-        } catch (error) {
-          toast.error(message(error, t("failed")));
-        }
-      });
-    } catch (error) {
-      toast.error(message(error, t("failed")));
-    }
-  };
-
-  const pickDepartment =
+  const { can } = useAccess();
+  const others = me.departments.filter((d) => !ownIds.has(d.id) && can("pipeline.request", d.id));
+  const [id, setId] = React.useState(() => (own[0] ? String(own[0].id) : ""));
+  const field =
     own.length + others.length > 1 ? (
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="book-department">{t("department")}</Label>
-        <Select value={departmentId} onValueChange={setDepartmentId}>
-          <SelectTrigger id="book-department" className="bg-surface w-full">
+        <Select value={id} onValueChange={setId}>
+          <SelectTrigger id="book-department" className="w-full">
             <SelectValue placeholder={t("departmentPick")} />
           </SelectTrigger>
           <SelectContent>
@@ -152,269 +366,131 @@ export function BookDays({ me, ownIds, canBook }: { me: PipelineMe; ownIds: Read
         </Select>
       </div>
     ) : null;
+  return { id: id ? Number(id) : null, field };
+}
 
-  const until = words.when(new Date(now + hours * 3_600_000).toISOString());
-  const panel = refused ? (
-    asking && departmentId ? (
-      <AskPanel day={refused} departmentId={Number(departmentId)} department={pickDepartment} onDone={() => { setAsking(false); setRefused(null); }} />
-    ) : (
-      <Refused day={refused} lockout={lockout} canAsk={canBook} onAsk={() => setAsking(true)} />
-    )
-  ) : days.length ? (
-    <Panel tone="yellow" title={t("days", { count: days.length })}>
-      <DayTiles days={days} />
-      {pickDepartment}
-      <p className="text-[16px] leading-relaxed font-medium text-pretty">{t.rich("book.means", { when: until, b: (c) => <b>{c}</b> })}</p>
-      <Button size="xl" onClick={onBook} disabled={!departmentId || book.isPending}>
-        {book.isPending ? <Loader2 className="animate-spin" /> : <CalendarCheck />}
-        {t("book.button")}
-      </Button>
-    </Panel>
-  ) : (
-    <Panel title={t(canBook ? "book.start" : "look.start")}>
-      <p className="text-ink-2 text-[16px] leading-relaxed text-pretty">{t(canBook ? "book.hint" : "look.hint", { max, lockout })}</p>
-    </Panel>
-  );
+function BookForm({ me, ownIds, days, onClose, others }: { me: PipelineMe; ownIds: ReadonlySet<number>; days: string[]; onClose: () => void; others: React.ReactNode[] }) {
+  const t = useTranslations("booking");
+  const words = useJourneyWords();
+  const now = useNow();
+  const router = useRouter();
+  const book = useBookRequest();
+  const over = useBookOver(me);
+  const department = useBookingDepartment(me, ownIds);
 
+  const onBook = async () => {
+    if (!department.id) return;
+    const departmentId = department.id;
+    try {
+      await over.guard(days, undefined, async (bumps) => {
+        try {
+          const request = await book.mutateAsync({ departmentId, dates: days, bumps });
+          toast.success(t("book.done"));
+          router.push(`/pipeline/requests/${request.id}`);
+        } catch (error) {
+          toast.error(message(error, t("failed")));
+        }
+      });
+    } catch (error) {
+      toast.error(message(error, t("failed")));
+    }
+  };
+
+  const one = days.length === 1;
+  const max = me.rules.max_booking_days;
+  if (days.length > max)
+    return (
+      <Panel tone="yellow" title={t(isApart(days) ? "daysApart" : "days", { count: days.length })} onClose={onClose}>
+        <p>{t("limit", { max })}</p>
+        <Others>{others}</Others>
+      </Panel>
+    );
   return (
     <>
       {over.dialog}
-      <Desk
-        answered={refused ? `no-${refused.date}-${asking}` : days.join()}
-        calendar={
-          <BookingCalendar
-            selected={refused ? new Set([refused.date]) : range.selected}
-            range={{ start: range.start, end: range.end }}
-            flash={range.flash}
-            onDayClick={onDayClick}
-            showNotes={false}
-            ownIds={ownIds}
-          />
-        }
-        panel={panel}
-      />
+      <Panel tone="yellow" title={one ? words.day(days[0]) : t(isApart(days) ? "daysApart" : "days", { count: days.length })} onClose={onClose}>
+        {one ? null : <DayTiles days={days} />}
+        {department.field}
+        {/* Its hour moves every minute, which nobody needs read out again. */}
+        <p aria-live="off">{t.rich(one ? "book.meansOne" : "book.means", { when: words.when(new Date(now + me.rules.hold_hours * 3_600_000).toISOString()), b: (c) => <b>{c}</b> })}</p>
+        <Button loading={book.isPending} size="xl" onClick={onBook} disabled={!department.id || book.isPending}>
+          <CalendarPlus />
+          {t("book.button")}
+        </Button>
+        {one ? <p className="text-[15px]">{t("book.more")}</p> : null}
+        <Others>{others}</Others>
+      </Panel>
     </>
   );
 }
 
-/** Why this day can't be booked, whose it is, and the way around it when there is one. */
-function Refused({ day, lockout, canAsk, onAsk }: { day: CalendarDay; lockout: number; canAsk: boolean; onAsk: () => void }) {
+function Anyway({ main = false, onClick }: { main?: boolean; onClick: () => void }) {
+  const t = useTranslations("booking.no");
+  return (
+    <Button size={main ? "xl" : "lg"} variant={main ? "default" : "outline"} className="w-full" onClick={onClick}>
+      <CalendarPlus />
+      {t("anyway")}
+    </Button>
+  );
+}
+
+/** A day with an event on it: whose it is. */
+function Taken({ day, onClose, actions, others, footer }: { day: CalendarDay; onClose: () => void; actions: React.ReactNode; others: React.ReactNode[]; footer: React.ReactNode }) {
   const t = useTranslations("booking.no");
   const words = useJourneyWords();
+  const to = useTranslations("booking.open");
   const departmentName = useDepartmentName();
   const { can } = useAccess();
-  const today = new Date().toLocaleDateString("en-CA");
-  const event = day.requests?.[0];
-  const past = day.date < today;
-
-  if (event) {
-    const department = isolate(departmentName(event.department));
-    return (
-      <Panel tone="blue" title={event.title ? <bdi>{event.title}</bdi> : t("untitled")}>
-        <p className="text-[16px] leading-relaxed font-medium">{t(day.status === "held" ? "held" : "taken", { department, day: words.day(day.date) })}</p>
-        {can("pipeline.view_all") || can("pipeline.request", event.department.id) ? (
-          <Button asChild size="xl">
-            <Link href={`/pipeline/requests/${event.id}`}>
-              {t("open")}
-              <ArrowLeft className="ltr:-scale-x-100" />
+  const events = day.requests ?? [];
+  const [event] = events;
+  return (
+    <Panel tone="blue" title={event.title ? <bdi>{event.title}</bdi> : t("untitled")} onClose={onClose}>
+      <p>{t(day.status === "held" ? "held" : "taken", { department: isolate(departmentName(event.department)), day: words.day(day.date) })}</p>
+      {day.status === "banned" ? <p>{to("also", { reason: isolate(day.reason ?? "") })}</p> : null}
+      {actions}
+      {events.map((one) =>
+        can("pipeline.view_all") || can("pipeline.request", one.department.id) ? (
+          <Button key={one.id} asChild size="lg" variant="outline" className="w-full">
+            <Link href={`/pipeline/requests/${one.id}`}>
+              {events.length > 1 ? <span className="truncate">{t("openNamed", { name: isolate(one.title || t("untitled")) })}</span> : t("open")}
             </Link>
           </Button>
-        ) : null}
-      </Panel>
-    );
-  }
-  const closed = day.status === "banned";
-  return (
-    <Panel tone={past ? undefined : "blue"} title={t(past ? "past" : closed ? "closed" : "soon", { day: words.day(day.date) })}>
-      {past ? null : (
-        <p className="text-[16px] leading-relaxed font-medium text-pretty">
-          {closed
-            ? day.blocked_by
-              ? t("closedWhy", { name: isolate(day.blocked_by.name), reason: isolate(day.reason ?? "") })
-              : (day.reason ?? "")
-            : t("soonWhy", { lockout })}
-        </p>
+        ) : null,
       )}
-      {!past && canAsk ? (
-        <>
-          <p className="text-[15px]">{t("askHint")}</p>
-          <Button size="xl" onClick={onAsk}>
-            <Hand />
-            {t("ask")}
-          </Button>
-        </>
-      ) : null}
+      <Others>{others}</Others>
+      {footer}
     </Panel>
   );
 }
 
-/** Asking Logistics for a day that is too soon or closed. */
-function AskPanel({ day, departmentId, department, onDone }: { day: CalendarDay; departmentId: number; department: React.ReactNode; onDone: () => void }) {
-  const t = useTranslations("booking.ask");
-  const words = useJourneyWords();
-  const ask = useAskException();
-  const waiting = useBookingExceptions({ pending: true }).data?.find((x) => x.department.id === departmentId);
-  const [reason, setReason] = React.useState("");
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await ask.mutateAsync({ department_id: departmentId, start_date: day.date, end_date: day.date, reason: reason.trim() });
-      toast.success(t("sent"));
-      onDone();
-    } catch (error) {
-      toast.error(message(error, t("failed")));
-    }
-  };
-  return (
-    <Panel tone="blue" title={t("title", { day: words.day(day.date) })}>
-      <form onSubmit={send} className="flex flex-col gap-4">
-        {department}
-        {waiting ? (
-          <p className="text-[16px] font-medium">{t("already")}</p>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ask-reason">{t("why")}</Label>
-            <Textarea id="ask-reason" rows={3} maxLength={500} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("placeholder")} className="bg-surface" />
-          </div>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="xl" disabled={!reason.trim() || !!waiting || ask.isPending} className="flex-1">
-            {ask.isPending ? <Loader2 className="animate-spin" /> : <Send className="rtl:-scale-x-100" />}
-            {t("send")}
-          </Button>
-          <Button type="button" size="xl" variant="ghost" onClick={onDone}>
-            {t("back")}
-          </Button>
-        </div>
-      </form>
-    </Panel>
-  );
-}
-
-/** An event the teams don't work on: any days at all, past, closed or taken, next to each other or not. */
-export function DirectDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
-  const t = useTranslations("booking");
-  const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());
-  const days = [...picked].sort();
-  const toggle = (day: CalendarDay) =>
-    setPicked((current) => {
-      const next = new Set(current);
-      if (!next.delete(day.date)) next.add(day.date);
-      return next;
-    });
-  return (
-    <Desk
-      answered={days.join()}
-      calendar={<BookingCalendar selected={new Set(picked)} onDayClick={toggle} showNotes={false} ownIds={ownIds} />}
-      panel={
-        days.length ? (
-          <Panel tone="yellow" title={t("days", { count: days.length })}>
-            <DayTiles days={days} />
-            <p className="text-[16px] leading-relaxed font-medium text-pretty">{t("direct.means")}</p>
-            <Button asChild size="xl">
-              <Link href={`/events/create?days=${days.join(",")}`}>
-                {t("direct.button")}
-                <ArrowLeft className="ltr:-scale-x-100" />
-              </Link>
-            </Button>
-          </Panel>
-        ) : (
-          <Panel title={t("direct.start")}>
-            <p className="text-ink-2 text-[16px] leading-relaxed text-pretty">{t("direct.hint")}</p>
-          </Panel>
-        )
-      }
-    />
-  );
-}
-
-/** Logistics closes a run of days with one reason, or taps a closed one to open it or fix the reason. */
-export function CloseDays({ ownIds }: { ownIds: ReadonlySet<number> }) {
-  const t = useTranslations("booking");
-  const today = new Date().toLocaleDateString("en-CA");
-  const closable = (day: CalendarDay) => day.date >= today && day.status !== "banned";
-  const range = useRangePicker(null, closable);
-  const [closed, setClosed] = React.useState<CalendarDay | null>(null);
-  const [taken, setTaken] = React.useState<ReadonlySet<string>>(new Set());
-  const [reason, setReason] = React.useState("");
-  const ban = useBanDays();
-  const days = [...range.selected].sort();
-  const hit = days.filter((d) => taken.has(d)).length;
-
-  const onDayClick = (day: CalendarDay, all: ReadonlyMap<string, CalendarDay>) => {
-    setTaken((current) => new Set([...current, ...[...all.values()].filter((d) => d.requests?.length).map((d) => d.date)]));
-    if (day.status === "banned") {
-      range.reset();
-      setClosed(day);
-    } else {
-      setClosed(null);
-      range.onDayClick(day, all);
-    }
-  };
-  const close = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const result = await ban.mutateAsync({ dates: days, reason: reason.trim() });
-      toast.success(t("close.done", { count: result.count }));
-      range.reset();
-      setReason("");
-    } catch (error) {
-      toast.error(message(error, t("failed")));
-    }
-  };
-
-  return (
-    <Desk
-      answered={closed ? `closed-${closed.date}` : days.join()}
-      calendar={
-        <BookingCalendar
-          selected={closed ? new Set([closed.date]) : range.selected}
-          range={{ start: range.start, end: range.end }}
-          onDayClick={onDayClick}
-          isSelectable={(day) => day.date >= today}
-          ownIds={ownIds}
-        />
-      }
-      panel={
-        closed ? (
-          <ClosedDay key={closed.date} day={closed} onDone={() => setClosed(null)} />
-        ) : days.length ? (
-          <Panel tone="red" title={t("days", { count: days.length })}>
-            <form onSubmit={close} className="flex flex-col gap-4">
-              {days.length <= 6 ? <DayTiles days={days} /> : <DayTiles days={[days[0], days[days.length - 1]]} />}
-              {hit ? (
-                <p className="bg-surface flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-[15px] font-bold">
-                  <CalendarX2 className="mt-1 size-4 shrink-0" aria-hidden="true" />
-                  {t("close.hits", { count: hit })}
-                </p>
-              ) : null}
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="close-reason">{t("close.why")}</Label>
-                <Input id="close-reason" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={t("close.placeholder")} className="bg-surface" />
-              </div>
-              <Button type="submit" size="xl" disabled={!reason.trim() || ban.isPending}>
-                {ban.isPending ? <Loader2 className="animate-spin" /> : <Ban />}
-                {t("close.button")}
-              </Button>
-            </form>
-          </Panel>
-        ) : (
-          <Panel title={t("close.start")}>
-            <p className="text-ink-2 text-[16px] leading-relaxed text-pretty">{t("close.hint")}</p>
-          </Panel>
-        )
-      }
-    />
-  );
-}
-
-function ClosedDay({ day, onDone }: { day: CalendarDay; onDone: () => void }) {
+/** A closed day: why, and opening it for whoever closes days. */
+function Closed({
+  day,
+  editing,
+  onEdit,
+  onClose,
+  onDone,
+  others,
+  footer,
+  children,
+}: {
+  day: CalendarDay;
+  editing: boolean;
+  onEdit: () => void;
+  onClose: () => void;
+  onDone: () => void;
+  others: React.ReactNode[];
+  footer: React.ReactNode;
+  /** For who can't open it: another day, or asking for this one. */
+  children: React.ReactNode;
+}) {
   const t = useTranslations("booking.open");
   const words = useJourneyWords();
+  const { can } = useAccess();
   const block = useBlockMutation();
-  const ban = useBanDays();
   const [reason, setReason] = React.useState(day.reason ?? "");
-  const busy = block.isPending || ban.isPending;
+  const busy = block.isPending;
+  const mayOpen = can("pipeline.bans");
   const run = async (work: () => Promise<unknown>, said: string) => {
     try {
       await work();
@@ -425,34 +501,163 @@ function ClosedDay({ day, onDone }: { day: CalendarDay; onDone: () => void }) {
     }
   };
   return (
-    <Panel tone="red" title={t("title", { day: words.day(day.date) })}>
-      {day.blocked_by ? <p className="text-[15px] font-medium">{t("by", { name: isolate(day.blocked_by.name) })}</p> : null}
-      <form
-        className="flex flex-col gap-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(() => block.mutateAsync({ blockId: day.block_id!, reason: reason.trim() }), t("reasonSaved"));
-        }}
-      >
-        <Label htmlFor="closed-reason">{t("reason")}</Label>
-        <div className="flex gap-2">
-          <Input id="closed-reason" value={reason} maxLength={200} disabled={!day.block_id} onChange={(e) => setReason(e.target.value)} className="bg-surface" />
-          <Button type="submit" variant="outline" className={cn(reason.trim() === (day.reason ?? "") && "invisible")} disabled={busy || !reason.trim()}>
-            {t("save")}
-          </Button>
+    <Panel tone="blue" title={t("title", { day: words.day(day.date) })} onClose={onClose}>
+      {editing ? (
+        <form
+          className="flex flex-col gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(() => block.mutateAsync({ blockId: day.block_id!, reason: reason.trim() }), t("reasonSaved"));
+          }}
+        >
+          <Label htmlFor="closed-reason">{t("reason")}</Label>
+          <div className="flex gap-2">
+            <Input id="closed-reason" autoFocus value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
+            <Button type="submit" loading={block.isPending} disabled={busy || !reason.trim()}>
+              {t("save")}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex items-start gap-1">
+          <p className="min-w-0 flex-1">{day.blocked_by ? t("why", { name: isolate(day.blocked_by.name), reason: isolate(day.reason ?? "") }) : day.reason}</p>
+          {mayOpen && day.block_id ? (
+            <IconButton size="sm" label={t("edit")} onClick={onEdit}>
+              <Pencil />
+            </IconButton>
+          ) : null}
         </div>
-      </form>
-      <div className="flex flex-col gap-2">
-        <Button size="xl" disabled={busy} onClick={() => run(() => ban.mutateAsync({ dates: [day.date], unban: true }), t("opened"))}>
-          <CalendarCheck />
-          {t("day")}
+      )}
+      {mayOpen ? (
+        <div className="flex flex-col gap-2">
+          <OpenDay main date={day.date} onDone={onDone} />
+          {day.block_id ? (
+            <Button size="lg" variant="outline" disabled={busy} onClick={() => run(() => block.mutateAsync({ blockId: day.block_id! }), t("openedAll"))}>
+              {t("all")}
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        children
+      )}
+      <Others>{others}</Others>
+      {footer}
+    </Panel>
+  );
+}
+
+function OpenDay({ date, main = false, onDone }: { date: string; main?: boolean; onDone: () => void }) {
+  const t = useTranslations("booking.open");
+  const ban = useBanDays();
+  const onOpen = async () => {
+    try {
+      await ban.mutateAsync({ dates: [date], unban: true });
+      toast.success(t("opened"));
+      onDone();
+    } catch (error) {
+      toast.error(message(error, t("failed")));
+    }
+  };
+  return (
+    <Button size={main ? "xl" : "lg"} variant={main ? "default" : "outline"} className="w-full" loading={ban.isPending} disabled={ban.isPending} onClick={onOpen}>
+      <LockOpen />
+      {t("day")}
+    </Button>
+  );
+}
+
+/** Asking Logistics for a day that is too soon or closed, with the days already picked when they still fit one event. */
+function AskForm({ me, ownIds, dates, onClose, onDone }: { me: PipelineMe; ownIds: ReadonlySet<number>; dates: string[]; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("booking.ask");
+  const words = useJourneyWords();
+  const ask = useAskException();
+  const department = useBookingDepartment(me, ownIds);
+  const waiting = useBookingExceptions({ pending: true }).data?.find((x) => x.department.id === department.id);
+  const [reason, setReason] = React.useState("");
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!department.id) return;
+    try {
+      await ask.mutateAsync({ department_id: department.id, dates, reason: reason.trim() });
+      toast.success(t("sent"));
+      onDone();
+    } catch (error) {
+      toast.error(message(error, t("failed")));
+    }
+  };
+  return (
+    <Panel tone="blue" title={dates.length > 1 ? t("titleDays", { count: dates.length }) : t("title", { day: words.day(dates[0]) })} onClose={onClose}>
+      <form onSubmit={send} className="flex flex-col gap-3 sm:gap-4">
+        {dates.length > 1 ? <DayTiles days={dates} /> : null}
+        {department.field}
+        {waiting ? (
+          <p className="font-bold">{t("already")}</p>
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ask-reason">{t("why")}</Label>
+            <Textarea id="ask-reason" rows={3} maxLength={500} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("placeholder")} />
+          </div>
+        )}
+        <Button loading={ask.isPending} type="submit" size="xl" disabled={!reason.trim() || !department.id || !!waiting || ask.isPending}>
+          <Send className="rtl:-scale-x-100" />
+          {t("send")}
         </Button>
-        {day.block_id ? (
-          <Button size="xl" variant="ghost" disabled={busy} onClick={() => run(() => block.mutateAsync({ blockId: day.block_id! }), t("openedAll"))}>
-            {t("all")}
-          </Button>
+      </form>
+    </Panel>
+  );
+}
+
+/** Closing days with one reason. A long run (exams, a holiday) is said by its last day instead of being picked one by one. */
+function CloseForm({ days, onClose, onDone }: { days: string[]; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("booking");
+  const words = useJourneyWords();
+  const ban = useBanDays();
+  const [reason, setReason] = React.useState("");
+  const [last, setLast] = React.useState(days[days.length - 1]);
+  const run = !isApart(days);
+  // What closing costs is only known once these very days are loaded, so nothing closes before that.
+  const { data, error: unread } = usePipelineCalendar(days[0], last);
+  const range = run ? daysBetween(days[0], last) : days;
+  const byDate = new Map(data?.days.map((d) => [d.date, d]));
+  const closing = range.filter((date) => byDate.get(date)?.status !== "banned");
+  const hit = closing.filter((date) => byDate.get(date)?.requests?.length).length;
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const result = await ban.mutateAsync({ dates: closing, reason: reason.trim() });
+      toast.success(t("close.done", { count: result.count }));
+      onDone();
+    } catch (error) {
+      toast.error(message(error, t("failed")));
+    }
+  };
+  return (
+    <Panel tone="red" title={!data ? t("close.days") : closing.length === 1 ? t("close.titleDay", { day: words.day(closing[0]) }) : t("close.titleDays", { days: t("days", { count: closing.length }) })} onClose={onClose}>
+      <form onSubmit={send} className="flex flex-col gap-3 sm:gap-4">
+        {run ? null : <DayTiles days={days} />}
+        {run ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="close-last">{t("close.last")}</Label>
+            <DateField id="close-last" value={last} min={days[0]} max={format(addDays(parseISO(days[0]), 118), "yyyy-MM-dd")} onValueChange={setLast} />
+          </div>
         ) : null}
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="close-reason">{t("close.why")}</Label>
+          <Input id="close-reason" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={t("close.placeholder")} />
+        </div>
+        {unread ? <p className="text-red-ink font-bold">{unread.message}</p> : null}
+        {hit ? (
+          <p className="flex items-start gap-2.5 font-bold">
+            <CalendarX2 className="mt-1 size-4 shrink-0" aria-hidden="true" />
+            {t("close.hits", { count: hit })}
+          </p>
+        ) : null}
+        <Button loading={ban.isPending} type="submit" size="xl" disabled={!data || !reason.trim() || !closing.length || ban.isPending}>
+          <Lock />
+          {t("close.button")}
+        </Button>
+      </form>
     </Panel>
   );
 }

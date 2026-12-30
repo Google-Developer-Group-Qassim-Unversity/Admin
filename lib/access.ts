@@ -36,6 +36,12 @@ export const PERMS = [
   "kpi.view",
   "kpi.targets",
   "magazines.manage",
+  "projects.review",
+  "projects.review_all",
+  "projects.hide",
+  "projects.intake",
+  "projects.feature",
+  "projects.delete",
   "members.create",
   "club_structure.manage_roster",
   "club_structure.manage",
@@ -65,6 +71,7 @@ export const PERMS = [
   "cache.reset",
   "forms.admin",
   "settings.template_form",
+  "settings.expiry_reminder",
 ] as const;
 
 export type Perm = (typeof PERMS)[number];
@@ -80,6 +87,9 @@ export const DEPARTMENT_SCOPED: ReadonlySet<Perm> = new Set<Perm>([
   "forms.manage",
   "submissions.review",
   "emails.event",
+  "projects.review",
+  "projects.hide",
+  "projects.intake",
   "club_structure.manage_roster",
   "permissions.grant",
   "pipeline.request",
@@ -114,6 +124,7 @@ export const PERM_GROUPS = {
     "submissions.recommend",
   ],
   emails: ["emails.event", "emails.direct", "emails.blast", "emails.logs", "notifications.broadcast", "certificates.manual", "magazines.manage"],
+  projects: ["projects.review", "projects.review_all", "projects.hide", "projects.intake", "projects.feature", "projects.delete"],
   points: ["points.catalogue", "points.custom", "points.request", "points.request_review", "kpi.view", "kpi.targets"],
   people: [
     "members.create",
@@ -144,7 +155,7 @@ export const PERM_GROUPS = {
     "pipeline.edit_published",
     "pipeline.publish_early",
   ],
-  system: ["cache.reset", "forms.admin", "settings.template_form"],
+  system: ["cache.reset", "forms.admin", "settings.template_form", "settings.expiry_reminder"],
 } satisfies Record<string, Perm[]>;
 
 export type PermGroup = keyof typeof PERM_GROUPS;
@@ -194,6 +205,7 @@ const ROUTE_PERMS: [prefix: string, needs: Perm[] | "super_admin"][] = [
   ["/manage-admins", "super_admin"],
   ["/manage-emails", ["emails.event", "emails.direct", "emails.blast", "emails.logs", "certificates.manual"]],
   ["/magazines", ["magazines.manage"]],
+  ["/projects", ["projects.review", "projects.review_all", "projects.hide", "projects.intake", "projects.feature", "projects.delete"]],
   ["/certificates", ["certificates.manual"]],
   ["/points/manage", ["points.catalogue"]],
   ["/points/requests", ["points.request", "points.request_review"]],

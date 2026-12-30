@@ -12,9 +12,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/hooks/use-access";
 import { usePipelineNotifications, useReadNotifications } from "@/hooks/use-pipeline";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Toggle } from "@/components/ui/toggle";
 import type { NotificationKind, NotificationScope } from "@/lib/pipeline-types";
 import { useTimeAgo } from "@/lib/format";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /** Each kind on its tile: yellow is waiting on the reader, red went wrong, green moved on, neutral is news. */
 const KIND: Record<NotificationKind, { tone: Tone; icon: LucideIcon }> = {
@@ -78,18 +80,14 @@ function NotificationPopover() {
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <IconButton label={unread ? `${t("title")} (${unread})` : t("title")} tip={!open} className="relative">
           <Bell className="size-5" strokeWidth={2} />
           {unread > 0 ? (
             <span className="bg-red text-primary-foreground tabular absolute top-0.5 end-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs leading-none font-bold ring-background ring-2">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}
-          <span className="sr-only">
-            {t("title")}
-            {unread > 0 ? ` (${unread})` : ""}
-          </span>
-        </Button>
+          </IconButton>
       </PopoverTrigger>
       <PopoverContent
         onCloseAutoFocus={() => { if (!open) setScope("mine"); }}
@@ -110,16 +108,15 @@ function NotificationPopover() {
         </div>
         {canViewClub ? (
           <div className="border-line flex flex-col gap-2 border-b px-3 py-2.5">
-            <SegmentedControl
+            <Toggle
               label={t("scope.label")}
               value={scope}
               onValueChange={(v) => setScope(v as NotificationScope)}
               options={[
-                { value: "mine", label: unread ? `${t("scope.mine")} · ${unread}` : t("scope.mine") },
+                { value: "mine", label: t("scope.mine"), count: unread, mine: true },
                 { value: "club", label: t("scope.club") },
               ]}
             />
-            <p className="text-ink-2 px-1 text-[12.5px] text-pretty">{scope === "mine" ? t("scope.mineHint") : t("scope.clubHint")}</p>
           </div>
         ) : null}
         {isPending ? (
@@ -130,10 +127,7 @@ function NotificationPopover() {
         ) : shown.error ? (
           <p className="text-red-ink px-4 py-8 text-center text-sm font-medium">{t("failed")}</p>
         ) : !data?.items.length ? (
-          <div className="text-ink-2 flex flex-col items-center gap-2 px-6 py-10 text-center text-sm text-pretty">
-            <Bell className="size-6 opacity-50" />
-            {canViewClub && scope === "mine" ? t("noneMine") : t("none")}
-          </div>
+          <EmptyState size="page" className="py-10">{canViewClub && scope === "mine" ? t("noneMine") : t("none")}</EmptyState>
         ) : (
           <ul className="divide-line max-h-[min(30rem,60dvh)] divide-y overflow-y-auto overscroll-contain">
             {data.items.map((n) => (

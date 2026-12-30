@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import QrScanner from "qr-scanner";
-import { toast } from "sonner";
-import { Camera, CameraOff, CheckCircle2, Loader2, Volume2, VolumeX, XCircle } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, Volume2, VolumeX, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +20,7 @@ import { useDayLabels } from "./day-labels";
 import { useScanAttendance } from "@/hooks/use-event";
 import { ApiRequestError } from "@/lib/api/errors";
 import { isOversizedSig, parseCardQr } from "@/lib/card-qr";
-import { cn } from "@/lib/utils";
+import { bringUp, cn } from "@/lib/utils";
 
 /**
  * A card sitting in front of the camera gets decoded many times a second; ignore repeat decodes
@@ -87,6 +86,8 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
 
   const [isCameraOn, setIsCameraOn] = React.useState(false);
   const [isStarting, setIsStarting] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
   const [muted, setMuted] = React.useState(false);
   const [entries, setEntries] = React.useState<ScanEntry[]>([]);
   const [flash, setFlash] = React.useState<Flash>(null);
@@ -169,6 +170,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
   const startCamera = React.useCallback(async () => {
     if (!videoRef.current) return;
     setIsStarting(true);
+    setFailed(false);
     try {
       const scanner = new QrScanner(
         videoRef.current,
@@ -198,15 +200,16 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
       }
 
       setIsCameraOn(true);
+      bringUp(boxRef.current);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      toast.error(t("cameraStartFailed", { error: message }));
+      console.error("Camera failed to start:", error);
+      setFailed(true);
       scannerRef.current?.destroy();
       scannerRef.current = null;
     } finally {
       setIsStarting(false);
     }
-  }, [t]);
+  }, []);
 
   const toggleCamera = () => {
     if (isCameraOn) {
@@ -228,17 +231,19 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
     <>
       <div className="flex flex-col items-center justify-center">
         <div
+          ref={boxRef}
           className={cn(
             "relative aspect-square w-full max-w-md overflow-hidden rounded-xl bg-surface-2 rounded-3xl",
-            isCameraOn ? "ring-2 ring-green" : "bg-blue-soft"
+            // Until the camera is on there is nothing to aim, so a phone keeps the button on the first screen.
+            isCameraOn ? "ring-2 ring-green" : cn("max-sm:aspect-[4/1]", failed ? "bg-red-soft" : "bg-blue-wash")
           )}
         >
           <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
 
           {!isCameraOn && !isStarting && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-blue-ink pointer-events-none">
-              <Camera className="mb-3 size-14" strokeWidth={1.25} />
-              <p className="text-sm text-center px-4">{t("hint")}</p>
+            <div role={failed ? "alert" : undefined} className={cn("absolute inset-0 flex flex-col items-center justify-center pointer-events-none", failed ? "text-red-ink" : "text-blue-ink")}>
+              <Camera className={cn("mb-3 size-14 max-sm:mb-1 max-sm:size-7", failed && "max-sm:hidden")} strokeWidth={1.25} />
+              <p className="text-sm text-center text-pretty px-4">{t(failed ? "cameraStartFailed" : "hint")}</p>
             </div>
           )}
 
@@ -246,7 +251,7 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
             className={cn(
               "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-4 text-center transition-opacity duration-100",
               flash ? "opacity-100" : "opacity-0 pointer-events-none",
-              flash?.status === "marked" && "bg-green text-white",
+              flash?.status === "marked" && "bg-green text-primary-foreground",
               flash?.status === "already_marked" && "bg-yellow text-pill-ink",
               flash?.status === "error" && "bg-red text-primary-foreground"
             )}
@@ -283,15 +288,14 @@ export function CameraScanPanel({ eventId, days, selectedDay, onDayChange }: Cam
         )}
 
         <Button
+          loading={isStarting}
           onClick={toggleCamera}
           disabled={isStarting}
           variant={isCameraOn ? "outline" : "default"}
           size="xl"
-          className="w-full"
+          className="w-full max-sm:order-first"
         >
-          {isStarting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : isCameraOn ? (
+          {isCameraOn ? (
             <CameraOff className="h-4 w-4" />
           ) : (
             <Camera className="h-4 w-4" />
