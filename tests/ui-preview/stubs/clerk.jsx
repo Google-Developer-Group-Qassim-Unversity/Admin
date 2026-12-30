@@ -18,25 +18,9 @@ export function useUser() {
     },
   };
 }
-function Avatar() {
-  return (
-    <span className="bg-surface-3 text-foreground grid size-10 place-items-center rounded-full text-[15px] font-extrabold">
-      IB
-    </span>
-  );
+export function useClerk() {
+  return { openUserProfile() {}, signOut: async () => {} };
 }
-export function UserButton() {
-  return <Avatar />;
-}
-UserButton.MenuItems = function MenuItems() {
-  return null;
-};
-UserButton.Link = function MenuLink() {
-  return null;
-};
-UserButton.Action = function MenuAction() {
-  return null;
-};
 export function SignIn() {
   return <div>Sign in</div>;
 }
