@@ -14,13 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 
 import { useCreateMemberManual } from "@/hooks/use-members";
 import type { Gender, Member, ManualMemberCreateRequest } from "@/lib/api-types";
@@ -211,19 +205,8 @@ export function CreateMemberDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="gender">{tf("gender")} *</Label>
-            <Select value={gender} onValueChange={(v) => setGender(v as Gender)}>
-              <SelectTrigger id="gender">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {GENDER_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <span className="block text-sm font-bold">{tf("gender")} *</span>
+            <Toggle label={tf("gender")} value={gender} onValueChange={setGender} options={GENDER_OPTIONS} />
           </div>
 
           <DialogFooter>

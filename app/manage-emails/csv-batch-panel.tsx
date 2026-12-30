@@ -1,20 +1,11 @@
 "use client";
 
 import * as React from "react";
-import {
-  Calendar,
-  AlertCircle,
-  Upload,
-  Plus,
-  Trash2,
-  Send,
-    Globe,
-} from "lucide-react";
+import { AlertCircle, Plus, Send, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -30,8 +21,10 @@ import type { Event, ManualCertificateRequest, Submission } from "@/lib/api-type
 
 import type { CsvRow } from "./types";
 import { AttendanceVerifyDialog } from "./attendance-verify-dialog";
-import { FormActions } from "@/components/form-actions";
+import { SheetFooter } from "@/components/ui/sheet";
+import { FOCUS_INSIDE } from "@/components/ui/styles";
 import { useTranslations } from "next-intl";
+import { focusNext } from "@/lib/focus-window";
 import { isolate, useFormatters } from "@/lib/format";
 import { SectionHead } from "@/components/gdg";
 import { Combobox } from "@/components/ui/combobox";
@@ -43,15 +36,14 @@ interface CsvBatchPanelProps {
   onSent: (result: { close: boolean }) => void;
 }
 
-/** "9 Oct 2026", or a range written the way the reader's language writes ranges. */
-function formatEventDate(event: Event, fmt: ReturnType<typeof useFormatters>): string {
-  return fmt.eventDays(event);
-}
+/** Ticked, and complete enough to send to: a row still being typed isn't counted or sent. */
+const willGet = (row: CsvRow) => row.included && Boolean(row.name.trim() && row.email.trim());
 
 export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   const t = useTranslations("manageEmails.csvBatch");
   const fmt = useFormatters();
   const tSend = useTranslations("manageEmails.sendCertificates");
+  const tRows = useTranslations("recipientRows");
   const tDirect = useTranslations("manageEmails.directEmail");
   const tc = useTranslations("common.actions");
   const api = useApi();
@@ -64,7 +56,6 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
 
   const [hasEventColumn, setHasEventColumn] = React.useState(true);
   const [batchSelectedEventId, setBatchSelectedEventId] = React.useState<number | null>(null);
-  const batchSelectedEvent = events.find((e) => e.id === batchSelectedEventId);
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isCheckingAttendance, setIsCheckingAttendance] = React.useState(false);
@@ -309,7 +300,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
   };
 
   const handleSubmit = async () => {
-    const includedRows = csvRows.filter((r) => r.included);
+    const includedRows = csvRows.filter(willGet);
     if (includedRows.length === 0) {
       toast.error(t("noRecipientsSelected"));
       return;
@@ -373,144 +364,63 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
     setIsSubmitting(false);
   };
 
-  const dispatchButton = (
-    <Button
-      loading={isSubmitting}
-      onClick={handleSubmit}
-      disabled={isSubmitting || csvRows.length === 0}
-      variant="default"
-    >
-      <Send />
-      {t("dispatchAll")}
-    </Button>
-  );
+  const chosenCount = csvRows.filter(willGet).length;
 
   return (
-    <div className="grid gap-4 md:grid-cols-12">
-      <div className="min-w-0 md:col-span-4 space-y-4">
-        <Card>
-          <SectionHead as="h3" title={t("columnSettings")} action={<Switch aria-label={t("columnSettings")} checked={useCustomColumns} onCheckedChange={setUseCustomColumns} />} />
-          <p className="text-ink-2 text-[14px]">{t("columnSettingsHint")}</p>
-          {useCustomColumns && (
-            <div className="space-y-3 pt-4">
-              <div className="space-y-1">
-                <Label className="text-xs">{t("nameColumnHeader")}</Label>
-                <Input
-                  value={customNameCol}
-                  onChange={(e) => setCustomNameCol(e.target.value)}
-                  autoComplete="off"
-                 
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">{t("emailColumnHeader")}</Label>
-                <Input
-                  value={customEmailCol}
-                  onChange={(e) => setCustomEmailCol(e.target.value)}
-                  autoComplete="off"
-                 
-                />
-              </div>
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <SectionHead as="h3" title={t("eventSelection")} />
-          <div>
-            <Combobox
-              label={t("eventSelection")}
-              options={events.map((event) => ({ value: String(event.id), label: event.name, hint: formatEventDate(event, fmt) }))}
-              value={batchSelectedEventId ? String(batchSelectedEventId) : ""}
-              onChange={(id) => setBatchSelectedEventId(Number(id))}
-              placeholder={t("selectEventPlaceholder")}
-              searchPlaceholder={t("searchEvents")}
-              emptyMessage={t("noEventsFound")}
-              disabled={hasEventColumn && csvRows.length > 0}
-            />
-            {/* Its own events column wins, so the choice is off: say why. */}
-            {hasEventColumn && csvRows.length > 0 ? <p className="text-ink-2 pt-2 text-[14px]">{t("eventsAutoAssigned")}</p> : null}
-            {batchSelectedEvent && (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Calendar className="h-3 w-3" />
-                  {formatEventDate(batchSelectedEvent, fmt)}
-                </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <Globe className="h-3 w-3 text-muted-foreground" />
-                  <Chip
-                    tone={batchSelectedEvent.is_official ? "ink" : "neutral"}
-                    size="sm"
-                  >
-                    {batchSelectedEvent.is_official ? tSend("official") : tSend("unofficial")}
-                  </Chip>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
-
-      <div className="min-w-0 md:col-span-8 space-y-4 relative">
+    <>
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {isCheckingAttendance && (
-          <div className="absolute inset-0 bg-background/85 z-50 flex flex-col items-center justify-center gap-2 animate-in fade-in duration-300 rounded-xl border">
+          <div role="status" className="bg-card/90 absolute inset-0 z-50 flex flex-col items-center justify-center gap-2">
             <Spinner className="size-8" />
             <p className="text-sm font-medium">{t("verifyingAttendance")}</p>
           </div>
         )}
+      <div inert={isCheckingAttendance} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <section aria-labelledby="batch-event">
+          <SectionHead id="batch-event" as="h3" title={tSend("event")} />
+          <Combobox
+            label={tSend("event")}
+            options={events.map((event) => ({ value: String(event.id), label: event.name, hint: fmt.eventDays(event) }))}
+            value={batchSelectedEventId ? String(batchSelectedEventId) : ""}
+            onChange={(id) => setBatchSelectedEventId(Number(id))}
+            placeholder={tSend("searchAndSelect")}
+            searchPlaceholder={tSend("searchEvents")}
+            emptyMessage={tSend("noEventsFound")}
+            disabled={hasEventColumn && csvRows.length > 0}
+          />
+          {/* A file with its own events column wins over this choice. */}
+          <p className="text-ink-2 pt-2 text-[14px]">{t(hasEventColumn && csvRows.length > 0 ? "eventsAutoAssigned" : "eventHint")}</p>
+        </section>
 
-        <Card flush>
-          <div className="border-line border-b p-4 sm:px-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <h3 className="text-[19px] leading-snug font-extrabold">{t("batchImport")}</h3>
-                <div className="text-ink-2 text-[14px]">
-                  {fileName ? (
-                    <>
-                      <span className="tabular font-bold text-foreground">
-                        {csvRows.filter((r) => r.included).length}
-                      </span>{" "}
-                      {t("selectedOfTotal", { total: csvRows.length })}
-                    </>
-                  ) : (
-                    t("uploadYourCsv")
-                  )}
-                </div>
-              </div>
-              {fileName && (
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setCsvRows([
-                        { name: "", email: "", eventName: "", gender: "Male", included: true },
-                        ...csvRows,
-                      ])
-                    }
-                   
-                  >
-                    <Plus className="h-4 w-4" /> {t("addRow")}
+        <section aria-labelledby="batch-people">
+          <SectionHead
+            id="batch-people"
+            as="h3"
+            title={fileName ? tRows("title") : t("file")}
+            count={fileName ? t("selectedOfTotal", { count: chosenCount, total: csvRows.length }) : undefined}
+            action={
+              fileName ? (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => setCsvRows([{ name: "", email: "", eventName: "", gender: "Male", included: true }, ...csvRows])}>
+                    <Plus /> {t("addRow")}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearCsv}
-                    className="text-destructive hover:bg-destructive/10 sm:h-8"
-                  >
-                    <Trash2 className="h-4 w-4" /> {t("clear")}
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    clearCsv();
+                    focusNext(() => document.getElementById("cert-csv-drop"));
+                  }} className="text-ink-2 hover:bg-red-soft hover:text-red-ink">
+                    <Trash2 /> {t("clear")}
                   </Button>
-                  <div className="hidden md:contents">{dispatchButton}</div>
-                </div>
-              )}
-            </div>
-          </div>
-          <div>
+                </>
+              ) : undefined
+            }
+          />
+          <div className="border-line overflow-hidden rounded-xl border">
             {!fileName ? (
               <div
+                id="cert-csv-drop"
                 role="button"
                 tabIndex={0}
-                className="flex flex-col items-center justify-center py-12 px-6 cursor-pointer hover:bg-card active:bg-muted/40 transition-colors sm:py-16"
+                className={cn(FOCUS_INSIDE, "bg-surface-2 hover:bg-surface-3 flex cursor-pointer flex-col items-center justify-center rounded-xl px-6 py-10 text-center transition-colors")}
                 onClick={() => document.getElementById("cert-csv-upload")?.click()}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -526,13 +436,8 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-surface-2">
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-semibold">{t("uploadCsvFile")}</h3>
-                <p className="text-xs text-muted-foreground mt-1 text-center max-w-sm">
-                  {t("uploadHint")}
-                </p>
+                <Upload className="text-ink-2 size-7" aria-hidden="true" />
+                <span className="mt-3 text-[16px] font-bold">{t("uploadCsvFile")}</span>
               </div>
             ) : (
               <>
@@ -631,7 +536,7 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
                   </li>
                 ))}
               </ul>
-              <div className="hidden h-[500px] overflow-auto md:block">
+              <div className="hidden overflow-x-auto md:block">
                 <Table>
                   <TableHeader className="bg-surface-2 sticky top-0 z-10">
                     <TableRow className="h-10 hover:bg-transparent">
@@ -739,9 +644,27 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
               </>
             )}
           </div>
-        </Card>
-
-        {fileName && <FormActions className="bottom-0 md:hidden">{dispatchButton}</FormActions>}
+          {!fileName ? (
+            <div className="pt-4">
+              <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+                <Switch checked={useCustomColumns} onCheckedChange={setUseCustomColumns} />
+                {t("customColumns")}
+              </label>
+              {useCustomColumns ? (
+                <div className="grid gap-4 pt-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="batch-name-column">{t("nameColumnHeader")}</Label>
+                    <Input id="batch-name-column" value={customNameCol} onChange={(e) => setCustomNameCol(e.target.value)} autoComplete="off" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="batch-email-column">{t("emailColumnHeader")}</Label>
+                    <Input id="batch-email-column" value={customEmailCol} onChange={(e) => setCustomEmailCol(e.target.value)} autoComplete="off" />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
 
         {failedCount > 0 && !isSubmitting && (
           <Alert variant="destructive">
@@ -750,6 +673,13 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
           </Alert>
         )}
       </div>
+      </div>
+      <SheetFooter>
+        <Button loading={isSubmitting} onClick={handleSubmit} disabled={chosenCount === 0 || isCheckingAttendance}>
+          <Send className="rtl:-scale-x-100" />
+          {tSend("send", { count: chosenCount })}
+        </Button>
+      </SheetFooter>
 
       <AttendanceVerifyDialog
         open={showVerifyDialog}
@@ -758,6 +688,6 @@ export function CsvBatchPanel({ events, onSent }: CsvBatchPanelProps) {
         onAllow={handleAllowUnverified}
         onDeny={handleDenyUnverified}
       />
-    </div>
+    </>
   );
 }

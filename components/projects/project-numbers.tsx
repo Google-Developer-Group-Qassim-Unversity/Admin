@@ -4,9 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { CellGrid, RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowsSkeleton, SectionHead } from "@/components/gdg";
 import { LIST_ROW, RowChevron } from "@/components/list-card";
 import { LoadError } from "@/components/projects/load-error";
+import { Stats } from "@/components/stats";
 import { useProjectStats } from "@/hooks/use-projects";
 import type { ProjectStats } from "@/lib/api-types";
 import { useFormatters } from "@/lib/format";
@@ -48,6 +49,8 @@ function useDuration() {
     hours < 1 ? t("underHour") : hours < 48 ? t("hours", { count: Math.round(hours) }) : t("days", { count: Math.round(hours / 24) });
 }
 
+const TONES = ["blue", "yellow", "red", "green"] as const;
+
 function Totals({ stats }: { stats: ProjectStats }) {
   const t = useTranslations("projects.numbers");
   const fmt = useFormatters();
@@ -81,15 +84,7 @@ function Totals({ stats }: { stats: ProjectStats }) {
   ] as const;
 
   return (
-    <CellGrid className="sm:grid-cols-2 lg:grid-cols-4">
-      {cells.map((cell) => (
-        <div key={cell.key} className="bg-card flex flex-col gap-1 px-4 py-4 sm:px-5">
-          <h2 className="text-ink-2 text-[15px] font-medium">{t(`${cell.key}.title`)}</h2>
-          <p className="tabular text-[27px] leading-tight font-bold">{cell.value}</p>
-          <p className="text-ink-2 text-[14px] text-pretty">{cell.context}</p>
-        </div>
-      ))}
-    </CellGrid>
+    <Stats items={cells.map((cell, i) => ({ key: cell.key, tone: TONES[i], label: t(`${cell.key}.title`), value: cell.value, note: cell.context }))} />
   );
 }
 
@@ -112,7 +107,7 @@ function Events({ events }: { events: ProjectStats["events"] }) {
                     <span className="cut-name min-w-0 truncate text-[16px] font-bold"><bdi>{event.event_name}</bdi></span>
                     <span className="tabular shrink-0 text-[16px] font-bold">{fmt.percent(rate)}</span>
                   </div>
-                  <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
+                  <span aria-hidden="true" className="bg-rail h-2.5 overflow-hidden rounded-full">
                     <span className="block h-full rounded-full bg-[var(--st-blue)]" style={{ width: `${rate * 100}%` }} />
                   </span>
                   <p className="text-ink-2 text-[14px]">

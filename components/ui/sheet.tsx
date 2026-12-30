@@ -107,11 +107,12 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** What the sheet does, always in reach under whatever scrolls. The main action comes last. */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("gap-2 p-4 mt-auto flex flex-col", className)}
+      className={cn("border-line bg-card mt-auto flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 max-sm:*:data-[slot=button]:flex-1", className)}
       {...props}
     />
   )

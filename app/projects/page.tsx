@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { ProjectEvents } from "@/components/projects/project-events";
 import { ProjectNumbers } from "@/components/projects/project-numbers";
 import { ProjectQueue } from "@/components/projects/project-queue";
@@ -34,7 +34,7 @@ function ProjectsContent() {
   const view = VIEWS.find((value) => value === requested) ?? "projects";
 
   return (
-    <div className="flex w-full max-w-[1100px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")} />
       <Tabs value={view} onValueChange={(value) => router.replace(value === "projects" ? pathname : `${pathname}?view=${value}`, { scroll: false })}>
         <TabsList aria-label={t("views.label")}>
@@ -46,6 +46,6 @@ function ProjectsContent() {
         </TabsList>
         <TabsContent value={view}>{view === "numbers" ? <ProjectNumbers /> : view === "events" ? <ProjectEvents /> : <ProjectQueue />}</TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -25,14 +25,6 @@ export const DEPARTMENT_COLORS = [
   "#06b6d4",
   "#14b8a6",
 ];
-export function DepartmentPlusIcon({ className }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative inline-flex size-4 shrink-0", className)}>
-      <Building2 className="size-full" />
-      <Plus className="absolute -bottom-1 -end-1 size-2.5 rounded-sm bg-inherit" strokeWidth={3} />
-    </span>
-  );
-}
 
 type NamedDepartment = Pick<ClubDepartment, "name" | "ar_name"> & {
   semester_name?: string | null;

@@ -6,6 +6,7 @@ import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
 import { FormActions } from "@/components/form-actions";
+import { SectionHead } from "@/components/gdg";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,34 +42,25 @@ export function LeadersPanel() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div>
-        <h2 className="text-[20px] font-black">{t("title")}</h2>
-        <p className="text-ink-2 mt-1 max-w-[70ch] text-[15px]">{t("hint")}</p>
-      </div>
-
-      <Select value={String(target)} onValueChange={(value) => setTarget(value === "all" ? "all" : Number(value))}>
-        <SelectTrigger aria-label={t("pickTarget")} className="w-full sm:w-80">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t("everyDepartment")}</SelectItem>
-          {departments.map((d) => (
-            <SelectItem key={d.department_id} value={String(d.department_id)}>
-              {name(d)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <p className="bg-blue-wash text-blue-ink rounded-lg px-3.5 py-3 text-sm font-medium">
-        {department
-          ? t("departmentSummary", {
-              department: name(department),
-              shared: shared.size,
-              extra: extras(department.permissions).length,
-            })
-          : t("sharedSummary", { count: shared.size })}
-      </p>
+      <SectionHead
+        title={t("title")}
+        action={
+          <Select value={String(target)} onValueChange={(value) => setTarget(value === "all" ? "all" : Number(value))}>
+            <SelectTrigger aria-label={t("pickTarget")} className="w-full sm:w-80">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("everyDepartment")}</SelectItem>
+              {departments.map((d) => (
+                <SelectItem key={d.department_id} value={String(d.department_id)}>
+                  {name(d)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+        className="pb-0"
+      />
 
       <PermissionChecklist
         key={`${target}-${department ? extras(department.permissions).join(",") : [...shared].join(",")}`}
@@ -147,7 +139,7 @@ function PermissionChecklist({
                     key={p.key}
                     className={cn(
                       "flex min-h-12 items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm",
-                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong has-[[data-state=checked]]:border-blue has-[[data-state=checked]]:bg-picked/40 cursor-pointer border transition-colors",
+                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong hover:bg-surface-2 has-[[data-state=checked]]:bg-picked has-[[data-state=checked]]:border-transparent cursor-pointer border transition-colors",
                     )}
                   >
                     <Checkbox

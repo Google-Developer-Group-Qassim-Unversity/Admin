@@ -142,7 +142,7 @@ function Bumped({
         label={t("choose")}
         value={choice ?? ""}
         onValueChange={(v) => onChoose(v as BumpOutcome)}
-        className="flex-col sm:flex-row"
+        stack
         options={[
           { value: "keep", label: t("keepBooking"), icon: CalendarCheck },
           ...(published

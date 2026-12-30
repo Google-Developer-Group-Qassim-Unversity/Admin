@@ -4,8 +4,8 @@ import * as React from "react";
 
 /**
  * Keeps a marker under the chosen one of a row (tabs, a toggle) and lets it
- * slide there when the choice moves. The row gets `--glide-x` and `--glide-w`,
- * and `data-glide="ready"` once the first place is taken, so nothing slides in
+ * slide there when the choice moves. The row gets `--glide-x` and `--glide-w`
+ * (`--glide-y` and `--glide-h` for one that can stack), and `data-glide="ready"` once the first place is taken, so nothing slides in
  * when the page opens. A row too long for the screen also scrolls to its chosen one.
  */
 export function useGlide(chosen: string) {
@@ -23,6 +23,8 @@ export function useGlide(chosen: string) {
       }
       row.style.setProperty("--glide-x", `${el.offsetLeft}px`);
       row.style.setProperty("--glide-w", `${el.offsetWidth}px`);
+      row.style.setProperty("--glide-y", `${el.offsetTop}px`);
+      row.style.setProperty("--glide-h", `${el.offsetHeight}px`);
       row.dataset.glide ??= "";
       const a = row.getBoundingClientRect();
       const b = el.getBoundingClientRect();

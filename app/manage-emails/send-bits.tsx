@@ -107,7 +107,7 @@ export function SendProgress({ send, className }: { send: Send; className?: stri
       aria-valuemin={0}
       aria-valuemax={send.total || 1}
       aria-valuenow={Math.min(done, send.total)}
-      className={cn("bg-surface-2 block h-1 w-full max-w-40 overflow-hidden rounded-sm", className)}
+      className={cn("bg-rail block h-1 w-full max-w-40 overflow-hidden rounded-sm", className)}
     >
       <span className={cn("block h-full", FILL[SEND_TONE[send.status]])} style={{ width: `${progress}%` }} />
     </span>

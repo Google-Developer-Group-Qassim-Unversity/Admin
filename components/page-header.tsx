@@ -3,6 +3,11 @@ import * as React from "react";
 import { PageTitle } from "@/components/page-title";
 import { cn } from "@/lib/utils";
 
+/** The column a page of the console sits in: the same width everywhere, so nothing shifts from one page to the next. */
+export function Page({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 lg:mx-0", className)} {...props} />;
+}
+
 /**
  * The head of every top-level page: its title, and its actions across from it.
  * The main action comes last, so it lands at the edge. `description` is only

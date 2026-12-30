@@ -1,5 +1,28 @@
 const openers = new WeakMap<EventTarget, Element | null>();
 
+/** The last places the keyboard was, newest first, for when the opener itself is gone. */
+let visited: HTMLElement[] = [];
+if (typeof document !== "undefined")
+  document.addEventListener("focusin", (event) => {
+    const el = event.target;
+    if (el instanceof HTMLElement && el !== document.body) visited = [el, ...visited.filter((v) => v !== el && v.isConnected)].slice(0, 12);
+  });
+
+/** Can take the keyboard now, and isn't part of a window that is closing. */
+const reachable = (el: Element | null | undefined, closing: Element): el is HTMLElement =>
+  el instanceof HTMLElement &&
+  el !== document.body &&
+  el.isConnected &&
+  !el.matches(":disabled") &&
+  !closing.contains(el) &&
+  el.checkVisibility() &&
+  !el.closest('[inert], :is([role="dialog"], [role="alertdialog"], [role="menu"])[data-state="closed"]');
+
+/** Puts the keyboard somewhere once React has drawn a change that took its place away. */
+export function focusNext(find: () => HTMLElement | null | undefined) {
+  requestAnimationFrame(() => find()?.focus({ preventScroll: true }));
+}
+
 /** Remembers what the keyboard was on when a window opened, for `returnFocus`. */
 function rememberOpener(event: Event) {
   if (event.currentTarget) openers.set(event.currentTarget, document.activeElement);
@@ -16,11 +39,14 @@ export function focusCancel(event: Event) {
 
 /**
  * Closing goes back to what opened the window. Radix only does that for its own
- * `Trigger`, and most of our windows open from state.
+ * `Trigger`, and most of our windows open from state. When the opener is gone
+ * (a removed row, a window that has closed too), it is the last place before it.
  */
 export function returnFocus(event: Event) {
-  const opener = event.currentTarget && openers.get(event.currentTarget);
-  if (event.defaultPrevented || !(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return;
+  const closing = event.currentTarget;
+  if (event.defaultPrevented || !(closing instanceof HTMLElement)) return;
+  const opener = [openers.get(closing), ...visited].find((el) => reachable(el, closing));
+  if (!opener) return;
   event.preventDefault();
   opener.focus({ preventScroll: true });
 }

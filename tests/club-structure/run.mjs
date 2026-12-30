@@ -101,7 +101,12 @@ try {
   const region = (name) => page.getByRole("region", { name, exact: true });
   const click = (name) => page.getByRole("button", { name, exact: true }).click();
   const openCreate = async (ar = false) => {
-    await page.getByRole("link", { name: ar ? "قسم جديد" : "New Department", exact: true }).click();
+    // A plain link, or the first choice in "Add a department" when older departments can be brought back.
+    const link = page.getByRole("link", { name: ar ? "قسم جديد" : "New Department", exact: true });
+    const menu = page.getByRole("button", { name: ar ? "أضف قسم" : "Add a department", exact: true });
+    await expect(link.or(menu)).toBeVisible();
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole(await link.count() ? "link" : "menuitem", { name: ar ? "قسم جديد" : "New Department", exact: true }).click();
     await expect(page).toHaveURL(/\/club-structure\/create(?:\?|$)/);
     await expect(page.locator("form")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -139,11 +144,12 @@ try {
       .getByRole("button")
       .filter({ has: page.getByText(name, { exact: true }) })
       .click();
-    await picker.getByRole("button", { name: "Select member", exact: true }).click();
+    await picker.getByRole("button", { name: /^(Add|Choose|Assign)( \d+)?$/ }).click();
   };
   const confirm = async () => {
-    await click("Confirm");
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    // The button carries the change's own verb; Cancel is always first.
+    await page.locator('[data-slot="alert-dialog-footer"]').getByRole("button").last().click();
+    await expect(page.locator('[data-slot="alert-dialog-footer"]')).toHaveCount(0);
   };
   const open = async (query = "") => {
     await page.goto(baseURL + "/" + query);
@@ -319,6 +325,7 @@ try {
 
   for (const role of ["admin", "admin_points"]) {
     await open("?role=" + role);
+    await expect(page.getByRole("button", { name: "Add a department", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "New Department", exact: true })).toHaveCount(0);
     await click("View " + departmentName + " Updated");
     await tab("Settings");

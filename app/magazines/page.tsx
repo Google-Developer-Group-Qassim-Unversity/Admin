@@ -18,9 +18,10 @@ import {
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { RowsSkeleton, SectionHead } from "@/components/gdg";
+import { RowsSkeleton } from "@/components/gdg";
 import { MagazineDialog, MagazineDropOverlay, MAGAZINES_QUERY_KEY } from "@/components/magazine-dialog";
-import { PageHeader } from "@/components/page-header";
+import { OPENS_ROW } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -165,7 +166,7 @@ export default function MagazinesPage() {
 
   return (
     // The height makes the empty space under a short list take a dropped file too.
-    <div className="mx-auto flex min-h-[70dvh] w-full max-w-[1280px] lg:mx-0 flex-col gap-5" {...dropHandlers}>
+    <Page className="min-h-[70dvh]" {...dropHandlers}>
       {dragging ? <MagazineDropOverlay /> : null}
       <input
         ref={fileInputRef}
@@ -180,21 +181,16 @@ export default function MagazinesPage() {
           takeFile(file);
         }}
       />
-      <PageHeader title={t("title")} description={t("subtitle")}>
+      <PageHeader title={t("title")}>
         <Button onClick={pickFile}>
           <Upload />
           {t("addMagazine")}
         </Button>
       </PageHeader>
 
-      <section className="flex flex-col gap-3">
-        <SectionHead
-          title={t("issuesTitle")}
-          count={magazinesQuery.isPending ? undefined : magazines.length}
-        />
-
+      <section aria-label={t("title")}>
         {magazinesQuery.isPending ? (
-          <RowsSkeleton rows={4} />
+          <Card as="div" flush className="px-4" aria-busy="true"><RowsSkeleton rows={4} /></Card>
         ) : magazinesQuery.isError ? (
           <Alert variant="destructive">
             <AlertCircle />
@@ -213,7 +209,7 @@ export default function MagazinesPage() {
             </AlertDescription>
           </Alert>
         ) : magazines.length === 0 ? (
-          <Card as="div" flush><EmptyState>{t("empty")}</EmptyState></Card>
+          <Card as="div" flush><EmptyState size="page">{t("empty")}</EmptyState></Card>
         ) : (
           <Card as="ul" flush className="divide-line divide-y">
             {magazines.map((mag) => {
@@ -226,15 +222,15 @@ export default function MagazinesPage() {
               return (
                 <li
                   key={mag.id}
-                  className="flex items-start gap-3.5 px-4 py-3.5 sm:items-center"
+                  className="has-[[data-open]:hover]:bg-surface-2 relative flex items-start gap-3.5 px-4 py-3.5 transition-colors sm:items-center sm:px-5"
                 >
                   <CoverThumb src={magazineCoverUrl(mag, config.memberAppUrl)} alt="" />
 
                   <div className="min-w-0 flex-1 space-y-1 text-start">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="line-clamp-2 text-[15px] leading-snug font-bold">
-                        <bdi>{mag.title}</bdi>
-                      </p>
+                      <button type="button" data-open="" aria-haspopup="dialog" onClick={() => openEdit(mag)} className={OPENS_ROW}>
+                        <bdi className="line-clamp-2">{mag.title}</bdi>
+                      </button>
                       {mag.is_hidden && (
                         <Chip>
                           <EyeOff />
@@ -249,7 +245,7 @@ export default function MagazinesPage() {
                       </p>
                     ) : null}
 
-                    <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <div className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                       <span className="inline-flex items-center gap-1 tabular">
                         <Calendar className="size-3.5" aria-hidden="true" />
                         {formattedDate}
@@ -262,7 +258,7 @@ export default function MagazinesPage() {
                   </div>
 
                   {/* Desktop inline row actions */}
-                  <div className="hidden shrink-0 items-center gap-1 sm:flex">
+                  <div className="relative z-1 hidden shrink-0 items-center gap-1 sm:flex">
                     {!mag.is_hidden ? (
                       <IconButton
                         label={t("openPublicAria", { title: mag.title })} size="sm"
@@ -280,10 +276,9 @@ export default function MagazinesPage() {
                     >
                       {mag.is_hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </IconButton>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => openEdit(mag)}>
+                    <IconButton label={tc("edit")} size="sm" onClick={() => openEdit(mag)}>
                       <Pencil />
-                      {tc("edit")}
-                    </Button>
+                    </IconButton>
                     <IconButton
                       label={tc("delete")} size="sm"
                       onClick={() => setDeleting(mag)}
@@ -294,7 +289,7 @@ export default function MagazinesPage() {
                   </div>
 
                   {/* Phone menu */}
-                  <div className="shrink-0 sm:hidden">
+                  <div className="relative z-1 shrink-0 sm:hidden">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <IconButton
@@ -373,6 +368,6 @@ export default function MagazinesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </Page>
   );
 }

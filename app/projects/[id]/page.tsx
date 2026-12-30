@@ -4,14 +4,14 @@ import * as React from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ExternalLink, FolderGit2, Undo2 } from "lucide-react";
+import { Check, ExternalLink, FolderGit2, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { FloodCard } from "@/components/flood-card";
 import { FormActions } from "@/components/form-actions";
 import { Fact, RowsSkeleton } from "@/components/gdg";
 import { HistoryList, type HistoryEntry } from "@/components/history-list";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { DecisionDialog, DeleteProjectDialog } from "@/components/projects/decision-dialogs";
 import { LoadError } from "@/components/projects/load-error";
 import { ProjectText } from "@/components/projects/project-text";
@@ -67,6 +67,8 @@ function Project({ project, back }: { project: AdminProject; back: { href: strin
   const t = useTranslations("projects");
   const refusal = useRefusal();
   const change = useProjectChange(project.id);
+  const router = useRouter();
+  const [deleting, setDeleting] = React.useState(false);
   const [asking, setAsking] = React.useState<"approve" | "reject" | null>(null);
 
   const apply = (next: ProjectChange, done: string) =>
@@ -96,8 +98,23 @@ function Project({ project, back }: { project: AdminProject; back: { href: strin
   );
 
   return (
-    <div className="flex w-full max-w-[1240px] flex-col gap-5">
-      <PageHeader title={project.name} back={back} />
+    <Page>
+      <PageHeader title={project.name} back={back}>
+        {project.can.delete ? (
+          <Button variant="ghost" className="text-ink-2 hover:bg-red-soft hover:text-red-ink" onClick={() => setDeleting(true)}>
+            <Trash2 />
+            <span className="max-sm:sr-only">{t("delete")}</span>
+          </Button>
+        ) : null}
+        {project.status === "approved" && !project.is_hidden ? (
+          <Button asChild variant="outline">
+            <a href={`${config.memberAppUrl}/projects/${project.id}`} target="_blank" rel="noopener noreferrer">
+              <ExternalLink />
+              {t("openPublic")}
+            </a>
+          </Button>
+        ) : null}
+      </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
           <State project={project}>{project.can.review ? <div className="hidden gap-2 lg:flex">{decide}</div> : null}</State>
@@ -111,6 +128,7 @@ function Project({ project, back }: { project: AdminProject; back: { href: strin
       </div>
       {project.can.review ? <FormActions className="lg:hidden">{decide}</FormActions> : null}
 
+      <DeleteProjectDialog project={project} open={deleting} onOpenChange={setDeleting} onDeleted={() => router.replace("/projects")} />
       <DecisionDialog
         kind={asking}
         project={project}
@@ -119,7 +137,7 @@ function Project({ project, back }: { project: AdminProject; back: { href: strin
         onApprove={() => apply({ kind: "approve", version: project.version }, t("approved"))}
         onReject={(reason) => apply({ kind: "reject", version: project.version, reason }, t("rejected"))}
       />
-    </div>
+    </Page>
   );
 }
 
@@ -147,14 +165,6 @@ function State({ project, children }: { project: AdminProject; children: React.R
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <StatePill tone={project.is_hidden ? "gray" : PROJECT_TONE[project.status]}>{t(`status.${state}`)}</StatePill>
       {project.edited_at ? <span className="text-ink-2 text-[14px]">{t("editedAgo", { ago: timeAgo(project.edited_at) })}</span> : null}
-      {project.status === "approved" && !project.is_hidden ? (
-        <Button asChild variant="outline" size="sm" className="ms-auto">
-          <a href={`${config.memberAppUrl}/projects/${project.id}`} target="_blank" rel="noopener noreferrer">
-            <ExternalLink />
-            {t("openPublic")}
-          </a>
-        </Button>
-      ) : null}
     </div>
   );
 }
@@ -274,14 +284,12 @@ function Controls({
   apply: (next: ProjectChange, done: string) => void;
 }) {
   const t = useTranslations("projects");
-  const router = useRouter();
-  const [deleting, setDeleting] = React.useState(false);
   const { can } = project;
   // The switch moves with the click and goes back if the change is refused.
   const next = change.isPending ? change.variables : null;
   const visible = next?.kind === "hidden" ? !next.hidden : !project.is_hidden;
   const featured = next?.kind === "featured" ? next.featured : project.is_featured;
-  if (!can.hide && !can.feature && !can.delete) return null;
+  if (!can.hide && !can.feature) return null;
 
   return (
     <Card aria-label={t("controls")} className="divide-line divide-y px-4">
@@ -309,14 +317,6 @@ function Controls({
             disabled={change.isPending}
             onCheckedChange={(checked) => apply({ kind: "featured", featured: checked }, t(checked ? "nowFeatured" : "notFeatured"))}
           />
-        </div>
-      ) : null}
-      {can.delete ? (
-        <div className="py-3">
-          <Button variant="destructive" size="sm" onClick={() => setDeleting(true)}>
-            {t("delete")}
-          </Button>
-          <DeleteProjectDialog project={project} open={deleting} onOpenChange={setDeleting} onDeleted={() => router.replace("/projects")} />
         </div>
       ) : null}
       {change.isPending ? (

@@ -23,6 +23,9 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { OPENS_ROW } from "@/components/list-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
@@ -31,6 +34,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowTitle,
   TableSort,
 } from "@/components/ui/table";
 import {
@@ -150,26 +154,24 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
+      onOpen={() => onEdit(action)}
       className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10" : ""}`}
     >
       <TableCell>
-        <div className="flex items-center gap-2">
           <button
             type="button"
             {...attributes}
             {...listeners}
             aria-label={t("dragToReorder", { name: action.action_name })}
-            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-full active:cursor-grabbing"
+            className="text-ink-3 hover:text-foreground hover:bg-surface-3 grid size-8 cursor-grab touch-none place-items-center rounded-md transition-colors active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </button>
-          <span className="tabular text-ink-2 text-xs">#{action.id}</span>
-        </div>
       </TableCell>
       <TableCell className="whitespace-normal">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex min-w-0 flex-col">
-            <span className="font-bold"><bdi>{name}</bdi></span>
+            <TableRowTitle onClick={() => onEdit(action)}><bdi>{name}</bdi></TableRowTitle>
             {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
           </span>
           {action.is_hidden && (
@@ -187,27 +189,12 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
       <TableCell className="tabular">{action.usage_count}</TableCell>
       <TableCell className="text-end">
         <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onToggleHidden(action)}
-            title={action.is_hidden ? t("showAction") : t("hideAction")}
-            aria-label={action.is_hidden ? t("showAction") : t("hideAction")}
-          >
-            {action.is_hidden ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onEdit(action)}
-          >
+          <IconButton label={t("edit")} size="sm" onClick={() => onEdit(action)} className="text-ink-2">
             <Pencil />
-            {t("edit")}
-          </Button>
+          </IconButton>
+          <IconButton label={action.is_hidden ? t("showAction") : t("hideAction")} size="sm" onClick={() => onToggleHidden(action)} className="text-ink-2">
+            {action.is_hidden ? <EyeOff /> : <Eye />}
+          </IconButton>
           <IconButton
             label={t("delete")} size="sm"
             onClick={() => onDelete(action)}
@@ -230,7 +217,7 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
   const { name, otherName } = useActionNames(action);
   const t = useTranslations("manageActions");
   return (
-    <li className="border-line flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 last:border-b-0">
+    <li className="border-line has-[[data-open]:hover]:bg-surface-2 relative flex min-h-16 items-center gap-3 border-b py-3 ps-4 pe-2 transition-colors last:border-b-0">
       <span
         className={`bg-surface-2 tabular flex h-11 min-w-12 shrink-0 items-center justify-center rounded-lg px-1.5 text-base font-bold ${
           action.points < 0 ? "text-red-ink" : action.is_hidden ? "text-ink-2" : ""
@@ -242,9 +229,9 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className={`line-clamp-2 text-[15px] leading-snug font-bold ${action.is_hidden ? "text-ink-2" : ""}`}>
-          <bdi>{name}</bdi>
-        </p>
+        <button type="button" data-open="" aria-haspopup="dialog" onClick={() => onEdit(action)} className={cn(OPENS_ROW, action.is_hidden && "text-ink-2")}>
+          <bdi className="line-clamp-2">{name}</bdi>
+        </button>
         {otherName ? (
           <p className="text-ink-2 line-clamp-2 text-[13px]">
             <bdi>{otherName}</bdi>
@@ -259,15 +246,12 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
             </Chip>
           )}
           <span className="tabular">{t("usedCount", { count: action.usage_count })}</span>
-          <span className="tabular">#{action.id}</span>
         </div>
       </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton label={t("moreActions", { name: action.action_name })}
-
-          >
+          <IconButton label={t("moreActions", { name: action.action_name })} className="relative z-1">
             <EllipsisVertical className="h-4 w-4" />
           </IconButton>
         </DropdownMenuTrigger>
@@ -547,7 +531,7 @@ export default function ManagePointsPage() {
 
   const typeFilterSelect = (
     <Select value={filterType} onValueChange={(value) => setFilterType(value as ActionType | "all")}>
-      <SelectTrigger className="w-full md:w-52" label={t("columnType")}>
+      <SelectTrigger className="w-full md:w-52" aria-label={t("columnType")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -597,21 +581,20 @@ export default function ManagePointsPage() {
             </Button>
           }
         />
-        <div>
-          <div className="mb-3 grid grid-cols-2 gap-2 md:hidden">
-            {typeFilterSelect}
-            {sortSelect}
-          </div>
-          <div className="mb-3 hidden items-center gap-2 md:flex">
-            {typeFilterSelect}
-          </div>
+        <Card as="div" flush>
+          {isLoading || actions.length > 0 ? (
+            <div className="border-line grid grid-cols-2 gap-2 border-b p-3 sm:px-4 md:flex">
+              {typeFilterSelect}
+              <div className="md:hidden">{sortSelect}</div>
+            </div>
+          ) : null}
 
           {isLoading ? (
             <PointsListSkeleton rows={6} />
           ) : filteredAndSortedActions.length === 0 ? (
-            <Card flush><EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState></Card>
+            <EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState>
           ) : (
-            <Card as="div" flush>
+            <>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -632,7 +615,7 @@ export default function ManagePointsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[100px]">{t("columnId")}</TableHead>
+                      <TableHead className="w-12"><span className="sr-only">{t("columnOrder")}</span></TableHead>
                       <TableHead>{t("columnName")}</TableHead>
                       <TableHead className="w-[100px]">
                         <TableSort sorted={sortBy === "points" && sortOrder} onClick={() => toggleSort("points")}>{t("columnPoints")}</TableSort>
@@ -641,7 +624,7 @@ export default function ManagePointsPage() {
                       <TableHead className="w-[80px]">
                         <TableSort sorted={sortBy === "used" && sortOrder} onClick={() => toggleSort("used")}>{t("columnUsed")}</TableSort>
                       </TableHead>
-                      <TableHead className="w-[140px] text-end">{t("columnActions")}</TableHead>
+                      <TableHead className="w-[140px] text-end"><span className="sr-only">{t("columnActions")}</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -663,9 +646,9 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </Card>
+            </>
           )}
-        </div>
+        </Card>
       </section>
 
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -820,13 +803,11 @@ export default function ManagePointsPage() {
               </Select>
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0!">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="is_hidden"
                 checked={formData.is_hidden}
-                onChange={(e) => setFormData({ ...formData, is_hidden: e.target.checked })}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_hidden: checked === true })}
                 disabled={isSubmitting || formData.action_type === "bonus"}
-                className="size-5 accent-[var(--foreground)]"
               />
               <label htmlFor="is_hidden" className="py-2 text-sm font-medium">
                 {t("hideThisAction")}

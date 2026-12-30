@@ -6,13 +6,12 @@ import { Chip } from "@/components/ui/chip";
 import {
   DepartmentIcon,
   DepartmentTypeBadge,
-    useDepartmentName,
+  useDepartmentName,
 } from "@/components/club-structure/shared";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import type { ClubDepartmentCard, ClubRoleKey } from "@/lib/club-structure-types";
-import { FOCUS_INSIDE } from "@/components/ui/styles";
-import { RowChevron } from "@/components/list-card";
+import { OPENS_ROW, RowChevron } from "@/components/list-card";
 import { cn } from "@/lib/utils";
 
 /**
@@ -50,7 +49,7 @@ export function DepartmentCard({
             aria-haspopup="dialog"
             aria-label={t(canEdit ? "manageDepartment" : "viewDepartment", { name: name(department) })}
             onClick={onOpen}
-            className={cn(FOCUS_INSIDE, "cursor-pointer text-start underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring")}
+            className={cn(OPENS_ROW, "text-[16px]")}
           >
             {name(department)}
           </button>

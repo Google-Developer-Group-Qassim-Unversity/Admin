@@ -238,14 +238,9 @@ export function SectionHead({
         {title}
         {count != null ? <Count tone={countTone}>{count}</Count> : null}
       </Tag>
-      {action ? <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13.5px] font-bold">{action}</div> : null}
+      {action ? <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13.5px] font-bold max-sm:has-[>[data-slot=select-trigger]]:w-full">{action}</div> : null}
     </div>
   );
-}
-
-/** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
-export function CellGrid({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
 }
 
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */

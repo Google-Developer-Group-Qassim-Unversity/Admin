@@ -34,7 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { FilterBar } from "@/components/filter-bar";
 import { ListPager } from "@/components/list-pager";
 import { MemberStatePill } from "@/components/manage-members/member-state-pill";
@@ -245,7 +245,7 @@ export function ManageMembersContent() {
 
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
+    <Page>
       <PageHeader title={t("title")}>
         {can("members.create") ? (
           <>
@@ -435,7 +435,7 @@ export function ManageMembersContent() {
         onOpenChange={setIsBatchDialogOpen}
         onSuccess={handleRefetch}
       />
-    </div>
+    </Page>
   );
 }
 

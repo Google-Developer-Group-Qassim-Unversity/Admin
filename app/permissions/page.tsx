@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { GrantsPanel } from "@/components/permissions/grants-panel";
 import { LeadersPanel } from "@/components/permissions/leaders-panel";
 import { MemberAccessPanel } from "@/components/permissions/member-access-panel";
@@ -28,13 +28,13 @@ const TAB_LABEL = { grants: "grants", leaders: "leaders", member: "member", "sup
 export default function PermissionsPage() {
   const t = useTranslations("permissions");
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1400px] flex-col gap-6">
+    <Page>
       <PageHeader title={t("title")} />
       {/* useSearchParams needs a Suspense boundary for the static build. */}
       <Suspense fallback={<Skeleton className="h-60 w-full" />}>
         <PermissionsTabs />
       </Suspense>
-    </div>
+    </Page>
   );
 }
 

@@ -2,18 +2,19 @@
 
 import { Fragment, cloneElement, useState, type ReactElement, type ReactNode } from "react";
 import { Slot } from "radix-ui";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Check, Copy, ExternalLink, KeyRound, Mail, type LucideIcon } from "lucide-react";
 import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { FOCUS } from "@/components/ui/styles";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconButton } from "@/components/ui/icon-button";
 import { useAccess } from "@/hooks/use-access";
 import { useMemberDetails } from "@/hooks/use-members";
 import { config } from "@/lib/config";
+import { useFormatters } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** The least a screen knows about a member: enough to name them and look the rest up. */
@@ -24,7 +25,7 @@ export interface MemberRef {
 
 /**
  * A member's name (or avatar) that opens their details - email, university ID,
- * phone and the rest - in a dialog.
+ * phone and the rest - in a sheet.
  *
  * The details come from `GET /members/{id}`, which needs `members.view`; for
  * anyone without it this renders `children` as plain content, so nothing looks
@@ -72,43 +73,42 @@ export function MemberDetailsTrigger({
   );
 }
 
-/** The window itself, for a row that opens it from anywhere on it. */
+/** The sheet itself, for a row that opens it from anywhere on it. The page stays beside it, to go on to the next person. */
 export function MemberDetailsDialog({ member, onClose }: { member: MemberRef; onClose: () => void }) {
   const t = useTranslations("memberDetails");
   const common = useTranslations("common");
-  const format = useFormatter();
+  const fmt = useFormatters();
   const { isSuperAdmin } = useAccess();
   const query = useMemberDetails(member.id);
   const details = query.data;
-  const date = (iso: string | null | undefined) =>
-    iso ? format.dateTime(new Date(iso), { dateStyle: "medium" }) : null;
   const gender = details?.gender === "Male" || details?.gender === "Female" ? details.gender : null;
 
   return (
-    <Dialog
+    <Sheet
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex min-w-0 items-center gap-3.5 pe-10">
+      <SheetContent className="gap-0">
+        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pe-14">
+          <div className="flex min-w-0 items-center gap-3.5">
             <MemberAvatar name={details?.name ?? member.name} size="lg" />
             <div className="min-w-0 text-start">
-              <DialogTitle className="text-[22px] font-black wrap-anywhere" dir="auto">
+              <SheetTitle className="wrap-anywhere" dir="auto">
                 {details?.name ?? member.name}
-              </DialogTitle>
-              <DialogDescription className="text-ink-2 mt-0.5 text-[15px] font-medium">
+              </SheetTitle>
+              <SheetDescription className="text-ink-2 mt-0.5 text-[15px] font-medium">
                 {details
                   ? [details.uni_college, details.uni_level != null ? t("levelNumber", { level: details.uni_level }) : null, details.is_authenticated ? null : t("notSignedUp")]
                       .filter(Boolean)
                       .join(t("comma"))
                   : t("description")}
-              </DialogDescription>
+              </SheetDescription>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
 
         {query.isPending && (
           <div role="status" aria-label={common("states.loading")} className="space-y-3">
@@ -142,18 +142,19 @@ export function MemberDetailsDialog({ member, onClose }: { member: MemberRef; on
                 </Action>
               )}
             </div>
-            <dl className="-mb-2 flex flex-col">
+            <dl className="flex flex-col">
               <Field label={t("email")} value={details.email} copy ltr />
               <Field label={t("universityId")} value={details.uni_id} copy ltr />
               <Field label={t("phone")} value={details.phone_number} copy ltr />
               <Field label={t("gender")} value={gender && common(`fields.${gender === "Male" ? "male" : "female"}`)} />
-              <Field label={t("joined")} value={date(details.created_at)} />
+              <Field label={t("joined")} value={details.created_at && fmt.date(details.created_at)} />
               <Field label={t("memberId")} value={String(details.id)} ltr />
             </dl>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

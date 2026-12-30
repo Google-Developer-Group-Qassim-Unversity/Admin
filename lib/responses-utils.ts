@@ -1,3 +1,4 @@
+import { formatLocalDateTime, parseUtcDateTime } from "@/lib/utils";
 import type { ApplicantDepartment, Submission, SubmissionRecommendation } from "@/lib/api-types";
 
 // Type for transformed table row data
@@ -43,7 +44,8 @@ export function transformSubmissionsToRows(
     // Base row with member data
     const row: TableRowData = {
       submission_id: submission.submission_id,
-      submitted_at: submission.submitted_at,
+      // The server's UTC, as the wall clock here: it is shown, sorted and copied as it is.
+      submitted_at: formatLocalDateTime(parseUtcDateTime(submission.submitted_at)),
       is_accepted: submission.is_accepted,
       is_invited: submission.is_invited,
       submission_type: submission.submission_type,

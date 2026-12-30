@@ -108,6 +108,7 @@
   --color-blue-ink: var(--blue-ink);
   --color-blue-wash: var(--blue-wash);
   --color-picked: var(--picked);
+  --color-rail: var(--rail);
   --color-bar: var(--bar);
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
@@ -186,6 +187,8 @@
   /* How much of its colour the event's line drops as a shadow. */
   --st-glow: 34%;
   --track: #b1c4ee;
+  /* The empty part of a bar or a slider: seen on a card, quieter than what fills it. */
+  --rail: #ced8ec;
   /* A bar beside the reader's own yellow one. */
   --bar: color-mix(in oklab, var(--st-blue) 45%, transparent);
   /* The main button is barely lit from above. */
@@ -256,6 +259,7 @@
   --st-green: #45c873;
   --st-glow: 0%;
   --track: #454d5b;
+  --rail: #3f4653;
   --bar: #6f9be3;
   --btn: #f4f6fa;
   --btn-hover: #d3d9e3;
@@ -294,6 +298,7 @@
   --btn-hover: #e9effb;
   --btn-glow: none;
   --track: rgba(255, 255, 255, .3);
+  --rail: rgba(255, 255, 255, .3);
   --blue-ink: #ffffff;
   --green-ink: #ffffff;
   --red-ink: #ffffff;
@@ -342,6 +347,7 @@
   --btn: #14151a;
   --btn-hover: #2f323d;
   --track: rgba(16, 17, 20, .16);
+  --rail: rgba(16, 17, 20, .16);
   --blue: #14151a;
   --blue-ink: #0d3f94;
   --green-ink: #07522a;

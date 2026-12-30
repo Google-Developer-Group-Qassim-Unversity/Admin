@@ -6,9 +6,9 @@ import { Award, MailWarning, SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { FloodCard } from "@/components/flood-card";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAccess } from "@/hooks/use-access";
 import { sendKeys } from "@/hooks/use-email-sends";
@@ -97,7 +97,7 @@ export default function ManageEmailsPage() {
       : t("feed.empty");
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")}>
         {canCertify && (
           <Button ref={certificateTrigger} variant="outline" onClick={() => setCertificateOpen(true)}>
@@ -141,7 +141,7 @@ export default function ManageEmailsPage() {
         onCloseAutoFocus={(event) => { event.preventDefault(); composerTrigger.current?.focus(); }} />}
       {canCertify && <CertificateSheet open={certificateOpen} onClose={() => setCertificateOpen(false)}
         onCloseAutoFocus={(event) => { event.preventDefault(); certificateTrigger.current?.focus(); }} />}
-    </div>
+    </Page>
   );
 }
 
@@ -202,16 +202,14 @@ function CertificateSheet({ open, onClose, onCloseAutoFocus }: { open: boolean; 
   return (
     <Sheet open={open} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
+        aria-describedby={undefined}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="w-full! gap-0 sm:max-w-[min(960px,100vw)]!"
+        className="w-full! gap-0 sm:max-w-[min(800px,100vw)]!"
       >
-        <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
-          <SheetTitle className="text-xl">{t("issueCertificate")}</SheetTitle>
-          <SheetDescription>{t("issueCertificateHint")}</SheetDescription>
+        <SheetHeader className="p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] pb-2 sm:px-6">
+          <SheetTitle>{t("issueCertificate")}</SheetTitle>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 sm:p-6">
-          <SendCertificatesTab onSent={onSent} />
-        </div>
+        <SendCertificatesTab onSent={onSent} />
       </SheetContent>
     </Sheet>
   );

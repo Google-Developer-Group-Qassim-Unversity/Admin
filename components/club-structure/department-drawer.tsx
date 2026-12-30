@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Chip } from "@/components/ui/chip";
-import { ConfirmChange } from "@/components/club-structure/confirm-change";
+import { ConfirmChange } from "@/components/confirm-change";
 import { DepartmentForm } from "@/components/club-structure/department-form";
-import { ClubMemberPicker } from "@/components/club-structure/member-picker";
+import { MemberPicker } from "@/components/member-picker";
 import { RoleSeatCard } from "@/components/club-structure/seat-card";
 import {
   DepartmentIcon,
   ClubLoading,
   DepartmentTypeBadge,
-    QueryError,
+  QueryError,
   RoleBadge,
   useDepartmentName,
   useRoleName,
@@ -120,7 +120,7 @@ function DepartmentRoster({
       {visible.length ? (
         <ul className="-mt-2 flex flex-col">
           {visible.map((entry) => (
-            <li key={entry.member.id} className="border-line flex min-h-14 items-center gap-3 border-b px-1 py-2">
+            <li key={entry.member.id} className="border-line flex min-h-14 items-center gap-3 border-b last:border-b-0 px-1 py-2">
               <MemberDetailsTrigger member={entry.member} className="flex min-w-0 flex-1 items-center gap-3">
                 <MemberAvatar name={entry.member.name} />
                 <span className="block min-w-0 flex-1">
@@ -136,9 +136,9 @@ function DepartmentRoster({
               </MemberDetailsTrigger>
               {canEdit && (
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="sm"
-                  className="shrink-0"
+                  className="text-ink-2 hover:bg-red-soft hover:text-red-ink shrink-0"
                   disabled={disabled || remove.isPending || add.isPending}
                   aria-label={t("removeMemberNamed", { name: entry.member.name })}
                   onClick={() => {
@@ -162,18 +162,20 @@ function DepartmentRoster({
           )}
         </div>
       )}
-      {picker && canEdit && (
-        <ClubMemberPicker
-          title={t("addMember")}
-          excludedIds={entries.map((entry) => entry.member.id)}
-          onClose={() => setPicker(false)}
-          onSelect={(member) => void addMember(member.id)}
-        />
-      )}
+      <MemberPicker
+        open={picker && canEdit}
+        onOpenChange={setPicker}
+        title={t("addMember")}
+        excludedIds={entries.map((entry) => entry.member.id)}
+        confirmLabel={t("add")}
+        onPick={([member]) => void addMember(member.id)}
+      />
       {removing && canEdit && (
         <ConfirmChange
           title={t("removeConfirm", { name: isolate(removing.member.name) })}
           description={t("removeHint")}
+          action={t("remove")}
+          danger
           pending={remove.isPending}
           disabled={disabled}
           error={remove.error ? `${describeError(remove.error, true)} ${t("reviewBeforeRetry")}` : undefined}
@@ -272,7 +274,7 @@ function DepartmentSettingsPanel({
           >
             {t(department.active ? "archiveDepartment" : "restoreDepartment")}
           </Button>
-          <p className="text-ink-2 text-[13px] leading-relaxed">{t("archiveHint")}</p>
+          <p className="text-ink-2 text-[13px] leading-relaxed">{t(department.active ? "archiveHint" : "restoreHint")}</p>
           {inSemester && (
             <>
               <Button
@@ -295,6 +297,7 @@ function DepartmentSettingsPanel({
         <ConfirmChange
           title={t(nextActive ? "restoreDepartment" : "archiveDepartment")}
           description={t(nextActive ? "restoreHint" : "archiveHint")}
+          action={t(nextActive ? "restoreDepartment" : "archiveDepartment")}
           pending={status.isPending}
           disabled={disabled}
           error={describeError(status.error, true)}
@@ -309,6 +312,8 @@ function DepartmentSettingsPanel({
         <ConfirmChange
           title={t("removeFromSemester", { semester: semester.name })}
           description={t("removeFromSemesterHint")}
+          action={t("remove")}
+          danger
           pending={leave.isPending}
           disabled={disabled}
           error={describeError(leave.error, true)}

@@ -5,10 +5,11 @@ import { useUser } from "@clerk/nextjs";
 import {
   FlaskConical,
   LayoutTemplate,
-    Palette,
+  Palette,
   Paperclip,
   Send as SendIcon,
   Upload,
+  UserPlus,
   Users,
   AtSign,
   X,
@@ -46,7 +47,7 @@ import { FieldHelp } from "@/components/field-help";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { IconButton } from "@/components/ui/icon-button";
@@ -61,6 +62,7 @@ import { useBlastEligibleCount, useSendBlast, useSendBlastTest, useSendDirect } 
 import { errorMessage } from "@/lib/api/errors";
 import type { BlastOrderBy, EmailAttachmentInfo } from "@/lib/api-types";
 import { isolate, useFormatters } from "@/lib/format";
+import { focusNext } from "@/lib/focus-window";
 import { cn } from "@/lib/utils";
 
 import { formatSize, sanitizeHtml } from "./email-composer-utils";
@@ -119,8 +121,10 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
   const toMembers = audience === "members";
 
   const [count, setCount] = React.useState<number | null>(null); // null: everyone it can reach today
+  const [countBlank, setCountBlank] = React.useState(false); // while it is cleared to type another
   const [orderBy, setOrderBy] = React.useState<BlastOrderBy>("activity");
   const [always, setAlways] = React.useState<RecipientEntry[]>([]);
+  const [addingAlways, setAddingAlways] = React.useState(false);
   const [recipientDrafts, setRecipientDrafts] = React.useState({ always: false, people: false });
   const [people, setPeople] = React.useState<RecipientEntry[]>([]);
   const [subject, setSubject] = React.useState(start?.subject ?? "");
@@ -190,6 +194,16 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
     return () => window.removeEventListener("beforeunload", prevent);
   }, [dirty]);
 
+  const askToSend = () => {
+    // Typed but not added: they'd be left out without a word.
+    if (toMembers ? recipientDrafts.always : recipientDrafts.people) {
+      toast.error(t("unadded"));
+      document.getElementById(toMembers ? "composer-always" : "composer-people")?.focus();
+      return;
+    }
+    setConfirmingSend(true);
+  };
+
   const requestClose = () => {
     if (dirty && !busy) setConfirmingClose(true);
     else if (!busy) setOpen(false);
@@ -257,13 +271,10 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
     canDirect && { value: "people", label: t("audience.people"), icon: AtSign },
   ].filter((o) => o !== false);
 
-  const help = (field: "audience" | "count" | "order" | "always" | "capacity" | "previewText" | "attachments" | "test", label: string) => (
-    <FieldHelp label={t("helpLabel", { field: label })}>{t(`help.${field}`)}</FieldHelp>
-  );
-
   return (
     <Sheet open={open} onOpenChange={(open) => !open && requestClose()}>
       <SheetContent
+        aria-describedby={undefined}
         onCloseAutoFocus={onCloseAutoFocus}
         className="w-full! gap-0 sm:max-w-[min(1040px,100vw)]!"
         onAnimationEnd={(event) => {
@@ -271,14 +282,13 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
         }}
       >
         <SheetHeader className="border-line border-b p-4 pe-14 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
-          <SheetTitle className="text-xl">{t("title")}</SheetTitle>
-          <SheetDescription>{t("description")}</SheetDescription>
+          <SheetTitle>{t("title")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 sm:p-6">
           {/* Who it goes to */}
           <section className="flex flex-col gap-3" aria-label={t("to")}>
-            <div className="flex items-center gap-1"><span className="text-sm font-bold">{t("to")}</span>{help("audience", t("to"))}</div>
+            <span className="text-sm font-bold">{t("to")}</span>
             {audiences.length > 1 && (
               <Toggle
                 label={t("to")}
@@ -289,37 +299,39 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
               />
             )}
             {canBlast && <AudiencePanel active={toMembers}>
-              <div className="flex flex-col gap-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-5">
+                <div className="grid gap-5 sm:grid-cols-[3fr_2fr] sm:gap-8">
                   <div className="flex flex-col gap-1">
-                    <div className="flex min-h-11 flex-wrap items-center gap-1">
+                    <div className="flex min-h-11 items-center gap-1">
                       <Label htmlFor="composer-count">{t("count")}</Label>
-                      {help("count", t("count"))}
-                      <Button type="button" variant="ghost" size="sm" className="ms-auto min-h-11" onClick={() => setCount(null)} disabled={busy || !poolSize}>
-                        {t("everyone")}
-                      </Button>
+                      <FieldHelp label={t("helpLabel", { field: t("count") })}>{t("help.count")}</FieldHelp>
                     </div>
-                    <div className="flex flex-wrap items-baseline gap-x-2 tabular">
-                      <output htmlFor="composer-count" className="text-xl font-bold">{fmt.number(requestedCount)}</output>
-                      <span className="text-ink-2 text-sm">{t("outOf", { total: fmt.number(poolSize) })}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <Input
                         id="composer-count"
-                        aria-label={t("exactCount")}
                         type="number"
                         inputMode="numeric"
                         min={countMin}
                         max={poolSize}
-                        value={requestedCount}
-                        onChange={(e) => setCount(Math.min(poolSize, Math.max(countMin, Math.floor(Number(e.target.value) || 0))))}
+                        value={countBlank ? "" : requestedCount}
+                        onBlur={() => setCountBlank(false)}
+                        onChange={(e) => {
+                          setCountBlank(e.target.value === "");
+                          if (e.target.value !== "") setCount(Math.min(poolSize, Math.max(countMin, Math.floor(Number(e.target.value) || 0))));
+                        }}
                         disabled={busy || !poolSize || eligibleQuery.isPending}
-                        className="ms-auto w-20 text-base md:text-sm"
+                        className="tabular w-24"
                       />
+                      <span className="text-ink-2 tabular text-[15px]">{t("outOf", { total: fmt.number(poolSize) })}</span>
+                      <Button type="button" variant="outline" size="sm" aria-pressed={count === null} className="aria-pressed:bg-surface-2 aria-pressed:text-ink-2 ms-auto" onClick={() => setCount(null)} disabled={busy || !poolSize}>
+                        {t(cap < poolSize ? "most" : "everyone")}
+                      </Button>
                     </div>
                     <div className="relative">
                       <Slider
                         dir={locale === "ar" ? "rtl" : "ltr"}
                         aria-label={t("count")}
-                        aria-describedby={remaining !== null ? "composer-capacity" : undefined}
+                        aria-describedby={remaining !== null && cap < poolSize ? "composer-capacity" : undefined}
                         min={poolSize < 2 ? 0 : countMin}
                         max={Math.max(1, poolSize)}
                         step={1}
@@ -336,40 +348,45 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
                         <span data-capacity-mark aria-hidden="true" className="bg-yellow pointer-events-none absolute top-3 h-5 w-0.5" style={{ insetInlineStart: `calc(10px + ${(cap - countMin) / (poolSize - countMin)} * (100% - 20px))` }} />
                       )}
                     </div>
-                    {eligibleQuery.data && <p className="text-ink-2 text-[13px]">{t("countHint", { eligible: fmt.number(eligible) })}</p>}
+                    {eligibleQuery.isPending ? <p className="text-ink-2 text-[14px]">{t("capacityLoading")}</p> : null}
+                    {/* Only when today's limit is what stops them, not on every email. */}
+                    {remaining !== null && cap < poolSize ? (
+                      <p id="composer-capacity" role="status" className={cn("text-[14px]", overCapacity ? "text-yellow-ink font-bold" : "text-ink-2")}>
+                        {overCapacity ? t("capped", { total: fmt.number(memberCount) }) : t("capacity", { remaining: fmt.number(remaining) })}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex flex-col gap-2">
-                    <div className="flex min-h-11 items-center gap-1"><span className="text-sm font-bold">{t("order")}</span>{help("order", t("order"))}</div>
+                    <span className="flex min-h-11 items-center text-sm font-bold sm:-mb-1">{t("order")}</span>
                     <Toggle label={t("order")} value={orderBy} onValueChange={(v) => setOrderBy(v as BlastOrderBy)} options={[
                       { value: "activity", label: t("orderActivity") },
                       { value: "alphabetical", label: t("orderName") },
                     ]} disabled={busy} />
                   </div>
                 </div>
-                <RecipientsField id="composer-always" label={t("always")} hint={t("alwaysHint")}
-                  help={{ label: t("helpLabel", { field: t("always") }), content: t("help.always") }}
-                  value={always} onChange={setAlways} onDraftChange={(always) => setRecipientDrafts((drafts) => ({ ...drafts, always }))} disabled={busy} />
+                {addingAlways || always.length > 0 || recipientDrafts.always ? (
+                  <RecipientsField id="composer-always" label={t("always")} hint={t("alwaysHint")}
+                    value={always} onChange={setAlways} onDraftChange={(always) => setRecipientDrafts((drafts) => ({ ...drafts, always }))} disabled={busy} />
+                ) : (
+                  <Button type="button" variant="ghost" className="-ms-3 -mb-3 w-fit px-3"
+                    onClick={() => {
+                      setAddingAlways(true);
+                      // The field takes the button's place, and its focus.
+                      focusNext(() => document.getElementById("composer-always"));
+                    }} disabled={busy}>
+                    <UserPlus />
+                    {t("addAlways")}
+                  </Button>
+                )}
               </div>
             </AudiencePanel>}
             {canDirect && <AudiencePanel active={!toMembers}>
               <RecipientsField id="composer-people" label={t("people")} value={people} onChange={setPeople} onDraftChange={(people) => setRecipientDrafts((drafts) => ({ ...drafts, people }))} disabled={busy} />
             </AudiencePanel>}
-            {toMembers && eligibleQuery.isPending && <p className="text-ink-2 text-sm">{t("capacityLoading")}</p>}
             {toMembers && eligibleQuery.isError && (
               <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-red-ink">{t("capacityFailed")}</span>
                 <Button variant="outline" onClick={() => void eligibleQuery.refetch()}>{tc("retry")}</Button>
-              </div>
-            )}
-            {toMembers && remaining !== null && (
-              <div id="composer-capacity" className="bg-surface-2 text-ink-2 flex items-center gap-2 rounded-lg ps-3 pe-1 py-1 text-[13px]">
-                <SendIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span className="flex-1">
-                  {t("capacity", { remaining: fmt.number(remaining) })}
-                  {overCapacity && <> {t("capped", { total: fmt.number(memberCount) })}</>}
-                  {always.length > 0 && <> {t("guaranteedCapacity")}</>}
-                </span>
-                {help("capacity", t("capacityLabel"))}
               </div>
             )}
           </section>
@@ -389,7 +406,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
             </div>
             {toMembers && (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-1"><Label htmlFor="composer-preview">{t("previewText")}</Label>{help("previewText", t("previewText"))}</div>
+                <Label htmlFor="composer-preview">{t("previewText")}</Label>
                 <Input
                   id="composer-preview"
                   dir="auto"
@@ -468,7 +485,7 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-1"><span className="text-sm font-bold">{t("attachments")}</span>{help("attachments", t("attachments"))}</div>
+              <span className="text-sm font-bold">{t("attachments")}</span>
               {carried.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {carried.map((a) => (
@@ -536,32 +553,25 @@ export function ComposerSheet({ start, onClose, onSent, onCloseAutoFocus }: { st
           </section>
         </div>
 
-        <div className="bg-card border-line shrink-0 flex flex-wrap items-center gap-2 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+        <SheetFooter>
           {canBlast && myEmail && (
-            <div className="flex items-center max-sm:flex-1"><Button
+            <Button
               loading={test.isPending}
               type="button"
               variant="outline"
               onClick={() => void sendTest()}
-              disabled={!hasMessage || attachmentsBlocked || test.isPending || busy}
-              className="max-sm:flex-1"
+              disabled={!hasMessage || attachmentsBlocked || busy}
+              className="sm:me-auto"
             >
               <FlaskConical />
               {t("test")}
-            </Button>{help("test", t("test"))}</div>
+            </Button>
           )}
-          <Button
-            loading={busy}
-            type="button"
-            variant="default"
-            onClick={() => setConfirmingSend(true)}
-            disabled={!canSend}
-            className="ms-auto max-sm:flex-1"
-          >
+          <Button loading={busy} type="button" onClick={askToSend} disabled={!canSend}>
             <SendIcon className="rtl:-scale-x-100" />
             {t("send", { count: total })}
           </Button>
-        </div>
+        </SheetFooter>
 
         <AlertDialog open={confirmingSend} onOpenChange={setConfirmingSend}>
           <AlertDialogContent>

@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 
 import { IconTile, type Tone } from "@/components/gdg";
 import { LanguageSegmented } from "@/components/language-toggle";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
 import { ThemeSegmented } from "@/components/theme-toggle";
 import {
@@ -109,7 +109,7 @@ function DriveStorageRow() {
               : t("driveStorageUnlimited", { used: isolate(formatBytes(usage)) })}{" "}
             {nearlyFull ? t("driveStorageHint") : null}
             {percentage != null ? (
-              <span aria-hidden="true" className="bg-surface-3 mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
+              <span aria-hidden="true" className="bg-rail mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
                 <span className={cn("block h-full rounded-full", nearlyFull ? "bg-yellow" : "bg-blue")} style={{ width: `${Math.min(100, percentage)}%` }} />
               </span>
             ) : null}
@@ -355,7 +355,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")} />
       <SemesterCard />
 
@@ -385,6 +385,6 @@ export default function SettingsPage() {
           </li>
         ))}
       </Card>
-    </div>
+    </Page>
   );
 }
