@@ -60,7 +60,15 @@ export function ConfirmChange({
           <AlertDialogCancel onClick={onClose} disabled={pending}>
             {t("cancel")}
           </AlertDialogCancel>
-          <Button variant={danger ? "danger" : "default"} onClick={onConfirm} loading={pending} disabled={pending || disabled || !!error}>
+          <Button
+            variant={danger ? "danger" : "default"}
+            onClick={(event) => {
+              // The second half of a double click comes before `pending` does.
+              if (event.detail < 2) onConfirm();
+            }}
+            loading={pending}
+            disabled={pending || disabled || !!error}
+          >
             {action ?? t("confirm")}
           </Button>
         </AlertDialogFooter>

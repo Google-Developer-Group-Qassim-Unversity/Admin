@@ -148,8 +148,8 @@ try {
   };
   const confirm = async () => {
     // The button carries the change's own verb; Cancel is always first.
-    await page.getByRole("alertdialog").getByRole("button").last().click();
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await page.locator('[data-slot="alert-dialog-footer"]').getByRole("button").last().click();
+    await expect(page.locator('[data-slot="alert-dialog-footer"]')).toHaveCount(0);
   };
   const open = async (query = "") => {
     await page.goto(baseURL + "/" + query);

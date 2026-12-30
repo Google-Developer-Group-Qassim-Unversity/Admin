@@ -531,7 +531,7 @@ export default function ManagePointsPage() {
 
   const typeFilterSelect = (
     <Select value={filterType} onValueChange={(value) => setFilterType(value as ActionType | "all")}>
-      <SelectTrigger className="w-full md:w-52" label={t("columnType")}>
+      <SelectTrigger className="w-full md:w-52" aria-label={t("columnType")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -583,7 +583,7 @@ export default function ManagePointsPage() {
         />
         <Card as="div" flush>
           {isLoading || actions.length > 0 ? (
-            <div className="border-line grid grid-cols-[1fr_1.25fr] gap-2 border-b p-3 sm:px-4 md:flex">
+            <div className="border-line grid grid-cols-2 gap-2 border-b p-3 sm:px-4 md:flex">
               {typeFilterSelect}
               <div className="md:hidden">{sortSelect}</div>
             </div>
