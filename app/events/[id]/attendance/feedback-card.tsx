@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { useEventAttendanceFeedback } from "@/hooks/use-event";
 import { buildRatingBuckets } from "@/lib/attendance-feedback";
 import { useFormatters } from "@/lib/format";
+import { parseUtcDateTime } from "@/lib/utils";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -145,7 +146,7 @@ export function EventFeedbackCard({ eventId }: { eventId: number }) {
                     </span>
                   </div>
                   <span className="text-ink-2 tabular shrink-0 text-xs">
-                    {fmt.custom(item.updated_at, {
+                    {fmt.custom(parseUtcDateTime(item.updated_at), {
                       year: "numeric",
                       month: "short",
                       day: "numeric",

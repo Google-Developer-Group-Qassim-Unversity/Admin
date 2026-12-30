@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 
 import { IconTile, type Tone } from "@/components/gdg";
 import { LanguageSegmented } from "@/components/language-toggle";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { GOOGLE_AUTH_TONE, StatePill } from "@/components/status-badge";
 import { ThemeSegmented } from "@/components/theme-toggle";
 import {
@@ -355,7 +355,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[960px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")} />
       <SemesterCard />
 
@@ -385,6 +385,6 @@ export default function SettingsPage() {
           </li>
         ))}
       </Card>
-    </div>
+    </Page>
   );
 }

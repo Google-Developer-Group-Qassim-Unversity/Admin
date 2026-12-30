@@ -31,6 +31,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowTitle,
   TableSort,
 } from "@/components/ui/table";
 import {
@@ -150,26 +151,24 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
     <TableRow
       ref={setNodeRef}
       style={style}
+      onOpen={() => onEdit(action)}
       className={`${action.is_hidden ? "text-ink-2" : ""} ${isDragging ? "bg-yellow-soft relative z-10" : ""}`}
     >
       <TableCell>
-        <div className="flex items-center gap-2">
           <button
             type="button"
             {...attributes}
             {...listeners}
             aria-label={t("dragToReorder", { name: action.action_name })}
-            className="text-ink-3 hover:text-foreground grid size-8 cursor-grab place-items-center rounded-full active:cursor-grabbing"
+            className="text-ink-3 hover:text-foreground hover:bg-surface-3 grid size-8 cursor-grab touch-none place-items-center rounded-md transition-colors active:cursor-grabbing"
           >
             <GripVertical className="size-4" />
           </button>
-          <span className="tabular text-ink-2 text-xs">#{action.id}</span>
-        </div>
       </TableCell>
       <TableCell className="whitespace-normal">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex min-w-0 flex-col">
-            <span className="font-bold"><bdi>{name}</bdi></span>
+            <TableRowTitle onClick={() => onEdit(action)}><bdi>{name}</bdi></TableRowTitle>
             {otherName ? <span className="text-ink-2 text-[13px]"><bdi>{otherName}</bdi></span> : null}
           </span>
           {action.is_hidden && (
@@ -187,27 +186,12 @@ function SortableTableRow({ action, onEdit, onToggleHidden, onDelete }: Sortable
       <TableCell className="tabular">{action.usage_count}</TableCell>
       <TableCell className="text-end">
         <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onToggleHidden(action)}
-            title={action.is_hidden ? t("showAction") : t("hideAction")}
-            aria-label={action.is_hidden ? t("showAction") : t("hideAction")}
-          >
-            {action.is_hidden ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onEdit(action)}
-          >
+          <IconButton label={t("edit")} size="sm" onClick={() => onEdit(action)} className="text-ink-2">
             <Pencil />
-            {t("edit")}
-          </Button>
+          </IconButton>
+          <IconButton label={action.is_hidden ? t("showAction") : t("hideAction")} size="sm" onClick={() => onToggleHidden(action)} className="text-ink-2">
+            {action.is_hidden ? <EyeOff /> : <Eye />}
+          </IconButton>
           <IconButton
             label={t("delete")} size="sm"
             onClick={() => onDelete(action)}
@@ -259,7 +243,6 @@ function ActionListItem({ action, onEdit, onToggleHidden, onDelete }: SortableTa
             </Chip>
           )}
           <span className="tabular">{t("usedCount", { count: action.usage_count })}</span>
-          <span className="tabular">#{action.id}</span>
         </div>
       </div>
 
@@ -597,21 +580,20 @@ export default function ManagePointsPage() {
             </Button>
           }
         />
-        <div>
-          <div className="mb-3 grid grid-cols-2 gap-2 md:hidden">
-            {typeFilterSelect}
-            {sortSelect}
-          </div>
-          <div className="mb-3 hidden items-center gap-2 md:flex">
-            {typeFilterSelect}
-          </div>
+        <Card as="div" flush>
+          {isLoading || actions.length > 0 ? (
+            <div className="border-line grid grid-cols-2 gap-2 border-b p-3 sm:px-4 md:flex">
+              {typeFilterSelect}
+              <div className="md:hidden">{sortSelect}</div>
+            </div>
+          ) : null}
 
           {isLoading ? (
             <PointsListSkeleton rows={6} />
           ) : filteredAndSortedActions.length === 0 ? (
-            <Card flush><EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState></Card>
+            <EmptyState size={filterType === "all" ? "page" : "line"}>{filterType === "all" ? t("noneFound") : t("noneMatchFilter")}</EmptyState>
           ) : (
-            <Card as="div" flush>
+            <>
             <ul className="flex flex-col md:hidden">
               {filteredAndSortedActions.map((action) => (
                 <ActionListItem
@@ -632,7 +614,7 @@ export default function ManagePointsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[100px]">{t("columnId")}</TableHead>
+                      <TableHead className="w-12"><span className="sr-only">{t("columnOrder")}</span></TableHead>
                       <TableHead>{t("columnName")}</TableHead>
                       <TableHead className="w-[100px]">
                         <TableSort sorted={sortBy === "points" && sortOrder} onClick={() => toggleSort("points")}>{t("columnPoints")}</TableSort>
@@ -663,9 +645,9 @@ export default function ManagePointsPage() {
                 </Table>
               </DndContext>
             </div>
-            </Card>
+            </>
           )}
-        </div>
+        </Card>
       </section>
 
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>

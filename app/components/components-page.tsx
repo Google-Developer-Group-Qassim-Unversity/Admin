@@ -5,6 +5,7 @@ import {
   Building2, CalendarDays, CalendarPlus, Copy, ExternalLink, Globe, Inbox, LayoutGrid, Mail, MoreHorizontal, Pencil, Plus, QrCode, RotateCcw, ScrollText, Send, Trash2, Trophy, UserPlus, Users,
 } from "lucide-react";
 
+import { ConfirmChange } from "@/components/confirm-change";
 import { CopyLink } from "@/components/copy-link";
 import { DirectionProvider } from "@/components/direction-provider";
 import { EventLine, RowLine } from "@/components/event-line";
@@ -12,7 +13,9 @@ import { Faces, FloodCard, LoopArt, type FloodTone } from "@/components/flood-ca
 import { Count, IconTile, SectionHead } from "@/components/gdg";
 import { LIST_ROW, RowChevron } from "@/components/list-card";
 import { MemberAvatar } from "@/components/member-avatar";
+import { MemberPicker } from "@/components/member-picker";
 import { PageHeader } from "@/components/page-header";
+import { RecipientRows } from "@/components/recipient-rows";
 import { Stats } from "@/components/stats";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -31,7 +34,7 @@ import { PickerField } from "@/components/ui/picker-field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
@@ -39,6 +42,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
+import type { RecipientRow } from "@/app/manage-emails/types";
 import type { JourneyTone, Line } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +106,7 @@ function Is({ state, show, children, className }: { state: string; show?: "hover
 }
 
 const PARTS = [
-  ["buttons", "الأزرار"], ["tabs", "التبويبات"], ["toggle", "المبدّل"], ["select", "القائمة"], ["fields", "الحقول"], ["chips", "الشارات"], ["cards", "البطاقات"], ["line", "خط الفعالية"], ["table", "الجدول"], ["windows", "النوافذ"], ["empty", "الفاضي"], ["link", "الرابط"], ["motion", "الحركة"],
+  ["buttons", "الأزرار"], ["tabs", "التبويبات"], ["toggle", "المبدّل"], ["select", "القائمة"], ["fields", "الحقول"], ["chips", "الشارات"], ["cards", "البطاقات"], ["line", "خط الفعالية"], ["table", "الجدول"], ["windows", "النوافذ"], ["people", "الناس"], ["empty", "الفاضي"], ["link", "الرابط"], ["motion", "الحركة"],
 ] as const;
 
 export function ComponentsPage() {
@@ -131,6 +135,7 @@ export function ComponentsPage() {
         <LinePart />
         <TablePart />
         <Windows />
+          <People />
         <Empty />
         <LinkPart />
         <Motion />
@@ -507,7 +512,7 @@ function PersonSheet({ person, onClose }: { person: (typeof PEOPLE)[number] | nu
             </div>
           ))}
         </dl>
-        <SheetFooter className="border-line flex-row border-t p-4">
+        <SheetFooter>
           <Button className="flex-1"><Mail />راسله</Button>
           <Button variant="outline" className="flex-1" onClick={onClose}>إغلاق</Button>
         </SheetFooter>
@@ -517,13 +522,15 @@ function PersonSheet({ person, onClose }: { person: (typeof PEOPLE)[number] | nu
 }
 
 function Windows() {
+  const [revoking, setRevoking] = React.useState(false);
   return (
-    <Part id="windows" title="النوافذ" code="Sheet, Dialog, AlertDialog, DropdownMenu" use="الجانبية لصفحة ثانية جنب صفحتك، ودايم من اليمين. اللي في النص لسؤال أو نموذج قصير. والحذف يسألك أول.">
+    <Part id="windows" title="النوافذ" code="Sheet, Dialog, AlertDialog, ConfirmChange, DropdownMenu" use="الجانبية لصفحة ثانية جنب صفحتك، ودايم من اليمين. اللي في النص لسؤال أو نموذج قصير. والحذف، وأي شيء يتغير على طول، يسألك أول.">
       <Row>
         <Sheet>
           <SheetTrigger asChild><Button variant="outline">نافذة جانبية</Button></SheetTrigger>
           <SheetContent>
             <SheetHeader className="p-6 pe-16"><SheetTitle>تطوير التطبيقات</SheetTitle><SheetDescription>24 عضو هالفصل</SheetDescription></SheetHeader>
+            <SheetFooter><SheetClose asChild><Button variant="outline">إلغاء</Button></SheetClose><SheetClose asChild><Button>احفظ</Button></SheetClose></SheetFooter>
           </SheetContent>
         </Sheet>
         <Dialog>
@@ -544,6 +551,17 @@ function Windows() {
             <AlertDialogFooter><AlertDialogCancel>خلها</AlertDialogCancel><AlertDialogAction variant="danger">احذفها</AlertDialogAction></AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        <Button variant="outline" onClick={() => setRevoking(true)}>تغيير على طول</Button>
+        {revoking ? (
+          <ConfirmChange
+            title="تسحب صلاحية النقاط من نورة؟"
+            action="اسحبها"
+            danger
+            pending={false}
+            onConfirm={() => setRevoking(false)}
+            onClose={() => setRevoking(false)}
+          />
+        ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild><IconButton label="خيارات" variant="outline"><MoreHorizontal /></IconButton></DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-52">
@@ -555,6 +573,20 @@ function Windows() {
           </DropdownMenuContent>
         </DropdownMenu>
       </Row>
+    </Part>
+  );
+}
+
+function People() {
+  const [open, setOpen] = React.useState(false);
+  const [rows, setRows] = React.useState<RecipientRow[]>([]);
+  return (
+    <Part id="people" title="اختيار الناس" code="MemberPicker, RecipientRows" use="قائمة وحدة تختار منها عضو أو أكثر، في أي مكان تحتاج فيه عضو. والثانية للي ترسل لهم وبعضهم مو أعضاء: اكتب اسمه وبريده.">
+      <Row>
+        <Button variant="outline" onClick={() => setOpen(true)}><UserPlus />اختر عضو</Button>
+        <MemberPicker open={open} onOpenChange={setOpen} title="اختر عضو" onPick={() => setOpen(false)} />
+      </Row>
+      <RecipientRows value={rows} onChange={setRows} />
     </Part>
   );
 }

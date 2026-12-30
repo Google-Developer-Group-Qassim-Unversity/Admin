@@ -30,6 +30,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { parseUtcDateTime } from "@/lib/utils";
 
 const RESOURCE_ORDER = [
   "submissions",
@@ -155,10 +156,10 @@ function ResourceRow({
                           ? t(`fields.${field}`)
                           : field}
                         :{" "}
-                        {["date", "submitted_at", "cancelled_at"].includes(
-                          field,
-                        ) ? (
+                        {field === "date" ? (
                           fmt.dateTime(value)
+                        ) : ["submitted_at", "cancelled_at"].includes(field) ? (
+                          fmt.dateTime(parseUtcDateTime(value))
                         ) : ["is_accepted", "is_invited"].includes(field) ? (
                           t(value === "1" ? "yes" : "no")
                         ) : t.has(`values.${value}`) ? (

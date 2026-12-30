@@ -52,6 +52,7 @@ import { resolveEffectiveRegistration, resolveEventPhase } from "@/lib/event-lif
 import { useFormatters } from "@/lib/format";
 import { config } from "@/lib/config";
 import type { Event, GoogleFormData, RegistrationStatus } from "@/lib/api-types";
+import { parseUtcDateTime } from "@/lib/utils";
 
 interface PublishItemProps {
   event: Event;
@@ -182,7 +183,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     stateTone = "gray";
     cardTitle = t("cancelledTitle");
     cardSubtitle = t("cancelledDescription");
-    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(event.cancelled_at) }) : null;
+    cardStamp = event.cancelled_at ? t("cancelledAt", { date: fmt.dateTime(parseUtcDateTime(event.cancelled_at)) }) : null;
   } else if (event.status === "draft") {
     stateTone = "yellow";
     cardTitle = t("draftTitle");
@@ -191,7 +192,7 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
     stateTone = "gray";
     cardTitle = t("endedTitle");
     cardSubtitle = t("endedSubtitle");
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
   } else if (phase === "live") {
     stateTone = "green";
     cardTitle = t("liveTitle");
@@ -200,9 +201,9 @@ export function PublishItem({ event, formData, onEventChange }: PublishItemProps
       : effectiveReg === "open"
         ? t("liveOpenSubtitle")
         : t("liveClosedSubtitle");
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
   } else {
-    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(event.published_at) }) : null;
+    cardStamp = event.published_at ? t("publishedAt", { date: fmt.dateTime(parseUtcDateTime(event.published_at)) }) : null;
     // Out and running by itself: nothing here asks for the reader.
     if (!requiresRegistration) {
       stateTone = "blue";

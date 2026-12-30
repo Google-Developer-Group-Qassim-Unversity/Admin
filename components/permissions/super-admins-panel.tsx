@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Crown, ShieldPlus, UserMinus } from "lucide-react";
 import { IconTile } from "@/components/gdg";
 import { toast } from "sonner";
 
-import { ClubMemberPicker } from "@/components/club-structure/member-picker";
-import { ConfirmChange } from "@/components/club-structure/confirm-change";
+import { MemberPicker } from "@/components/member-picker";
+import { ConfirmChange } from "@/components/confirm-change";
 import { Button } from "@/components/ui/button";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,12 +15,12 @@ import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAddSuperAdmin, useRemoveSuperAdmin, useSuperAdmins } from "@/hooks/use-permissions";
 import type { SuperAdminEntry } from "@/lib/permissions-types";
-import { isolate } from "@/lib/format";
+import { isolate, useFormatters } from "@/lib/format";
 
 /** Super admins can do anything; they add and remove each other here. */
 export function SuperAdminsPanel() {
   const t = useTranslations("permissions.superAdmins");
-  const format = useFormatter();
+  const fmt = useFormatters();
   const { access } = useAccess();
   const { data } = useSuperAdmins(true);
   const add = useAddSuperAdmin();
@@ -31,7 +31,6 @@ export function SuperAdminsPanel() {
   if (!data) return <Skeleton className="h-40 w-full" />;
 
   const onAdd = async (memberId: number) => {
-    setPicking(false);
     try {
       await add.mutateAsync(memberId);
       toast.success(t("added"));
@@ -65,7 +64,7 @@ export function SuperAdminsPanel() {
       </div>
       <ul className="-mt-4 flex flex-col">
         {data.map((row) => (
-          <li key={row.member_id} className="border-line flex min-h-16 items-center gap-3 border-b px-1 py-2.5">
+          <li key={row.member_id} className="border-line flex min-h-16 items-center gap-3 border-b last:border-b-0 px-1 py-2.5">
             <IconTile tone="blue" icon={Crown} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[15px] font-bold">
@@ -73,12 +72,12 @@ export function SuperAdminsPanel() {
               </span>
               <span className="text-ink-2 text-xs">
                 {row.added_by
-                  ? t("addedBy", { name: isolate(row.added_by.name), date: format.dateTime(new Date(row.added_at), { dateStyle: "medium" }) })
-                  : t("addedByScript", { date: format.dateTime(new Date(row.added_at), { dateStyle: "medium" }) })}
+                  ? t("addedBy", { name: isolate(row.added_by.name), date: fmt.date(row.added_at) })
+                  : t("addedByScript", { date: fmt.date(row.added_at) })}
               </span>
             </div>
             {row.member_id !== access?.member_id && data.length > 1 ? (
-              <Button size="sm" variant="destructive" onClick={() => setRemoving(row)}>
+              <Button size="sm" variant="ghost" className="text-ink-2 hover:bg-red-soft hover:text-red-ink" onClick={() => setRemoving(row)}>
                 <UserMinus className="h-4 w-4" />
                 {t("remove")}
               </Button>
@@ -86,18 +85,20 @@ export function SuperAdminsPanel() {
           </li>
         ))}
       </ul>
-      {picking ? (
-        <ClubMemberPicker
-          title={t("add")}
-          excludedIds={data.map((row) => row.member_id)}
-          onClose={() => setPicking(false)}
-          onSelect={(member) => void onAdd(member.id)}
-        />
-      ) : null}
+      <MemberPicker
+        open={picking}
+        onOpenChange={setPicking}
+        title={t("add")}
+        excludedIds={data.map((row) => row.member_id)}
+        confirmLabel={t("add")}
+        onPick={([member]) => void onAdd(member.id)}
+      />
       {removing ? (
         <ConfirmChange
           title={t("removeConfirm", { name: isolate(removing.name) })}
           description={t("removeHint")}
+          action={t("remove")}
+          danger
           pending={remove.isPending}
           onConfirm={() => void onRemove()}
           onClose={() => setRemoving(null)}

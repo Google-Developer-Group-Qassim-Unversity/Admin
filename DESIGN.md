@@ -51,6 +51,8 @@ everyone; don't make a second one beside it.
 | Filter the same data | `Toggle` | "My department / whole club", or a small setting with up to five short choices |
 | Pick one from a known list | `Select` | More choices than fit on a line. `label` names a filter inside the field |
 | Pick one by typing | `Combobox` | More than about ten choices, or people already know what they want |
+| Pick a member | `MemberPicker` | `multiple` for more than one. Never another list of members |
+| List who gets a message | `RecipientRows` | Members from the picker, and people typed in who have no account |
 | Type something | `Input`, `Textarea` | The label above, the error under the field |
 | Narrow a list by typing | `SearchField`; `FilterBar` with selects | Above the list it narrows |
 | Pick a day or an hour | `DateField`, `TimeSelect` | Never the browser's own date or time input. `PickerField` + `Calendar` when picking is more than one day |
@@ -59,17 +61,19 @@ everyone; don't make a second one beside it.
 | Hold content | `Card` | `flush` for rows, `link` when the card is the way in, `lit` at the head of a page about one thing |
 | Ask for something | `FloodCard` | Once a page |
 | Compare many things | `Table` | `TableRow onOpen` opens from anywhere in the row; `TableRowTitle` is its name; `TableSort` sorts |
-| List a few things that open | `LIST_ROW` in a flush `Card` | |
+| List a few things that open | `LIST_ROW` in a flush `Card` | `OPENS_ROW` on the name when the row has links or buttons of its own |
 | Totals | `Stats` | Above the list or beside it, never inside the table they count |
-| Something to read or fill beside the page | `Sheet` | A department, a send, an applicant. It comes from the right in both languages |
+| Something to read or fill beside the page | `Sheet` | A department, a send, an applicant. It comes from the right in both languages. Its buttons go in `SheetFooter`, which stays at the bottom |
 | A question or a short form | `Dialog` | |
 | Confirm a deletion | `AlertDialog` | |
+| Confirm a change that takes effect at once | `ConfirmChange` | Its button carries the verb: "revoke", not "confirm". `danger` when it takes something from someone |
 | Actions that don't fit | `DropdownMenu` | |
 | An address people take away | `CopyLink` | Its text can be selected; copy, QR and open are inside it |
 | Nothing here | `EmptyState` | `page` or `row` with the faces, `line` for a small part or a search that found nothing |
 | On its way | `Skeleton`, `RowsSkeleton` | In the shape of what is coming. `Spinner` only where there is no shape to hold |
 | Something went wrong | `Alert` with a retry | |
 | A person | `MemberAvatar` | |
+| A page | `Page` | The width every list and dashboard shares, and the space between its parts. A page that is only read or filled in may be narrower |
 | The head of a page | `PageHeader` | |
 
 **Neither tabs nor a toggle ever changes what a click somewhere else does.** If two actions are possible, they
@@ -203,7 +207,7 @@ and are shown whole.
 
 ## 9. Names that changed
 
-For a branch started before 27 December 2026:
+For a branch started before 30 December 2026:
 
 | Old | New |
 | --- | --- |
@@ -216,4 +220,7 @@ For a branch started before 27 December 2026:
 | `Loader2` in a button, or alone | `Button loading`, `Spinner` |
 | `Badge` | `Chip` |
 | `side={locale === "ar" ? "left" : "right"}` on a sheet | Nothing: the sheet decides |
+| `MemberSelectDialog`, `MemberSearchDialog` | `MemberPicker` |
+| `CellGrid` | `Stats` |
+| `max-w-[1280px]` and its margins on a page | `Page` |
 | Actions sent to the top bar | Actions in `PageHeader`, on the page |

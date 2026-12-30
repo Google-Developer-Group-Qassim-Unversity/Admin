@@ -7,7 +7,7 @@ import { Inbox, ListOrdered, Plus, ScrollText, Target, Award, Trophy } from "luc
 import { Button } from "@/components/ui/button";
 import { LinkTabs } from "@/components/ui/tabs";
 import { usePointRequests } from "@/hooks/use-point-requests";
-import { PageHeader } from "@/components/page-header";
+import { Page, PageHeader } from "@/components/page-header";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/hooks/use-access";
 import type { Perm } from "@/lib/access";
@@ -57,11 +57,11 @@ export default function PointsLayout({
   // to the list views.
   const isListView = TABS.some((tab) => tab.match.includes(pathname));
   if (!isListView) {
-    return <div className="mx-auto w-full lg:mx-0 max-w-[1280px]">{children}</div>;
+    return <Page>{children}</Page>;
   }
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1280px] flex-col gap-5">
+    <Page>
       <PageHeader title={t("title")}>
         {onRequests && canRequest ? (
           <Button asChild>
@@ -102,6 +102,6 @@ export default function PointsLayout({
       />
 
       {children}
-    </div>
+    </Page>
   );
 }

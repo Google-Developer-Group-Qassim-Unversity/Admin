@@ -39,13 +39,6 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await page.getByRole("button", { name: m.createMember.createMember, exact: true }).click();
     await settled(dialog, "members-dialog");
     await dialog.locator("#name").fill("Kept during exit");
-    await dialog.locator("#gender").click();
-    const select = page.locator('[data-slot="select-content"]');
-    await settled(select, "members-select");
-    assert.equal(evidence["members-select-open"].duration, "0.15s");
-    await page.keyboard.press("Escape");
-    await select.waitFor({ state: "hidden" });
-    assert.equal(await dialog.getAttribute("data-state"), "open");
     await page.screenshot({ path: path.join(out, `members-dialog-${viewport}-${locale}-${theme}.png`) });
     await dialog.locator('[data-slot="dialog-close"]').evaluate((node) => node.click());
     await exit(dialog, "members-dialog", "0.2s", async () => assert.equal(await dialog.locator("#name").inputValue(), "Kept during exit"));
@@ -62,6 +55,13 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
   } else if (route === "/settings/semesters") {
     await page.getByRole("button", { name: m.semestersPage.addSemester, exact: true }).click();
     await settled(dialog, "semester-dialog");
+    await dialog.locator('[data-slot="select-trigger"]').first().click();
+    const select = page.locator('[data-slot="select-content"]');
+    await settled(select, "semester-select");
+    assert.equal(evidence["semester-select-open"].duration, "0.15s");
+    await page.keyboard.press("Escape");
+    await select.waitFor({ state: "hidden" });
+    assert.equal(await dialog.getAttribute("data-state"), "open");
     await dialog.locator("#semester-start").click();
     const popover = page.locator('[data-slot="popover-content"]');
     await settled(popover, "calendar-in-dialog");

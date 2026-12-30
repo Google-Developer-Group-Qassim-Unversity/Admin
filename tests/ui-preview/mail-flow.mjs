@@ -143,7 +143,8 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       const sample = certificates.find((s) => s.status === "succeeded" && s.succeeded === succeeded);
       const title = main.locator("li[data-send-id] button").filter({ hasText: sample.event.name }).first();
       const certificateRow = title.locator("xpath=ancestor::li");
-      assert.ok(!(await certificateRow.innerText()).includes(String(sample.total)), "finished count excludes skipped attendees");
+      // The time it was sent may hold the same digits.
+      assert.ok(!(await certificateRow.innerText()).replace(/\d+:\d+/g, "").includes(String(sample.total)), "finished count excludes skipped attendees");
       if (!succeeded) assert.ok((await certificateRow.innerText()).includes(locale === "ar" ? "ما فيه مستلمين" : "No recipients"));
       await title.click();
       const summaryCount = sheet().locator("dt").filter({ hasText: m.details.recipientsCount }).locator("xpath=following-sibling::dd[1]");
@@ -283,6 +284,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
     await page.waitForTimeout(150); // Let the menu restore focus before filling fields.
     assert.equal(await sheet().locator("#composer-count").inputValue(), "2184", "defaults to remaining capacity");
     await sheet().locator("#composer-count").fill("9999");
+    await button(sheet(), m.composer.addAlways).click();
     await sheet().locator("#composer-always").fill("always@example.com");
     await sheet().locator("#composer-always").press("Control+Enter");
     await sheet().locator("#composer-subject").fill("Mail regression check");
@@ -317,7 +319,8 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
 
     await button(main, m.newEmail).click();
     await sheet().getByRole("radio", { name: m.composer.audience.people, exact: true }).click();
-    assert.equal(await sheet().getByText(m.composer.capacity.split("{remaining}")[0], { exact: false }).count(), 0, "direct sends show no capacity cap");
+    // The members panel stays mounted, folded away and out of reach.
+    assert.equal(await sheet().locator('[aria-hidden="false"] #composer-capacity').count(), 0, "direct sends show no capacity cap");
     await sheet().locator("#composer-people").fill("one@example.com, ONE@example.com; two@example.com");
     await sheet().locator("#composer-people").press("Control+Enter");
     await sheet().locator("#composer-subject").fill("Direct regression check");
@@ -378,6 +381,7 @@ export default async function exercise({ page, locale, theme, viewport, out }) {
       await page.reload({ waitUntil: "networkidle" });
       await button(main, m.newEmail).click();
       await sheet().locator("#composer-count").waitFor();
+      await button(sheet(), m.composer.addAlways).click();
       await sheet().locator("#composer-always").fill("first@example.com; second@example.com");
       await sheet().locator("#composer-always").press("Control+Enter");
       await sheet().locator("#composer-subject").fill("Guaranteed overflow");

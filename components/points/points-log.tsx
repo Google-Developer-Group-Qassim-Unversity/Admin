@@ -11,9 +11,10 @@ import { Toggle } from "@/components/ui/toggle";
 import { Chip } from "@/components/ui/chip";
 import { FilterBar } from "@/components/filter-bar";
 import { IconTile } from "@/components/gdg";
+import { OPENS_ROW } from "@/components/list-card";
 import type { ActionWithUsage, BonusSummary, Department, Event } from "@/lib/api-types";
 import { useFormatters, useListFormat } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, parseUtcDateTime } from "@/lib/utils";
 
 type Kind = "all" | "department" | "member" | "linked";
 
@@ -109,7 +110,7 @@ export function PointsLog({
   if (bonuses.length === 0) {
     return (
       <Card>
-        <EmptyState>{t("emptyTitle")}</EmptyState>
+        <EmptyState size="page">{t("emptyTitle")}</EmptyState>
       </Card>
     );
   }
@@ -117,30 +118,29 @@ export function PointsLog({
   return (
     <div className="flex flex-col gap-4">
       <Toggle fit label={t("filters")} value={kind} onValueChange={setKind} options={kinds.map((k) => ({ value: k, label: kindLabel[k] }))} />
-      <FilterBar search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
-
-      {shown.length === 0 ? (
-        <Card flush>
+      <Card as="div" flush>
+        <FilterBar inCard search={search} onSearchChange={setSearch} searchPlaceholder={t("search")} />
+        {shown.length === 0 ? (
           <EmptyState size="line">{t("noMatch")}</EmptyState>
-        </Card>
-      ) : (
-        months.map((month) => (
-          <Card key={month.label} className="flex flex-col" aria-label={month.label}>
-            <h2 className="text-ink-2 border-line border-b pb-2 text-[13px] font-bold">{month.label}</h2>
-            <ul className="flex flex-col">
-              {month.rows.map((row) => (
-                <LogRow key={row.bonus.id} row={row} onOpen={onOpen} />
-              ))}
-            </ul>
-          </Card>
-        ))
-      )}
-      <p className="text-ink-2 text-center text-[13px]">{t("attendanceNote")}</p>
+        ) : (
+          months.map((month) => (
+            <section key={month.label} aria-label={month.label}>
+              <h2 className="bg-surface-2 border-line border-b px-4 py-2 text-[14px] font-bold sm:px-5">{month.label}</h2>
+              <ul className="flex flex-col">
+                {month.rows.map((row) => (
+                  <LogRow key={row.bonus.id} row={row} onOpen={onOpen} />
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </Card>
+      <p className="text-ink-2 text-[14px]">{t("attendanceNote")}</p>
     </div>
   );
 }
 
-/** One bonus. `hideEvent` on an event's own page, where its event tag says nothing new. */
+/** One bonus. Anywhere on it opens it, but its event's tag. `hideEvent` on an event's own page, where its event tag says nothing new. */
 export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; onOpen: (id: string) => void; hideEvent?: boolean }) {
   const t = useTranslations("pointsLog");
   const list = useListFormat();
@@ -150,7 +150,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
   const total = bonus.grants.reduce((sum, g) => sum + g.points * (g.member_ids.length + g.department_ids.length), 0);
   const single = bonus.grants.length === 1 ? bonus.grants[0].points : null;
   const amount = single ?? total;
-  const late = Date.parse(bonus.created_at) - Date.parse(bonus.given_at) > LATE_MS;
+  const late = parseUtcDateTime(bonus.created_at).getTime() - Date.parse(bonus.given_at) > LATE_MS;
   const who = [
     departments.length > 2
       ? t("andMore", { names: list(departments.slice(0, 2)), count: departments.length - 2 })
@@ -161,7 +161,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
   ].filter(Boolean);
 
   return (
-    <li className="border-line flex min-h-16 items-center gap-3 border-b py-2 last:border-b-0">
+    <li className="group border-line has-[[data-open]:hover]:bg-surface-2 relative flex min-h-16 items-center gap-3 border-b px-4 py-2.5 transition-colors sm:px-5">
       <IconTile
         tone={amount < 0 ? "red" : "green"}
         size="sm"
@@ -170,8 +170,10 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <button
           type="button"
+          data-open=""
+          aria-haspopup="dialog"
           onClick={() => onOpen(bonus.id)}
-          className="tap-area text-start text-[15px] font-bold hover:underline"
+          className={OPENS_ROW}
           aria-label={t("open", { title: bonus.title })}
         >
           <bdi>{bonus.title}</bdi>
@@ -184,7 +186,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
             </Chip>
           ))}
           {event && bonus.event_id !== null && !hideEvent ? (
-            <Chip tone="blue" asChild className="max-w-full">
+            <Chip tone="blue" asChild className="relative z-1 max-w-full">
               <Link href={`/events/${bonus.event_id}/points`}>
                 <CalendarDays />
                 <bdi className="truncate">{event}</bdi>
@@ -199,7 +201,7 @@ export function LogRow({ row, onOpen, hideEvent = false }: { row: LogRowData; on
           ) : null}
           <span>
             {t("dated", { date: fmt.custom(bonus.given_at, { day: "numeric", month: "long" }) })}
-            {late ? ` · ${t("logged", { date: fmt.custom(bonus.created_at, { day: "numeric", month: "long" }) })}` : null}
+            {late ? ` · ${t("logged", { date: fmt.custom(parseUtcDateTime(bonus.created_at), { day: "numeric", month: "long" }) })}` : null}
           </span>
         </div>
       </div>

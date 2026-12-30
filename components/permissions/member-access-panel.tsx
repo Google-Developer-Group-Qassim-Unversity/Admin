@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Ban,
   BadgeCheck,
@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { ClubMemberPicker } from "@/components/club-structure/member-picker";
+import { MemberPicker } from "@/components/member-picker";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,6 +30,7 @@ import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import type { CataloguePermission, HeldPermission, MemberAccess, MemberDepartmentAccess, PermissionSource } from "@/lib/permissions-types";
 import { useFuzzySearch } from "@/lib/search-utils";
 import { cn } from "@/lib/utils";
+import { useFormatters } from "@/lib/format";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SearchField } from "@/components/ui/search-field";
 import { Chip } from "@/components/ui/chip";
@@ -77,17 +78,7 @@ export function MemberAccessPanel({
   const [picking, setPicking] = React.useState(false);
   const access = useMemberAccess(memberId);
 
-  const picker = picking ? (
-    <ClubMemberPicker
-      title={t("pickTitle")}
-      excludedIds={[]}
-      onSelect={(member) => {
-        setPicking(false);
-        onMemberChange(member.id);
-      }}
-      onClose={() => setPicking(false)}
-    />
-  ) : null;
+  const picker = <MemberPicker open={picking} onOpenChange={setPicking} title={t("pickTitle")} onPick={([member]) => onMemberChange(member.id)} />;
 
   if (memberId === null) {
     return (
@@ -370,7 +361,7 @@ function PermissionTile({
 function ReasonChips({ reason }: { reason: Reason }) {
   const t = useTranslations("permissions.member");
   const locale = useLocale();
-  const format = useFormatter();
+  const fmt = useFormatters();
 
   if (!reason) {
     return (
@@ -388,7 +379,7 @@ function ReasonChips({ reason }: { reason: Reason }) {
       {held.sources.map((source) => {
         const Icon = SOURCE_ICONS[source];
         const granter = source === "grant" ? held.granted_by : null;
-        const date = held.granted_at ? format.dateTime(new Date(held.granted_at), { dateStyle: "medium" }) : "";
+        const date = held.granted_at ? fmt.date(held.granted_at) : "";
         // The granter's name and the date are wrapped in <bdi> so a Latin name stays readable in Arabic.
         const why = granter
           ? t.rich("why.grantBy", { name: granter.name, date, bdi: (chunks) => <bdi>{chunks}</bdi> })

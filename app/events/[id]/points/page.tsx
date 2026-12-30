@@ -85,7 +85,7 @@ function ExtraPoints({ event }: { event: Pick<Event, "id" | "name" | "start_date
       ) : rows.length === 0 ? (
         <p className="text-ink-2 text-[15px]">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className="border-line -mx-4 flex flex-col border-t sm:-mx-5">
           {rows.map((row) => <LogRow key={row.bonus.id} row={row} hideEvent onOpen={(bonusId) => setSheet({ bonusId })} />)}
         </ul>
       )}

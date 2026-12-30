@@ -4,9 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ClubMemberPicker } from "@/components/club-structure/member-picker";
-import { ConfirmChange } from "@/components/club-structure/confirm-change";
-
+import { MemberPicker } from "@/components/member-picker";
+import { ConfirmChange } from "@/components/confirm-change";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDetailsTrigger } from "@/components/member-details";
 import { useClubMutation } from "@/hooks/use-club-structure";
@@ -95,6 +94,7 @@ export function RoleSeatCard({
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="text-ink-2 hover:bg-red-soft hover:text-red-ink"
                   disabled={disabled || mutation.isPending}
                   onClick={() => {
                     mutation.reset();
@@ -126,17 +126,18 @@ export function RoleSeatCard({
           </li>
         )}
       </ul>
-      {picker && canEdit && (
-        <ClubMemberPicker
-          title={label}
-          excludedIds={holders.map((holder) => holder.id)}
-          onClose={() => setPicker(null)}
-          onSelect={(member) => {
-            mutation.reset();
-            setChange({ member, previous: picker.previous });
-          }}
-        />
-      )}
+      <MemberPicker
+        open={picker !== null && canEdit}
+        onOpenChange={(open) => {
+          if (!open) setPicker(null);
+        }}
+        title={label}
+        excludedIds={holders.map((holder) => holder.id)}
+        onPick={([member]) => {
+          mutation.reset();
+          setChange({ member, previous: picker?.previous ?? null });
+        }}
+      />
       {change && canEdit && (
         <ConfirmChange
           title={
@@ -147,6 +148,8 @@ export function RoleSeatCard({
               : t("clearConfirm", { name: isolate(change.previous?.name ?? ""), role: label })
           }
           description={t("leadershipChangeHint")}
+          action={change.member ? undefined : t("clear")}
+          danger={!change.member}
           pending={mutation.isPending}
           disabled={disabled}
           error={mutation.error ? `${describeError(mutation.error, true)} ${t("reviewBeforeRetry")}` : undefined}

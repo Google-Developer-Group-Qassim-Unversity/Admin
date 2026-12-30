@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { useApi } from "@/lib/api/client";
 import { isolate, useFormatters, useTimeAgo } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, parseUtcDateTime } from "@/lib/utils";
 import { Chip } from "@/components/ui/chip";
 import type { MonthlyTargets } from "@/lib/pipeline-types";
 
@@ -55,8 +55,8 @@ export default function MonthlyTargetsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="-ms-2 flex items-center gap-1">
           <IconButton
             label={t("previous")}
             disabled={dirty}
@@ -75,9 +75,9 @@ export default function MonthlyTargetsPage() {
         </div>
         {query.data ? <SetLine data={query.data} /> : null}
       </div>
-      <p className="text-ink-2 max-w-[70ch] text-[14px]">{t("hint")}</p>
+      <p className="text-ink-2 -mt-2 max-w-[75ch] text-[15px]">{t("hint")}</p>
       {query.isPending ? (
-        <RowsSkeleton rows={6} />
+        <Card as="div" flush className="px-4" aria-busy="true"><RowsSkeleton rows={6} /></Card>
       ) : query.isError ? (
         <EmptyState size="line">{query.error instanceof Error ? query.error.message : t("failed")}</EmptyState>
       ) : (
@@ -97,7 +97,7 @@ function SetLine({ data }: { data: MonthlyTargets }) {
   }
   return (
     <span className="text-ink-2 text-[13px] font-medium">
-      {t("setBy", { name: isolate(data.set_by.name), when: ago(data.set_at) })}
+      {t("setBy", { name: isolate(data.set_by.name), when: ago(parseUtcDateTime(data.set_at).toISOString()) })}
     </span>
   );
 }
@@ -155,14 +155,14 @@ function TargetsForm({
 
   return (
     <>
-      <Card as="div" flush className="max-w-[720px]">
-      <ul className="flex flex-col">
+      <Card as="div" flush >
+      <ul className="-mb-px grid lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-e">
         {data.departments.map((d, i) => {
           const name = locale === "ar" ? d.ar_name : d.name;
           return (
             <li
               key={d.department_id}
-              className="border-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0"
+              className="border-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b px-4 py-3 sm:px-5"
             >
               <span className="flex min-w-0 flex-col">
                 <b className="truncate text-[15px]">{name}</b>
@@ -170,7 +170,6 @@ function TargetsForm({
                   {d.delivery_points ? t("delivery", { points: d.delivery_points }) : t("noDelivery")}
                 </span>
               </span>
-              <span className="flex items-center gap-2">
                 <Input
                   inputMode="numeric"
                   pattern="[0-9]*"
@@ -189,8 +188,6 @@ function TargetsForm({
                   }
                   className={cn("tabular w-[72px] text-center font-bold", parsed[i].bad && "border-red")}
                 />
-                <span className="text-ink-3 text-[13px] font-bold whitespace-nowrap">{t("outOf", { max: MAX })}</span>
-              </span>
               {parsed[i].bad ? (
                 <span role="alert" className="text-red-ink col-span-2 text-end text-[12.5px] font-bold">
                   {t("rowError")}
@@ -201,9 +198,8 @@ function TargetsForm({
         })}
       </ul>
       </Card>
-      <div className="flex max-w-[720px] flex-wrap items-center gap-3">
-        <Button loading={save.isPending} onClick={onSave} disabled={save.isPending}>
-
+      <div className="flex flex-wrap items-center gap-3">
+        <Button loading={save.isPending} onClick={onSave} >
           {t("save", { month: monthName })}
         </Button>
         {dirty ? (
@@ -211,7 +207,7 @@ function TargetsForm({
             {t("reset")}
           </Button>
         ) : null}
-        <span className="text-ink-2 text-[13px]">{dirty ? t("unsavedShort") : t("saveHint")}</span>
+        {dirty ? <span className="text-ink-2 text-[14px]">{t("unsavedShort")}</span> : null}
       </div>
     </>
   );

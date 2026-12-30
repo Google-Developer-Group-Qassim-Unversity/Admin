@@ -169,66 +169,62 @@ export default function MonthlyBestPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-ink-2 max-w-[60ch] text-[15px]">{t("hint")}</p>
-
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          {visibleSemesters.length > 0 && activeSemester != null && (
-            <Select
-              value={String(activeSemester)}
-              onValueChange={(value) => {
-                setSemesterOverride(Number(value));
-                setMonthOverride(null);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-[155px]" aria-label={t("semester")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {visibleSemesters.map((sem) => (
-                  <SelectItem key={sem.id} value={String(sem.hijri_code)}>
-                    <span className="flex items-center gap-2">
-                      <span>{sem.name}</span>
-                      {sem.is_current && (
-                        <Chip tone="outline" className="text-ink-2 px-1.5 py-0 text-xs [[data-slot=select-trigger]_&]:hidden">
-                          {t("current")}
-                        </Chip>
-                      )}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {monthsDesc.length > 0 && selectedMonth && (
-            <Select value={selectedMonth} onValueChange={setMonthOverride}>
-              <SelectTrigger className="w-full sm:w-[190px]" aria-label={t("month")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {monthsDesc.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {formatMonth(m)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          <Select value={String(top)} onValueChange={(value) => setTop(Number(value))}>
-            <SelectTrigger className="col-span-2 w-full sm:w-[125px]" aria-label={t("showTop")}>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {visibleSemesters.length > 0 && activeSemester != null && (
+          <Select
+            value={String(activeSemester)}
+            onValueChange={(value) => {
+              setSemesterOverride(Number(value));
+              setMonthOverride(null);
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[155px]" aria-label={t("semester")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TOP_OPTIONS.map((n) => (
-                <SelectItem key={n} value={String(n)}>
-                  {t("topOption", { count: n })}
+              {visibleSemesters.map((sem) => (
+                <SelectItem key={sem.id} value={String(sem.hijri_code)}>
+                  <span className="flex items-center gap-2">
+                    <span>{sem.name}</span>
+                    {sem.is_current && (
+                      <Chip tone="outline" className="text-ink-2 px-1.5 py-0 text-xs [[data-slot=select-trigger]_&]:hidden">
+                        {t("current")}
+                      </Chip>
+                    )}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </div>
+        )}
+
+        {monthsDesc.length > 0 && selectedMonth && (
+          <Select value={selectedMonth} onValueChange={setMonthOverride}>
+            <SelectTrigger className="w-full sm:w-[190px]" aria-label={t("month")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {monthsDesc.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {formatMonth(m)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+
+        <Select value={String(top)} onValueChange={(value) => setTop(Number(value))}>
+          <SelectTrigger className="col-span-2 w-full sm:w-[125px]" aria-label={t("showTop")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TOP_OPTIONS.map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {t("topOption", { count: n })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {monthlyQuery.isPending ? (

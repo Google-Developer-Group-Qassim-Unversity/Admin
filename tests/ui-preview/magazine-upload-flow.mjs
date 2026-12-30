@@ -25,7 +25,7 @@ export default async function magazineUploadFlow({ page, locale, theme, viewport
   // The second issue is one of the first ones, on an outside link.
   const row = page.locator("main li").nth(1);
   if (viewport.startsWith("phone")) {
-    await row.getByRole("button").click();
+    await row.locator('[data-slot="dropdown-menu-trigger"]').click();
     await page.getByRole("menuitem").nth(1).click();
   } else {
     await row.getByRole("button", { name: locale === "ar" ? "تعديل" : "Edit" }).click();

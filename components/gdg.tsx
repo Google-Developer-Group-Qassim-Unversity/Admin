@@ -243,11 +243,6 @@ export function SectionHead({
   );
 }
 
-/** Cells that belong together: one card split by thin lines. Children need their own `bg-card`. */
-export function CellGrid({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-line border-line grid gap-px overflow-hidden rounded-xl border shadow-[var(--e1)]", className)} {...props} />;
-}
-
 /** One labelled fact: muted term, value. Use inside a `<dl className="grid grid-cols-[max-content_1fr]">`. */
 export function Fact({ term, children, className }: { term: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (

@@ -18,8 +18,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/gdg";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/page-header";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Page, PageHeader } from "@/components/page-header";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowTitle } from "@/components/ui/table";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -108,12 +108,12 @@ export default function ManageSemestersPage() {
 
   const renderActions = (semester: Semester) => (
     <div className="flex items-center justify-end gap-1">
-      <IconButton label={t("editSr", { name: semester.name })} size="sm" onClick={() => openEdit(semester)}>
+      <IconButton label={t("editSr", { name: semester.name })} size="sm" className="text-ink-2" onClick={() => openEdit(semester)}>
         <Pencil className="h-4 w-4" />
       </IconButton>
       <IconButton
         label={t("deleteSr", { name: semester.name })} size="sm"
-        className="text-red-ink hover:bg-red-soft"
+        className="text-ink-2 hover:text-red-ink hover:bg-red-soft"
         onClick={() => { setPendingDelete(semester); setDeleteOpen(true); }}
       >
         <Trash2 className="h-4 w-4" />
@@ -122,7 +122,7 @@ export default function ManageSemestersPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full lg:mx-0 max-w-[1200px] flex-col gap-6">
+    <Page>
       <PageHeader title={t("title")} description={t("subtitle")} back={{ href: "/settings", label: tn("settings") }}>
         <Button onClick={openAdd}>
           <CalendarPlus className="h-4 w-4" />
@@ -181,8 +181,8 @@ export default function ManageSemestersPage() {
                   </TableHeader>
                   <TableBody>
                     {rows.map((semester) => (
-                      <TableRow key={semester.id}>
-                        <TableCell className="font-bold"><bdi>{semester.name}</bdi></TableCell>
+                      <TableRow key={semester.id} onOpen={() => openEdit(semester)}>
+                        <TableCell><TableRowTitle onClick={() => openEdit(semester)}><bdi>{semester.name}</bdi></TableRowTitle></TableCell>
                         <TableCell className="tabular">{semester.hijri_code}</TableCell>
                         <TableCell className="tabular">{semester.gregorian_code}</TableCell>
                         <TableCell className="tabular">{formatDate(semester.start_date)}</TableCell>
@@ -230,6 +230,6 @@ export default function ManageSemestersPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </Page>
   );
 }

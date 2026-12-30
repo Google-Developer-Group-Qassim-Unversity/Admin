@@ -66,6 +66,7 @@ import {
   type PointRequestFilter,
 } from "@/lib/point-requests";
 import { Chip } from "@/components/ui/chip";
+import { parseUtcDateTime } from "@/lib/utils";
 
 const OPTIONS_STALE_MS = 5 * 60 * 1000;
 
@@ -317,7 +318,7 @@ function PointRequestsContent() {
                           {t("requestedBy", { name: req.requested_by_name })}
                         </span>
                         <span className="tabular">
-                          {fmt.custom(req.created_at, {
+                          {fmt.custom(parseUtcDateTime(req.created_at), {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
@@ -342,7 +343,7 @@ function PointRequestsContent() {
                                 name: req.reviewed_by_name,
                               })}
                               {req.reviewed_at
-                                ? ` · ${fmt.custom(req.reviewed_at, {
+                                ? ` · ${fmt.custom(parseUtcDateTime(req.reviewed_at), {
                                     year: "numeric",
                                     month: "short",
                                     day: "numeric",

@@ -36,7 +36,6 @@
     "settings": "الإعدادات",
     "addMember": "أضف عضو",
     "addingMember": "نضيفه...",
-    "chooseMember": "لازم يكون عنده حساب. ابحث بالاسم أو الرقم الجامعي أو البريد.",
     "memberAdded": "انضاف العضو",
     "memberRemoved": "انشال العضو",
     "remove": "شيله",
@@ -72,8 +71,6 @@
     "reloadSettings": "حمل آخر نسخة",
     "nameRequired": "اكتب الاسم بالإنجليزي",
     "arabicNameRequired": "اكتب الاسم بالعربي",
-    "noEligibleMembers": "ما فيه أعضاء تقدر تختارهم.",
-    "selectMember": "اختره",
     "errors": {
       "unauthenticated": "انتهت جلستك. سجل دخولك من جديد.",
       "forbidden": "ما عندك صلاحية تسوي هذا.",
@@ -151,7 +148,8 @@
     "noArchivedDepartments": "ما فيه أقسام مؤرشفة.",
     "statusCount": "{status} ({count, number})",
     "openOwn": "افتح القسم",
-    "moreMembers": "{count, plural, one {و1 غيرهم} other {و# غيرهم}}"
+    "moreMembers": "{count, plural, one {و1 غيرهم} other {و# غيرهم}}",
+    "fromBefore": "من أقسام النادي"
   },
   "common": {
     "language": "اللغة",
@@ -630,7 +628,6 @@
     "title": "البريد",
     "newEmail": "رسالة جديدة",
     "issueCertificate": "أصدر شهادة",
-    "issueCertificateHint": "شهادات حضور لأشخاص تختارهم، أو لدفعة كاملة من ملف CSV.",
     "noLogAccess": "تحتاج صلاحية سجل البريد عشان تشوف الرسائل.",
     "lookup": {
       "label": "ابحث عن شخص",
@@ -729,22 +726,20 @@
     },
     "composer": {
       "title": "رسالة جديدة",
-      "description": "لأعضاء النادي، أو لأشخاص تحددهم.",
       "to": "إلى",
       "audience": {
         "members": "أعضاء النادي",
-        "people": "أشخاص محددون"
+        "people": "أشخاص تحددهم"
       },
       "count": "العدد",
-      "countHint": "من {eligible} عضو تقدر ترسل لهم.",
       "order": "الترتيب",
       "orderActivity": "آخر نشاط",
       "orderName": "حسب الاسم",
-      "always": "مستلمون إضافيون",
-      "alwaysHint": "نرسل لهم الرسالة زيادة على العدد اللي فوق.",
-      "people": "المستلمون",
-      "capacity": "باقي اليوم {remaining} رسالة على عنواني الإرسال.",
-      "capped": "نرسل لـ {total} من الأعضاء كحد أقصى، غير الأشخاص اللي أضفتهم.",
+      "always": "أشخاص غيرهم",
+      "alwaysHint": "توصلهم الرسالة زيادة على العدد اللي فوق.",
+      "people": "المستلمين",
+      "capacity": "نقدر نرسل {remaining} رسالة اليوم.",
+      "capped": "اليوم نقدر نرسل لـ {total} منهم بس.",
       "message": "الرسالة",
       "subject": "الموضوع",
       "previewText": "نص المعاينة",
@@ -786,64 +781,48 @@
       "uploadFailed": "ما قدرنا نرفع {filename}. احذف الملف وجرب ترفعه مرة ثانية.",
       "fileRejected": "الملف لازم يكون صورة أو PDF. الحد {max} ملفات، و{size} لكل ملف.",
       "attachmentFailed": "ما انرفع",
-      "guaranteedCapacity": "الأشخاص اللي أضفتهم ما يشملهم الحد. أي زيادة نرسلها عبر Kerneltics.",
       "confirmMembersTitle": "ترسل الرسالة لحد {count} شخص؟",
       "helpLabel": "معلومات عن {field}",
       "everyone": "الكل",
       "outOf": "من {total}",
-      "exactCount": "عدد الأعضاء المحدد",
-      "capacityLabel": "سعة الإرسال",
+      "most": "أكثر عدد",
+      "addAlways": "أضف أشخاص غيرهم",
       "help": {
-        "audience": "نختار أعضاء النادي من الأعضاء اللي عندهم بريد. وللأشخاص المحددين، نرسل للقائمة اللي تضيفها.",
-        "count": "نختار الأعضاء حسب الترتيب والعدد اللي تحدده، بحد المتبقي في Gmail للحسابين. خيار الكل يختار عدد الأعضاء أو السعة المتبقية، أيهم أقل.",
-        "order": "آخر نشاط يرتب حسب أحدث نشاط مسجل للعضو، مو مجموع نقاطه. وحسب الاسم يرتب الأعضاء أبجديا.",
-        "always": "نضيف هالأشخاص فوق عدد الأعضاء، حتى لو بريدهم من خارج النادي. الأعضاء اللي تختارهم هنا ما يدخلون في العدد، ولكل بريد نسخة وحدة. هالقائمة ما يشملها حد السعة.",
-        "capacity": "هذا المتبقي في Gmail لحسابي الإرسال مع بعض، وينحسب خلال آخر 24 ساعة. السعة ترجع بالتدريج مع خروج الرسائل القديمة من هالفترة. العلامة الصفراء توضح الحد على شريط العدد.",
-        "previewText": "هذا السطر الرمادي اللي بعض تطبيقات البريد تعرضه بعد الموضوع. ينرسل مع رسائل أعضاء النادي والرسالة التجريبية.",
-        "attachments": "نرفع الملفات قبل الإرسال، ونرسلها مع الرسالة والتجربة. انتظر لين يكتمل الرفع. إذا ما اكتمل رفع ملف، تقدر تحذفه أو تضيفه من جديد.",
-        "test": "نرسل الموضوع والرسالة والمرفقات الجاهزة لبريد الحساب اللي دخلت منه. ما نرسل للأشخاص اللي اخترتهم."
+        "count": "نرسل للي عندهم بريد من الأعضاء، ونبدأ حسب الترتيب اللي تختاره. لنا حد يومي في الإرسال، ويرجع شوي شوي خلال 24 ساعة. العلامة الصفراء على الشريط هي الحد. الأشخاص اللي تضيفهم بنفسك ما ينحسبون منه."
       }
     },
     "recipients": {
       "add": "أضف",
       "pastePlaceholder": "الصق عناوين بريد، أو أسماء معها بريد، أو صفوف من جدول",
       "pickMembers": "اختر من الأعضاء",
-      "skipped": "{count, plural, one {ما قدرنا نضيف عنوان واحد. البريد لازم يكون كامل.} two {ما قدرنا نضيف عنوانين. البريد لازم يكون كامل.} few {ما قدرنا نضيف # عناوين. البريد لازم يكون كامل.} many {ما قدرنا نضيف # عنوان. البريد لازم يكون كامل.} other {ما قدرنا نضيف # عنوان. البريد لازم يكون كامل.}}",
-      "summary": "{addresses}، {duplicates}، {invalid}",
       "invalidHint": "هالعناوين تحتاج مراجعة. تبقى هنا بعد ما تضيف العناوين الصحيحة.",
       "parsedAddresses": "{count, plural, =0 {0 عناوين جديدة} one {عنوان جديد} two {عنوانين جديدين} few {{total} عناوين جديدة} other {{total} عنوان جديد}}",
       "parsedDuplicates": "{count, plural, =0 {0 مكرر} one {عنوان مكرر} two {عنوانين مكررين} few {{total} عناوين مكررة} other {{total} عنوان مكرر}}",
-      "parsedInvalid": "{count, plural, =0 {0 غير صحيح} one {عنوان غير صحيح} two {عنوانين غير صحيحين} few {{total} عناوين غير صحيحة} other {{total} عنوان غير صحيح}}"
+      "parsedInvalid": "{count, plural, =0 {0 غير صحيح} one {عنوان غير صحيح} two {عنوانين غير صحيحين} few {{total} عناوين غير صحيحة} other {{total} عنوان غير صحيح}}",
+      "comma": "، "
     },
     "sendCertificates": {
-      "individual": "فردي",
-      "batchCsv": "دفعة (CSV)",
+      "individual": "أشخاص تختارهم",
+      "batchCsv": "من ملف CSV",
       "errorLoadingEvents": "تعذر تحميل الفعاليات",
       "fillEventDetails": "أكمل بيانات الفعالية",
       "noValidRecipients": "ما فيه مستلمين صالحين للإرسال",
-      "addedMembers": "{count, plural, =0 {ما تم إضافة أحد} one {تمت إضافة عضو وحد} two {تمت إضافة عضوين} few {تمت إضافة # أعضاء} many {تمت إضافة # عضو} other {تمت إضافة # عضو}}",
       "event": "الفعالية",
-      "eventHint": "اختر من الفعاليات الموجودة أو عبّي البيانات يدويًا.",
-      "searchAndSelect": "ابحث واختر...",
-      "searchEvents": "ابحث في الفعاليات...",
-      "noEventsFound": "لا توجد فعاليات مطابقة.",
+      "searchAndSelect": "اختر الفعالية",
+      "searchEvents": "ابحث عن فعالية",
+      "noEventsFound": "ما لقينا فعالية بهذا الاسم.",
       "eventName": "اسم الفعالية",
-      "eventNamePlaceholder": "اكتب اسم الفعالية",
       "type": "النوع",
       "official": "رسمية",
       "unofficial": "غير رسمية",
       "language": "اللغة",
       "english": "إنجليزي",
       "arabic": "عربي",
-      "recipients": "المستلمون",
-      "recipientsHint": "عبّي البيانات يدويًا أو استخدم \"اختيار الأعضاء\" عشان تبحث وتعبّي البيانات تلقائيًا من الأعضاء الموجودين.",
-      "addRow": "إضافة صف",
       "fullNamePlaceholder": "الاسم الكامل",
-      "sendCertificatesButton": "{count, plural, =0 {إرسال الشهادات} one {إرسال الشهادات (#)} two {إرسال الشهادات (#)} few {إرسال الشهادات (#)} many {إرسال الشهادات (#)} other {إرسال الشهادات (#)}}"
+      "send": "{count, plural, =0 {ارسل الشهادات} one {ارسل شهادة} two {ارسل شهادتين} few {ارسل # شهادات} many {ارسل # شهادة} other {ارسل # شهادة}}"
     },
     "directEmail": {
       "emailPlaceholder": "email@example.com",
-      "pickMembers": "اختيار الأعضاء",
       "emailContent": "محتوى البريد",
       "subject": "الموضوع",
       "subjectPlaceholder": "اكتب موضوع البريد...",
@@ -854,7 +833,7 @@
     "csvBatch": {
       "verificationFailed": "تعذر التحقق من الحضور. راح تظهر كل الصفوف.",
       "csvEmpty": "ملف CSV فارغ أو غير صالح",
-      "missingColumns": "الأعمدة المطلوبة (الاسم، البريد) ما وجدناها في الملف. جرب تستخدم أعمدة مخصصة.",
+      "missingColumns": "ما لقينا عمود الاسم أو البريد في الملف. إذا أسماؤها غير، اكتبها تحت الملف.",
       "parsed": "{count, plural, =0 {ما انقرأ أي عضو من الملف} one {تمت قراءة عضو وحد من الملف} two {تمت قراءة عضوين من الملف} few {تمت قراءة # أعضاء من الملف} many {تمت قراءة # عضو من الملف} other {تمت قراءة # عضو من الملف}}",
       "parseFailed": "تعذر قراءة ملف CSV",
       "discarded": "تم تجاهل: {name}",
@@ -863,32 +842,24 @@
       "unmappedRows": "{count, plural, =0 {} one {صف واحد محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.} two {صفان محددان ما لهما فعالية مطابقة. صححهما أو ألغِ تحديدهما.} few {# صفوف محددة ما لها فعالية مطابقة. صححها أو ألغِ تحديدها.} many {# صف محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.} other {# صف محدد ما له فعالية مطابقة. صححه أو ألغِ تحديده.}}",
       "sentAll": "{count, plural, =0 {} one {تم إرسال شهادة وحدة!} two {تم إرسال شهادتين!} few {تم إرسال # شهادات!} many {تم إرسال # شهادة!} other {تم إرسال # شهادة!}}",
       "sentPartial": "بدأ إرسال {ok} شهادة، وما قدرنا نبدأ إرسال {fail}.",
-      "columnSettings": "إعدادات الأعمدة",
-      "columnSettingsHint": "اضبط عناوين أعمدة CSV غير القياسية قبل الرفع.",
-      "nameColumnHeader": "عنوان عمود الاسم",
-      "emailColumnHeader": "عنوان عمود البريد",
-      "eventSelection": "اختيار الفعالية",
-      "eventsAutoAssigned": "الفعاليات تتحدد تلقائيًا من أعمدة الملف.",
-      "selectEventHint": "اختر فعالية تُنسب لها هذي الدفعة.",
-      "selectEventPlaceholder": "اختر فعالية للدفعة...",
-      "searchEvents": "ابحث في الفعاليات...",
-      "noEventsFound": "لا توجد فعاليات مطابقة.",
+      "nameColumnHeader": "عمود الاسم",
+      "emailColumnHeader": "عمود البريد",
+      "eventsAutoAssigned": "الفعالية ماخوذة من عمودها في الملف.",
       "verifyingAttendance": "جاري التحقق من الحضور...",
-      "batchImport": "استيراد دفعة (CSV)",
-      "selectedOfTotal": "محدد من {total} مستلم",
-      "uploadYourCsv": "ارفع ملف CSV",
-      "addRow": "إضافة صف",
-      "clear": "مسح",
-      "dispatchAll": "إرسال الكل",
-      "uploadCsvFile": "رفع ملف CSV",
-      "uploadHint": "اضبط عناوين الأعمدة يسار الصفحة قبل الرفع إذا كان ملفك يستخدم عناوين غير قياسية.",
+      "selectedOfTotal": "{count, number} من {total, number}",
+      "addRow": "أضف صف",
+      "clear": "امسح الكل",
+      "uploadCsvFile": "ارفع ملف CSV",
       "selectAll": "تحديد الكل",
       "columnName": "الاسم",
       "columnEmail": "البريد",
       "columnEvent": "الفعالية",
       "matched": "مطابقة",
       "unmatched": "غير مطابقة",
-      "failedToQueue": "{count, plural, one {فشلت إضافة # للطابور} two {فشلت إضافة # للطابور} few {فشلت إضافة # للطابور} many {فشلت إضافة # للطابور} other {فشلت إضافة # للطابور}}"
+      "failedToQueue": "{count, plural, one {فشلت إضافة # للطابور} two {فشلت إضافة # للطابور} few {فشلت إضافة # للطابور} many {فشلت إضافة # للطابور} other {فشلت إضافة # للطابور}}",
+      "file": "الملف",
+      "eventHint": "إذا الملف فيه عمود للفعالية، ناخذها منه.",
+      "customColumns": "أسماء الأعمدة عندي غير"
     },
     "attendanceVerify": {
       "title": "التحقق من الحضور",
@@ -912,23 +883,6 @@
       "open": "شف العناوين"
     }
   },
-  "memberSearch": {
-    "title": "اختيار الأعضاء",
-    "description": "ابحث عن الأعضاء وأضفهم كمستلمين للشهادة. بياناتهم راح تعبّي حقول النموذج.",
-    "loadFailed": "تعذر تحميل الأعضاء: {error}",
-    "searchPlaceholder": "ابحث بالاسم أو الرقم الجامعي أو البريد...",
-    "membersHeading": "الأعضاء",
-    "limitHint": "يظهر {max} نتيجة. استخدم البحث عشان تلقى أكثر.",
-    "noneFound": "ما فيه أعضاء مطابقين.",
-    "allSelected": "كل الأعضاء متحددين.",
-    "add": "إضافة",
-    "selectedHeading": "المحددين ({count})",
-    "confirm": "{count, plural, =0 {إضافة أعضاء} one {إضافة عضو} two {إضافة عضوين} few {إضافة # أعضاء} many {إضافة # عضو} other {إضافة # عضو}}",
-    "prev": "السابق",
-    "next": "التالي",
-    "pageOf": "صفحة {page} من {total}",
-    "searchAllHint": "ابحث في كل الأعضاء"
-  },
   "jobStatus": {
     "nouns": {
       "certificate": "{count, plural, zero {شهادة} one {شهادة} two {شهادتين} few {شهادات} many {شهادة} other {شهادة}}",
@@ -942,9 +896,6 @@
     "sendFailed": "فشل الإرسال",
     "viewLogs": "عرض سجل البريد",
     "sendingDescription": "جاري الإرسال في الخلفية. راح يظهر سجل في سجل البريد كل ما اكتمل واحد."
-  },
-  "recipientList": {
-    "addedMembers": "{count, plural, =0 {ما تم إضافة أحد} one {تمت إضافة عضو وحد} two {تمت إضافة عضوين} few {تمت إضافة # أعضاء} many {تمت إضافة # عضو} other {تمت إضافة # عضو}}"
   },
   "attendance": {
     "qrDisplay": {
@@ -1363,7 +1314,6 @@
     }
   },
   "monthlyBest": {
-    "hint": "أعلى الأعضاء والأقسام في كل شهر من الفصل.",
     "semester": "الفصل",
     "month": "الشهر",
     "showTop": "عدد الأوائل",
@@ -1407,7 +1357,6 @@
     "allTypes": "كل الأنواع",
     "noneFound": "ما فيه إجراءات",
     "noneMatchFilter": "ما فيه إجراءات تطابق الفلتر",
-    "columnId": "المعرف",
     "columnName": "الاسم",
     "columnPoints": "النقاط",
     "columnType": "النوع",
@@ -1447,7 +1396,8 @@
       "points-asc": "الأقل نقاطًا",
       "used-desc": "الأكثر استخدامًا",
       "used-asc": "الأقل استخدامًا"
-    }
+    },
+    "columnOrder": "الترتيب"
   },
   "createMember": {
     "nameRequired": "اكتب الاسم",
@@ -1583,7 +1533,7 @@
   "semestersPage": {
     "title": "الفصول",
     "subtitle": "كل فعالية تتبع فصل واحد. الفصل الحالي هو آخر فصل بدأ.",
-    "addSemester": "إضافة",
+    "addSemester": "أضف فصل",
     "loadFailed": "تعذر تحميل الفصول الدراسية",
     "semesterUpdated": "تم تحديث {name}.",
     "semesterAdded": "تمت إضافة {name}.",
@@ -1780,21 +1730,6 @@
     "inPipelineTitle": "للحين تتجهز",
     "inPipelineDescription": "تتجهّز وتنزل من طلبها، وبعد ما تنزل تعدّلها من هنا.",
     "openRequest": "افتح الطلب"
-  },
-  "memberSelectDialog": {
-    "loading": "نحمل الأعضاء...",
-    "title": "اختيار الأعضاء",
-    "description": "ابحث واختر الأعضاء اللي تبي تعطيهم نقاط",
-    "available": "المتاحين ({count, number})",
-    "create": "إنشاء",
-    "searchPlaceholder": "ابحث بالاسم أو الرقم الجامعي...",
-    "showingLimit": "معروض {limit, number} من أصل {total, number}. ضيّق البحث عشان تلقى أكثر.",
-    "noneFound": "ما فيه أعضاء مطابقين",
-    "allSelected": "كل الأعضاء متحددين",
-    "selected": "المحددين ({count, number})",
-    "noneSelected": "ما فيه أعضاء محددين",
-    "apply": "تطبيق ({count, number})",
-    "noneAvailable": "ما فيه أعضاء تقدر تختارهم"
   },
   "locationToggle": {
     "onsite": "حضوري",
@@ -2943,15 +2878,14 @@
       "searchMember": "ابحث بالاسم",
       "searchPermission": "ابحث عن صلاحية",
       "noMatch": "ما لقينا شيء بهذا الاسم",
-      "listTitle": "عندهم صلاحيات زيادة"
+      "listTitle": "عندهم صلاحيات زيادة",
+      "revokeConfirm": "تسحب «{permission}» من {name}؟",
+      "revokeHint": "توقف من الحين. تقدر ترجعها بعدين."
     },
     "leaders": {
       "title": "وش يقدر يسوي كل قائد ونائب؟",
-      "hint": "اختر كل الأقسام، أو قسم واحد عشان تزيد لقادته.",
       "pickTarget": "صلاحيات مين؟",
       "everyDepartment": "كل الأقسام",
-      "sharedSummary": "كل قائد ونائب عنده هذي الصلاحيات ({count}).",
-      "departmentSummary": "قادة {department} عندهم صلاحيات كل القادة ({shared}، مقفلة تحت)، وزيادة عليها {extra}.",
       "groups": {
         "basics": "الأساسيات",
         "events": "الفعاليات والحضور",
@@ -3381,7 +3315,7 @@
     "title": "الهدف الشهري",
     "notSet": "ما اعتُمد بعد",
     "setBy": "اعتمده {name} {when}",
-    "hint": "من 0 إلى 50 لكل قسم، مرة في الشهر، فوق نقاط التسليمات. تنحسب في مجموع القسم بدون ما تظهر في سجله العام.",
+    "hint": "من 0 إلى 50 لكل قسم، فوق نقاط التسليمات. تدخل في مجموع القسم وما تظهر في سجله العام.",
     "delivery": "نقاط التسليم هذا الشهر: {points}",
     "noDelivery": "ما عنده نقاط تسليم هذا الشهر.",
     "input": "الهدف الشهري لـ{name}",
@@ -3389,7 +3323,6 @@
     "saved": "اعتمدت نقاط {month}.",
     "failed": "ما قدرنا نحفظ النقاط. حاول مرة ثانية.",
     "outOfRange": "النقاط لازم تكون من 0 إلى 50.",
-    "saveHint": "بعد الاعتماد تدخل مجموع كل قسم في ترتيب الأقسام.",
     "previous": "الشهر السابق",
     "next": "الشهر التالي",
     "noSemester": "ما فيه فصل بدأ في هذا الشهر.",
@@ -3397,14 +3330,11 @@
     "rowError": "من 0 إلى 50",
     "unsaved": "احفظ التعديلات أو ألغها قبل تغيير الشهر.",
     "reset": "ألغ التعديلات",
-    "outOf": "من {max}",
     "unsavedShort": "احفظ أو ألغ التعديلات قبل تغيير الشهر."
   },
   "magazinesPage": {
     "title": "المجلات",
-    "subtitle": "ارفع ملف PDF ويصير مجلة تتصفحها بالموقع.",
     "addMagazine": "ارفع عدد جديد",
-    "issuesTitle": "الأعداد",
     "hidden": "مخفي",
     "pagesCount": "{count, plural, one {صفحة وحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
     "openPublic": "افتحها في الموقع",
@@ -3484,8 +3414,6 @@
     "memberLabel": "العضو",
     "chooseMember": "اختر عضو...",
     "pickMemberTitle": "اختر العضو للتوصية",
-    "pickMemberDescription": "ابحث بالاسم أو الرقم الجامعي أو البريد.",
-    "loadMembersFailed": "تعذر تحميل الأعضاء.",
     "noteLabel": "ملاحظة (اختياري)",
     "notePlaceholder": "ليش توصي بهذا العضو؟",
     "saving": "جاري الحفظ...",
@@ -4142,5 +4070,24 @@
         "context": "آخر {days} يوم. الشخص ينحسب مرة وحدة في كل جلسة تصفح."
       }
     }
+  },
+  "memberPicker": {
+    "search": "ابحث بالاسم أو الرقم الجامعي أو البريد",
+    "picked": "اللي اخترتهم",
+    "unpick": "شيل {name}",
+    "loading": "نحمل الأعضاء...",
+    "loadFailed": "تعذر تحميل الأعضاء.",
+    "noneFound": "ما لقينا أحد. لازم يكون عنده حساب في النادي.",
+    "nobody": "ما بقى أحد تختاره.",
+    "more": "اعرض أكثر",
+    "choose": "اختره",
+    "add": "{count, plural, =0 {أضف} one {أضف عضو} two {أضف عضوين} few {أضف # أعضاء} many {أضف # عضو} other {أضف # عضو}}"
+  },
+  "recipientRows": {
+    "title": "المستلمين",
+    "byHand": "اكتبه بنفسك",
+    "fromMembers": "اختر من الأعضاء",
+    "empty": "ما أضفت أحد للحين.",
+    "remove": "شيل {name}"
   }
 }

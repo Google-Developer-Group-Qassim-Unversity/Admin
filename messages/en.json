@@ -36,7 +36,6 @@
     "settings": "Settings",
     "addMember": "Add member",
     "addingMember": "Adding member…",
-    "chooseMember": "Choose one existing member. Search by name, university ID, or email.",
     "memberAdded": "Member added",
     "memberRemoved": "Member removed",
     "remove": "Remove",
@@ -72,8 +71,6 @@
     "reloadSettings": "Load latest settings",
     "nameRequired": "Enter an English name.",
     "arabicNameRequired": "Enter an Arabic name.",
-    "noEligibleMembers": "No members are available for this assignment.",
-    "selectMember": "Select member",
     "errors": {
       "unauthenticated": "Your session has expired. Sign in again to continue.",
       "forbidden": "You do not have permission for this action.",
@@ -151,7 +148,8 @@
     "noArchivedDepartments": "No archived departments.",
     "statusCount": "{status} ({count, number})",
     "openOwn": "Open department",
-    "moreMembers": "and {count} more"
+    "moreMembers": "and {count} more",
+    "fromBefore": "From the club's departments"
   },
   "common": {
     "language": "Language",
@@ -630,7 +628,6 @@
     "title": "Mail",
     "newEmail": "New email",
     "issueCertificate": "Issue certificate",
-    "issueCertificateHint": "Attendance certificates for people you pick, or a batch from a CSV file.",
     "noLogAccess": "Seeing sent mail needs the email log permission.",
     "lookup": {
       "label": "Look up a person",
@@ -729,22 +726,20 @@
     },
     "composer": {
       "title": "New email",
-      "description": "To club members, or to people you pick.",
       "to": "To",
       "audience": {
         "members": "Club members",
         "people": "Specific people"
       },
       "count": "How many",
-      "countHint": "Out of {eligible} members who can be emailed.",
       "order": "Order",
       "orderActivity": "Latest activity",
       "orderName": "Alphabetical",
-      "always": "Always include",
+      "always": "Other people",
       "alwaysHint": "They get it on top of the number above.",
       "people": "Recipients",
-      "capacity": "Remaining today across both sending addresses: {remaining}.",
-      "capped": "Up to {total} selected members, plus your guaranteed recipients.",
+      "capacity": "{remaining} emails can still go out today.",
+      "capped": "Only {total} of them can get it today.",
       "message": "Message",
       "subject": "Subject",
       "previewText": "Preview text",
@@ -786,64 +781,48 @@
       "uploadFailed": "Couldn't upload {filename}. Remove the file and try again.",
       "fileRejected": "Use images or PDFs, up to {max} files, {size} each.",
       "attachmentFailed": "Upload failed",
-      "guaranteedCapacity": "Guaranteed recipients are added on top. Overflow is sent through Kerneltics.",
       "confirmMembersTitle": "Send to up to {count} people?",
       "helpLabel": "About {field}",
       "everyone": "Everyone",
       "outOf": "of {total}",
-      "exactCount": "Exact member count",
-      "capacityLabel": "Sending capacity",
+      "most": "As many as possible",
+      "addAlways": "Add other people",
       "help": {
-        "audience": "Club members are selected from members with an email address. Specific people sends only to the list you add.",
-        "count": "Members are selected in your chosen order, up to this number. Gmail caps the member pool at the remaining capacity across both addresses. Everyone uses the smaller of the pool and that capacity.",
-        "order": "Latest activity sorts by the most recent member activity log, not total points. Alphabetical sorts by the saved member name.",
-        "always": "These people are added on top of the member count, including addresses outside the club. Members picked here are excluded from the pool; repeated addresses receive one copy. This list is not capped by the remaining capacity.",
-        "capacity": "This is the combined Gmail allowance left across both sending addresses. Usage is counted over the last 24 hours, so capacity returns gradually as older sends leave that window. The yellow tick marks this limit on the slider.",
-        "previewText": "This is the grey line inbox apps can show after the subject. It goes with club member messages and test emails.",
-        "attachments": "Files upload before you send and are included with the message and test. Wait for every upload to finish; remove or re-add any failed file.",
-        "test": "Sends the current subject, message and ready attachments to your signed-in email address. It does not send to the selected recipients."
+        "count": "It goes to members who have an email address, starting from the order you choose. There is a daily sending limit, which comes back bit by bit over 24 hours. The yellow mark on the slider is that limit. People you add yourself don't count towards it."
       }
     },
     "recipients": {
       "add": "Add",
       "pastePlaceholder": "Paste addresses, names or spreadsheet rows",
       "pickMembers": "Pick members",
-      "skipped": "{count, plural, one {# entry isn't an email address and was skipped} other {# entries aren't email addresses and were skipped}}",
-      "summary": "{addresses}, {duplicates}, {invalid}",
       "invalidHint": "Please check these addresses. They stay here when you add the valid ones.",
       "parsedAddresses": "{count, plural, one {{total} new address} other {{total} new addresses}}",
       "parsedDuplicates": "{count, plural, one {{total} duplicate} other {{total} duplicates}}",
-      "parsedInvalid": "{total} invalid"
+      "parsedInvalid": "{total} invalid",
+      "comma": ", "
     },
     "sendCertificates": {
-      "individual": "Individual",
-      "batchCsv": "Batch (CSV)",
+      "individual": "People you pick",
+      "batchCsv": "From a CSV file",
       "errorLoadingEvents": "Error Loading Events",
       "fillEventDetails": "Please fill in event details",
       "noValidRecipients": "No valid recipients to send to",
-      "addedMembers": "{count, plural, one {Added # member} other {Added # members}}",
       "event": "Event",
-      "eventHint": "Select from existing events or fill in manually.",
-      "searchAndSelect": "Search & select...",
-      "searchEvents": "Search events...",
-      "noEventsFound": "No events found.",
+      "searchAndSelect": "Choose the event",
+      "searchEvents": "Search events",
+      "noEventsFound": "No event with that name.",
       "eventName": "Event Name",
-      "eventNamePlaceholder": "Enter event name",
       "type": "Type",
       "official": "Official",
       "unofficial": "Unofficial",
       "language": "Language",
       "english": "English",
       "arabic": "Arabic",
-      "recipients": "Recipients",
-      "recipientsHint": "Fill in details manually or use \"Pick Members\" to search and auto-fill from existing members.",
-      "addRow": "Add Row",
       "fullNamePlaceholder": "Full Name",
-      "sendCertificatesButton": "{count, plural, =0 {Send Certificates} other {Send Certificates (#)}}"
+      "send": "{count, plural, =0 {Send certificates} one {Send 1 certificate} other {Send # certificates}}"
     },
     "directEmail": {
       "emailPlaceholder": "email@example.com",
-      "pickMembers": "Pick Members",
       "emailContent": "Email Content",
       "subject": "Subject",
       "subjectPlaceholder": "Enter email subject...",
@@ -854,7 +833,7 @@
     "csvBatch": {
       "verificationFailed": "Attendance verification failed. Showing all rows.",
       "csvEmpty": "CSV file is empty or invalid",
-      "missingColumns": "Required columns (Name, Email) not found in CSV. Try using custom columns.",
+      "missingColumns": "We couldn't find a name or email column. If yours have other names, write them under the file.",
       "parsed": "{count, plural, =0 {No members parsed from CSV} one {Parsed # member from CSV} other {Parsed # members from CSV}}",
       "parseFailed": "Failed to parse CSV file",
       "discarded": "Discarded: {name}",
@@ -863,32 +842,24 @@
       "unmappedRows": "{count, plural, one {# selected row has no matching event. Fix or unselect it.} other {# selected rows have no matching event. Fix or unselect them.}}",
       "sentAll": "{count, plural, one {Sent # certificate!} other {Sent # certificates!}}",
       "sentPartial": "Sent {ok}, {fail} failed.",
-      "columnSettings": "Column Settings",
-      "columnSettingsHint": "Configure non-standard CSV headers before uploading.",
-      "nameColumnHeader": "Name Column Header",
-      "emailColumnHeader": "Email Column Header",
-      "eventSelection": "Event Selection",
-      "eventsAutoAssigned": "Events are assigned automatically from CSV columns.",
-      "selectEventHint": "Select an event to assign to this batch.",
-      "selectEventPlaceholder": "Select event for batch...",
-      "searchEvents": "Search events...",
-      "noEventsFound": "No events found.",
+      "nameColumnHeader": "Name column",
+      "emailColumnHeader": "Email column",
+      "eventsAutoAssigned": "The events come from the file's own column.",
       "verifyingAttendance": "Verifying attendance...",
-      "batchImport": "Batch Import (CSV)",
-      "selectedOfTotal": "selected of {total} recipients",
-      "uploadYourCsv": "Upload your CSV file",
-      "addRow": "Add Row",
+      "selectedOfTotal": "{count, number} of {total, number}",
+      "addRow": "Add a row",
       "clear": "Clear",
-      "dispatchAll": "Dispatch All",
-      "uploadCsvFile": "Upload CSV File",
-      "uploadHint": "Configure column headers on the left before uploading if your CSV uses non-standard headers.",
+      "uploadCsvFile": "Upload a CSV file",
       "selectAll": "Select all",
       "columnName": "Name",
       "columnEmail": "Email",
       "columnEvent": "Event",
       "matched": "Matched",
       "unmatched": "Unmatched",
-      "failedToQueue": "{count, plural, one {# Failed to queue} other {# Failed to queue}}"
+      "failedToQueue": "{count, plural, one {# Failed to queue} other {# Failed to queue}}",
+      "file": "File",
+      "eventHint": "If the file has an event column, we use that instead.",
+      "customColumns": "My columns have other names"
     },
     "attendanceVerify": {
       "title": "Attendance Verification",
@@ -912,23 +883,6 @@
       "open": "See addresses"
     }
   },
-  "memberSearch": {
-    "title": "Pick Members",
-    "description": "Search and select members to add as certificate recipients. Their details will fill the form fields.",
-    "loadFailed": "Could not load members: {error}",
-    "searchPlaceholder": "Search by name, uni ID, or email...",
-    "membersHeading": "Members",
-    "limitHint": "Showing {max} results. Use search to find more.",
-    "noneFound": "No members found.",
-    "allSelected": "All members have been selected.",
-    "add": "Add",
-    "selectedHeading": "Selected ({count})",
-    "confirm": "{count, plural, =0 {Add Members} one {Add Member} other {Add # Members}}",
-    "prev": "Previous",
-    "next": "Next",
-    "pageOf": "Page {page} of {total}",
-    "searchAllHint": "Search across all members"
-  },
   "jobStatus": {
     "nouns": {
       "certificate": "{count, plural, one {certificate} other {certificates}}",
@@ -942,9 +896,6 @@
     "sendFailed": "Send failed",
     "viewLogs": "View Email Logs",
     "sendingDescription": "Sending in the background. A log entry will appear in Email Logs as each one completes."
-  },
-  "recipientList": {
-    "addedMembers": "{count, plural, one {Added # member} other {Added # members}}"
   },
   "attendance": {
     "qrDisplay": {
@@ -1363,7 +1314,6 @@
     }
   },
   "monthlyBest": {
-    "hint": "Top members and departments by points for each month in the semester.",
     "semester": "Semester",
     "month": "Month",
     "showTop": "Show top",
@@ -1407,7 +1357,6 @@
     "allTypes": "All Types",
     "noneFound": "No actions found",
     "noneMatchFilter": "No actions match the filter",
-    "columnId": "ID",
     "columnName": "Name",
     "columnPoints": "Points",
     "columnType": "Type",
@@ -1447,7 +1396,8 @@
       "points-asc": "Fewest points",
       "used-desc": "Most used",
       "used-asc": "Least used"
-    }
+    },
+    "columnOrder": "Order"
   },
   "createMember": {
     "nameRequired": "Name is required",
@@ -1583,7 +1533,7 @@
   "semestersPage": {
     "title": "Semesters",
     "subtitle": "Each event belongs to one semester. The current semester is the most recent one that has started.",
-    "addSemester": "Add",
+    "addSemester": "Add semester",
     "loadFailed": "Failed to load semesters",
     "semesterUpdated": "{name} updated",
     "semesterAdded": "{name} added",
@@ -1780,21 +1730,6 @@
     "inPipelineTitle": "Still in preparation",
     "inPipelineDescription": "It is set up and published from its request; once published, it is edited here.",
     "openRequest": "Open the request"
-  },
-  "memberSelectDialog": {
-    "loading": "Loading members…",
-    "title": "Select Members",
-    "description": "Search and select members to assign points to",
-    "available": "Available ({count, number})",
-    "create": "Create",
-    "searchPlaceholder": "Search by name or uni ID...",
-    "showingLimit": "Showing {limit, number} of {total, number}. Refine search to find more.",
-    "noneFound": "No members found",
-    "allSelected": "All members selected",
-    "selected": "Selected ({count, number})",
-    "noneSelected": "No members selected",
-    "apply": "Apply ({count, number})",
-    "noneAvailable": "No members available"
   },
   "locationToggle": {
     "onsite": "On-site",
@@ -2943,15 +2878,14 @@
       "searchMember": "Search by name",
       "searchPermission": "Search permissions",
       "noMatch": "Nothing by that name",
-      "listTitle": "People with extras"
+      "listTitle": "People with extras",
+      "revokeConfirm": "Take \"{permission}\" from {name}?",
+      "revokeHint": "It stops for them right away. You can give it back later."
     },
     "leaders": {
       "title": "What leaders and VPs can do",
-      "hint": "Pick \"Every department\" to set what all leaders and VPs get. Pick a department to give its leaders and VPs extra permissions on top of that.",
       "pickTarget": "Whose permissions",
       "everyDepartment": "Every department",
-      "sharedSummary": "Every leader and VP in every department has these {count} permissions.",
-      "departmentSummary": "{department}'s leaders and VPs have the {shared} permissions every leader has (locked below), plus {extra} just for {department}.",
       "groups": {
         "basics": "Basics",
         "events": "Events and attendance",
@@ -3381,7 +3315,7 @@
     "title": "Monthly target",
     "notSet": "Not set yet",
     "setBy": "Set by {name} {when}",
-    "hint": "0 to 50 for each department, once a month, on top of delivery points. Counts in the department's total without a line in its public history.",
+    "hint": "0 to 50 for each department, on top of delivery points. They count in its total and don't show in its public log.",
     "delivery": "Delivery points this month: {points}",
     "noDelivery": "No delivery points this month.",
     "input": "Monthly target for {name}",
@@ -3389,7 +3323,6 @@
     "saved": "{month} targets saved.",
     "failed": "Couldn't save the targets. Try again.",
     "outOfRange": "Points must be between 0 and 50.",
-    "saveHint": "Once saved, they count in each department's leaderboard total.",
     "previous": "Previous month",
     "next": "Next month",
     "noSemester": "No semester had started by this month.",
@@ -3397,14 +3330,11 @@
     "rowError": "0 to 50",
     "unsaved": "Save or undo your changes before changing month.",
     "reset": "Undo changes",
-    "outOf": "of {max}",
     "unsavedShort": "Save or undo before changing month."
   },
   "magazinesPage": {
     "title": "Magazines",
-    "subtitle": "Upload a PDF and it becomes a magazine people can flip through on the website.",
     "addMagazine": "Upload an issue",
-    "issuesTitle": "Issues",
     "hidden": "Hidden",
     "pagesCount": "{count, plural, one {# page} other {# pages}}",
     "openPublic": "Open on website",
@@ -3484,8 +3414,6 @@
     "memberLabel": "Member",
     "chooseMember": "Choose a member...",
     "pickMemberTitle": "Choose a member to recommend",
-    "pickMemberDescription": "Search by name, university ID, or email.",
-    "loadMembersFailed": "Could not load members.",
     "noteLabel": "Note (optional)",
     "notePlaceholder": "Why are you recommending this member?",
     "saving": "Saving...",
@@ -4144,5 +4072,24 @@
         "context": "Last {days} days. A person counts once per browsing session."
       }
     }
+  },
+  "memberPicker": {
+    "search": "Search by name, uni ID or email",
+    "picked": "People you picked",
+    "unpick": "Remove {name}",
+    "loading": "Loading members...",
+    "loadFailed": "Could not load the members.",
+    "noneFound": "Nobody found. They need an account with the club first.",
+    "nobody": "There is nobody left to pick.",
+    "more": "Show more",
+    "choose": "Choose",
+    "add": "{count, plural, =0 {Add} one {Add 1 member} other {Add # members}}"
+  },
+  "recipientRows": {
+    "title": "Recipients",
+    "byHand": "Type one in",
+    "fromMembers": "Pick members",
+    "empty": "Nobody added yet.",
+    "remove": "Remove {name}"
   }
 }

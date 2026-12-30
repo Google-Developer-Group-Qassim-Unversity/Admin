@@ -20,6 +20,16 @@ export function parseLocalDateTime(dateString: string): Date {
 }
 
 /**
+ * Parse one of the times the server's own clock writes (published, cancelled,
+ * reviewed): UTC, but some endpoints leave the zone out, and `new Date` would
+ * read that as the reader's own time, three hours early. Times people type (an
+ * event's start) are Riyadh time and go through `parseLocalDateTime`.
+ */
+export function parseUtcDateTime(dateString: string): Date {
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/i.test(dateString) ? dateString : `${dateString}Z`);
+}
+
+/**
  * Format Date object to naive ISO string (without timezone)
  * Treats the local browser time as Saudi Arabia time (UTC+3)
  * Example: Date object → "2026-02-01T18:00:00"
