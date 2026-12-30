@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ReasonPicker } from "@/components/points/reason-picker";
 import { RecipientPicker, type RecipientOption } from "@/components/points/recipient-picker";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -317,13 +318,11 @@ export function RequestPointsDialog({
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               id="pr-public"
               checked={form.is_public}
-              onChange={(e) => setForm((prev) => ({ ...prev, is_public: e.target.checked }))}
+              onCheckedChange={(checked) => setForm((prev) => ({ ...prev, is_public: checked === true }))}
               disabled={isSaving}
-              className="size-5 accent-[var(--foreground)]"
             />
             <label htmlFor="pr-public" className="text-sm font-medium">
               {t("dialog.isPublic")}

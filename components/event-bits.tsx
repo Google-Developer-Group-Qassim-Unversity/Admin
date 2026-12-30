@@ -81,13 +81,13 @@ const GHOSTS: { color: string; art: React.ReactNode }[] = [
   { color: "red", art: <path d="M100 52q9 66 78 78-69 12-78 78-9-66-78-78 69-12 78-78z" fill="currentColor" /> },
 ];
 
-/** The pale drawing that stands where a picture will be. The same number always gives the same one. */
+/** The pale drawing that stands where a picture will be. The same number always gives the same one. In dark it keeps its full colour: a faded yellow is mud. */
 export function Ghost({ seed, lifted = false, className }: { seed?: number | null; /** Leaves the bottom free for a label. */ lifted?: boolean; className?: string }) {
   const ghost = GHOSTS[Math.abs(seed ?? 0) % GHOSTS.length];
   const color = `var(--st-${ghost.color})`;
   return (
     <span aria-hidden="true" className={cn("block overflow-hidden", className)} style={{ color, background: `color-mix(in srgb, ${color} var(--ghost-mix), var(--ghost))` }}>
-      <svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" className={cn("size-full", lifted ? "opacity-50" : "opacity-85")}>
+      <svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" className={cn("size-full dark:opacity-100", lifted ? "opacity-50" : "opacity-85")}>
         <g transform={lifted ? "translate(22 -6) scale(.78)" : undefined}>{ghost.art}</g>
       </svg>
     </span>

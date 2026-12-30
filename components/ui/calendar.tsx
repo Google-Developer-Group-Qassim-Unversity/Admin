@@ -129,7 +129,7 @@ function Calendar({
         ),
         today: cn(
           // A yellow dot under today, so it never looks like the chosen day.
-          "[&>button]:font-extrabold [&>button]:after:bg-yellow [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:size-1.5 [&>button]:after:rounded-full",
+          "[&>button]:font-extrabold [&>button]:after:bg-yellow [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:size-1.5 [&>button]:after:rounded-full dark:[&>button:disabled]:after:bg-ink-3",
           defaultClassNames.today
         ),
         outside: cn(

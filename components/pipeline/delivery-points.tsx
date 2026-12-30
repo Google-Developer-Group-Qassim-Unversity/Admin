@@ -96,7 +96,7 @@ export function TeamPointsCard({ request, team }: { request: EventRequestDetail;
         aria-valuemax={points.max}
         aria-valuenow={points.earned}
         aria-label={t("meter")}
-        className="bg-surface-2 flex h-2 overflow-hidden rounded-full"
+        className="bg-rail flex h-2 overflow-hidden rounded-full"
       >
         <i className="bg-green block h-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>

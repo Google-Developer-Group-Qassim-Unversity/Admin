@@ -163,7 +163,7 @@ function Summary({ data, onChange }: { data: MemberAccess; onChange: () => void 
             <span className="tabular font-bold">{t("heldValue", { held, total })}</span>
           </div>
           <div
-            className="bg-surface-2 h-2 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_var(--line)]"
+            className="bg-rail h-2 overflow-hidden rounded-full"
             role="meter"
             aria-label={t("heldLabel")}
             aria-valuemin={0}

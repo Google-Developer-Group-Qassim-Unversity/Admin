@@ -280,7 +280,7 @@ function UploadProgress({ upload, onPickFile }: { upload: MagazineUpload; onPick
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label}
-        className="bg-surface-3 h-1.5 overflow-hidden rounded-full"
+        className="bg-rail h-1.5 overflow-hidden rounded-full"
       >
         <div className="bg-foreground h-full rounded-full transition-[width] duration-300" style={{ width: `${done}%` }} />
       </div>

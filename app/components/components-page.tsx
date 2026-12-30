@@ -633,8 +633,8 @@ function Motion() {
         </FloodCard>
         <Card as="div" className="flex flex-col justify-center gap-5">
           {[100, 82, 64].map((width, i) => (
-            <span key={width} aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
-              <span className={cn("animate-bar block h-full rounded-full", i === 1 ? "bg-(--pill)" : "bg-[var(--st-blue)]/45")} style={{ width: `${width}%` }} />
+            <span key={width} aria-hidden="true" className="bg-rail h-2.5 overflow-hidden rounded-full">
+              <span className={cn("animate-bar block h-full rounded-full", i === 1 ? "bg-(--pill)" : "bg-bar")} style={{ width: `${width}%` }} />
             </span>
           ))}
           <Faces mood="happy" className="h-24 self-center" />

@@ -107,7 +107,7 @@ function Events({ events }: { events: ProjectStats["events"] }) {
                     <span className="cut-name min-w-0 truncate text-[16px] font-bold"><bdi>{event.event_name}</bdi></span>
                     <span className="tabular shrink-0 text-[16px] font-bold">{fmt.percent(rate)}</span>
                   </div>
-                  <span aria-hidden="true" className="bg-surface-2 h-2.5 overflow-hidden rounded-full">
+                  <span aria-hidden="true" className="bg-rail h-2.5 overflow-hidden rounded-full">
                     <span className="block h-full rounded-full bg-[var(--st-blue)]" style={{ width: `${rate * 100}%` }} />
                   </span>
                   <p className="text-ink-2 text-[14px]">

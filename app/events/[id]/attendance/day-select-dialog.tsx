@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 
 import type { DaySelectDialogProps } from "./types";
 import { useTranslations } from "next-intl";
@@ -58,20 +59,20 @@ export function DaySelectDialog({
             {t("description", { count: memberCount })}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="space-y-3 py-2">
-          <label className="flex min-h-10 items-center gap-3">
-            <input
-              type="radio"
-              checked={mode === "single"}
-              onChange={() => setMode("single")}
-              className="h-5 w-5 shrink-0 accent-primary sm:h-4 sm:w-4"
-            />
-            <Select
-              value={day}
-              onValueChange={setSelectedDay}
-              disabled={mode !== "single"}
-            >
-              <SelectTrigger className="flex-1 sm:w-64 sm:flex-none">
+        <div className="flex flex-col gap-3">
+          <Toggle
+            label={t("title")}
+            value={mode}
+            onValueChange={setMode}
+            options={[
+              { value: "single", label: t("oneDay") },
+              { value: "all", label: t("allDays", { count: days.length }) },
+            ]}
+            disabled={isSubmitting}
+          />
+          {mode === "single" ? (
+            <Select value={day} onValueChange={setSelectedDay} disabled={isSubmitting}>
+              <SelectTrigger aria-label={t("oneDay")} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -82,21 +83,11 @@ export function DaySelectDialog({
                 ))}
               </SelectContent>
             </Select>
-          </label>
-          <label className="flex min-h-10 items-center gap-3">
-            <input
-              type="radio"
-              checked={mode === "all"}
-              onChange={() => setMode("all")}
-              className="h-5 w-5 shrink-0 accent-primary sm:h-4 sm:w-4"
-            />
-            <span className="text-sm">{t("allDays", { count: days.length })}</span>
-          </label>
+          ) : null}
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction loading={isSubmitting} onClick={handleConfirm} disabled={isSubmitting}>
-
             {t("markAttendance")}
           </AlertDialogAction>
         </AlertDialogFooter>

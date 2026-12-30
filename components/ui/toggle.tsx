@@ -25,7 +25,8 @@ export interface ToggleOption<T extends string = string> {
  * about five choices is a Select; different views of a thing are Tabs.
  *
  * It is a radio group, so the arrow keys move through it. `fit` keeps it as
- * wide as its words instead of filling the line.
+ * wide as its words instead of filling the line. `stack` puts long choices one
+ * above the other on a phone.
  */
 export function Toggle<T extends string>({
   label,
@@ -34,6 +35,7 @@ export function Toggle<T extends string>({
   options,
   disabled,
   fit = false,
+  stack = false,
   size = "default",
   className,
 }: {
@@ -43,6 +45,7 @@ export function Toggle<T extends string>({
   options: readonly ToggleOption<T>[];
   disabled?: boolean;
   fit?: boolean;
+  stack?: boolean;
   size?: "default" | "sm";
   className?: string;
 }) {
@@ -72,13 +75,14 @@ export function Toggle<T extends string>({
       className={cn(
         "bg-surface-3 dark:bg-surface-2 no-scrollbar group/toggle relative isolate flex max-w-full gap-0.5 overflow-x-auto overscroll-x-contain rounded-lg p-1",
         fit ? "w-fit" : "w-full",
+        stack && "max-sm:flex-col",
         className,
       )}
     >
       {/* The white tile under the chosen one slides to the next. */}
       <span
         aria-hidden="true"
-        className="bg-card dark:bg-line-strong in-data-[tone=yellow]:bg-white absolute inset-y-1 left-0 -z-10 hidden w-(--glide-w) translate-x-(--glide-x) rounded-[11px] shadow-[var(--e1)] group-data-glide/toggle:block group-data-[glide=ready]/toggle:transition-[translate,width] group-data-[glide=ready]/toggle:duration-200 group-data-[glide=ready]/toggle:ease-out motion-reduce:transition-none!"
+        className="bg-card dark:bg-line-strong in-data-[tone=yellow]:bg-white absolute top-0 left-0 -z-10 hidden h-(--glide-h) w-(--glide-w) translate-x-(--glide-x) translate-y-(--glide-y) rounded-[11px] shadow-[var(--e1)] group-data-glide/toggle:block group-data-[glide=ready]/toggle:transition-[translate,width,height] group-data-[glide=ready]/toggle:duration-200 group-data-[glide=ready]/toggle:ease-out motion-reduce:transition-none!"
       />
       {options.map((option, index) => {
         const on = option.value === value;

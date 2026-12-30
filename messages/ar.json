@@ -912,7 +912,8 @@
       "title": "أي يوم حضروا؟",
       "description": "{count, plural, one {تختار لشخص واحد.} two {تختار لشخصين.} few {تختار لـ # أشخاص.} other {تختار لـ # شخص.}}",
       "allDays": "كل الأيام ({count})",
-      "markAttendance": "سجل حضورهم"
+      "markAttendance": "سجل حضورهم",
+      "oneDay": "يوم واحد"
     },
     "memberSelection": {
       "selectDay": "اختر اليوم",

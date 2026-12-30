@@ -912,7 +912,8 @@
       "title": "Which day did they come?",
       "description": "{count, plural, one {For one person.} other {For # people.}}",
       "allDays": "Every day ({count})",
-      "markAttendance": "Record them"
+      "markAttendance": "Record them",
+      "oneDay": "One day"
     },
     "memberSelection": {
       "selectDay": "Select day",

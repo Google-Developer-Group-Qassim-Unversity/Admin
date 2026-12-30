@@ -139,7 +139,7 @@ function PermissionChecklist({
                     key={p.key}
                     className={cn(
                       "flex min-h-12 items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm",
-                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong hover:bg-surface-2 has-[[data-state=checked]]:bg-blue-soft has-[[data-state=checked]]:border-transparent cursor-pointer border transition-colors",
+                      locked ? "bg-surface-2 border border-transparent" : "bg-card border-line hover:border-line-strong hover:bg-surface-2 has-[[data-state=checked]]:bg-picked has-[[data-state=checked]]:border-transparent cursor-pointer border transition-colors",
                     )}
                   >
                     <Checkbox

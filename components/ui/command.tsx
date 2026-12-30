@@ -150,7 +150,7 @@ function CommandItem({
       data-slot="command-item"
       className={cn(
         FLOAT_ITEM,
-        "group/command-item data-[selected=true]:bg-surface-2 data-chosen:bg-blue-soft/70 data-chosen:data-[selected=true]:bg-blue-soft data-chosen:font-bold",
+        "group/command-item data-[selected=true]:bg-surface-2 data-chosen:bg-picked/70 data-chosen:data-[selected=true]:bg-picked data-chosen:font-bold",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className
       )}

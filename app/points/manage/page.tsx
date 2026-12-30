@@ -23,6 +23,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
@@ -802,13 +803,11 @@ export default function ManagePointsPage() {
               </Select>
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0!">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="is_hidden"
                 checked={formData.is_hidden}
-                onChange={(e) => setFormData({ ...formData, is_hidden: e.target.checked })}
+                onCheckedChange={(checked) => setFormData({ ...formData, is_hidden: checked === true })}
                 disabled={isSubmitting || formData.action_type === "bonus"}
-                className="size-5 accent-[var(--foreground)]"
               />
               <label htmlFor="is_hidden" className="py-2 text-sm font-medium">
                 {t("hideThisAction")}

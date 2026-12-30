@@ -109,7 +109,7 @@ function DriveStorageRow() {
               : t("driveStorageUnlimited", { used: isolate(formatBytes(usage)) })}{" "}
             {nearlyFull ? t("driveStorageHint") : null}
             {percentage != null ? (
-              <span aria-hidden="true" className="bg-surface-3 mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
+              <span aria-hidden="true" className="bg-rail mt-2 block h-2 w-full max-w-72 overflow-hidden rounded-full">
                 <span className={cn("block h-full rounded-full", nearlyFull ? "bg-yellow" : "bg-blue")} style={{ width: `${Math.min(100, percentage)}%` }} />
               </span>
             ) : null}
