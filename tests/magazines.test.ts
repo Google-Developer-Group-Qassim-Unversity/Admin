@@ -17,26 +17,20 @@ import type { Magazine } from "../lib/api-types";
 // @ts-expect-error Node's strip-types runner requires the source extension.
 import { canOpen, DEPARTMENT_SCOPED } from "../lib/access.ts";
 
-const LINKED: Magazine = {
-  id: "m6",
-  slug: "gdg-volume-6",
-  title: "مجلة قوقل لشهر سبتمبر 2026",
-  description: "",
-  pdf_url: "https://heyzine.com/flip-book/example.html",
-  download_url: null,
-  cover_image: "/magazine/picV6.jpg",
-  publish_date: "2026-10-10",
-  pages: 16,
-  is_hidden: false,
-  created_at: "2026-10-10T10:00:00",
-  updated_at: "2026-10-10T10:00:00",
-};
-
 const UPLOADED: Magazine = {
-  ...LINKED,
   id: "m7",
+  slug: "gdg-volume-7",
+  title: "مجلة قوقل لشهر ديسمبر 2026",
+  description: "",
+  pdf_url: "https://cdn.example.com/f7/magazine.pdf",
+  download_url: "https://cdn.example.com/f7/magazine.pdf",
   cover_image: "https://cdn.example.com/f7/page-002.webp",
   cover_page: 2,
+  publish_date: "2026-12-23",
+  pages: 2,
+  is_hidden: false,
+  created_at: "2026-12-23T10:00:00",
+  updated_at: "2026-12-23T10:00:00",
   file: {
     id: "f7",
     file_name: "december.pdf",
@@ -51,6 +45,9 @@ const UPLOADED: Magazine = {
     thumbnails: ["https://cdn.example.com/f7/thumb-001.webp", "https://cdn.example.com/f7/thumb-002.webp"],
   },
 };
+
+/** One of the first issues: its cover is an image of its own, not one of its pages. */
+const OWN_COVER: Magazine = { ...UPLOADED, id: "m6", cover_image: "/magazine/picV6.jpg", cover_page: null };
 
 test("only a title and a date are needed", () => {
   const blank = emptyMagazineForm("2026-12-23");
@@ -73,11 +70,11 @@ test("a new issue is its details and the uploaded file, with the first page as c
   });
 });
 
-test("editing a linked issue leaves its link, cover and page count alone", () => {
-  assert.deepEqual(toUpdateMagazinePayload(magazineToForm(LINKED)), {
-    title: LINKED.title,
+test("editing an issue with its own cover image leaves that cover alone", () => {
+  assert.deepEqual(toUpdateMagazinePayload(magazineToForm(OWN_COVER)), {
+    title: OWN_COVER.title,
     description: "",
-    publish_date: "2026-10-10",
+    publish_date: "2026-12-23",
     is_hidden: false,
   });
 });
@@ -100,10 +97,10 @@ test("a file is refused before it is sent when it cannot work", () => {
   assert.equal(uploadErrorFrom(undefined), "upload_failed");
 });
 
-test("the list shows the cover page's thumbnail, or a linked issue's own cover", () => {
+test("the list shows the cover page's thumbnail, or the issue's own cover image", () => {
   assert.equal(magazineCoverUrl(UPLOADED, "https://gdg-q.com"), "https://cdn.example.com/f7/thumb-002.webp");
-  assert.equal(magazineCoverUrl(LINKED, "https://gdg-q.com/"), "https://gdg-q.com/magazine/picV6.jpg");
-  const elsewhere = { ...LINKED, cover_image: "https://cdn.example.com/v7.png" };
+  assert.equal(magazineCoverUrl(OWN_COVER, "https://gdg-q.com/"), "https://gdg-q.com/magazine/picV6.jpg");
+  const elsewhere = { ...OWN_COVER, cover_image: "https://cdn.example.com/v7.png" };
   assert.equal(magazineCoverUrl(elsewhere, "https://gdg-q.com"), "https://cdn.example.com/v7.png");
 });
 

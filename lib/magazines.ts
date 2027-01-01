@@ -12,7 +12,7 @@ export interface MagazineFormValues {
   description: string;
   publish_date: string;
   is_hidden: boolean;
-  /** The page used as the cover. Null keeps a linked magazine's own cover image. */
+  /** The page used as the cover. Null keeps the cover image the first issues came with. */
   cover_page: number | null;
   /** Null until someone overrules what the server worked out from the PDF. */
   direction: MagazineDirection | null;
@@ -86,7 +86,7 @@ export function toUpdateMagazinePayload(values: MagazineFormValues, fileId?: str
   return { ...details(values), ...(fileId ? { file_id: fileId } : {}) };
 }
 
-/** The small picture for a magazine: its cover page's thumbnail, or the linked magazine's own cover image. */
+/** The small picture for a magazine: its cover page's thumbnail, or the cover image the first issues came with. */
 export function magazineCoverUrl(magazine: Magazine, publicSiteUrl: string): string {
   const { file, cover_page: page } = magazine;
   if (file && page) return file.thumbnails[page - 1] ?? magazine.cover_image;

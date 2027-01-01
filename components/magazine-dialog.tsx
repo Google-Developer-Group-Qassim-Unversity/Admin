@@ -111,7 +111,8 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
   };
 
   const cover = file && form.cover_page ? file.thumbnails[form.cover_page - 1] : undefined;
-  const linkedCover = magazine && upload.stage === "idle" ? magazineCoverUrl(magazine, config.memberAppUrl) : undefined;
+  // The first issues keep their own cover image, until someone picks a page.
+  const ownCover = magazine && upload.stage === "idle" ? magazineCoverUrl(magazine, config.memberAppUrl) : undefined;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !save.isPending && onClose()}>
@@ -119,14 +120,14 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
         <DialogHeader>
           <DialogTitle>{magazine ? t("editTitle") : t("addTitle")}</DialogTitle>
           <DialogDescription className="flex flex-wrap items-center gap-x-2">
-            {uploadName || file ? <bdi className="max-w-full truncate">{uploadName ?? file?.file_name}</bdi> : t("linkedIssue")}
+            <bdi className="max-w-full truncate">{uploadName ?? file?.file_name}</bdi>
             <button
               type="button"
               onClick={onPickFile}
               disabled={save.isPending}
               className="text-blue-ink focus-visible:outline-ring min-h-11 rounded-sm font-bold underline-offset-4 hover:underline focus-visible:outline-2 sm:min-h-0"
             >
-              {uploadName || file ? t("changePdf") : t("replaceWithPdf")}
+              {t("changePdf")}
             </button>
           </DialogDescription>
         </DialogHeader>
@@ -136,10 +137,10 @@ export function MagazineDialog({ open, onClose, magazine, upload, onPickFile }: 
 
           <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:gap-6">
             <figure className="sm:row-span-2">
-              {cover || linkedCover ? (
+              {cover || ownCover ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={cover ?? linkedCover}
+                  src={cover ?? ownCover}
                   alt={t("cover")}
                   className="border-line bg-surface-2 w-full rounded-lg border object-cover"
                   style={{ aspectRatio: pageRatio(file) }}

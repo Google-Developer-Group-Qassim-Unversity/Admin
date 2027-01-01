@@ -1,4 +1,4 @@
-// The /magazines upload, from picking a PDF to a chosen cover, plus a refused file and an old linked issue.
+// The /magazines upload, from picking a PDF to a chosen cover, plus a refused file and an issue with its own cover image.
 //   node tests/ui-preview/shoot.mjs --routes /magazines --exercise tests/ui-preview/magazine-upload-flow.mjs
 import path from "node:path";
 
@@ -22,7 +22,7 @@ export default async function magazineUploadFlow({ page, locale, theme, viewport
   await page.keyboard.press("Escape");
   await page.locator('[role="dialog"]').waitFor({ state: "detached" });
 
-  // The second issue is one of the first ones, on an outside link.
+  // The second issue is one of the first ones, whose cover is not one of its pages.
   const row = page.locator("main li").nth(1);
   if (viewport.startsWith("phone")) {
     await row.locator('[data-slot="dropdown-menu-trigger"]').click();

@@ -4192,6 +4192,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expiry-reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Expiry Reminder */
+        get: operations["get_expiry_reminder_expiry_reminder_get"];
+        /**
+         * Set Expiry Reminder
+         * @description Turn the emails and the Website's notice on or off together.
+         */
+        put: operations["set_expiry_reminder_expiry_reminder_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expiry-reminder/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Expiry Notice
+         * @description Whether the caller is near graduation while the reminder is on. The Website checks how they sign in.
+         */
+        get: operations["get_my_expiry_notice_expiry_reminder_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5438,11 +5479,11 @@ export interface components {
         };
         /**
          * CreateMagazineRequest
-         * @description Either ``file_id``, an uploaded PDF that fills in the rest, or the links and page count by hand.
+         * @description A magazine is an uploaded PDF. Its links, cover image and page count come from that file.
          */
         CreateMagazineRequest: {
             /** File Id */
-            file_id?: string | null;
+            file_id: string;
             /** Cover Page */
             cover_page?: number | null;
             direction?: components["schemas"]["MagazineDirection"] | null;
@@ -5455,19 +5496,11 @@ export interface components {
              * @default
              */
             description: string;
-            /** Pdf Url */
-            pdf_url?: string | null;
-            /** Download Url */
-            download_url?: string | null;
-            /** Cover Image */
-            cover_image?: string | null;
             /**
              * Publish Date
              * Format: date
              */
             publish_date: string;
-            /** Pages */
-            pages?: number | null;
             /**
              * Is Hidden
              * @default false
@@ -6904,6 +6937,25 @@ export interface components {
              */
             days: components["schemas"]["EventDay_model"][];
             location_type: components["schemas"]["EventsLocationType"];
+        };
+        /** ExpiryNoticeResponse */
+        ExpiryNoticeResponse: {
+            /** Show */
+            show: boolean;
+        };
+        /** ExpiryReminderResponse */
+        ExpiryReminderResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Changed At */
+            changed_at: string | null;
+            /** Reach */
+            reach: number | null;
+        };
+        /** ExpiryReminderUpdate */
+        ExpiryReminderUpdate: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** FeatureProjectRequest */
         FeatureProjectRequest: {
@@ -9762,16 +9814,8 @@ export interface components {
             title?: string | null;
             /** Description */
             description?: string | null;
-            /** Pdf Url */
-            pdf_url?: string | null;
-            /** Download Url */
-            download_url?: string | null;
-            /** Cover Image */
-            cover_image?: string | null;
             /** Publish Date */
             publish_date?: string | null;
-            /** Pages */
-            pages?: number | null;
             /** Is Hidden */
             is_hidden?: boolean | null;
         };
@@ -18734,6 +18778,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_expiry_reminder_expiry_reminder_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiryReminderResponse"];
+                };
+            };
+        };
+    };
+    set_expiry_reminder_expiry_reminder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpiryReminderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiryReminderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_expiry_notice_expiry_reminder_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiryNoticeResponse"];
                 };
             };
         };
