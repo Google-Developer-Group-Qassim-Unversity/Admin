@@ -27,9 +27,12 @@ export const PICKER =
 /** The arrow of a field that opens a list. */
 export const PICKER_ARROW = "text-ink-3 group-hover/picker:text-foreground size-4 shrink-0 transition-[rotate,color] duration-200 group-aria-expanded/picker:rotate-180 motion-reduce:transition-none";
 
-/** What floats over the page: a select's list, a menu, a popover. */
+/**
+ * What floats over the page: a select's list, a menu, a popover. `transition-none` because `duration-150` alone
+ * also eases the corner it grows from, which then slides there from the middle.
+ */
 export const FLOAT =
-  "bg-popover text-popover-foreground z-50 rounded-xl shadow-[var(--shadow-float)] ring-1 ring-line outline-none duration-150 ease-out motion-reduce:animate-none! " +
+  "bg-popover text-popover-foreground z-50 rounded-xl shadow-[var(--shadow-float)] ring-1 ring-line outline-none transition-none duration-150 ease-out motion-reduce:animate-none! " +
   "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-97 data-[state=closed]:zoom-out-97 " +
   "data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1";
 
