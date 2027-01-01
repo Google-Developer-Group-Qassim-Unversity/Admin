@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, FileText, HardDrive, KeyRound, Link2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
+import { ExternalLink, FileText, FolderHeart, HardDrive, KeyRound, Link2, RefreshCw, RotateCcw, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +29,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useResetLeaderboardCache } from "@/hooks/use-cache";
+import { useProjectGallerySwitch, useSetProjectGallery } from "@/hooks/use-project-gallery";
 import { useNow } from "@/hooks/use-now";
 import { useDriveStorageQuota } from "@/hooks/use-event";
 import { useSemesters } from "@/hooks/use-semesters";
@@ -301,6 +302,36 @@ function ExpiryReminderRow() {
   );
 }
 
+/** The switch for the project gallery. Off takes every mention of projects out of this app and the website. */
+function ProjectGalleryRow() {
+  const t = useTranslations("settingsPage");
+  const { data, error } = useProjectGallerySwitch();
+  const change = useSetProjectGallery();
+
+  const onChange = (enabled: boolean) =>
+    change.mutate(enabled, {
+      onSuccess: (state) => toast.success(t(state.enabled ? "projectGalleryOn" : "projectGalleryOff")),
+      onError: (err) => toast.error(errorMessage(err, t("projectGalleryFailed"))),
+    });
+
+  return (
+    <SettingRow
+      icon={FolderHeart}
+      tone={data?.enabled ? "green" : "neutral"}
+      title={t("projectGalleryTitle")}
+      hint={error ? <span className="text-red-ink">{t("projectGalleryLoadFailed")}</span> : t("projectGalleryHint")}
+    >
+      <Switch
+        aria-label={t("projectGalleryTitle")}
+        checked={data?.enabled ?? false}
+        disabled={!data || change.isPending}
+        onCheckedChange={onChange}
+        className="max-sm:flex-none!"
+      />
+    </SettingRow>
+  );
+}
+
 /** Where the semester is now: its name, its dates and how long is left. */
 function SemesterCard() {
   const t = useTranslations("settingsPage");
@@ -364,6 +395,7 @@ export default function SettingsPage() {
         <DriveStorageRow />
         {can("settings.template_form") ? <TemplateFormRow /> : null}
         {can("settings.expiry_reminder") ? <ExpiryReminderRow /> : null}
+        {can("settings.project_gallery") ? <ProjectGalleryRow /> : null}
         {can("cache.reset") ? (
           <SettingRow icon={RotateCcw} title={t("cacheTitle")} hint={t("cacheHint")}>
             <Button loading={resetCache.isPending} onClick={handleResetCache} disabled={resetCache.isPending} variant="outline">

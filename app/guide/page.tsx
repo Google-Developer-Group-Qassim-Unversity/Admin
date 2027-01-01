@@ -7,6 +7,7 @@ import { Award, CalendarPlus, ChevronDown, Megaphone, Palette, ScanLine, Users, 
 import type { FloodTone } from "@/components/flood-card";
 import { SectionHead } from "@/components/gdg";
 import { PageHeader } from "@/components/page-header";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import { useReader } from "@/hooks/use-journeys";
 import type { PipelineRules } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ const USUAL: Pick<PipelineRules, "lockout_days" | "max_booking_days" | "hold_hou
 export default function GuidePage() {
   const t = useTranslations("guide");
   const { me } = useReader();
+  const projects = useProjectsEnabled();
   const { lockout_days: lockout, max_booking_days: max, hold_hours: hold, fix_hours: fix } = me.data?.rules ?? USUAL;
   const numbers = { lockout, max, hold, fix };
 
@@ -73,7 +75,7 @@ export default function GuidePage() {
       <section aria-labelledby="guide-questions">
         <SectionHead id="guide-questions" title={t("questions.title")} />
         <Card as="div" flush>
-          {QUESTIONS.map((key) => (
+          {QUESTIONS.filter((key) => projects || key !== "projects").map((key) => (
             <details key={key} className="group border-line border-b last:border-b-0">
               <summary className="hover:bg-surface-2 focus-visible:outline-ring flex min-h-14 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 list-none items-center gap-3 px-4 py-3 text-[16px] font-extrabold sm:px-5 [&::-webkit-details-marker]:hidden">
                 <span className="flex-1">{t(`questions.${key}.q`)}</span>

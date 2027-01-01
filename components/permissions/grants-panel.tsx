@@ -17,7 +17,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { useAccess } from "@/hooks/use-access";
 import { useAssignments, useDepartmentGrants, useGrant, usePermissionLabel, useRevoke } from "@/hooks/use-permissions";
-import type { Perm } from "@/lib/access";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
+import { PERM_GROUPS, type Perm } from "@/lib/access";
 import type { GrantEntry } from "@/lib/permissions-types";
 import { isolate, useFormatters } from "@/lib/format";
 
@@ -78,6 +79,7 @@ function DepartmentGrantsView({
   const t = useTranslations("permissions.grants");
   const label = usePermissionLabel();
   const { data, isPending } = useDepartmentGrants(departmentId, history);
+  const projects = useProjectsEnabled();
   const grant = useGrant();
   const revoke = useRevoke();
   const [memberId, setMemberId] = React.useState("");
@@ -85,6 +87,9 @@ function DepartmentGrantsView({
   const [revoking, setRevoking] = React.useState<GrantEntry | null>(null);
 
   if (isPending || !data) return <Skeleton className="h-40 w-full" />;
+
+  const shown = (p: Perm) => projects || !(PERM_GROUPS.projects as Perm[]).includes(p);
+  const grants = data.grants.filter((g) => shown(g.permission));
 
   const onGrant = async () => {
     try {
@@ -131,7 +136,7 @@ function DepartmentGrantsView({
               placeholder={t("pickPermission")}
               searchPlaceholder={t("searchPermission")}
               emptyMessage={t("noMatch")}
-              options={data.grantable.map((p) => ({ value: p, label: label(p) }))}
+              options={data.grantable.filter(shown).map((p) => ({ value: p, label: label(p) }))}
               value={perm}
               onChange={setPerm}
               className="sm:flex-1"
@@ -146,11 +151,11 @@ function DepartmentGrantsView({
 
       <Card aria-labelledby="have-extras" >
         <SectionHead id="have-extras" title={t("listTitle")} />
-        {data.grants.length === 0 ? (
+        {grants.length === 0 ? (
           <EmptyState>{t("noGrants")}</EmptyState>
         ) : (
           <ul className="flex flex-col">
-            {data.grants.map((row) => (
+            {grants.map((row) => (
               <GrantRow key={row.id} row={row} onRevoke={() => setRevoking(row)} />
             ))}
           </ul>

@@ -1474,6 +1474,12 @@
   },
   "settingsPage": {
     "title": "Settings",
+    "projectGalleryTitle": "Project gallery",
+    "projectGalleryHint": "Shows members' projects on the website and here. Turning it off hides them everywhere and deletes nothing.",
+    "projectGalleryLoadFailed": "We couldn't load this setting.",
+    "projectGalleryOn": "The project gallery is on.",
+    "projectGalleryOff": "The project gallery is off.",
+    "projectGalleryFailed": "We couldn't change it. Try again.",
     "expiryReminderTitle": "Account expiry reminder",
     "expiryReminderHint": "Asks members near graduation who only have a university email to connect a personal Google account, by email and on the website.",
     "expiryReminderReach": "{count, plural, =0 {Nobody is due a reminder today.} one {# member is due a reminder today.} other {# members are due a reminder today.}}",

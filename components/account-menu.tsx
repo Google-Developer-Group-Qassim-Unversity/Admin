@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FOCUS } from "@/components/ui/styles";
 import { useAccess } from "@/hooks/use-access";
 import { useMyAccess, usePermissionLabel } from "@/hooks/use-permissions";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import { PERM_GROUPS, type AccessDepartment, type Perm, type PermGroup } from "@/lib/access";
 import { config } from "@/lib/config";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
@@ -305,6 +306,7 @@ function PermissionGroups({
 }) {
   const t = useTranslations("roles.access");
   const list = useListFormat();
+  const projects = useProjectsEnabled();
   const where = new Map<Perm, string[]>();
   for (const perm of data.basics) where.set(perm, []);
   for (const d of data.departments) {
@@ -313,7 +315,7 @@ function PermissionGroups({
   const several = data.departments.length > 1;
   const groups = (Object.keys(PERM_GROUPS) as PermGroup[])
     .map((group) => ({ group, perms: (PERM_GROUPS[group] as readonly Perm[]).filter((p) => where.has(p)) }))
-    .filter((g) => g.perms.length);
+    .filter((g) => g.perms.length && (projects || g.group !== "projects"));
 
   if (!groups.length) return <p className="text-ink-2 text-[13px]">{t("none")}</p>;
 

@@ -72,6 +72,7 @@ export const PERMS = [
   "forms.admin",
   "settings.template_form",
   "settings.expiry_reminder",
+  "settings.project_gallery",
 ] as const;
 
 export type Perm = (typeof PERMS)[number];
@@ -155,7 +156,7 @@ export const PERM_GROUPS = {
     "pipeline.edit_published",
     "pipeline.publish_early",
   ],
-  system: ["cache.reset", "forms.admin", "settings.template_form", "settings.expiry_reminder"],
+  system: ["cache.reset", "forms.admin", "settings.template_form", "settings.expiry_reminder", "settings.project_gallery"],
 } satisfies Record<string, Perm[]>;
 
 export type PermGroup = keyof typeof PERM_GROUPS;

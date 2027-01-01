@@ -82,6 +82,8 @@ const EVENTS = [
 ];
 
 export default [
+  // PROJECTS=off previews the app with the gallery switched off.
+  { path: /^\/project-gallery$/, body: { enabled: process.env.PROJECTS !== "off" } },
   { path: /^\/projects\/admin\/stats$/, body: STATS },
   { path: /^\/projects\/admin\/events$/, body: EVENTS },
   { path: /^\/projects\/admin$/, body: ({ query }) => {
