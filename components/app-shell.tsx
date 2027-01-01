@@ -28,9 +28,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { AuthButton } from "@/components/auth-button";
+import { AccountMenu } from "@/components/account-menu";
 import { GdgLogo } from "@/components/brand-mark";
-import { IdentityBadge } from "@/components/identity-badge";
 import { Count } from "@/components/gdg";
 import { CommandPalette } from "@/components/command-palette";
 import { LanguageSegmented, LanguageToggle } from "@/components/language-toggle";
@@ -52,7 +51,6 @@ import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import { useInbox, usePipelineOverview } from "@/hooks/use-pipeline";
 import { useWaitingProjects } from "@/hooks/use-projects";
-import type { Perm } from "@/lib/access";
 import { isAbandoned, journeyOfRequest } from "@/lib/journey";
 import type { PipelineTeam } from "@/lib/pipeline-types";
 import { cn } from "@/lib/utils";
@@ -68,10 +66,6 @@ type NavItem = {
   tabOf?: string;
   /** A team's own list: only its members get it. */
   team?: PipelineTeam;
-  /** Any one of these, where the page itself also opens for others. */
-  needs?: Perm[];
-  /** Whoever has this one gets there another way: the booking button is above the menu. */
-  unless?: Perm;
 };
 type NavGroup = { key: string; items: NavItem[] };
 
@@ -89,7 +83,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/pipeline/logistics", key: "tasks.logistics", icon: Truck, team: "logistics" },
       { href: "/pipeline/media", key: "tasks.media", icon: Megaphone, team: "media" },
       { href: "/events", key: "events", icon: CalendarDays },
-      { href: "/pipeline", key: "calendar", icon: CalendarRange, needs: ["pipeline.bans", "pipeline.answer_exceptions"], unless: "pipeline.request" },
+      { href: "/pipeline", key: "calendar", icon: CalendarRange },
     ],
   },
   {
@@ -121,35 +115,32 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** The nav, less what the signed-in person cannot open (nothing, until their access has loaded). */
 export function useNavGroups(): NavGroup[] {
-  const { canOpen, can, access } = useAccess();
+  const { canOpen, access } = useAccess();
   const { role } = useReader();
   return React.useMemo(
     () =>
       NAV_GROUPS.map((g) => ({
         ...g,
-        items: g.items.filter(
-          (i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (!i.needs || i.needs.some((perm) => can(perm))) && !(i.unless && can(i.unless)),
-        ),
+        items: g.items.filter((i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team))),
       })).filter((g) => g.items.length > 0),
-    // canOpen and can change identity every render; access is what they read.
+    // canOpen changes identity every render; access is what it reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [access, role],
   );
 }
-
-const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.tabOf);
 
 /** "/" only matches itself; every other entry owns its subtree, with the most specific nav href winning. */
 function matchesHref(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function activeNavItem(path: string): NavItem | undefined {
+/** The entry this page belongs to, among the ones the person has: a team's page they don't have a row for is the calendar's. */
+function activeNavItem(path: string, groups: NavGroup[]): NavItem | undefined {
   // An event still being prepared is one of the events, wherever its page lives.
   const pathname = path.startsWith("/pipeline/requests/") ? "/events" : path;
   let best: NavItem | undefined;
-  for (const item of ALL_NAV_ITEMS) {
-    if (matchesHref(pathname, item.href) && (!best || item.href.length > best.href.length)) {
+  for (const item of groups.flatMap((g) => g.items)) {
+    if (!item.tabOf && matchesHref(pathname, item.href) && (!best || item.href.length > best.href.length)) {
       best = item;
     }
   }
@@ -161,7 +152,7 @@ function NavLinks() {
   const pathname = usePathname();
   const groups = useNavGroups();
   const waiting = useWaiting();
-  const activeHref = activeNavItem(pathname)?.href;
+  const activeHref = activeNavItem(pathname, groups)?.href;
 
   return (
     <div className="flex flex-col gap-4">
@@ -220,7 +211,7 @@ function useWaiting(): Record<string, number> {
   }, [inbox.data, overview.data, projects, reader, role, now]);
 }
 
-/** What starts every event: the booking calendar. */
+/** What starts every event: the booking calendar, which also has its row in the menu. */
 const BOOK_HREF = "/pipeline";
 
 const BRAND_LINK =
@@ -241,7 +232,6 @@ function BrandBlock({ size = "md", onNavigate }: { size?: "md" | "lg"; onNavigat
 }
 
 function Sidebar() {
-  const pathname = usePathname();
   const t = useTranslations("nav");
   const { can } = useAccess();
 
@@ -251,7 +241,7 @@ function Sidebar() {
       <BrandBlock size="lg" />
       {can("pipeline.request") ? (
         <Button asChild size="lg" className="w-full">
-          <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined}>
+          <Link href={BOOK_HREF} prefetch>
             <CalendarPlus />
             {t("book")}
           </Link>
@@ -283,13 +273,16 @@ const MOBILE_PRIORITY = [
   "/manage-emails",
 ];
 
-function useMobileNav(slots: number) {
-  const allowed = useNavGroups().flatMap((g) => g.items).filter((i) => !i.tabOf);
+function useMobileNav(canBook: boolean) {
+  const groups = useNavGroups();
+  // With Book in the middle there is room for three destinations and More, and the calendar is Book's page.
+  const slots = canBook ? 3 : 4;
+  const allowed = groups.flatMap((g) => g.items).filter((i) => !i.tabOf && !(canBook && i.href === BOOK_HREF));
   const primary = MOBILE_PRIORITY.map((href) => allowed.find((i) => i.href === href))
     .filter((i): i is NavItem => Boolean(i))
     .slice(0, slots);
   const overflow = allowed.filter((i) => !primary.includes(i));
-  return { primary, overflow };
+  return { primary, overflow, activeHref: activeNavItem(usePathname(), groups)?.href };
 }
 
 function TabLink({ icon: Icon, label, active, count = 0 }: { icon: LucideIcon; label: string; active: boolean; count?: number }) {
@@ -313,12 +306,9 @@ const TAB_CLASS =
 
 function BottomNav() {
   const t = useTranslations("nav");
-  const pathname = usePathname();
   const [moreOpen, setMoreOpen] = React.useState(false);
   const canBook = useAccess().can("pipeline.request");
-  // With Book in the middle there is room for three destinations and More.
-  const { primary, overflow } = useMobileNav(canBook ? 3 : 4);
-  const activeHref = activeNavItem(pathname)?.href;
+  const { primary, overflow, activeHref } = useMobileNav(canBook);
   const overflowActive = overflow.some((item) => item.href === activeHref);
   const waiting = useWaiting();
   const tabs = primary.map((item) => {
@@ -351,8 +341,8 @@ function BottomNav() {
           <>
             {tabs.slice(0, 2)}
             <li className="min-w-0">
-              <Link href={BOOK_HREF} prefetch aria-current={pathname === BOOK_HREF ? "page" : undefined} className={TAB_CLASS}>
-                <TabLink icon={CalendarPlus} label={t("bookShort")} active={pathname === BOOK_HREF} />
+              <Link href={BOOK_HREF} prefetch aria-current={activeHref === BOOK_HREF ? "page" : undefined} className={TAB_CLASS}>
+                <TabLink icon={CalendarPlus} label={t("bookShort")} active={activeHref === BOOK_HREF} />
               </Link>
             </li>
             {tabs.slice(2)}
@@ -367,7 +357,7 @@ function BottomNav() {
                 <TabLink icon={Menu} label={t("more")} active={overflowActive || moreOpen} />
               </button>
             </SheetTrigger>
-            <MoreSheet items={overflow} onNavigate={() => setMoreOpen(false)} />
+            <MoreSheet items={overflow} activeHref={activeHref} onNavigate={() => setMoreOpen(false)} />
           </Sheet>
         </li>
       </ul>
@@ -375,11 +365,9 @@ function BottomNav() {
   );
 }
 
-function MoreSheet({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
+function MoreSheet({ items, activeHref, onNavigate }: { items: NavItem[]; activeHref?: string; onNavigate: () => void }) {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
-  const pathname = usePathname();
-  const activeHref = activeNavItem(pathname)?.href;
 
   return (
     <SheetContent
@@ -467,10 +455,7 @@ function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
           <ThemeToggle />
         </div>
         <NotificationBell />
-        <div className="flex size-11 shrink-0 items-center justify-center max-sm:order-1">
-          <AuthButton />
-        </div>
-        <IdentityBadge />
+        <AccountMenu />
       </div>
     </header>
   );

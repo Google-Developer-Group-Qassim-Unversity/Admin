@@ -286,9 +286,12 @@
     "system": "تلقائي",
     "label": "المظهر"
   },
-  "auth": {
+  "account": {
     "logIn": "تسجيل الدخول",
-    "backToMainApp": "الرجوع للتطبيق الرئيسي"
+    "open": "حسابك",
+    "manage": "إدارة الحساب",
+    "website": "موقع النادي",
+    "signOut": "تسجيل الخروج"
   },
   "signIn": {
     "title": "لوحة GDG القصيم",
@@ -3070,7 +3073,6 @@
   "roles": {
     "superAdmin": "سوبر ادمن",
     "badge": {
-      "open": "صلاحياتك: {who}",
       "more": "{count, plural, one {+قسم آخر} two {+قسمان} few {+# أقسام} other {+# قسمًا}}"
     },
     "behalf": {

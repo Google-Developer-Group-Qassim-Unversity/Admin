@@ -286,9 +286,12 @@
     "system": "System",
     "label": "Theme"
   },
-  "auth": {
-    "logIn": "Log In",
-    "backToMainApp": "Back to Main App"
+  "account": {
+    "logIn": "Log in",
+    "open": "Your account",
+    "manage": "Manage account",
+    "website": "Club website",
+    "signOut": "Sign out"
   },
   "signIn": {
     "title": "GDG Qassim admin",
@@ -3070,7 +3073,6 @@
   "roles": {
     "superAdmin": "Super admin",
     "badge": {
-      "open": "Your access: {who}",
       "more": "{count, plural, one {+# department} other {+# departments}}"
     },
     "behalf": {
