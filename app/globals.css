@@ -175,6 +175,8 @@
   --silver: #c9d3e4;
   --bronze: #ffa583;
   --scrim: rgba(18, 28, 58, .42);
+  /* --bg under --scrim, as one colour. */
+  --bg-dimmed: #959aab;
   /* Shadows are the canvas's own blue, darker. Grey ones look like dust on it. */
   --e1: 0 1px 2px rgba(38, 66, 134, .05), 0 3px 12px -4px rgba(38, 66, 134, .09);
   --e2: 0 1px 2px rgba(38, 66, 134, .06), 0 10px 26px -10px rgba(38, 66, 134, .2);
@@ -250,6 +252,8 @@
   --silver: #aeb7c4;
   --bronze: #ffb08e;
   --scrim: rgba(0, 0, 0, .66);
+  /* --bg under --scrim, as one colour. */
+  --bg-dimmed: #050507;
   --e1: 0 1px 2px rgba(0, 0, 0, .4);
   --e2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .45);
   --e3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 56px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .06);
@@ -505,7 +509,7 @@
     scroll-padding-block: 5.5rem 6.5rem;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
     font-family: var(--font-ui);
     line-height: 1.65;
     -webkit-tap-highlight-color: transparent;
@@ -695,4 +699,47 @@
     left: 50% !important;
     transform: translateX(-50%) !important;
   }
+}
+
+/* What opens over the page (tests/popups.test.ts holds both parts to it). */
+
+/* A popup grows out of the corner it shares with its control. Radix always calls "start" the left, so an
+   Arabic menu grew from its far corner. Floating UI reads the same direction here to place it. */
+[data-radix-popper-content-wrapper]:dir(rtl) > [data-side="bottom"] {
+  &[data-align="start"] { transform-origin: right top; }
+  &[data-align="end"] { transform-origin: left top; }
+}
+[data-radix-popper-content-wrapper]:dir(rtl) > [data-side="top"] {
+  &[data-align="start"] { transform-origin: right bottom; }
+  &[data-align="end"] { transform-origin: left bottom; }
+}
+
+/* The scrollbar's room is always kept, so locking the page never moves it. Radix, and Clerk's account panel,
+   pad the body to make up for that room; here that would be the shift. */
+html {
+  scrollbar-gutter: stable;
+}
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+body[style*="overflow: hidden"] {
+  padding-inline: 0 !important;
+}
+/* Radix locks the page for a select or a menu too. Only a window that dims the page may take its scrollbar. */
+html body[data-scroll-locked]:not(:has([data-slot$="-overlay"])) {
+  overflow: visible !important;
+}
+/* A window can't draw over the scrollbar's room, so the room dims itself. Only <html>'s background-color is
+   painted there; the page's own colour lies over it everywhere else. */
+html {
+  background: linear-gradient(var(--background), var(--background)) var(--background);
+  transition: background-color 200ms ease-out;
+}
+html:has([data-slot$="-overlay"][data-state="open"], .cl-modalBackdrop) {
+  background-color: var(--bg-dimmed);
+}
+/* Clerk makes its backdrop as wide as the window, which puts its own scrollbar under that room, and darker than ours. */
+.cl-modalBackdrop {
+  width: 100% !important;
+  background-color: var(--scrim) !important;
 }

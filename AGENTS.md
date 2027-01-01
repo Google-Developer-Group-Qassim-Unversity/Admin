@@ -23,7 +23,7 @@ pnpm install              # a fresh worktree has no node_modules
 pnpm run dev              # port 3000; Website uses it too, Next moves to the next free port
 pnpm run typecheck        # CI runs typecheck and lint
 pnpm run lint             # 0 errors expected; existing warnings are fine
-pnpm test                 # node:test unit tests in tests/*.test.ts
+pnpm test                 # node:test unit tests in tests/*.test.ts; popups.test.ts needs Chromium or Chrome
 pnpm types                # regenerate lib/api/schema.generated.ts from api-dev.gdg-q.com
 ```
 
