@@ -499,6 +499,11 @@ export type GoogleFormsAuthSource = Schema<"GoogleFormsAuthStatusResponse">["sou
 export type GoogleFormsAuthStatus = Required<Schema<"GoogleFormsAuthStatusResponse">>;
 export type GoogleFormsAuthStartResponse = Schema<"GoogleFormsAuthStartResponse">;
 
+/** Whether the club has a project gallery at all, here and on the website. */
+export interface ProjectGallerySwitch {
+  enabled: boolean;
+}
+
 /** The emails that ask members to connect a personal account before their university email ends. */
 export interface ExpiryReminder {
   enabled: boolean;

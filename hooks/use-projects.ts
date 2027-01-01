@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAccess } from "@/hooks/use-access";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import type { AdminProject, ProjectStatus } from "@/lib/api-types";
 import { useApi } from "@/lib/api/client";
 
@@ -36,8 +37,9 @@ export function useProjects(params: ProjectListParams, enabled = true) {
 /** How many projects wait for a decision from someone who can give one. */
 export function useWaitingProjects(): number {
   const { can } = useAccess();
-  const query = useProjects({ status: "pending", page_size: 1 }, can("projects.review") || can("projects.review_all"));
-  return query.data?.meta.total ?? 0;
+  const on = useProjectsEnabled();
+  const query = useProjects({ status: "pending", page_size: 1 }, on && (can("projects.review") || can("projects.review_all")));
+  return on ? (query.data?.meta.total ?? 0) : 0;
 }
 
 export function useProject(id: string) {

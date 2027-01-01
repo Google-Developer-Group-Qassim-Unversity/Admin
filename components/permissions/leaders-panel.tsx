@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAssignments, usePermissionCatalogue, useSetDepartment, useSetShared } from "@/hooks/use-permissions";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import { DEPARTMENT_SCOPED, PERM_GROUPS, STAFF_BASICS, type Perm, type PermGroup } from "@/lib/access";
 import type { CataloguePermission } from "@/lib/permissions-types";
 import { cn } from "@/lib/utils";
@@ -93,6 +94,7 @@ function PermissionChecklist({
   const locale = useLocale();
   const setShared = useSetShared();
   const setDepartment = useSetDepartment();
+  const projects = useProjectsEnabled();
   const [chosen, setChosen] = React.useState<Set<Perm>>(new Set(initial));
   const dirty = chosen.size !== initial.length || initial.some((p) => !chosen.has(p));
   const pending = setShared.isPending || setDepartment.isPending;
@@ -126,7 +128,7 @@ function PermissionChecklist({
   return (
     <div className="flex flex-col gap-5">
       {groups.map(({ group, rows }) =>
-        rows.length === 0 ? null : (
+        rows.length === 0 || (group === "projects" && !projects) ? null : (
           <fieldset key={group} className="flex flex-col gap-2">
             <legend className="border-line mb-2 w-full border-b pb-2 text-[15px] font-bold">
               {t(`groups.${group}`)}

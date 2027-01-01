@@ -17,6 +17,7 @@ import type {
   AdminProjectList,
   ProjectEventRow,
   ProjectStats,
+  ProjectGallerySwitch,
   ProjectStatus,
   Action,
   ActionsResponse,
@@ -782,6 +783,11 @@ export function createApi(request: Requester) {
     resetLeaderboard: () => request.json<CacheResetResponse>("/cache/reset", { method: "POST" }),
   };
 
+  const projectGallery = {
+    get: () => request.json<ProjectGallerySwitch>("/project-gallery"),
+    set: (enabled: boolean) => request.json<ProjectGallerySwitch>("/project-gallery", { method: "PUT", body: { enabled } }),
+  };
+
   const expiryReminder = {
     get: () => request.json<ExpiryReminder>("/expiry-reminder"),
     set: (enabled: boolean) => request.json<ExpiryReminder>("/expiry-reminder", { method: "PUT", body: { enabled } }),
@@ -865,7 +871,7 @@ export function createApi(request: Requester) {
 
   return {
     submissions, access, permissions, events, eventStatus, attendance, certificates, emails, actions, points, magazines, projects, pointRequests, departments, forms, members, clubStructure,
-    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache, expiryReminder,
+    semesters, pipeline, pipelineRequests, bookingExceptions, bonuses, kpi, uploads, cache, projectGallery, expiryReminder,
   };
 }
 

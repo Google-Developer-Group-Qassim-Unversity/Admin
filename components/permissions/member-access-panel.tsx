@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
 import { useMemberAccess, usePermissionCatalogue, usePermissionLabel } from "@/hooks/use-permissions";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import { PERM_GROUPS, type Perm, type PermGroup } from "@/lib/access";
 import { DEPARTMENT_ICON_COMPONENTS } from "@/lib/department-icons";
 import type { CataloguePermission, HeldPermission, MemberAccess, MemberDepartmentAccess, PermissionSource } from "@/lib/permissions-types";
@@ -225,6 +226,7 @@ function PermissionList({ data }: { data: MemberAccess }) {
   const t = useTranslations("permissions.member");
   const label = usePermissionLabel();
   const catalogue = usePermissionCatalogue();
+  const projects = useProjectsEnabled();
   const [showMissing, setShowMissing] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const searching = search.trim() !== "";
@@ -253,7 +255,7 @@ function PermissionList({ data }: { data: MemberAccess }) {
       const rows = searching ? all.filter((perm) => matched.has(perm)) : showMissing ? all : held;
       return { group, total: all.length, held: held.length, rows };
     })
-    .filter((g) => g.rows.length > 0);
+    .filter((g) => g.rows.length > 0 && (projects || g.group !== "projects"));
   const sources = new Set(data.departments.flatMap((d) => d.permissions.flatMap((p) => p.sources)));
 
   return (

@@ -101,6 +101,7 @@ const CATALOGUE = [
   ["forms.admin", "club", "Administer Google Forms", "إدارة نماذج Google"],
   ["settings.template_form", "club", "Template form", "النموذج القالب"],
   ["settings.expiry_reminder", "club", "Turn the account expiry reminder on or off", "تشغيل تذكير انتهاء الحسابات وإيقافه"],
+  ["settings.project_gallery", "club", "Turn the project gallery on or off", "تشغيل معرض المشاريع وإيقافه"],
 ].map(([key, scope, label, ar_label]) => ({ key, scope, label, ar_label }));
 
 const SHARED = ["admin.access", "events.view", "club_structure.view", "uploads", "members.view", "events.create", "events.edit", "attendance.take", "submissions.review", "pipeline.request", "permissions.grant", "emails.event"];

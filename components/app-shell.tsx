@@ -50,6 +50,7 @@ import { AccessDenied } from "@/components/ui/access-denied";
 import { useAccess } from "@/hooks/use-access";
 import { useReader } from "@/hooks/use-journeys";
 import { useInbox, usePipelineOverview } from "@/hooks/use-pipeline";
+import { useProjectsEnabled } from "@/hooks/use-project-gallery";
 import { useWaitingProjects } from "@/hooks/use-projects";
 import { isAbandoned, journeyOfRequest } from "@/lib/journey";
 import type { PipelineTeam } from "@/lib/pipeline-types";
@@ -113,19 +114,20 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The nav, less what the signed-in person cannot open (nothing, until their access has loaded). */
+/** The nav, less what the signed-in person cannot open (nothing, until their access has loaded), and projects while they are off. */
 export function useNavGroups(): NavGroup[] {
   const { canOpen, access } = useAccess();
   const { role } = useReader();
+  const projects = useProjectsEnabled();
   return React.useMemo(
     () =>
       NAV_GROUPS.map((g) => ({
         ...g,
-        items: g.items.filter((i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team))),
+        items: g.items.filter((i) => canOpen(i.href) && (!i.team || role.ownsTeam(i.team)) && (projects || i.href !== "/projects")),
       })).filter((g) => g.items.length > 0),
     // canOpen changes identity every render; access is what it reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [access, role],
+    [access, role, projects],
   );
 }
 
